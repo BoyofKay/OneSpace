@@ -345,4 +345,17 @@ const Map<String, String> arFinancePhrases = {
   'Suggested': 'المقترح',
   'Reminders': 'التذكيرات',
   'Remove': 'إزالة',
+
+  // Hardening (D136)
+  'A change can be at most 1000%.': 'يمكن أن يكون التغيّر ١٠٠٠٪ كحد أقصى.',
+  'Choose two different days of the month.': 'اختر يومين مختلفين من الشهر.',
+  'Earlier and still open': 'سابقة وما زالت مفتوحة',
+  'Nothing to pay': 'لا شيء للدفع',
+  'Payment {} is already confirmed; the plan cannot end before it.': 'الدفعة {} مؤكدة بالفعل؛ لا يمكن أن تنتهي الخطة قبلها.',
+  'Payments are confirmed, so the schedule and currency are locked. To change them, let this one end and add a new one.': 'توجد دفعات مؤكدة، لذا الجدول والعملة مقفلان. لتغييرهما، اجعل هذه تنتهي وأضف واحدة جديدة.',
+  'Skipped (paused)': 'متخطاة (متوقفة مؤقتًا)',
+  'The number of payments must be between 1 and 2400.': 'يجب أن يكون عدد الدفعات بين ١ و٢٤٠٠.',
+  'This payment is already settled. Add a correction instead.': 'هذه الدفعة مسددة بالفعل. أضف تصحيحًا بدلًا من ذلك.',
+  'A confirmed payment comes after this end; choose a later end.': 'توجد دفعة مؤكدة بعد هذه النهاية؛ اختر نهاية لاحقة.',
+  'It has confirmed payments, so it can only be archived.': 'توجد له دفعات مؤكدة، لذا يمكن أرشفته فقط.',
 };

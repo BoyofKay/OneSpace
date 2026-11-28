@@ -169,8 +169,11 @@ class Reserve {
   /// The bill or plan it is for, if any.
   final String? itemId;
 
+  /// A pay carries the earmark unless it is another source or currency, before
+  /// the start, or confirmed as not received (nothing arrived to set aside).
   bool _applies(Paycheck p) =>
-      (sourceId == null || sourceId == p.sourceId) && p.currency == currency && !p.on.isBefore(startOn);
+      (sourceId == null || sourceId == p.sourceId) && p.currency == currency && !p.on.isBefore(startOn) &&
+      p.state.status != PayStatus.notDone;
 
   /// Earmarked so far: [perPay] on every matching pay from [startOn] up to
   /// [today], never more than the target.

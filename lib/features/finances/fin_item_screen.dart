@@ -40,11 +40,24 @@ class _FinItemScreenState extends State<FinItemScreen> {
   Future<void> _menu(String choice, FinItem item, List<Confirmation> recs) async {
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
+    try {
+      await _apply(choice, item, recs, nav, messenger);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(tt('Could not save. Check your connection and try again.'))));
+    }
+  }
+
+  Future<void> _apply(String choice, FinItem item, List<Confirmation> recs, NavigatorState nav,
+      ScaffoldMessengerState messenger) async {
     switch (choice) {
       case 'edit':
         await nav.push(MaterialPageRoute<void>(builder: (_) => FinItemEditor(kind: item.plan.kind, existing: item)));
       case 'pause':
-        await FinRepo.setPaused(item.id, item.paused ? null : FinRepo.today());
+        if (item.paused) {
+          await FinRepo.resume(item, recs);
+        } else {
+          await FinRepo.pause(item.id);
+        }
       case 'archive':
         await FinRepo.setArchived(item.id, !item.archived);
       case 'delete':
@@ -56,7 +69,10 @@ class _FinItemScreenState extends State<FinItemScreen> {
             FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tt('Delete'))),
           ]));
         if (ok != true) return;
-        await FinRepo.delete(item.id);
+        if (!await FinRepo.delete(item.id)) {
+          messenger.showSnackBar(SnackBar(content: Text(tt('It has confirmed payments, so it can only be archived.'))));
+          return;
+        }
         if (mounted) nav.pop();
         return;
     }
@@ -193,10 +209,20 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
         return;
       }
       actual = actual.rounded(currencyDecimals(cur));
-      if (kind == ConfirmKind.partial && !actual.isPositive) {
-        setState(() => problem = tt('A partial payment must be more than zero.'));
+      if (!actual.isPositive && widget.state.expected.isPositive) {
+        setState(() => problem = tt(kind == ConfirmKind.partial
+            ? 'A partial payment must be more than zero.'
+            : 'Enter the amount, for example 125.50'));
         return;
       }
+      if (kind == ConfirmKind.partial && actual >= widget.state.remaining) {
+        // Partly paid with the full open amount is simply done.
+        kind = ConfirmKind.done;
+      }
+    }
+    if (!widget.state.acceptsPayment) {
+      setState(() => problem = tt('This payment is already settled. Add a correction instead.'));
+      return;
     }
     setState(() { saving = true; problem = null; });
     try {
@@ -207,8 +233,14 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
       final item = fresh.item(widget.item.id);
       if (item != null) await FinRepo.syncReminder(item, fresh.recordsOf(item.id), translate: tt);
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
-      if (mounted) setState(() { saving = false; problem = tt('Could not save. Check your connection and try again.'); });
+    } catch (e) {
+      // The database refuses a second payment for a settled one (0329).
+      final settled = e.toString().contains('already settled');
+      if (mounted) {
+        setState(() { saving = false; problem = tt(settled
+            ? 'This payment is already settled. Add a correction instead.'
+            : 'Could not save. Check your connection and try again.'); });
+      }
     }
   }
 
@@ -282,6 +314,7 @@ class _RecordSheetState extends State<_RecordSheet> {
         ConfirmKind.done => 'Done',
         ConfirmKind.partial => 'Partly paid',
         ConfirmKind.notDone => 'Not done',
+        ConfirmKind.skipped => 'Skipped (paused)',
       });
 
   Future<void> _save() async {

@@ -57,6 +57,19 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   FinSnapshot? data;
   bool saving = false;
   String? problem;
+  bool paidBeforeTouched = false;
+
+  /// Hardening (0329): once payments are confirmed the schedule and currency
+  /// are locked, so confirmed records are never renumbered or re-priced (A9).
+  bool get locked => widget.existing != null && (data?.recordsOf(widget.existing!.id).isNotEmpty ?? false);
+
+  /// The highest confirmed payment number (the plan cannot end before it).
+  int get lastConfirmed => widget.existing == null ? 0
+      : (data?.recordsOf(widget.existing!.id) ?? const <Confirmation>[]).fold(0, (m, r) => r.number > m ? r.number : m);
+
+  Widget _lockable(Widget child) => locked
+      ? IgnorePointer(child: Opacity(opacity: 0.55, child: child))
+      : child;
 
   @override
   void initState() {
@@ -158,6 +171,23 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   Future<void> _save() async {
     final p = _preview();
     if (p == null) return;
+    if (p.paymentCount != null && (p.paymentCount! > 2400 || p.paymentCount! < 1)) {
+      setState(() => problem = tt('The number of payments must be between 1 and 2400.'));
+      return;
+    }
+    if (p.paymentCount != null && p.paymentCount! < lastConfirmed) {
+      setState(() => problem = tt('Payment {} is already confirmed; the plan cannot end before it.')
+          .replaceFirst('{}', '$lastConfirmed'));
+      return;
+    }
+    if (p.frequency == Frequency.semimonthly && p.secondDueDay == p.dueDay) {
+      setState(() => problem = tt('Choose two different days of the month.'));
+      return;
+    }
+    if (p.changeKind == ChangeKind.byPercent && Amount.units(p.changePercent.units) > Amount.whole(1000)) {
+      setState(() => problem = tt('A change can be at most 1000%.'));
+      return;
+    }
     if (p.paymentCount != null && p.paidBeforeCount > p.paymentCount!) {
       setState(() => problem = tt('Payments already made cannot be more than all payments.'));
       return;
@@ -210,8 +240,15 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
       if (item != null) await FinRepo.syncReminder(item, fresh.recordsOf(id), translate: tt);
       markClean();
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
-      if (mounted) setState(() { saving = false; problem = tt('Could not save. Check your connection and try again.'); });
+    } catch (e) {
+      // The database guards the schedule once payments are confirmed (0329).
+      final text = e.toString();
+      final reason = text.contains('locked')
+          ? 'Payments are confirmed, so the schedule and currency are locked. To change them, let this one end and add a new one.'
+          : text.contains('cannot end before')
+              ? 'A confirmed payment comes after this end; choose a later end.'
+              : 'Could not save. Check your connection and try again.';
+      if (mounted) setState(() { saving = false; problem = tt(reason); });
     }
   }
 
@@ -243,6 +280,13 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
     final preview = _preview();
     final today = FinRepo.today();
     final suggested = preview == null ? 0 : suggestedPaidBefore(preview, today);
+    // Hardening: prefill "payments already made" once the plan is complete
+    // enough to count them (until the owner types their own number).
+    if (!paidBeforeTouched && widget.existing == null && !isIncome && suggested > 0 && paidBefore.text != '$suggested') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !paidBeforeTouched) setState(() => paidBefore.text = '$suggested');
+      });
+    }
     final startedBefore = firstDue != null && Day(firstDue!.year, firstDue!.month, firstDue!.day).isBefore(today);
     // Category choices: saved ones (custom and starter) + starter ones not saved yet.
     final savedKeys = {for (final c in d?.categories.values ?? const <FinCategory>[]) if (c.builtInKey != null) c.builtInKey};
@@ -272,8 +316,8 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
             decoration: InputDecoration(labelText: isIncome ? tt('Expected amount *') : tt(isBill ? 'Amount *' : 'Payment amount *'),
               border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
-            options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency))),
+          Expanded(child: _lockable(ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
+            options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency)))),
         ]),
         if (isBill) ChoiceRow<AmountKind>(label: 'The amount is', selected: amountKind,
           onSelected: (k) => setState(() => amountKind = k ?? amountKind),
@@ -296,6 +340,10 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
           IconButton(tooltip: tt('New category'), onPressed: _newCategory, icon: const Icon(Icons.create_new_folder_outlined)),
         ]),
         const FormSection('When'),
+        if (locked) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(
+          tt('Payments are confirmed, so the schedule and currency are locked. To change them, let this one end and add a new one.'),
+          style: TextStyle(color: Theme.of(context).colorScheme.primary))),
+        _lockable(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ChoiceRow<Frequency>(label: 'How often', selected: frequency, onSelected: (f) => setState(() {
           frequency = f ?? frequency;
           if (frequency == Frequency.once) endKind = EndKind.never;
@@ -306,10 +354,20 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
           options: const {2: '2 months', 3: '3 months', 4: '4 months', 6: '6 months', 12: '12 months'}),
         DateField(label: isIncome ? tt('First pay date') : tt(startedBefore || widget.existing != null ? 'First payment date' : 'First due date'),
           value: firstDue, required: true, first: DateTime(today.year - 40), last: DateTime(today.year + 30),
-          onChanged: (v) => setState(() => firstDue = v)),
+          onChanged: (v) => setState(() {
+            firstDue = v;
+            // Hardening: a plan that started before today starts with every payment
+            // due so far marked as made (the owner can change it), instead of
+            // showing months or years of "overdue".
+            final pv = _preview();
+            if (!paidBeforeTouched && widget.existing == null && pv != null) {
+              paidBefore.text = '${suggestedPaidBefore(pv, FinRepo.today())}';
+            }
+          })),
         if (frequency == Frequency.semimonthly) ChoicePickerField<int>(label: tt('Second day of the month'),
           selected: secondDay, icon: Icons.event_repeat_outlined,
           options: {for (var i = 1; i <= 31; i++) i: '$i'}, onSelected: (v) => setState(() => secondDay = v ?? secondDay)),
+        ])),
         if (frequency == Frequency.monthly || frequency == Frequency.everyMonths || frequency == Frequency.semimonthly)
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(firstDue == null ? '' :
             tt('Due on day {} of the month (the last day in shorter months).').replaceFirst('{}', '${firstDue!.day}'),
@@ -330,6 +388,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: TextField(controller: paidBefore, keyboardType: TextInputType.number,
+              onChanged: (_) => paidBeforeTouched = true,
               decoration: InputDecoration(labelText: tt('Payments already made'), border: const OutlineInputBorder()))),
             const SizedBox(width: 8),
             if (suggested > 0 && '$suggested' != paidBefore.text.trim())
