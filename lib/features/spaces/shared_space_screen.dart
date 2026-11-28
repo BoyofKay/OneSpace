@@ -21,6 +21,7 @@ import '../../core/phone_calendar_sync.dart';
 import 'space_task_summary.dart';
 import 'today_attention_rules.dart';
 import 'today_attention_section.dart';
+import '../finances/fin_cards_goals_ui.dart' show FinTodayTile;
 import '../../core/partner_clock_strip.dart';
 import '../../core/device_time_zone.dart';
 import '../../core/device_weather_service.dart';
@@ -61,6 +62,7 @@ class SharedSpaceScreen extends StatefulWidget {
     this.onOpenCoordinate,
     this.onOpenWorld,
     this.onOpenProfile,
+    this.onOpenFinances,
     this.refreshToken = 0,
   });
 
@@ -73,6 +75,9 @@ class SharedSpaceScreen extends StatefulWidget {
   final VoidCallback? onOpenCoordinate;
   final VoidCallback? onOpenWorld;
   final VoidCallback? onOpenProfile;
+
+  /// 28 Nov 2026: a private Finances line on Today (overdue or due soon).
+  final VoidCallback? onOpenFinances;
   final int refreshToken;
 
   @override
@@ -1460,6 +1465,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               onOpenReminder:_openReminder,
               onSnooze:_snoozeFocus,
               leading:[
+                FinTodayTile(onOpen:widget.onOpenFinances,refreshToken:widget.refreshToken),
                 if(_loveNudge() case final String text)ListTile(
                   dense:true,
                   contentPadding:const EdgeInsets.symmetric(horizontal:4),

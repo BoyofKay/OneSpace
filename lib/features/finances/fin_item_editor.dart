@@ -8,6 +8,7 @@ import 'fin_data.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
 import 'fin_widgets.dart';
+import 'fin_fx.dart';
 
 /// Add or edit a bill or an installment plan (iteration 1).
 ///
@@ -41,6 +42,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   bool isSupport = false;
   bool supportPartner = false;
   bool fromPartnerSupport = false;
+  bool letPartnerSee = true;
   String currency = PreferredCurrency.code;
   AmountKind amountKind = AmountKind.fixed;
   Frequency frequency = Frequency.monthly;
@@ -247,6 +249,12 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
         'reminder_days_before': reminderDays,
       };
       final id = await FinRepo.saveItem(values, id: widget.existing?.id);
+      // Gap 10: support to my partner is shown to them, so they can log it as income.
+      if (widget.existing == null && isBill && isSupport && supportPartner && letPartnerSee) {
+        try {
+          await FinRepo.shareItem(id, const ShareRule(role: ShareRole.view));
+        } catch (_) {/* not connected yet: the bill is saved anyway */}
+      }
       final fresh = await FinRepo.load();
       final item = fresh.item(id);
       if (item != null) await FinRepo.syncReminder(item, fresh.recordsOf(id), translate: tt);
@@ -449,6 +457,10 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
             onChanged: (v) => setState(() => supportPartner = v ?? false),
             title: Text(tt('It goes to my partner')),
             subtitle: Text(tt('The couple view then counts it once.'))),
+          if (supportPartner && widget.existing == null) CheckboxListTile(contentPadding: EdgeInsets.zero, value: letPartnerSee,
+            onChanged: (v) => setState(() => letPartnerSee = v ?? false),
+            title: Text(tt('Let my partner see it')),
+            subtitle: Text(tt('Your partner can then add it as their income in one tap.'))),
         ],
         if (isIncome) CheckboxListTile(contentPadding: EdgeInsets.zero, value: fromPartnerSupport,
           onChanged: (v) => setState(() => fromPartnerSupport = v ?? false),

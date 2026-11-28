@@ -3,7 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/form_kit.dart' show SpacePeople;
 import '../../core/preferred_currency.dart';
 import 'fin_budget.dart';
+import 'fin_cards.dart';
 import 'fin_fx.dart';
+import 'fin_together.dart' show openShares;
 import 'fin_money.dart';
 import 'fin_plan.dart';
 
@@ -73,8 +75,35 @@ class FinItem {
 
 /// An optional account or wallet (A16).
 class FinAccount {
-  const FinAccount(this.id, this.name, this.currency, this.kind);
+  const FinAccount(this.id, this.name, this.currency, this.kind, {this.balance, this.balanceOn});
   final String id, name, currency, kind;
+
+  /// The balance as last checked by the owner (gap 6), with its date.
+  final Amount? balance;
+  final Day? balanceOn;
+}
+
+/// A savings goal I can see: mine, or my partner's shared with me (A6).
+class FinGoal {
+  FinGoal(this.row);
+  final Map<String, dynamic> row;
+  String get id => row['id'].toString();
+  String get title => row['title'].toString();
+  String get currency => row['currency'].toString();
+  String get ownerId => row['created_by'].toString();
+  Amount get target => Amount.fromDb(row['target_amount']) ?? Amount.zero;
+  Day? get targetOn => Day.tryParse(row['target_on']);
+  bool get shared => row['shared_with_partner'] == true;
+  bool get archived => row['archived_at'] != null;
+}
+
+/// A card's details (stored on its fin_items row).
+extension FinCardItem on FinItem {
+  bool get isCard => plan.kind == ObligationKind.card;
+  Amount? get creditLimit => Amount.fromDb(row['credit_limit']);
+  int? get statementDay => (row['statement_day'] as num?)?.toInt();
+  Amount? get minPercent => Amount.fromDb(row['min_percent']);
+  Amount? get minAmount => Amount.fromDb(row['min_amount']);
 }
 
 /// A recorded transfer (A14). Insert-only; a reversal cancels one.
@@ -140,7 +169,7 @@ class SharedWithMe {
 
 Obligation obligationFromRow(Map<String, dynamic> r) => Obligation(
       id: r['id'].toString(),
-      kind: switch (r['kind']) { 'installment' => ObligationKind.installment, 'income' => ObligationKind.income, _ => ObligationKind.bill },
+      kind: switch (r['kind']) { 'installment' => ObligationKind.installment, 'income' => ObligationKind.income, 'card' => ObligationKind.card, _ => ObligationKind.bill },
       title: (r['title'] ?? '').toString(),
       currency: (r['currency'] ?? 'USD').toString(),
       amount: Amount.fromDb(r['amount']) ?? Amount.zero,
@@ -172,7 +201,9 @@ class FinSnapshot {
     this.spendingTotals = const [], this.reserves = const [], this.monthEndPrompt = false,
     this.fx, this.home = 'USD', this.partnerId, this.partnerName, this.partnerCurrency, this.accounts = const {},
     this.transfers = const [], this.myShares = const [], this.sharedWithMe = const [], this.shareRecords = const {},
-    this.showAmounts = false, this.biometricLock = false});
+    this.showAmounts = false, this.biometricLock = false,
+    this.statements = const {}, this.cardPayments = const {}, this.goals = const [], this.contributions = const [],
+    this.partnerShareRecords = const {}, this.history, this.me});
   final List<FinItem> items;
   final Map<String, List<Confirmation>> records;
   final Map<String, FinProvider> providers;
@@ -203,6 +234,32 @@ class FinSnapshot {
   final Map<String, List<Confirmation>> shareRecords;
   final bool showAmounts, biometricLock;
 
+  /// Iteration 4: card statements and card payments, by card item id.
+  final Map<String, List<CardStatement>> statements;
+  final Map<String, List<CardPayment>> cardPayments;
+  final List<FinGoal> goals;
+
+  /// Every contribution I can see: mine (also to goals I no longer see) and
+  /// my partner's to goals shared between us.
+  final List<GoalContribution> contributions;
+
+  /// Gap 2: my partner's own share payments on my shared items, by permission.
+  final Map<String, List<Confirmation>> partnerShareRecords;
+
+  /// Gap 4: rates of past days (and the latest as fallback).
+  final FxHistory? history;
+  final String? me;
+
+  List<FinItem> get cards => active.where((i) => i.plan.kind == ObligationKind.card).toList();
+
+  List<StatementState> statementsOf(String cardId) =>
+      statementStates(statements[cardId] ?? const [], cardPayments[cardId] ?? const [], today);
+
+  /// The newest statement still waiting for at least the minimum.
+  StatementState? openStatementOf(String cardId) => statementsOf(cardId)
+      .where((s) => s.status == CardStatus.belowMinimum || s.status == CardStatus.overdue)
+      .firstOrNull;
+
   /// The active split or joint share of one of my items: accepted, not
   /// revoked, and with my current partner. After a separation there is none,
   /// so my forecast goes back to the whole amount (A5).
@@ -228,7 +285,7 @@ class FinSnapshot {
   List<FinItem> get incomes => active.where((i) => i.isIncome).toList();
 
   /// Bills and installment plans: everything that is paid out.
-  List<FinItem> get payables => active.where((i) => !i.isIncome).toList();
+  List<FinItem> get payables => active.where((i) => !i.isIncome && i.plan.kind != ObligationKind.card).toList();
 
   List<(Obligation, List<Confirmation>)> pairs(List<FinItem> list) => [for (final i in list) (i.plan, recordsOf(i.id))];
   List<FinItem> get archived => items.where((i) => i.archived).toList();
@@ -243,7 +300,7 @@ class FinRepo {
   static String? get me => _db.auth.currentUser?.id;
 
   static const itemColumns = 'id,kind,title,notes,category_id,provider_id,currency,amount::text,'
-      'support_to,support_partner,from_partner_support,'
+      'support_to,support_partner,from_partner_support,credit_limit::text,statement_day,min_percent::text,min_amount::text,'
       'amount_kind,first_due_on,frequency,interval_months,due_day,second_due_day,change_kind,'
       'change_amount::text,change_percent::text,change_every_months,balloon_amount::text,end_kind,'
       'end_on,payment_count,paid_before_count,auto_paid,reminder_days_before,reminders_on,'
@@ -254,6 +311,10 @@ class FinRepo {
   static Day today() => Day.fromDateTime(DateTime.now());
 
   static const _page = 1000;
+
+  /// Goal names as kept on my contributions (for goals I can no longer see).
+  static final Map<String, String> _goalTitles = {};
+  static String goalTitle(String goalId) => _goalTitles[goalId] ?? '';
 
   /// A19: the owner's choice to show amounts in notifications (off by default),
   /// remembered from the last load for reminder texts.
@@ -291,7 +352,7 @@ class FinRepo {
           'source_item_id,for_item_id').eq('created_by', uid).filter('archived_at', 'is', null).order('created_at'),
       _db.from('fin_settings').select('month_end_prompt,amounts_on_lock_screen,biometric_lock').eq('owner_id', uid),
       _db.from('fin_fx_rates').select('day,rates').order('day', ascending: false).limit(1),
-      _db.from('fin_accounts').select('id,name,currency,kind').eq('created_by', uid).filter('archived_at', 'is', null).order('name'),
+      _db.from('fin_accounts').select('id,name,currency,kind,balance::text,balance_on').eq('created_by', uid).filter('archived_at', 'is', null).order('name'),
       _all((a, b) => _db.from('fin_transfers').select('id,kind,on_date,from_account_id,to_account_id,from_currency,'
           'from_amount::text,to_currency,to_amount::text,fee_currency,fee_amount::text,recipient,support_item_id,reverses_id,note,created_at')
           .eq('created_by', uid).order('on_date', ascending: false).order('id').range(a, b)),
@@ -302,6 +363,16 @@ class FinRepo {
           'status,actual_amount::text').eq('created_by', uid).order('created_at').order('id').range(a, b)),
       PreferredCurrency.load(),
       SpacePeople.load(),
+      _all((a, b) => _db.from('fin_card_statements').select('id,item_id,statement_on,due_on,balance::text,minimum_due::text,'
+          'charges::text,reverses_id').eq('created_by', uid).order('statement_on').order('id').range(a, b)),
+      _all((a, b) => _db.from('fin_card_payments').select('id,statement_id,item_id,paid_on,amount::text,to_charges::text,reverses_id')
+          .eq('created_by', uid).order('paid_on').order('id').range(a, b)),
+      _db.from('fin_goals').select('id,created_by,title,currency,target_amount::text,target_on,shared_with_partner,archived_at')
+          .order('created_at'),
+      _all((a, b) => _db.from('fin_goal_contributions').select('id,goal_id,created_by,goal_title_snapshot,currency,amount::text,on_date,reverses_id')
+          .order('created_at').order('id').range(a, b)),
+      _all((a, b) => _db.from('fin_share_corrections').select('share_payment_id,created_by,status,actual_amount::text,reason,created_at')
+          .order('created_at').order('id').range(a, b)),
     ]);
     final alerts = <String, Set<int>>{};
     for (final r in (results[6] as List).cast<Map<String, dynamic>>()) {
@@ -319,12 +390,73 @@ class FinRepo {
         if (c != null && RegExp(r'^[A-Z]{3}$').hasMatch(c)) partnerCurrency = c;
       } catch (_) {}
     }
-    final shareRecords = <String, List<Confirmation>>{};
-    for (final p in (results[15] as List).cast<Map<String, dynamic>>()) {
-      shareRecords.putIfAbsent(p['permission_id'].toString(), () => []).add(Confirmation(
+    // Gap 1: corrections of share payments (mine, and my partner's on my items).
+    final shareCorrections = <String, List<Correction>>{};
+    for (final c in (results[22] as List).cast<Map<String, dynamic>>()) {
+      shareCorrections.putIfAbsent(c['share_payment_id'].toString(), () => []).add(Correction(
+        kind: confirmKindFromKey(c['status']?.toString()), actual: Amount.fromDb(c['actual_amount']), reason: c['reason']?.toString()));
+    }
+    Confirmation shareRow(Map<String, dynamic> p) => Confirmation(
         id: p['id'].toString(), number: (p['occurrence_no'] as num).toInt(), due: Day.parse(p['due_on'].toString()),
         expected: Amount.fromDb(p['expected_amount']) ?? Amount.zero, kind: confirmKindFromKey(p['status']?.toString()),
-        actual: Amount.fromDb(p['actual_amount'])));
+        actual: Amount.fromDb(p['actual_amount']), corrections: shareCorrections[p['id'].toString()] ?? const []);
+    final shareRecords = <String, List<Confirmation>>{};
+    for (final p in (results[15] as List).cast<Map<String, dynamic>>()) {
+      shareRecords.putIfAbsent(p['permission_id'].toString(), () => []).add(shareRow(p));
+    }
+    // Gap 2: my partner's share payments on my shared items (readable while sharing is on).
+    final myPermIds = [for (final r in (results[13] as List).cast<Map<String, dynamic>>()) r['id'].toString()];
+    final partnerShareRecords = <String, List<Confirmation>>{};
+    if (myPermIds.isNotEmpty) {
+      try {
+        final rows = await _db.from('fin_share_payments').select('id,permission_id,occurrence_no,due_on,expected_amount::text,'
+            'status,actual_amount::text').inFilter('permission_id', myPermIds).neq('created_by', uid);
+        for (final p in (rows as List).cast<Map<String, dynamic>>()) {
+          partnerShareRecords.putIfAbsent(p['permission_id'].toString(), () => []).add(shareRow(p));
+        }
+      } catch (_) {}
+    }
+    final statements = <String, List<CardStatement>>{};
+    for (final r in (results[18] as List).cast<Map<String, dynamic>>()) {
+      statements.putIfAbsent(r['item_id'].toString(), () => []).add(CardStatement(
+        id: r['id'].toString(), statementOn: Day.parse(r['statement_on'].toString()), dueOn: Day.parse(r['due_on'].toString()),
+        balance: Amount.fromDb(r['balance']) ?? Amount.zero, minimum: Amount.fromDb(r['minimum_due']) ?? Amount.zero,
+        charges: Amount.fromDb(r['charges']), reversesId: r['reverses_id']?.toString()));
+    }
+    final cardPayments = <String, List<CardPayment>>{};
+    for (final r in (results[19] as List).cast<Map<String, dynamic>>()) {
+      cardPayments.putIfAbsent(r['item_id'].toString(), () => []).add(CardPayment(
+        id: r['id'].toString(), statementId: r['statement_id'].toString(), paidOn: Day.parse(r['paid_on'].toString()),
+        amount: Amount.fromDb(r['amount']) ?? Amount.zero, toCharges: Amount.fromDb(r['to_charges']),
+        reversesId: r['reverses_id']?.toString()));
+    }
+    final contributions = [
+      for (final r in (results[21] as List).cast<Map<String, dynamic>>()) GoalContribution(
+        id: r['id'].toString(), goalId: r['goal_id'].toString(), by: r['created_by'].toString(), currency: r['currency'].toString(),
+        amount: Amount.fromDb(r['amount']) ?? Amount.zero, on: Day.parse(r['on_date'].toString()), reversesId: r['reverses_id']?.toString()),
+    ];
+    _goalTitles
+      ..clear()
+      ..addAll({for (final r in (results[21] as List).cast<Map<String, dynamic>>()) r['goal_id'].toString(): r['goal_title_snapshot'].toString()});
+    // Gap 4: rates of the days that need converting (spending and contributions, last 400 days).
+    final latestFx = FxRates.fromDb(fxRows.isEmpty ? null : fxRows.first);
+    final since = today().addDays(-400);
+    final days = <String>{
+      for (final r in (results[1] as List).cast<Map<String, dynamic>>())
+        if (!Day.parse(r['due_on'].toString()).isBefore(since)) r['due_on'].toString().substring(0, 10),
+      for (final c in contributions) if (!c.on.isBefore(since)) c.on.toDb(),
+    }.toList()..sort();
+    final byDay = <Day, FxRates>{};
+    if (days.isNotEmpty && latestFx != null) {
+      try {
+        final j = await _db.rpc('fin_rates_on', params: {'p_days': days.length > 400 ? days.sublist(days.length - 400) : days});
+        if (j is Map) {
+          j.forEach((k, v) {
+            final r = FxRates.fromDb({'day': k, 'rates': v});
+            if (r != null) byDay[r.day] = r;
+          });
+        }
+      } catch (_) {}
     }
     final shared = results[14];
     final corrections = <String, List<Correction>>{};
@@ -368,11 +500,19 @@ class FinRepo {
       partnerName: people?.partnerName,
       partnerCurrency: partnerCurrency,
       accounts: {for (final r in (results[11] as List).cast<Map<String, dynamic>>())
-        r['id'].toString(): FinAccount(r['id'].toString(), r['name'].toString(), r['currency'].toString(), r['kind'].toString())},
+        r['id'].toString(): FinAccount(r['id'].toString(), r['name'].toString(), r['currency'].toString(), r['kind'].toString(),
+          balance: Amount.fromDb(r['balance']), balanceOn: Day.tryParse(r['balance_on']))},
       transfers: [for (final r in (results[12] as List).cast<Map<String, dynamic>>()) FinTransfer(r)],
       myShares: [for (final r in (results[13] as List).cast<Map<String, dynamic>>()) MyShare(r)],
       sharedWithMe: [for (final j in (shared is List ? shared : const []).cast<Map>()) SharedWithMe(j.cast<String, dynamic>())],
       shareRecords: shareRecords,
+      statements: statements,
+      cardPayments: cardPayments,
+      goals: [for (final r in (results[20] as List).cast<Map<String, dynamic>>()) FinGoal(r)],
+      contributions: contributions,
+      partnerShareRecords: partnerShareRecords,
+      history: latestFx == null ? null : FxHistory(byDay, latestFx),
+      me: uid,
     ).._remember();
   }
 
@@ -691,7 +831,23 @@ class FinRepo {
 
   /// What the reminder of [item] should say and when (null = no reminder).
   static Map<String, dynamic>? desiredReminder(FinItem item, List<Confirmation> records, String Function(String) t,
-      {DateTime? now}) {
+      {DateTime? now, StatementState? openStatement}) {
+    if (item.plan.kind == ObligationKind.card) {
+      // A card reminds before the due day of its open statement only.
+      final st = openStatement;
+      if (item.archived || !item.remindersOn || st == null) return null;
+      var on = st.statement.dueOn.addDays(-item.reminderDaysBefore.clamp(0, 60));
+      if (on.isBefore(today())) on = today();
+      final title = t('Card payment due soon: {}').replaceFirst('{}', item.title);
+      final shown = _showAmounts
+          ? '$title · ${t('minimum')} ${st.leftToMinimum.format(item.plan.decimals)} ${item.plan.currency}'
+          : title;
+      return {
+        'title': shown.length > 160 ? shown.substring(0, 160) : shown,
+        'details': t('Open Finances to record the payment.'),
+        'due_at': reminderMoment(on, now ?? DateTime.now()).toUtc().toIso8601String(),
+      };
+    }
     final plan = item.archived || item.paused || !item.remindersOn
         ? null
         : reminderFor(item.plan, records, today(), daysBefore: item.reminderDaysBefore);
@@ -766,7 +922,7 @@ class FinRepo {
       final now = DateTime.now();
       for (final item in d.items) {
         final have = byItem.remove(item.id) ?? const [];
-        final want = desiredReminder(item, d.recordsOf(item.id), t, now: now);
+        final want = desiredReminder(item, d.recordsOf(item.id), t, now: now, openStatement: d.openStatementOf(item.id));
         if (want == null && have.isEmpty) continue;
         if (want != null && have.length == 1 && have.first['title'] == want['title'] &&
             _sameMinute(have.first['due_at'], want['due_at'], now)) {
@@ -780,7 +936,170 @@ class FinRepo {
         await _db.from('reminders').update({'archived_at': now.toUtc().toIso8601String()}).inFilter('id', orphans);
       }
     } catch (_) {}
+    await _healShareReminders(d, t);
   }
+
+  /// Gap 3: a reminder for my part of each bill my partner shares with me
+  /// (accepted split or joint), two days before it is due. Personal, pointing
+  /// at the share; retired by the database when the share ends.
+  static Future<void> _healShareReminders(FinSnapshot d, String Function(String) t) async {
+    final uid = me;
+    if (uid == null) return;
+    try {
+      final rows = (await _db.from('reminders').select('id,source_id,title,due_at')
+          .eq('created_by', uid).eq('source_kind', 'finance_share').filter('archived_at', 'is', null) as List)
+          .cast<Map<String, dynamic>>();
+      final have = <String, List<Map<String, dynamic>>>{};
+      for (final r in rows) {
+        have.putIfAbsent(r['source_id'].toString(), () => []).add(r);
+      }
+      final now = DateTime.now();
+      final next = <String, (SharedWithMe, PaymentState)>{};
+      for (final (sh, st) in openShares(d, until: d.today.addMonths(3))) {
+        next.putIfAbsent(sh.id, () => (sh, st));
+      }
+      final stamp = now.toUtc().toIso8601String();
+      for (final (sh, st) in next.values) {
+        final mine = have.remove(sh.id) ?? const [];
+        var on = st.occurrence.due.addDays(-2);
+        if (on.isBefore(today())) on = today();
+        final title0 = t('Your part due soon: {}').replaceFirst('{}', sh.title);
+        final title = _showAmounts ? '$title0 · ${st.remaining.format(currencyDecimals(sh.currency))} ${sh.currency}' : title0;
+        final values = {
+          'title': title.length > 160 ? title.substring(0, 160) : title,
+          'details': t('Open Finances → Together to mark your part.'),
+          'due_at': reminderMoment(on, now).toUtc().toIso8601String(),
+        };
+        if (mine.length == 1 && mine.first['title'] == values['title'] && _sameMinute(mine.first['due_at'], values['due_at'], now)) {
+          continue;
+        }
+        if (mine.isEmpty) {
+          await _db.from('reminders').insert({...values, 'private_space_id': uid, 'created_by': uid, 'visibility': 'private',
+            'audience': 'me', 'source_kind': 'finance_share', 'source_id': sh.id});
+        } else {
+          await _db.from('reminders').update(values).eq('id', mine.first['id'].toString());
+          if (mine.length > 1) {
+            await _db.from('reminders').update({'archived_at': stamp}).inFilter('id', [for (final r in mine.skip(1)) r['id'].toString()]);
+          }
+        }
+      }
+      final stale = [for (final list in have.values) for (final r in list) r['id'].toString()];
+      if (stale.isNotEmpty) await _db.from('reminders').update({'archived_at': stamp}).inFilter('id', stale);
+    } catch (_) {}
+  }
+
+  // ------------------------------------------------------------ iteration 4
+
+  static Future<String> addStatement(FinItem card, {required Day statementOn, required Day dueOn, required Amount balance,
+      required Amount minimum, Amount? charges}) async {
+    final uid = me!;
+    final r = await _db.from('fin_card_statements').insert({
+      'item_id': card.id, 'private_space_id': uid, 'created_by': uid, 'statement_on': statementOn.toDb(), 'due_on': dueOn.toDb(),
+      'balance': balance.toDb(), 'minimum_due': minimum.toDb(), 'charges': (charges ?? Amount.zero).toDb(),
+    }).select('id').single();
+    return r['id'].toString();
+  }
+
+  static Future<void> addCardPayment(FinItem card, String statementId, {required Day paidOn, required Amount amount,
+      Amount? toCharges}) async {
+    final uid = me!;
+    await _db.from('fin_card_payments').insert({
+      'statement_id': statementId, 'item_id': card.id, 'private_space_id': uid, 'created_by': uid,
+      'paid_on': paidOn.toDb(), 'amount': amount.toDb(), 'to_charges': toCharges?.toDb(),
+    });
+  }
+
+  /// Card entries are never edited (A9): a reversal cancels one.
+  static Future<void> reverseCardPayment(FinItem card, CardPayment p) async {
+    final uid = me!;
+    await _db.from('fin_card_payments').insert({
+      'statement_id': p.statementId, 'item_id': card.id, 'private_space_id': uid, 'created_by': uid,
+      'paid_on': today().toDb(), 'amount': p.amount.toDb(), 'reverses_id': p.id,
+    });
+  }
+
+  static Future<void> reverseStatement(FinItem card, CardStatement s) async {
+    final uid = me!;
+    await _db.from('fin_card_statements').insert({
+      'item_id': card.id, 'private_space_id': uid, 'created_by': uid, 'statement_on': s.statementOn.toDb(),
+      'due_on': s.dueOn.toDb(), 'balance': s.balance.toDb(), 'minimum_due': s.minimum.toDb(), 'reverses_id': s.id,
+    });
+  }
+
+  static Future<void> saveGoal(Map<String, dynamic> values, {String? id}) async {
+    final uid = me!;
+    if (id == null) {
+      await _db.from('fin_goals').insert({...values, 'private_space_id': uid, 'created_by': uid});
+    } else {
+      await _db.from('fin_goals').update(values).eq('id', id);
+    }
+  }
+
+  static Future<void> archiveGoal(String id) =>
+      _db.from('fin_goals').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
+
+  /// My own portion toward a goal (A6), in my own storage.
+  static Future<void> contribute(FinGoal goal, {required Amount amount, required String currency, required Day on}) async {
+    final uid = me!;
+    await _db.from('fin_goal_contributions').insert({
+      'goal_id': goal.id, 'private_space_id': uid, 'created_by': uid, 'goal_title_snapshot': goal.title,
+      'currency': currency, 'amount': amount.toDb(), 'on_date': on.toDb(),
+    });
+  }
+
+  static Future<void> reverseContribution(GoalContribution c) async {
+    final uid = me!;
+    await _db.from('fin_goal_contributions').insert({
+      'goal_id': c.goalId, 'private_space_id': uid, 'created_by': uid,
+      'goal_title_snapshot': goalTitle(c.goalId).isEmpty ? 'Goal' : goalTitle(c.goalId),
+      'currency': c.currency, 'amount': c.amount.toDb(), 'on_date': today().toDb(), 'reverses_id': c.id,
+    });
+  }
+
+  /// Gap 1: my partner-side correction of my own share payment (A9).
+  static Future<void> correctShare(Confirmation record, ConfirmKind kind, {Amount? actual, String reason = ''}) async {
+    final uid = me!;
+    await _db.from('fin_share_corrections').insert({
+      'share_payment_id': record.id, 'private_space_id': uid, 'created_by': uid, 'status': confirmKindKey(kind),
+      'actual_amount': kind == ConfirmKind.notDone ? null : actual?.toDb(), 'reason': reason,
+    });
+  }
+
+  /// Gap 6: rename, update the balance as checked, or archive an account.
+  static Future<void> updateAccount(String id, {String? name, Amount? balance, bool archive = false}) =>
+      _db.from('fin_accounts').update({
+        'name': ?name?.trim(),
+        if (balance != null) 'balance': balance.toDb(),
+        if (balance != null) 'balance_on': today().toDb(),
+        if (archive) 'archived_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', id);
+
+  /// Gap 7: rename or archive a custom category or a provider.
+  static Future<void> renameCategory(String id, String name) =>
+      _db.from('fin_categories').update({'name': name.trim()}).eq('id', id);
+  static Future<void> archiveCategory(String id) =>
+      _db.from('fin_categories').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
+  static Future<void> renameProvider(String id, String name) =>
+      _db.from('fin_providers').update({'name': name.trim()}).eq('id', id);
+  static Future<void> archiveProvider(String id) =>
+      _db.from('fin_providers').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
+
+  /// Gap 10: my partner's support bill, shared with me, becomes my income
+  /// marked "support from my partner" (same amount, currency and schedule),
+  /// so the couple view counts it once.
+  static Future<String> addIncomeFromSupport(SharedWithMe share) async {
+    final it = share.item!;
+    final o = it.plan;
+    return saveItem({
+      'kind': 'income', 'title': t0(share.title), 'currency': o.currency, 'amount': o.amount.toDb(),
+      'amount_kind': 'fixed', 'first_due_on': o.firstDue.toDb(), 'frequency': frequencyKey(o.frequency),
+      'interval_months': o.intervalMonths, 'due_day': o.dueDay, 'second_due_day': o.secondDueDay,
+      'end_kind': endKindKey(o.endKind), 'end_on': o.endOn?.toDb(), 'payment_count': o.paymentCount,
+      'paid_before_count': suggestedPaidBefore(o, today()), 'auto_paid': true, 'from_partner_support': true,
+    });
+  }
+
+  static String t0(String s) => s.length > 120 ? s.substring(0, 120) : s;
 
   /// Two reminder times match when they are in the same minute, or both are
   /// already due (a past reminder is not moved again and again).

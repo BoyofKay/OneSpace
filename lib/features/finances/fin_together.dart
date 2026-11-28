@@ -5,6 +5,7 @@ import '../../core/form_kit.dart';
 import '../../core/preferred_currency.dart';
 import '../auth/device_unlock.dart';
 import 'fin_display.dart';
+import 'fin_cards_goals_ui.dart' show AccountsScreen, ListsScreen;
 import 'fin_data.dart';
 import 'fin_fx.dart';
 import 'fin_money.dart';
@@ -161,8 +162,22 @@ class _SharedCard extends StatelessWidget {
         ])
         else if (!s.rule.paysPart && ownerNext != null)
           Text('${tt('Next')}: ${dayText(context, ownerNext.occurrence.due)} · ${money(ownerNext.expected, s.currency)}'),
+        // Gap 10: support from my partner can become my income in one tap.
+        if (item.supportPartner && !data.incomes.any((i) => i.fromPartnerSupport && i.title == s.title))
+          Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(
+            icon: const Icon(Icons.savings_outlined, size: 18),
+            label: Text(tt('Add as my income')),
+            onPressed: () async {
+              await FinRepo.addIncomeFromSupport(s);
+              await reload();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Added to your income, marked as support from your partner.'))));
+              }
+            })),
       ]),
-      trailing: next == null ? null : const Icon(Icons.chevron_right),
+      trailing: PopupMenuButton<String>(
+        onSelected: (_) => showShareRecordsSheet(context, share: s, records: data.shareRecords[s.id] ?? const [], reload: reload),
+        itemBuilder: (_) => [PopupMenuItem(value: 'records', child: Text(tt('My payments')))]),
       onTap: next == null ? null : () async {
         if (await showSharePaySheet(context, share: s, state: next) == true) await reload();
       },
@@ -618,6 +633,19 @@ class _FinSettingsState extends State<_FinSettings> {
           await widget.reload();
         }),
       if (note != null) Text(note!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      const Divider(),
+      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.account_balance_outlined),
+        title: Text(tt('Accounts and wallets')), trailing: const Icon(Icons.chevron_right),
+        onTap: () async {
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountsScreen()));
+          await widget.reload();
+        }),
+      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.category_outlined),
+        title: Text(tt('Categories and providers')), trailing: const Icon(Icons.chevron_right),
+        onTap: () async {
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ListsScreen()));
+          await widget.reload();
+        }),
     ])));
 }
 
@@ -683,5 +711,96 @@ class _FinLockGateState extends State<FinLockGate> with WidgetsBindingObserver {
       const SizedBox(height: 16),
       FilledButton.icon(onPressed: trying ? null : _unlock, icon: const Icon(Icons.fingerprint), label: Text(tt('Unlock'))),
     ])));
+  }
+}
+
+/// Gap 1: my own share payments of a shared bill, and a correction (A9).
+Future<void> showShareRecordsSheet(BuildContext context, {required SharedWithMe share, required List<Confirmation> records,
+    required Future<void> Function() reload}) =>
+    showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true,
+      builder: (_) => _ShareRecords(share: share, records: records, reload: reload));
+
+class _ShareRecords extends StatefulWidget {
+  const _ShareRecords({required this.share, required this.records, required this.reload});
+  final SharedWithMe share;
+  final List<Confirmation> records;
+  final Future<void> Function() reload;
+  @override
+  State<_ShareRecords> createState() => _ShareRecordsState();
+}
+
+class _ShareRecordsState extends State<_ShareRecords> {
+  Confirmation? correcting;
+  ConfirmKind kind = ConfirmKind.done;
+  final amount = TextEditingController();
+  final reason = TextEditingController();
+  bool saving = false;
+  String? problem;
+
+  @override
+  void dispose() {
+    amount.dispose();
+    reason.dispose();
+    super.dispose();
+  }
+
+  String _k(ConfirmKind k) => tt(switch (k) {
+        ConfirmKind.done => 'Done',
+        ConfirmKind.partial => 'Partly paid',
+        ConfirmKind.notDone => 'Not done',
+        ConfirmKind.skipped => 'Skipped (paused)',
+      });
+
+  Future<void> _save() async {
+    Amount? a;
+    if (kind != ConfirmKind.notDone) {
+      a = Amount.tryParse(amount.text)?.rounded(currencyDecimals(widget.share.currency));
+      if (a == null || a.isNegative) {
+        setState(() => problem = tt('Enter the amount, for example 125.50'));
+        return;
+      }
+    }
+    setState(() { saving = true; problem = null; });
+    try {
+      await FinRepo.correctShare(correcting!, kind, actual: a, reason: reason.text.trim());
+      await widget.reload();
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) setState(() { saving = false; problem = tt('Could not save. Check your connection and try again.'); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cur = widget.share.currency;
+    final list = [...widget.records]..sort((a, b) => b.due.compareTo(a.due));
+    return SafeArea(child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(widget.share.title, style: Theme.of(context).textTheme.titleLarge),
+        Text(tt('My payments')),
+        if (list.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tt('Nothing recorded yet.'))),
+        for (final r in list) Card(child: ListTile(
+          title: Text('${dayText(context, r.due)} · ${_k(r.effectiveKind)} · ${money(r.paid, cur)}'),
+          subtitle: r.corrections.isEmpty ? null : Text(tt('Corrected')),
+          trailing: TextButton(onPressed: () => setState(() {
+            correcting = r;
+            kind = r.effectiveKind == ConfirmKind.skipped ? ConfirmKind.done : r.effectiveKind;
+            amount.text = r.paid.toInput();
+          }), child: Text(tt('Correct'))),
+        )),
+        if (correcting != null) ...[
+          const Divider(height: 24),
+          ChoiceRow<ConfirmKind>(label: 'Correct status', selected: kind, onSelected: (k) => setState(() => kind = k ?? kind),
+            options: const {ConfirmKind.done: 'Done', ConfirmKind.partial: 'Partly paid', ConfirmKind.notDone: 'Not done'}),
+          if (kind != ConfirmKind.notDone) Padding(padding: const EdgeInsets.only(bottom: 10), child: TextField(controller: amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: '${tt('Correct amount')} ($cur) *', border: const OutlineInputBorder()))),
+          TextField(controller: reason, maxLength: 500,
+            decoration: InputDecoration(labelText: tt('Reason (optional)'), border: const OutlineInputBorder())),
+          if (problem != null) Text(problem!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: saving ? null : _save, child: Text(tt('Save correction')))),
+        ],
+      ])));
   }
 }

@@ -74,7 +74,7 @@ class Day implements Comparable<Day> {
 
 /// 28 Nov 2026 (iteration 2): income sources use the same schedule and
 /// confirmation rules as bills (A7: one record per expected pay).
-enum ObligationKind { bill, installment, income }
+enum ObligationKind { bill, installment, income, card }
 
 /// How often a payment is due (A7 frequencies; bills every 2 or 3 months
 /// from the owner's sheet use [everyMonths] with an interval).

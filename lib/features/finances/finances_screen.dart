@@ -12,6 +12,7 @@ import 'fin_pay_budgets.dart';
 import 'fin_display.dart';
 import 'fin_fx.dart';
 import 'fin_together.dart';
+import 'fin_cards_goals_ui.dart';
 import 'fin_plan.dart';
 import 'fin_widgets.dart';
 
@@ -93,13 +94,15 @@ class _FinancesScreenState extends State<FinancesScreen> {
         _refresh(_BillsList(data: d, open: _push, onAdd: _addBill)),
         _refresh(_InstallmentsView(data: d, open: _push, onAdd: _addPlan, onCombined: _combined)),
         _refresh(BudgetsTab(data: d, reload: _load)),
+        _refresh(CardsTab(data: d, reload: _load)),
+        _refresh(SavingsTab(data: d, reload: _load)),
         _refresh(TogetherTab(data: d, reload: _load)),
         _refresh(_FreedomTimeline(data: d, open: _push)),
       ]);
       // A20: Finances asks for the phone's fingerprint, face or PIN when locked.
       body = FinLockGate(data: d, child: body);
     }
-    return DefaultTabController(length: 7, child: Scaffold(
+    return DefaultTabController(length: 9, child: Scaffold(
       appBar: PreferredSize(preferredSize: const Size.fromHeight(kTextTabBarHeight), child: Material(
         color: Theme.of(context).colorScheme.surface,
         child: Row(children: [
@@ -109,6 +112,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
           Tab(text: tt('Bills')),
           Tab(text: tt('Installments')),
           Tab(text: tt('Budgets')),
+          Tab(text: tt('Cards')),
+          Tab(text: tt('Savings')),
           Tab(text: tt('Together')),
           Tab(text: tt('Freedom timeline')),
         ])),
@@ -122,6 +127,14 @@ class _FinancesScreenState extends State<FinancesScreen> {
         AddFabOption('Add an installment plan', Icons.credit_score_outlined, _addPlan),
         AddFabOption('Quick add installments', Icons.bolt_outlined, _fastAdd),
         AddFabOption('Record a combined payment', Icons.call_split_outlined, _combined),
+        AddFabOption('Add a card', Icons.credit_card_outlined, () async {
+          final dd = data;
+          if (dd != null && await showCardEditor(context, data: dd) == true) await _load();
+        }),
+        AddFabOption('Add a savings goal', Icons.savings_outlined, () async {
+          final dd = data;
+          if (dd != null && await showGoalEditor(context, data: dd) == true) await _load();
+        }),
         AddFabOption('Record a transfer', Icons.swap_horiz, () async {
           final dd = data;
           if (dd != null && await showTransferEditor(context, data: dd) == true) await _load();
@@ -177,6 +190,14 @@ class _Overview extends StatelessWidget {
     for (final (sh, st) in shares) {
       due30.add(sh.currency, st.remaining);
     }
+    // Iteration 4: what is still due on card statements in the next 30 days (at least the minimum).
+    final cardDue = [
+      for (final c in d.cards)
+        if (d.openStatementOf(c.id) case final st? when !st.statement.dueOn.isAfter(in30)) (c, st),
+    ];
+    for (final (c, st) in cardDue) {
+      due30.add(c.plan.currency, st.leftToMinimum);
+    }
     final overdue = CurrencyTotals();
     for (final (item, s) in needs) {
       if (s.status != PayStatus.dueToday) overdue.add(item.plan.currency, ownerOpenAmount(s, d.activeRuleOf(item.id), item.plan.currency));
@@ -230,6 +251,20 @@ class _Overview extends StatelessWidget {
       if (needs.isNotEmpty) ...[
         _Header(tt('Needs you')),
         for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged),
+        const SizedBox(height: 12),
+      ],
+      if (cardDue.isNotEmpty) ...[
+        _Header(tt('Card payments')),
+        for (final (c, st) in cardDue) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+          leading: const Icon(Icons.credit_card),
+          title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text('${dayText(context, st.statement.dueOn)} · ${tt('minimum')} ${money(st.leftToMinimum, c.plan.currency)}'
+            ' · ${cardStatusLabel(st.status)}'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            await open(CardScreen(cardId: c.id));
+          },
+        )),
         const SizedBox(height: 12),
       ],
       if (shares.isNotEmpty) ...[
