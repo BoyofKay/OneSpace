@@ -25,7 +25,7 @@ void main() {
         if (tt(en) == en) missing.add('${f.path}: $en');
       }
     }
-    for (final en in [...frequencyLabels.values, ...finBuiltInCategories.values]) {
+    for (final en in [...frequencyLabels.values, ...finBuiltInCategories.values, ...finIncomeTypes.values]) {
       if (tt(en) == en) missing.add('label: $en');
     }
     OneSpacePhrases.lang = 'en';
