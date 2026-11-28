@@ -616,6 +616,7 @@ Every merged pull request in the three repositories, by day, plus QA app release
 
 ### 28 Nov 2026 — CI analyze fix (branch `iteration/2026-11-28-ci-analyze-fix`)
 - Removed the unused `fin_widgets.dart` import from `fin_income_editor.dart`. Local check with the CI command: `flutter analyze --no-fatal-infos` exit 0 (infos only); `flutter test` 516/516. No database change.
+- **QA release (28 Nov 2026):** marker commit `6002a24`; run 46192207058 success (build + publish); release `qa-0.1.488` has `OneSpace-QA-0.1.488.apk` (108,434,539 bytes) — iterations 1–4, hardening and form feedback. Owner returns the repository to private. Next: owner UAT on two phones.
 
 ---
 
