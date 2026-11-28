@@ -6,6 +6,7 @@ import 'fin_budget.dart';
 import 'fin_combined_screen.dart';
 import 'fin_data.dart';
 import 'fin_item_editor.dart';
+import 'fin_income_editor.dart';
 import 'fin_item_screen.dart';
 import 'fin_money.dart';
 import 'fin_pay_budgets.dart';
@@ -67,7 +68,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
 
   void _addBill() => _push(const FinItemEditor(kind: ObligationKind.bill));
   void _addPlan() => _push(const FinItemEditor(kind: ObligationKind.installment));
-  void _addIncome() => _push(const FinItemEditor(kind: ObligationKind.income));
+  void _addIncome() => _push(const IncomeEditor());
   void _fastAdd() => _push(const FastInstallmentEditor());
   void _combined() {
     final d = data;

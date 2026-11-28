@@ -17,6 +17,9 @@ import 'fin_fx.dart';
 /// Installments: fixed, rising or falling by an amount or a percentage,
 /// balloon final payment, provider, and the opening position for plans that
 /// started before today (A16: how many payments are already made).
+const _billFrequencies = {Frequency.once, Frequency.weekly, Frequency.monthly, Frequency.everyMonths};
+const _planFrequencies = {Frequency.weekly, Frequency.biweekly, Frequency.monthly, Frequency.everyMonths};
+
 class FinItemEditor extends StatefulWidget {
   const FinItemEditor({super.key, required this.kind, this.existing});
   final ObligationKind kind;
@@ -310,9 +313,12 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
     final startedBefore = firstDue != null && Day(firstDue!.year, firstDue!.month, firstDue!.day).isBefore(today);
     // Category choices: saved ones (custom and starter) + starter ones not saved yet.
     final savedKeys = {for (final c in d?.categories.values ?? const <FinCategory>[]) if (c.builtInKey != null) c.builtInKey};
+    // D140: each kind offers its own starter categories (custom ones show for both).
+    final kindList = isBill ? finBillCategories : finInstallmentCategories;
     final catOptions = <String, String>{
-      for (final c in d?.categories.values ?? const <FinCategory>[]) 'id:${c.id}': c.label,
-      for (final e in finBuiltInCategories.entries) if (!savedKeys.contains(e.key)) 'key:${e.key}': e.value,
+      for (final c in d?.categories.values ?? const <FinCategory>[])
+        if (c.builtInKey == null || kindList.containsKey(c.builtInKey) || c.id == categoryId) 'id:${c.id}': c.label,
+      for (final e in kindList.entries) if (!savedKeys.contains(e.key)) 'key:${e.key}': e.value,
     };
     final catSelected = categoryKey != null ? 'key:$categoryKey' : categoryId != null ? 'id:$categoryId' : null;
     final provOptions = {for (final p in d?.providers.values ?? const <FinProvider>[]) p.id: p.name};
@@ -368,10 +374,20 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
           frequency = f ?? frequency;
           if (frequency == Frequency.once) endKind = EndKind.never;
           if (!openEnded && frequency != Frequency.once && endKind == EndKind.never) endKind = EndKind.afterCount;
-        }), options: {for (final e in frequencyLabels.entries) if (openEnded || e.key != Frequency.once) e.key: e.value}),
+        }), options: {
+          // D140: bills and installment plans offer the schedules that fit them
+          // (the current one always stays available when editing).
+          for (final e in frequencyLabels.entries)
+            if ((isBill ? _billFrequencies : _planFrequencies).contains(e.key) || e.key == frequency) e.key: e.value,
+        }),
         if (frequency == Frequency.everyMonths) ChoiceRow<int>(label: 'Every', selected: interval,
           onSelected: (v) => setState(() => interval = v ?? interval),
-          options: const {2: '2 months', 3: '3 months', 4: '4 months', 6: '6 months', 12: '12 months'}),
+          options: {
+            for (final e in (isBill
+                ? const {2: '2 months', 3: '3 months', 4: '4 months', 6: '6 months', 12: '12 months'}
+                : const {2: '2 months', 3: '3 months', 6: '6 months'}).entries) e.key: e.value,
+            if (![2, 3, 4, 6, 12].contains(interval) || (!isBill && ![2, 3, 6].contains(interval))) interval: '$interval months',
+          }),
         DateField(label: isIncome ? tt('First pay date') : tt(startedBefore || widget.existing != null ? 'First payment date' : 'First due date'),
           value: firstDue, required: true, first: DateTime(today.year - 40), last: DateTime(today.year + 30),
           onChanged: (v) => setState(() {

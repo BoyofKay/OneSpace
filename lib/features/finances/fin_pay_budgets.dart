@@ -6,6 +6,7 @@ import '../../core/preferred_currency.dart';
 import 'fin_budget.dart';
 import 'fin_data.dart';
 import 'fin_item_screen.dart';
+import 'fin_income_editor.dart' show incomeTypeLabel;
 import 'fin_money.dart';
 import 'fin_plan.dart';
 import 'fin_fx.dart';
@@ -66,7 +67,8 @@ class PayTab extends StatelessWidget {
       for (final i in d.incomes) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
         leading: const Icon(Icons.savings_outlined),
         title: Text(i.title),
-        subtitle: Text([frequencyText(i.plan), if (i.paused) tt('Paused')].join(' · ')),
+        subtitle: Text([incomeTypeLabel(i.incomeType), frequencyText(i.plan), if (i.payer != null) i.payer!,
+          if (i.paused) tt('Paused')].join(' · ')),
         trailing: Text(money(i.plan.amount, i.plan.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
         onTap: () => open(FinItemScreen(itemId: i.id)),
       )),

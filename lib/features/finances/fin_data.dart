@@ -18,19 +18,52 @@ import 'fin_plan.dart';
 /// iteration 1, so this file only ever reads the signed-in person's own rows.
 
 /// Starter categories, shown in the app language. Saved as fin_categories
-/// rows (built_in_key) the first time one is used.
-const finBuiltInCategories = <String, String>{
+/// rows (built_in_key) the first time one is used. Owner feedback (28 Nov
+/// 2026, D140): bills and installment plans offer their own lists.
+const finBillCategories = <String, String>{
   'housing': 'Housing and rent',
   'utilities': 'Utilities',
   'phone_internet': 'Phone and internet',
   'insurance': 'Insurance',
   'transport': 'Car and transport',
-  'loans': 'Loans and financing',
   'subscriptions': 'Subscriptions',
   'education': 'Education',
   'health': 'Health',
   'family': 'Family and support',
   'other': 'Other',
+};
+
+const finInstallmentCategories = <String, String>{
+  'car_loan': 'Car',
+  'phone_device': 'Phone and electronics',
+  'furniture_home': 'Furniture and home',
+  'personal_loan': 'Personal loan',
+  'mortgage': 'Mortgage and property',
+  'education_loan': 'Studies',
+  'medical_plan': 'Medical',
+  'travel_plan': 'Travel',
+  'other_plan': 'Other plan',
+};
+
+/// Every starter category (for names of saved ones); 'loans' was offered in
+/// iteration 1 and stays readable.
+const finBuiltInCategories = <String, String>{
+  ...finBillCategories,
+  ...finInstallmentCategories,
+  'loans': 'Loans and financing',
+};
+
+/// The kinds of income (D140), stored in fin_items.income_type (0335).
+const finIncomeTypes = <String, String>{
+  'salary': 'Salary',
+  'freelance': 'Freelance or self-employed',
+  'business': 'Business',
+  'rental': 'Rent from a property',
+  'pension': 'Pension',
+  'benefits': 'Benefits or allowance',
+  'support': 'Support from family',
+  'investment': 'Investments',
+  'other': 'Other income',
 };
 
 class FinCategory {
@@ -71,6 +104,11 @@ class FinItem {
 
   /// Income that is support from the partner (the couple view counts it once).
   bool get fromPartnerSupport => row['from_partner_support'] == true;
+
+  /// Income details (D140): the kind of income, who pays it, the account it lands in.
+  String? get incomeType => row['income_type']?.toString();
+  String? get payer => row['payer']?.toString();
+  String? get intoAccountId => row['into_account_id']?.toString();
 }
 
 /// An optional account or wallet (A16).
@@ -300,7 +338,7 @@ class FinRepo {
   static String? get me => _db.auth.currentUser?.id;
 
   static const itemColumns = 'id,kind,title,notes,category_id,provider_id,currency,amount::text,'
-      'support_to,support_partner,from_partner_support,credit_limit::text,statement_day,min_percent::text,min_amount::text,'
+      'support_to,support_partner,from_partner_support,income_type,payer,into_account_id,credit_limit::text,statement_day,min_percent::text,min_amount::text,'
       'amount_kind,first_due_on,frequency,interval_months,due_day,second_due_day,change_kind,'
       'change_amount::text,change_percent::text,change_every_months,balloon_amount::text,end_kind,'
       'end_on,payment_count,paid_before_count,auto_paid,reminder_days_before,reminders_on,'

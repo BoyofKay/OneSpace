@@ -5,6 +5,7 @@ import 'package:onespace/l10n/phrases.dart';
 import '../../core/form_kit.dart';
 import 'fin_data.dart';
 import 'fin_item_editor.dart';
+import 'fin_income_editor.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
 import 'fin_widgets.dart';
@@ -61,7 +62,8 @@ class _FinItemScreenState extends State<FinItemScreen> {
         final m = data?.openShareOf(item.id);
         if (m != null) await FinRepo.stopSharing(m.id);
       case 'edit':
-        await nav.push(MaterialPageRoute<void>(builder: (_) => FinItemEditor(kind: item.plan.kind, existing: item)));
+        await nav.push(MaterialPageRoute<void>(builder: (_) => item.isIncome
+            ? IncomeEditor(existing: item) : FinItemEditor(kind: item.plan.kind, existing: item)));
       case 'pause':
         if (item.paused) {
           await FinRepo.resume(item, recs);
@@ -144,6 +146,9 @@ class _FinItemScreenState extends State<FinItemScreen> {
               if (o.balloon != null) '${tt('Final payment')} ${money(o.balloon!, o.currency)}',
               if (o.autoPaid) tt('Paid automatically'),
             ].join(' · ')),
+            if (item.isIncome) Text([incomeTypeLabel(item.incomeType), if (item.payer != null) item.payer!,
+                if (d.accounts[item.intoAccountId] != null) '${tt('into')} ${d.accounts[item.intoAccountId]!.name}'].join(' · '),
+              style: theme.textTheme.bodySmall),
             if (provider != null || cat != null) Text([if (provider != null) provider.name, if (cat != null) tt(cat.label)].join(' · '),
               style: theme.textTheme.bodySmall),
             if (item.paused) Padding(padding: const EdgeInsets.only(top: 6),
