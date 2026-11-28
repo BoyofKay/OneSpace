@@ -1242,6 +1242,34 @@
        "es": "Los recordatorios llegan antes del vencimiento (y después, si la factura se paga sola). Solo muestran el nombre, nunca el importe.",
        "fr": "Les rappels arrivent avant l’échéance (et après pour les factures prélevées automatiquement). Ils affichent le nom seulement, jamais le montant.",
        "de": "Erinnerungen kommen vor dem Fälligkeitstag (bei automatisch bezahlten Rechnungen danach). Sie zeigen nur den Namen, nie den Betrag."
+      },
+      {
+       "en": "Pay (optional): add your income — weekly, every two weeks, twice a month or monthly — and mark each pay received, partly received or not received. Your bills are then grouped under the pay they come from, with what is left.",
+       "ar": "الدخل (اختياري): أضف دخلك — أسبوعيًا أو كل أسبوعين أو مرتين في الشهر أو شهريًا — وحدّد كل دفعة كمستلمة أو مستلمة جزئيًا أو لم تصل. ثم تُجمَّع فواتيرك تحت الدخل الذي تُدفع منه مع ما يتبقى.",
+       "es": "Ingresos (opcional): añade tus ingresos —semanales, cada dos semanas, dos veces al mes o mensuales— y marca cada cobro como recibido, recibido en parte o no recibido. Tus facturas se agrupan bajo el cobro del que salen, con lo que queda.",
+       "fr": "Revenus (facultatif) : ajoutez vos revenus — chaque semaine, toutes les deux semaines, deux fois par mois ou chaque mois — et marquez chaque versement reçu, reçu en partie ou non reçu. Vos factures sont ensuite regroupées sous le versement qui les paie, avec ce qui reste.",
+       "de": "Einkommen (optional): Füge dein Einkommen hinzu — wöchentlich, alle zwei Wochen, zweimal im Monat oder monatlich — und markiere jede Zahlung als erhalten, teilweise erhalten oder nicht erhalten. Deine Rechnungen werden dann der Zahlung zugeordnet, aus der sie bezahlt werden, mit dem Rest."
+      },
+      {
+       "en": "Reserved funds set money aside from each pay for a bigger bill later. Nothing is moved; it is only earmarked.",
+       "ar": "المبالغ المحجوزة تخصص مبلغًا من كل دخل لفاتورة أكبر لاحقًا. لا يُنقل أي مال؛ هو مخصص فقط.",
+       "es": "Los fondos reservados apartan dinero de cada cobro para una factura mayor más adelante. No se mueve nada; solo se aparta.",
+       "fr": "Les fonds réservés mettent de côté une somme sur chaque versement pour une grosse facture à venir. Rien ne bouge ; c’est seulement affecté.",
+       "de": "Rücklagen legen von jeder Zahlung Geld für eine größere Rechnung zurück. Es wird nichts überwiesen; es ist nur vorgemerkt."
+      },
+      {
+       "en": "Budgets: set a monthly budget for a category, one bill or everything. You get an alert at 70, 80, 90 and 100% and when it is exceeded. Bills you mark paid count automatically; add other spending in a category as a total whenever you like. Each month starts fresh.",
+       "ar": "الميزانيات: حدّد ميزانية شهرية لفئة أو فاتورة واحدة أو لكل شيء. يصلك تنبيه عند ٧٠ و٨٠ و٩٠ و١٠٠٪ وعند التجاوز. الفواتير التي تحددها كمدفوعة تُحتسب تلقائيًا، وأضف المصاريف الأخرى في الفئة كإجمالي متى شئت. كل شهر يبدأ من جديد.",
+       "es": "Presupuestos: fija un presupuesto mensual para una categoría, una factura o todo. Recibes un aviso al 70, 80, 90 y 100 % y si se supera. Las facturas que marcas como pagadas cuentan solas; añade otros gastos de una categoría como total cuando quieras. Cada mes empieza de cero.",
+       "fr": "Budgets : fixez un budget mensuel pour une catégorie, une facture ou l’ensemble. Vous êtes alerté à 70, 80, 90 et 100 % et en cas de dépassement. Les factures marquées payées comptent automatiquement ; ajoutez les autres dépenses d’une catégorie en total quand vous voulez. Chaque mois repart à zéro.",
+       "de": "Budgets: Lege ein Monatsbudget für eine Kategorie, eine Rechnung oder alles fest. Du wirst bei 70, 80, 90 und 100 % und bei Überschreitung benachrichtigt. Als bezahlt markierte Rechnungen zählen automatisch; andere Ausgaben einer Kategorie trägst du jederzeit als Summe ein. Jeder Monat beginnt neu."
+      },
+      {
+       "en": "A bill can keep a payment link that opens your bank or the provider’s payment page.",
+       "ar": "يمكن أن تحتفظ الفاتورة برابط دفع يفتح بنكك أو صفحة الدفع لدى الجهة.",
+       "es": "Una factura puede guardar un enlace de pago que abre tu banco o la página de pago del proveedor.",
+       "fr": "Une facture peut garder un lien de paiement qui ouvre votre banque ou la page de paiement de l’organisme.",
+       "de": "Eine Rechnung kann einen Zahlungslink speichern, der deine Bank oder die Zahlungsseite des Anbieters öffnet."
       }
      ]
     ],

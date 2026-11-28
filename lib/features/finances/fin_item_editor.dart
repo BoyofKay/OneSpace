@@ -26,6 +26,9 @@ class FinItemEditor extends StatefulWidget {
 
 class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   bool get isBill => widget.kind == ObligationKind.bill;
+  bool get isIncome => widget.kind == ObligationKind.income;
+  /// Bills and income both allow open-ended schedules and one-time items.
+  bool get openEnded => isBill || isIncome;
   final title = TextEditingController();
   final amount = TextEditingController();
   final changeValue = TextEditingController();
@@ -33,6 +36,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   final count = TextEditingController();
   final paidBefore = TextEditingController(text: '0');
   final notes = TextEditingController();
+  final link = TextEditingController();
   String currency = PreferredCurrency.code;
   AmountKind amountKind = AmountKind.fixed;
   Frequency frequency = Frequency.monthly;
@@ -58,7 +62,8 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   void initState() {
     super.initState();
     final e = widget.existing;
-    if (!isBill) endKind = EndKind.afterCount;
+    if (!openEnded) endKind = EndKind.afterCount;
+    if (isIncome) autoPaid = true;
     if (e != null) {
       final o = e.plan;
       title.text = o.title;
@@ -90,6 +95,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
       providerId = e.providerId;
       categoryId = e.categoryId;
       notes.text = e.notes;
+      link.text = e.paymentLink ?? '';
     } else {
       PreferredCurrency.load().then((c) { if (mounted && widget.existing == null) setState(() => currency = c); });
     }
@@ -98,7 +104,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
 
   @override
   void dispose() {
-    for (final c in [title, amount, changeValue, balloon, count, paidBefore, notes]) {
+    for (final c in [title, amount, changeValue, balloon, count, paidBefore, notes, link]) {
       c.dispose();
     }
     super.dispose();
@@ -106,12 +112,18 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
 
   @override
   String get signature => [title.text, amount.text, changeValue.text, balloon.text, count.text, paidBefore.text,
-    notes.text, currency, amountKind, frequency, interval, secondDay, firstDue, endKind, endOn, changeKind, rising,
+    notes.text, link.text, currency, amountKind, frequency, interval, secondDay, firstDue, endKind, endOn, changeKind, rising,
     changeEvery, autoPaid, remindersOn, reminderDays, providerId, categoryId, categoryKey].join('|');
 
   Amount? get _amount => Amount.tryParse(amount.text);
   int? get _count => int.tryParse(count.text.trim());
   int get _paidBefore => int.tryParse(paidBefore.text.trim()) ?? 0;
+
+  String? get _link {
+    final t = link.text.trim();
+    if (t.isEmpty) return null;
+    return RegExp(r'^https?://', caseSensitive: false).hasMatch(t) ? t : 'https://$t';
+  }
 
   bool get complete =>
       title.text.trim().isNotEmpty && _amount != null && !_amount!.isNegative && firstDue != null &&
@@ -154,19 +166,25 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
       setState(() => problem = tt('A fall must be less than 100%.'));
       return;
     }
+    final l = _link;
+    if (l != null && (l.length > 500 || Uri.tryParse(l)?.host.isEmpty != false)) {
+      setState(() => problem = tt('Enter a web address, for example https://bank.example/pay'));
+      return;
+    }
     setState(() { saving = true; problem = null; });
     try {
       var cat = categoryId;
       if (categoryKey != null) cat = await FinRepo.ensureBuiltInCategory(categoryKey!, data?.categories ?? const {});
       final values = <String, dynamic>{
-        if (widget.existing == null) 'kind': isBill ? 'bill' : 'installment',
+        if (widget.existing == null) 'kind': isIncome ? 'income' : isBill ? 'bill' : 'installment',
         'title': p.title,
         'notes': notes.text.trim(),
         'category_id': cat,
         'provider_id': providerId,
         'currency': p.currency,
         'amount': p.amount.toDb(),
-        'amount_kind': isBill ? amountKindKey(amountKind) : 'fixed',
+        'amount_kind': isBill || isIncome ? amountKindKey(amountKind) : 'fixed',
+        'payment_link': isIncome ? null : l,
         'first_due_on': p.firstDue.toDb(),
         'frequency': frequencyKey(p.frequency),
         'interval_months': p.intervalMonths,
@@ -180,8 +198,9 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
         'end_kind': endKindKey(p.endKind),
         'end_on': p.endKind == EndKind.onDate ? p.endOn?.toDb() : null,
         'payment_count': p.endKind == EndKind.afterCount ? p.paymentCount : null,
-        'paid_before_count': p.paidBeforeCount,
-        'auto_paid': p.autoPaid,
+        // Income that started before today: earlier pays are simply received before tracking.
+        'paid_before_count': isIncome && widget.existing == null ? suggestedPaidBefore(p, FinRepo.today()) : p.paidBeforeCount,
+        'auto_paid': isIncome || p.autoPaid,
         'reminders_on': remindersOn,
         'reminder_days_before': reminderDays,
       };
@@ -235,21 +254,23 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
     final provOptions = {for (final p in d?.providers.values ?? const <FinProvider>[]) p.id: p.name};
     final next = preview?.isFinite == true ? occurrences(preview!) : (preview == null ? <Occurrence>[] : occurrences(preview, limit: 3));
     return EditorScaffold(
-      title: widget.existing != null ? (isBill ? 'Edit bill' : 'Edit installment plan') : (isBill ? 'New bill' : 'New installment plan'),
+      title: isIncome ? (widget.existing != null ? 'Edit income' : 'New income')
+          : widget.existing != null ? (isBill ? 'Edit bill' : 'Edit installment plan') : (isBill ? 'New bill' : 'New installment plan'),
       isNew: widget.existing == null,
       isChanged: () => changed,
       isComplete: () => complete,
       saving: saving,
       onSave: _save,
-      listenTo: [title, amount, changeValue, balloon, count, paidBefore, notes],
+      listenTo: [title, amount, changeValue, balloon, count, paidBefore, notes, link],
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
         TextField(controller: title, maxLength: 120, textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: tt(isBill ? 'Bill name *' : 'Plan name *'),
-            hintText: tt(isBill ? 'For example electricity or rent' : 'For example car or new phone'),
+          decoration: InputDecoration(labelText: isIncome ? tt('Income name *') : tt(isBill ? 'Bill name *' : 'Plan name *'),
+            hintText: isIncome ? tt('For example salary or freelance work') : tt(isBill ? 'For example electricity or rent' : 'For example car or new phone'),
             border: const OutlineInputBorder())),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: tt(isBill ? 'Amount *' : 'Payment amount *'), border: const OutlineInputBorder()))),
+            decoration: InputDecoration(labelText: isIncome ? tt('Expected amount *') : tt(isBill ? 'Amount *' : 'Payment amount *'),
+              border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
           Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
             options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency))),
@@ -257,12 +278,15 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
         if (isBill) ChoiceRow<AmountKind>(label: 'The amount is', selected: amountKind,
           onSelected: (k) => setState(() => amountKind = k ?? amountKind),
           options: const {AmountKind.fixed: 'Fixed', AmountKind.estimated: 'An estimate', AmountKind.budget: 'A budget limit'}),
-        if (!isBill) Row(children: [
+        if (isIncome) ChoiceRow<AmountKind>(label: 'The amount is', selected: amountKind,
+          onSelected: (k) => setState(() => amountKind = k ?? amountKind),
+          options: const {AmountKind.fixed: 'Fixed', AmountKind.estimated: 'An estimate'}),
+        if (!openEnded) Row(children: [
           Expanded(child: ChoicePickerField<String>(label: tt('Provider'), selected: providerId, noneLabel: 'No provider',
             icon: Icons.storefront_outlined, options: provOptions, onSelected: (p) => setState(() => providerId = p))),
           IconButton(tooltip: tt('New provider'), onPressed: _newProvider, icon: const Icon(Icons.add_business_outlined)),
         ]),
-        Row(children: [
+        if (!isIncome) Row(children: [
           Expanded(child: ChoicePickerField<String>(label: tt('Category'), selected: catSelected, noneLabel: 'No category',
             icon: Icons.category_outlined, options: catOptions, onSelected: (v) => setState(() {
               if (v == null) { categoryId = null; categoryKey = null; }
@@ -275,12 +299,12 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
         ChoiceRow<Frequency>(label: 'How often', selected: frequency, onSelected: (f) => setState(() {
           frequency = f ?? frequency;
           if (frequency == Frequency.once) endKind = EndKind.never;
-          if (!isBill && frequency != Frequency.once && endKind == EndKind.never) endKind = EndKind.afterCount;
-        }), options: {for (final e in frequencyLabels.entries) if (isBill || e.key != Frequency.once) e.key: e.value}),
+          if (!openEnded && frequency != Frequency.once && endKind == EndKind.never) endKind = EndKind.afterCount;
+        }), options: {for (final e in frequencyLabels.entries) if (openEnded || e.key != Frequency.once) e.key: e.value}),
         if (frequency == Frequency.everyMonths) ChoiceRow<int>(label: 'Every', selected: interval,
           onSelected: (v) => setState(() => interval = v ?? interval),
           options: const {2: '2 months', 3: '3 months', 4: '4 months', 6: '6 months', 12: '12 months'}),
-        DateField(label: tt(startedBefore || widget.existing != null ? 'First payment date' : 'First due date'),
+        DateField(label: isIncome ? tt('First pay date') : tt(startedBefore || widget.existing != null ? 'First payment date' : 'First due date'),
           value: firstDue, required: true, first: DateTime(today.year - 40), last: DateTime(today.year + 30),
           onChanged: (v) => setState(() => firstDue = v)),
         if (frequency == Frequency.semimonthly) ChoicePickerField<int>(label: tt('Second day of the month'),
@@ -292,14 +316,14 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
             style: Theme.of(context).textTheme.bodySmall)),
         if (frequency != Frequency.once) ChoiceRow<EndKind>(label: 'Ends', selected: endKind,
           onSelected: (k) => setState(() => endKind = k ?? endKind),
-          options: {if (isBill) EndKind.never: 'Never', EndKind.onDate: 'On a date', EndKind.afterCount: 'After a number of payments'}),
+          options: {if (openEnded) EndKind.never: 'Never', EndKind.onDate: 'On a date', EndKind.afterCount: 'After a number of payments'}),
         if (frequency != Frequency.once && endKind == EndKind.onDate) DateField(label: tt('Last payment on or before'),
           value: endOn, required: true, first: DateTime(today.year - 40), last: DateTime(today.year + 40),
           onChanged: (v) => setState(() => endOn = v)),
         if (frequency != Frequency.once && endKind == EndKind.afterCount) Padding(padding: const EdgeInsets.only(bottom: 14),
           child: TextField(controller: count, keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: tt('Number of payments in total *'), border: const OutlineInputBorder()))),
-        if (startedBefore && frequency != Frequency.once) ...[
+        if (startedBefore && frequency != Frequency.once && !isIncome) ...[
           const FormSection('Already paid'),
           Text(tt('This started before today. How many payments are already made? OneSpace does not invent the history; it only marks them as paid before tracking.'),
             style: Theme.of(context).textTheme.bodySmall),
@@ -331,18 +355,22 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
                 onSelected: (v) => setState(() => changeEvery = v ?? changeEvery))),
             ]),
           ],
-          if (!isBill) Padding(padding: const EdgeInsets.only(bottom: 14), child: TextField(controller: balloon,
+          if (!openEnded) Padding(padding: const EdgeInsets.only(bottom: 14), child: TextField(controller: balloon,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: '${tt('Different final payment (balloon), optional')} ($currency)',
               border: const OutlineInputBorder()))),
         ],
-        const FormSection('Paying and reminders'),
-        SwitchListTile(contentPadding: EdgeInsets.zero, value: autoPaid, onChanged: (v) => setState(() => autoPaid = v),
+        FormSection(isIncome ? 'Reminders' : 'Paying and reminders'),
+        if (!isIncome) SwitchListTile(contentPadding: EdgeInsets.zero, value: autoPaid, onChanged: (v) => setState(() => autoPaid = v),
           title: Text(tt('Paid automatically')),
           subtitle: Text(tt('After the date OneSpace asks you to mark it done.'))),
         SwitchListTile(contentPadding: EdgeInsets.zero, value: remindersOn, onChanged: (v) => setState(() => remindersOn = v),
-          title: Text(tt('Remind me')),
+          title: Text(isIncome ? tt('Ask me the day after if it arrived') : tt('Remind me')),
           subtitle: Text(tt('Reminders show the name only, never the amount.'))),
+        if (!isIncome) Padding(padding: const EdgeInsets.only(bottom: 14), child: TextField(controller: link,
+          keyboardType: TextInputType.url, maxLength: 500,
+          decoration: InputDecoration(labelText: tt('Payment link (optional)'), hintText: 'https://',
+            helperText: tt('Opens your bank or the provider’s payment page.'), border: const OutlineInputBorder()))),
         if (remindersOn && !autoPaid) ChoiceRow<int>(label: 'Remind me before', selected: reminderDays,
           onSelected: (v) => setState(() => reminderDays = v ?? reminderDays),
           options: const {0: 'On the day', 1: '1 day', 2: '2 days', 3: '3 days', 7: '1 week'}),

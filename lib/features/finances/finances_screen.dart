@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import '../../core/editor_scaffold.dart';
+import 'fin_budget.dart';
 import 'fin_combined_screen.dart';
 import 'fin_data.dart';
 import 'fin_item_editor.dart';
 import 'fin_item_screen.dart';
 import 'fin_money.dart';
+import 'fin_pay_budgets.dart';
 import 'fin_plan.dart';
 import 'fin_widgets.dart';
 
@@ -44,6 +46,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
       final d = await FinRepo.load();
       if (!mounted) return;
       setState(() { data = d; error = null; loading = false; });
+      // A10: new budget levels this month become one alert each (never twice).
+      sendNewBudgetAlerts(d).catchError((_) {});
     } catch (e) {
       if (!mounted) return;
       setState(() { error = e; loading = false; });
@@ -57,6 +61,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
 
   void _addBill() => _push(const FinItemEditor(kind: ObligationKind.bill));
   void _addPlan() => _push(const FinItemEditor(kind: ObligationKind.installment));
+  void _addIncome() => _push(const FinItemEditor(kind: ObligationKind.income));
   void _fastAdd() => _push(const FastInstallmentEditor());
   void _combined() {
     final d = data;
@@ -79,23 +84,28 @@ class _FinancesScreenState extends State<FinancesScreen> {
     } else {
       body = TabBarView(children: [
         _refresh(_Overview(data: d, open: _push)),
+        _refresh(PayTab(data: d, open: _push, onAddIncome: _addIncome, reload: _load)),
         _refresh(_BillsList(data: d, open: _push, onAdd: _addBill)),
         _refresh(_InstallmentsView(data: d, open: _push, onAdd: _addPlan, onCombined: _combined)),
+        _refresh(BudgetsTab(data: d, reload: _load)),
         _refresh(_FreedomTimeline(data: d, open: _push)),
       ]);
     }
-    return DefaultTabController(length: 4, child: Scaffold(
+    return DefaultTabController(length: 6, child: Scaffold(
       appBar: PreferredSize(preferredSize: const Size.fromHeight(kTextTabBarHeight), child: Material(
         color: Theme.of(context).colorScheme.surface,
         child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
           Tab(text: tt('Overview')),
+          Tab(text: tt('Pay')),
           Tab(text: tt('Bills')),
           Tab(text: tt('Installments')),
+          Tab(text: tt('Budgets')),
           Tab(text: tt('Freedom timeline')),
         ]))),
       body: body,
       floatingActionButton: AddFabMenu(label: 'Add', options: [
         AddFabOption('Add a bill', Icons.receipt_long_outlined, _addBill),
+        AddFabOption('Add income', Icons.savings_outlined, _addIncome),
         AddFabOption('Add an installment plan', Icons.credit_score_outlined, _addPlan),
         AddFabOption('Quick add installments', Icons.bolt_outlined, _fastAdd),
         AddFabOption('Record a combined payment', Icons.call_split_outlined, _combined),
@@ -109,7 +119,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
 /// The open payments of all active items, with their item.
 List<(FinItem, PaymentState)> _openPayments(FinSnapshot d, {required Day until}) {
   final out = <(FinItem, PaymentState)>[];
-  for (final item in d.active) {
+  for (final item in d.payables) {
     for (final s in paymentStates(item.plan, d.recordsOf(item.id), d.today, until: until)) {
       if (s.isOpen) out.add((item, s));
     }
@@ -161,6 +171,29 @@ class _Overview extends StatelessWidget {
         Expanded(child: FigureTile(caption: tt('Debt-free on'),
           value: free.lastDay == null ? tt('No plans') : dayText(context, free.lastDay!), icon: Icons.flag_outlined)),
       ]),
+      if (d.incomes.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Builder(builder: (context) {
+          final next = paychecks(d.pairs(d.incomes), d.today, from: d.today, until: d.today.addMonths(3))
+              .where((p) => p.state.isOpen).firstOrNull;
+          return FigureTile(caption: tt('Next pay'), icon: Icons.savings_outlined,
+            value: next == null ? tt('None expected') : '${money(next.amount, next.currency)} · ${dayText(context, next.on)}');
+        }),
+      ],
+      for (final l in budgetLines(d, d.today).where((l) => l.level >= 70)) Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Card(margin: EdgeInsets.zero, child: ListTile(
+          leading: Icon(l.level > 100 ? Icons.error_outline : Icons.donut_large,
+            color: l.level > 100 ? Theme.of(context).colorScheme.error : Colors.orange.shade800),
+          title: Text(l.level > 100 ? tt('Budget exceeded: {}').replaceFirst('{}', l.name)
+              : tt('Budget {}% used: {}').replaceFirst('{}', '${l.percent}').replaceFirst('{}', l.name)),
+          subtitle: Text('${money(l.spent, l.budget.currency)} / ${money(l.budget.amount, l.budget.currency)}'),
+        ))),
+      // Income still waiting for its "received" mark.
+      for (final item in d.incomes)
+        for (final s in paymentStates(item.plan, d.recordsOf(item.id), d.today, until: d.today))
+          if (s.isOpen && s.status != PayStatus.notDone && s.occurrence.number > item.plan.paidBeforeCount)
+            Padding(padding: const EdgeInsets.only(top: 10), child: _PaymentTile(item: item, state: s, data: d, open: open)),
       const SizedBox(height: 20),
       if (needs.isNotEmpty) ...[
         _Header(tt('Needs you')),
@@ -193,11 +226,11 @@ class _PaymentTile extends StatelessWidget {
   final Future<void> Function(Widget) open;
   @override
   Widget build(BuildContext context) => Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-    leading: Icon(item.isBill ? Icons.receipt_long_outlined : Icons.credit_score_outlined),
+    leading: Icon(item.isIncome ? Icons.savings_outlined : item.isBill ? Icons.receipt_long_outlined : Icons.credit_score_outlined),
     title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
     subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('${dayText(context, state.occurrence.due)} · ${money(state.remaining, item.plan.currency)}'),
-      StatusChip(state.status),
+      StatusChip(state.status, income: item.isIncome),
     ]),
     trailing: const Icon(Icons.chevron_right),
     onTap: () async {

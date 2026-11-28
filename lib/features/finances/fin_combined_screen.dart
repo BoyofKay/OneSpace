@@ -41,7 +41,7 @@ class _CombinedPaymentScreenState extends State<CombinedPaymentScreen> with Form
   /// overdue one and the current one can be paid together.
   List<_Line> _candidates() {
     final out = <_Line>[];
-    for (final item in d.active) {
+    for (final item in d.payables) {
       if (currency != null && item.plan.currency != currency) continue;
       if (providerId != null && item.providerId != providerId) continue;
       final open = paymentStates(item.plan, d.recordsOf(item.id), d.today, until: d.today.addMonths(3))
@@ -57,7 +57,7 @@ class _CombinedPaymentScreenState extends State<CombinedPaymentScreen> with Form
   @override
   void initState() {
     super.initState();
-    final currencies = {for (final i in d.active) i.plan.currency};
+    final currencies = {for (final i in d.payables) i.plan.currency};
     if (currencies.length == 1) currency = currencies.first;
   }
 
@@ -116,7 +116,7 @@ class _CombinedPaymentScreenState extends State<CombinedPaymentScreen> with Form
   Widget build(BuildContext context) {
     final candidates = _candidates();
     final split = _split();
-    final currencies = {for (final i in d.active) i.plan.currency}.toList()..sort();
+    final currencies = {for (final i in d.payables) i.plan.currency}.toList()..sort();
     final theme = Theme.of(context);
     return EditorScaffold(
       title: 'Combined payment',
