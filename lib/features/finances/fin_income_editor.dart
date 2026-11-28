@@ -213,7 +213,7 @@ class _IncomeEditorState extends State<IncomeEditor> with FormChangeTracker {
             decoration: InputDecoration(labelText: tt('Take-home amount *'), helperText: tt('What arrives in your account'),
               border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: lockable(ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
+          Expanded(child: lockable(ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: currency, icon: Icons.payments_outlined,
             options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency)))),
         ]),
         const SizedBox(height: 8),

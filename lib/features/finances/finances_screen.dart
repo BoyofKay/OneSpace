@@ -36,7 +36,18 @@ class _FinancesScreenState extends State<FinancesScreen> {
   @override
   void initState() {
     super.initState();
+    FinLockGate.changes.addListener(_lockChanged);
     _load();
+  }
+
+  @override
+  void dispose() {
+    FinLockGate.changes.removeListener(_lockChanged);
+    super.dispose();
+  }
+
+  void _lockChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -118,11 +129,12 @@ class _FinancesScreenState extends State<FinancesScreen> {
           Tab(text: tt('Together')),
           Tab(text: tt('Freedom timeline')),
         ])),
-          IconButton(tooltip: tt('Finances settings'), icon: const Icon(Icons.tune),
-            onPressed: d == null ? null : () => showFinSettings(context, data: d, reload: _load)),
+          IconButton(tooltip: tt('Finances settings'), icon: const Icon(Icons.settings_outlined),
+            onPressed: d == null || !FinLockGate.isOpen(d) ? null : () => showFinSettings(context, data: d, reload: _load)),
         ]))),
       body: body,
-      floatingActionButton: AddFabMenu(label: 'Add', options: [
+      // Audit (D141): nothing of Finances opens while it is locked.
+      floatingActionButton: d != null && !FinLockGate.isOpen(d) ? null : AddFabMenu(label: 'Add', options: [
         AddFabOption('Add a bill', Icons.receipt_long_outlined, _addBill),
         AddFabOption('Add income', Icons.savings_outlined, _addIncome),
         AddFabOption('Add an installment plan', Icons.credit_score_outlined, _addPlan),
@@ -223,7 +235,8 @@ class _Overview extends StatelessWidget {
           sub: view.small(free.remaining), icon: Icons.credit_score_outlined)),
         const SizedBox(width: 10),
         Expanded(child: FigureTile(caption: tt('Debt-free on'),
-          value: free.lastDay == null ? tt('No plans') : dayText(context, free.lastDay!), icon: Icons.flag_outlined)),
+          value: free.lastDay == null ? tt('No plans') : dayText(context, free.lastDay!), icon: Icons.flag_outlined,
+          sub: cardBalances(d).isEmpty ? null : tt('Cards not included'))),
       ]),
       if (d.incomes.isNotEmpty) ...[
         const SizedBox(height: 10),
@@ -478,6 +491,28 @@ class _Count extends StatelessWidget {
   ]);
 }
 
+/// Audit (D141): what is still owed on credit cards (the latest statement of
+/// each card, less what was paid on it). Plans end on a date; cards do not,
+/// so the debt-free date leaves them out and says so.
+CurrencyTotals cardBalances(FinSnapshot d) {
+  final t = CurrencyTotals();
+  for (final c in d.cards) {
+    final s = d.statementsOf(c.id).firstOrNull;
+    if (s != null && s.leftToFull.isPositive) t.add(c.plan.currency, s.leftToFull);
+  }
+  return t;
+}
+
+Widget _cardsNote(BuildContext context, FinSnapshot d) {
+  final owed = cardBalances(d);
+  if (owed.isEmpty) return const SizedBox.shrink();
+  return Card(margin: const EdgeInsets.only(top: 10), child: ListTile(
+    leading: const Icon(Icons.credit_card_outlined),
+    title: Text(tt('Credit cards are not in this date')),
+    subtitle: Text('${tt('Still on your cards')}: ${FxView(d).big(owed)}'),
+  ));
+}
+
 /// Freedom Timeline: when each plan ends and the monthly room it frees.
 class _FreedomTimeline extends StatelessWidget {
   const _FreedomTimeline({required this.data, required this.open});
@@ -487,9 +522,10 @@ class _FreedomTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final timeline = freedomTimeline([for (final i in data.installments) (i.plan, data.recordsOf(i.id))], data.today);
     if (timeline.isEmpty) {
-      return ListView(children: [
+      return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 120), children: [
         FinEmpty(icon: Icons.flag_outlined, title: tt('Your Freedom Timeline'),
           text: tt('Add installment plans to see when each one ends and how much room it frees every month.')),
+        _cardsNote(context, data),
       ]);
     }
     final free = debtFree(timeline);
@@ -504,6 +540,7 @@ class _FreedomTimeline extends StatelessWidget {
         Expanded(child: FigureTile(caption: tt('Room freed every month in the end'), value: FxView(data).big(free.monthlyRoom),
           sub: FxView(data).small(free.monthlyRoom))),
       ]),
+      _cardsNote(context, data),
       const SizedBox(height: 16),
       for (var i = 0; i < timeline.length; i++) IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(width: 28, child: Column(children: [

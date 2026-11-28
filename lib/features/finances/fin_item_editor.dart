@@ -342,7 +342,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
             decoration: InputDecoration(labelText: isIncome ? tt('Expected amount *') : tt(isBill ? 'Amount *' : 'Payment amount *'),
               border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: _lockable(ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
+          Expanded(child: _lockable(ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: currency, icon: Icons.payments_outlined,
             options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency)))),
         ]),
         if (isBill) ChoiceRow<AmountKind>(label: 'The amount is', selected: amountKind,
@@ -604,7 +604,7 @@ class _FastInstallmentEditorState extends State<FastInstallmentEditor> with Form
         Expanded(child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: tt('Monthly payment *'), border: const OutlineInputBorder()))),
         const SizedBox(width: 10),
-        Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
+        Expanded(child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: currency, icon: Icons.payments_outlined,
           options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency))),
       ]),
       Row(children: [

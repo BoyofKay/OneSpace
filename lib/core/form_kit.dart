@@ -282,9 +282,12 @@ class ChoiceRow<T> extends StatelessWidget {
 class ChoicePickerField<T> extends StatelessWidget {
   const ChoicePickerField({super.key, required this.label, required this.options,
     required this.selected, required this.onSelected, this.icon, this.icons = const {},
-    this.required = false, this.noneLabel});
+    this.required = false, this.noneLabel, this.shownAs});
   final String label;
   final Map<T, String> options;
+  /// Optional short text for the closed field (e.g. only the currency code);
+  /// the list still shows the full names.
+  final String Function(T value)? shownAs;
   final Map<T, IconData> icons;
   final T? selected;
   final ValueChanged<T?> onSelected;
@@ -304,7 +307,9 @@ class ChoicePickerField<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final text = selected == null ? (noneLabel ?? 'Choose') : (options[selected] ?? 'Choose');
+    final T? value = selected;
+    final text = value == null ? (noneLabel ?? 'Choose')
+        : (shownAs != null ? shownAs!(value) : (options[value] ?? 'Choose'));
     return Padding(padding: const EdgeInsets.only(bottom: 14), child: InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => _open(context),

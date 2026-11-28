@@ -416,7 +416,7 @@ class _TransferEditorState extends State<_TransferEditor> {
       AlertDialog(scrollable: true, title: Text(tt('New account or wallet')), content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: name, maxLength: 80, decoration: InputDecoration(labelText: tt('Name *'),
           hintText: tt('For example main bank or cash'))),
-        ChoicePickerField<String>(label: tt('Currency'), selected: cur, icon: Icons.payments_outlined,
+        ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: cur, icon: Icons.payments_outlined,
           options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => set(() => cur = c ?? cur)),
       ]), actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tt('Cancel'))),
@@ -484,7 +484,7 @@ class _TransferEditorState extends State<_TransferEditor> {
           options: const {TransferKind.own: 'Between my own accounts', TransferKind.support: 'Support to someone'}),
         Text(tt(kind == TransferKind.own
             ? 'Moving your own money is not spending; only the fee counts.'
-            : 'Support counts as money going out. For regular support, add it as a bill too.'),
+            : 'Support counts as money going out. If you send it regularly, add it as a bill and confirm it there instead, so it is not counted twice.'),
           style: theme.textTheme.bodySmall),
         const SizedBox(height: 10),
         if (kind == TransferKind.support) TextField(controller: recipient, maxLength: 80,
@@ -510,7 +510,7 @@ class _TransferEditorState extends State<_TransferEditor> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: tt('Amount sent *'), border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: fromCurrency, icon: Icons.payments_outlined,
+          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: fromCurrency, icon: Icons.payments_outlined,
             options: currencies, onSelected: (c) => setState(() => fromCurrency = c ?? fromCurrency))),
         ]),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -518,7 +518,7 @@ class _TransferEditorState extends State<_TransferEditor> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: tt('Amount received (optional)'), border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: tc, icon: Icons.payments_outlined,
+          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: tc, icon: Icons.payments_outlined,
             options: currencies, onSelected: (c) => setState(() => toCurrency = c))),
         ]),
         if (rate != null && tc != fromCurrency) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(
@@ -566,8 +566,8 @@ class TransfersSection extends StatelessWidget {
           if (t.fee != null && t.fee!.isPositive) '${tt('Fee')} ${money(t.fee!, t.feeCurrency ?? t.fromCurrency)}',
         ].join(' · ')),
         trailing: PopupMenuButton<String>(onSelected: (_) async {
-          await FinRepo.reverseTransfer(t);
-          await reload();
+          if (!await confirmFinCancel(context, 'Cancel this transfer?') || !context.mounted) return;
+          if (await finTry(context, () => FinRepo.reverseTransfer(t))) await reload();
         }, itemBuilder: (_) => [PopupMenuItem(value: 'reverse', child: Text(tt('Cancel this transfer')))]),
       )),
     ]);
@@ -619,6 +619,8 @@ class _FinSettingsState extends State<_FinSettings> {
             return;
           }
           if (v && !await DeviceUnlock.authenticate(reason: tt('Confirm to lock Finances'))) return;
+          // Audit (D141): switching the lock off needs the phone's unlock too.
+          if (!v && !await DeviceUnlock.authenticate(reason: tt('Confirm to unlock Finances'))) return;
           setState(() => lock = v);
           await FinRepo.saveSettings(biometricLock: v);
           FinLockGate.unlockedUntil = DateTime.now().add(FinLockGate.grace);
@@ -658,6 +660,15 @@ class FinLockGate extends StatefulWidget {
   final Widget child;
   static DateTime? unlockedUntil;
   static const grace = Duration(minutes: 5);
+
+  /// Audit (D141): the screen around the gate (settings, Add) follows the
+  /// lock too, so nothing of Finances opens while it is locked.
+  static final ValueNotifier<int> changes = ValueNotifier<int>(0);
+  static bool isOpen(FinSnapshot d) {
+    if (!d.biometricLock) return true;
+    final until = unlockedUntil;
+    return until != null && DateTime.now().isBefore(until);
+  }
   @override
   State<FinLockGate> createState() => _FinLockGateState();
 }
@@ -679,17 +690,16 @@ class _FinLockGateState extends State<FinLockGate> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) setState(() {});
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+      FinLockGate.changes.value++;
+    }
     if (state == AppLifecycleState.paused && _open) {
       FinLockGate.unlockedUntil = DateTime.now().add(FinLockGate.grace);
     }
   }
 
-  bool get _open {
-    if (!widget.data.biometricLock) return true;
-    final until = FinLockGate.unlockedUntil;
-    return until != null && DateTime.now().isBefore(until);
-  }
+  bool get _open => FinLockGate.isOpen(widget.data);
 
   Future<void> _unlock() async {
     setState(() => trying = true);
@@ -697,6 +707,7 @@ class _FinLockGateState extends State<FinLockGate> with WidgetsBindingObserver {
     if (!mounted) return;
     if (ok) FinLockGate.unlockedUntil = DateTime.now().add(const Duration(days: 1));
     setState(() => trying = false);
+    if (ok) FinLockGate.changes.value++;
   }
 
   @override

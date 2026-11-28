@@ -201,7 +201,7 @@ class _CardEditorState extends State<_CardEditor> {
         Expanded(child: TextField(controller: limit, keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: tt('Credit limit (optional)'), border: const OutlineInputBorder()))),
         const SizedBox(width: 10),
-        Expanded(child: IgnorePointer(ignoring: widget.existing != null, child: ChoicePickerField<String>(label: tt('Currency'),
+        Expanded(child: IgnorePointer(ignoring: widget.existing != null, child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c,
           selected: currency, icon: Icons.payments_outlined, options: PreferredCurrency.choices(OneSpacePhrases.lang),
           onSelected: (c) => setState(() => currency = c ?? currency)))),
       ]),
@@ -307,15 +307,15 @@ class _CardScreenState extends State<CardScreen> {
               Expanded(child: Text('${dayText(context, p.paidOn)} · ${money(p.amount, cur)} · '
                 '${tt('to charges')} ${money(share, cur)}${p.toCharges == null ? ' (${tt('estimated')})' : ''}')),
               IconButton(tooltip: tt('Cancel this payment'), icon: const Icon(Icons.undo, size: 18), onPressed: () async {
-                await FinRepo.reverseCardPayment(card, p);
-                await _load();
+                if (!await confirmFinCancel(context, 'Cancel this payment?') || !context.mounted) return;
+                if (await finTry(context, () => FinRepo.reverseCardPayment(card, p))) await _load();
               }),
             ])),
             const SizedBox(height: 6),
             Row(children: [
               TextButton(onPressed: () async {
-                await FinRepo.reverseStatement(card, s.statement);
-                await _load();
+                if (!await confirmFinCancel(context, 'Remove this statement?') || !context.mounted) return;
+                if (await finTry(context, () => FinRepo.reverseStatement(card, s.statement))) await _load();
               }, child: Text(tt('Remove statement'))),
               const Spacer(),
               if (s.leftToFull.isPositive) FilledButton.tonal(onPressed: () async {
@@ -655,7 +655,7 @@ class _GoalEditorState extends State<_GoalEditor> {
         Expanded(child: TextField(controller: target, keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: tt('Target *'), border: const OutlineInputBorder()))),
         const SizedBox(width: 10),
-        Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
+        Expanded(child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: currency, icon: Icons.payments_outlined,
           options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency))),
       ]),
       DateField(label: tt('Reach it by (optional)'), value: by, onChanged: (v) => setState(() => by = v)),
@@ -737,7 +737,7 @@ class _GoalSheetState extends State<_GoalSheet> {
           Expanded(child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: tt('I put aside *'), border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: currency, icon: Icons.payments_outlined,
+          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: currency, icon: Icons.payments_outlined,
             options: PreferredCurrency.choices(OneSpacePhrases.lang), onSelected: (c) => setState(() => currency = c ?? currency))),
         ]),
         DateField(label: tt('Date'), value: on, required: true, onChanged: (v) => setState(() => on = v ?? on)),
@@ -748,8 +748,8 @@ class _GoalSheetState extends State<_GoalSheet> {
           title: Text('${money(c.amount, c.currency)} · ${dayText(context, c.on)}'),
           subtitle: Text(c.by == d.me ? tt('Me') : (d.partnerName ?? tt('Partner'))),
           trailing: c.by == d.me ? IconButton(tooltip: tt('Cancel this entry'), icon: const Icon(Icons.undo), onPressed: () async {
-            await FinRepo.reverseContribution(c);
-            if (context.mounted) Navigator.pop(context, true);
+            if (!await confirmFinCancel(context, 'Cancel this entry?') || !context.mounted) return;
+            if (await finTry(context, () => FinRepo.reverseContribution(c)) && context.mounted) Navigator.pop(context, true);
           }) : null),
       ])));
   }

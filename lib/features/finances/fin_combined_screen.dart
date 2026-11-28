@@ -140,7 +140,7 @@ class _CombinedPaymentScreenState extends State<CombinedPaymentScreen> with Form
           Expanded(child: TextField(controller: total, keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: tt('Total paid *'), border: const OutlineInputBorder()))),
           const SizedBox(width: 10),
-          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), selected: currency, required: true,
+          Expanded(child: ChoicePickerField<String>(label: tt('Currency'), shownAs: (c) => c, selected: currency, required: true,
             icon: Icons.payments_outlined, options: {for (final c in currencies) c: c},
             onSelected: (c) => setState(() => currency = c))),
         ]),

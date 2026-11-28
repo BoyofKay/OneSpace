@@ -126,3 +126,27 @@ class FinEmpty extends StatelessWidget {
       Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
     ]));
 }
+
+/// Audit (D141): asks before an entry is cancelled. A cancellation is a new
+/// entry that cannot itself be undone, so it should never happen on one tap.
+Future<bool> confirmFinCancel(BuildContext context, String title) async =>
+    await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(scrollable: true,
+      title: Text(tt(title)),
+      content: Text(tt('This adds a cancelling entry. Both stay in the history, and it cannot be undone.')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tt('Keep it'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tt('Cancel it'))),
+      ])) == true;
+
+/// Runs a Finances action and tells the person when it did not go through,
+/// instead of failing silently.
+Future<bool> finTry(BuildContext context, Future<void> Function() action) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  try {
+    await action();
+    return true;
+  } catch (_) {
+    messenger?.showSnackBar(SnackBar(content: Text(tt('Could not save. Check your connection and try again.'))));
+    return false;
+  }
+}
