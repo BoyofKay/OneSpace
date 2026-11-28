@@ -609,8 +609,13 @@ Every merged pull request in the three repositories, by day, plus QA app release
 
 ### 28 Nov 2026 — Finances form feedback (branch `iteration/2026-11-28-finances-editor-feedback`)
 - Owner's first spotted areas: the income form was the bill form; the dropdown lists were almost the same for every type. Fixed (D140): own income form (`fin_income_editor.dart`), per-type categories and schedules for bills and installment plans, income type / payer / account shown on the item and in the Pay tab. Database 0335 on QA.
-- **Tests (local):** `flutter analyze` no errors or warnings; `flutter test` 516/516 (new `finances_lists_test.dart`).
+- **Tests (local):** `flutter test` 516/516 (new `finances_lists_test.dart`). Correction: the analyzer reported one warning (unused import in `fin_income_editor.dart`) that was missed here; see the next entry.
 - **Not verified:** on a device.
+- **QA build attempt (28 Nov 2026):** owner made BoyofKay/OneSpace public; marker commit `dbb971b`; run 46191801753 **failed** at Analyze (`flutter analyze --no-fatal-infos` fails on warnings); nothing published.
+
+
+### 28 Nov 2026 — CI analyze fix (branch `iteration/2026-11-28-ci-analyze-fix`)
+- Removed the unused `fin_widgets.dart` import from `fin_income_editor.dart`. Local check with the CI command: `flutter analyze --no-fatal-infos` exit 0 (infos only); `flutter test` 516/516. No database change.
 
 ---
 

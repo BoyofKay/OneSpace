@@ -7,7 +7,6 @@ import '../../core/preferred_currency.dart';
 import 'fin_data.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
-import 'fin_widgets.dart';
 
 /// D140 (owner feedback, 28 Nov 2026: "the income form is the same as the
 /// bills"): income has its own form, in income words, with what matters for
