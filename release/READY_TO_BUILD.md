@@ -1,3 +1,28 @@
+# OneSpace QA — Finances iteration 3 + review fixes (28 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (iterations 1–3 and the hardening review). QA database has 0325–0332.
+Production untouched (0325–0332 pending for go-live).
+
+What to test on two phones (both accounts) — everything of qa-0.1.485, plus:
+- Review fixes: pause a subscription, resume it a month later (paused months show
+  "Skipped (paused)", not overdue); type 12,50 as an amount; double-tap Save on a
+  payment (recorded once); edit a plan with confirmed payments (schedule locked).
+- Currencies: set a bill in another currency; Overview totals show your currency
+  with "≈" and the originals smaller.
+- Transfers: between two accounts in different currencies with a fee (only the fee
+  is spending; bank rate shown); support to someone (counts as spending); cancel one.
+- Support bill "to my partner", and on the partner's phone income "support from my
+  partner": Together counts it once.
+- Sharing: share a bill as Split 50% → partner gets a notification (name only),
+  accepts in Finances → Together, marks their part; your Overview shows only your
+  part; Stop sharing → the partner keeps their record, both forecasts drop the share.
+- Finances settings (tune icon): Show amounts in notifications on/off; Lock Finances
+  (fingerprint/PIN; locks again after 5 minutes in the background).
+- Arabic on every new screen.
+
+---
+
 # OneSpace QA — Finances iteration 2 (28 Nov 2026, one APK)
 Require-Firebase-Config: true
 
