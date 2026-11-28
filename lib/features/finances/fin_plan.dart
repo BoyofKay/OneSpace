@@ -420,15 +420,21 @@ class PaymentState {
 }
 
 /// Paid / partial / unpaid / overdue for every payment up to [until].
-List<PaymentState> paymentStates(Obligation o, List<Confirmation> records, Day today, {Day? until}) {
+List<PaymentState> paymentStates(Obligation o, List<Confirmation> records, Day today, {Day? until}) =>
+    statesOf(occurrences(o, until: until), records, today, paidBeforeCount: o.paidBeforeCount, autoPaid: o.autoPaid);
+
+/// The status rules for any list of expected payments (an item's own, or a
+/// partner's share of it).
+List<PaymentState> statesOf(List<Occurrence> occs, List<Confirmation> records, Day today,
+    {int paidBeforeCount = 0, bool autoPaid = false}) {
   final byNumber = <int, List<Confirmation>>{};
   for (final r in records) {
     byNumber.putIfAbsent(r.number, () => []).add(r);
   }
   final out = <PaymentState>[];
-  for (final occ in occurrences(o, until: until)) {
+  for (final occ in occs) {
     final recs = byNumber[occ.number] ?? const <Confirmation>[];
-    if (occ.number <= o.paidBeforeCount && recs.isEmpty) {
+    if (occ.number <= paidBeforeCount && recs.isEmpty) {
       out.add(PaymentState(occ, PayStatus.paidBefore, occ.expected, recs));
       continue;
     }
@@ -465,7 +471,7 @@ List<PaymentState> paymentStates(Obligation o, List<Confirmation> records, Day t
     } else if (occ.due == today) {
       s = PayStatus.dueToday;
     } else {
-      s = o.autoPaid ? PayStatus.awaitingMark : PayStatus.overdue;
+      s = autoPaid ? PayStatus.awaitingMark : PayStatus.overdue;
     }
     out.add(PaymentState(occ, s, Amount.zero, recs));
   }

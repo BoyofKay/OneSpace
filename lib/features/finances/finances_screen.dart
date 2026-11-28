@@ -9,6 +9,9 @@ import 'fin_item_editor.dart';
 import 'fin_item_screen.dart';
 import 'fin_money.dart';
 import 'fin_pay_budgets.dart';
+import 'fin_display.dart';
+import 'fin_fx.dart';
+import 'fin_together.dart';
 import 'fin_plan.dart';
 import 'fin_widgets.dart';
 
@@ -90,19 +93,27 @@ class _FinancesScreenState extends State<FinancesScreen> {
         _refresh(_BillsList(data: d, open: _push, onAdd: _addBill)),
         _refresh(_InstallmentsView(data: d, open: _push, onAdd: _addPlan, onCombined: _combined)),
         _refresh(BudgetsTab(data: d, reload: _load)),
+        _refresh(TogetherTab(data: d, reload: _load)),
         _refresh(_FreedomTimeline(data: d, open: _push)),
       ]);
+      // A20: Finances asks for the phone's fingerprint, face or PIN when locked.
+      body = FinLockGate(data: d, child: body);
     }
-    return DefaultTabController(length: 6, child: Scaffold(
+    return DefaultTabController(length: 7, child: Scaffold(
       appBar: PreferredSize(preferredSize: const Size.fromHeight(kTextTabBarHeight), child: Material(
         color: Theme.of(context).colorScheme.surface,
-        child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+        child: Row(children: [
+          Expanded(child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
           Tab(text: tt('Overview')),
           Tab(text: tt('Pay')),
           Tab(text: tt('Bills')),
           Tab(text: tt('Installments')),
           Tab(text: tt('Budgets')),
+          Tab(text: tt('Together')),
           Tab(text: tt('Freedom timeline')),
+        ])),
+          IconButton(tooltip: tt('Finances settings'), icon: const Icon(Icons.tune),
+            onPressed: d == null ? null : () => showFinSettings(context, data: d, reload: _load)),
         ]))),
       body: body,
       floatingActionButton: AddFabMenu(label: 'Add', options: [
@@ -111,6 +122,10 @@ class _FinancesScreenState extends State<FinancesScreen> {
         AddFabOption('Add an installment plan', Icons.credit_score_outlined, _addPlan),
         AddFabOption('Quick add installments', Icons.bolt_outlined, _fastAdd),
         AddFabOption('Record a combined payment', Icons.call_split_outlined, _combined),
+        AddFabOption('Record a transfer', Icons.swap_horiz, () async {
+          final dd = data;
+          if (dd != null && await showTransferEditor(context, data: dd) == true) await _load();
+        }),
       ]),
     ));
   }
@@ -152,26 +167,38 @@ class _Overview extends StatelessWidget {
       PayStatus.notDone}
         .contains(e.$2.status) && !e.$2.occurrence.due.isAfter(d.today)).toList();
     final coming = open30.where((e) => e.$2.occurrence.due.isAfter(d.today)).toList();
+    // Iteration 3: while an item is shared as split or joint, only my part is
+    // mine to pay; my partner's accepted shares of their items are added.
     final due30 = CurrencyTotals();
     for (final (item, s) in open30) {
-      due30.add(item.plan.currency, s.remaining);
+      due30.add(item.plan.currency, ownerOpenAmount(s, d.activeRuleOf(item.id), item.plan.currency));
+    }
+    final shares = openShares(d, until: in30);
+    for (final (sh, st) in shares) {
+      due30.add(sh.currency, st.remaining);
     }
     final overdue = CurrencyTotals();
     for (final (item, s) in needs) {
-      if (s.status != PayStatus.dueToday) overdue.add(item.plan.currency, s.remaining);
+      if (s.status != PayStatus.dueToday) overdue.add(item.plan.currency, ownerOpenAmount(s, d.activeRuleOf(item.id), item.plan.currency));
     }
+    for (final (sh, st) in shares) {
+      if (st.status == PayStatus.overdue) overdue.add(sh.currency, st.remaining);
+    }
+    final view = FxView(d);
     final timeline = freedomTimeline([for (final i in d.installments) (i.plan, d.recordsOf(i.id))], d.today);
     final free = debtFree(timeline);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 120), children: [
       Row(children: [
-        Expanded(child: FigureTile(caption: tt('To pay in the next 30 days'), value: moneyTotals(due30), icon: Icons.event_note_outlined)),
+        Expanded(child: FigureTile(caption: tt('To pay in the next 30 days'), value: view.big(due30), sub: view.small(due30),
+          icon: Icons.event_note_outlined)),
         const SizedBox(width: 10),
-        Expanded(child: FigureTile(caption: tt('Overdue'), value: overdue.isEmpty ? tt('Nothing') : moneyTotals(overdue),
-          icon: Icons.warning_amber_rounded, alert: !overdue.isEmpty)),
+        Expanded(child: FigureTile(caption: tt('Overdue'), value: overdue.isEmpty ? tt('Nothing') : view.big(overdue),
+          sub: overdue.isEmpty ? null : view.small(overdue), icon: Icons.warning_amber_rounded, alert: !overdue.isEmpty)),
       ]),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: FigureTile(caption: tt('Left on installment plans'), value: moneyTotals(free.remaining), icon: Icons.credit_score_outlined)),
+        Expanded(child: FigureTile(caption: tt('Left on installment plans'), value: view.big(free.remaining),
+          sub: view.small(free.remaining), icon: Icons.credit_score_outlined)),
         const SizedBox(width: 10),
         Expanded(child: FigureTile(caption: tt('Debt-free on'),
           value: free.lastDay == null ? tt('No plans') : dayText(context, free.lastDay!), icon: Icons.flag_outlined)),
@@ -203,6 +230,22 @@ class _Overview extends StatelessWidget {
       if (needs.isNotEmpty) ...[
         _Header(tt('Needs you')),
         for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged),
+        const SizedBox(height: 12),
+      ],
+      if (shares.isNotEmpty) ...[
+        _Header(tt('Your part of shared bills')),
+        for (final (sh, st) in shares) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+          leading: const Icon(Icons.people_outline),
+          title: Text(sh.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${dayText(context, st.occurrence.due)} · ${money(st.remaining, sh.currency)}'),
+            StatusChip(st.status),
+          ]),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            if (await showSharePaySheet(context, share: sh, state: st) == true) onChanged();
+          },
+        )),
         const SizedBox(height: 12),
       ],
       _Header(tt('Coming up (30 days)')),
@@ -271,7 +314,8 @@ class _BillsList extends StatelessWidget {
         b.plan.intervalMonths, b.plan.decimals));
     }
     return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 120), children: [
-      FigureTile(caption: tt('Bills per month (about)'), value: moneyTotals(monthly), icon: Icons.calendar_month_outlined),
+      FigureTile(caption: tt('Bills per month (about)'), value: FxView(data).big(monthly), sub: FxView(data).small(monthly),
+        icon: Icons.calendar_month_outlined),
       const SizedBox(height: 14),
       for (final b in bills) _ItemTile(item: b, data: data, open: open),
     ]);
@@ -419,9 +463,10 @@ class _FreedomTimeline extends StatelessWidget {
       FigureTile(caption: tt('Debt-free on'), value: dayText(context, free.lastDay!), icon: Icons.flag_outlined),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: FigureTile(caption: tt('Still to pay'), value: moneyTotals(free.remaining))),
+        Expanded(child: FigureTile(caption: tt('Still to pay'), value: FxView(data).big(free.remaining), sub: FxView(data).small(free.remaining))),
         const SizedBox(width: 10),
-        Expanded(child: FigureTile(caption: tt('Room freed every month in the end'), value: moneyTotals(free.monthlyRoom))),
+        Expanded(child: FigureTile(caption: tt('Room freed every month in the end'), value: FxView(data).big(free.monthlyRoom),
+          sub: FxView(data).small(free.monthlyRoom))),
       ]),
       const SizedBox(height: 16),
       for (var i = 0; i < timeline.length; i++) IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

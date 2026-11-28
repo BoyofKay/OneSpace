@@ -8,6 +8,9 @@ import 'fin_item_editor.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
 import 'fin_widgets.dart';
+import 'fin_display.dart';
+import 'fin_fx.dart';
+import 'fin_together.dart';
 
 /// One bill or installment plan: every expected payment with its status
 /// (paid / partly paid / unpaid / overdue), confirmation and corrections.
@@ -50,6 +53,12 @@ class _FinItemScreenState extends State<FinItemScreen> {
   Future<void> _apply(String choice, FinItem item, List<Confirmation> recs, NavigatorState nav,
       ScaffoldMessengerState messenger) async {
     switch (choice) {
+      case 'share':
+        final d = data;
+        if (d != null) await showShareSheet(context, data: d, item: item);
+      case 'unshare':
+        final m = data?.openShareOf(item.id);
+        if (m != null) await FinRepo.stopSharing(m.id);
       case 'edit':
         await nav.push(MaterialPageRoute<void>(builder: (_) => FinItemEditor(kind: item.plan.kind, existing: item)));
       case 'pause':
@@ -108,6 +117,9 @@ class _FinItemScreenState extends State<FinItemScreen> {
           onPressed: () => openPaymentLink(context, item.paymentLink!)),
         PopupMenuButton<String>(onSelected: (c) => _menu(c, item, recs), itemBuilder: (_) => [
           PopupMenuItem(value: 'edit', child: Text(tt('Edit'))),
+          if (d.partnerId != null && !item.archived)
+            PopupMenuItem(value: 'share', child: Text(tt(d.openShareOf(item.id) == null ? 'Share with partner' : 'Change sharing'))),
+          if (d.openShareOf(item.id) != null) PopupMenuItem(value: 'unshare', child: Text(tt('Stop sharing'))),
           if (item.isBill || item.isIncome) PopupMenuItem(value: 'pause', child: Text(tt(item.paused ? 'Resume' : 'Pause (keep it)'))),
           PopupMenuItem(value: 'archive', child: Text(tt(item.archived ? 'Restore' : 'Archive'))),
           if (recs.isEmpty) PopupMenuItem(value: 'delete', child: Text(tt('Delete'))),
@@ -142,6 +154,17 @@ class _FinItemScreenState extends State<FinItemScreen> {
             Text('${tt('Left to pay')}: ${money(sum.remainingAmount, o.currency)}'),
             if (o.isFinite && sum.endsOn != null) Text('${tt('Ends')} ${dayText(context, sum.endsOn!)}'),
             if (item.notes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(item.notes)),
+            if (item.supportTo != null) Padding(padding: const EdgeInsets.only(top: 6),
+              child: Text('${tt('Support to')} ${item.supportTo}${item.supportPartner ? ' (${tt('my partner')})' : ''}')),
+            if (d.openShareOf(item.id) != null) Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [
+              const Icon(Icons.people_outline, size: 18),
+              const SizedBox(width: 6),
+              Expanded(child: Text('${tt('Shared with')} ${d.partnerName ?? tt('your partner')}: '
+                '${shareRuleText(d.openShareOf(item.id)!.rule, o.currency)} · '
+                '${tt(d.openShareOf(item.id)!.pending ? 'Waiting for your partner' : 'Accepted')}')),
+            ])),
+            if (o.currency != d.home && d.fx != null) Padding(padding: const EdgeInsets.only(top: 4),
+              child: Text(FxView(d).one(o.amount, o.currency), style: theme.textTheme.bodySmall)),
           ]))),
         const SizedBox(height: 16),
         Text(tt(item.isIncome ? 'Pays' : 'Payments'), style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
@@ -152,6 +175,10 @@ class _FinItemScreenState extends State<FinItemScreen> {
           title: Text('${dayText(context, s.occurrence.due)} · ${money(s.expected, o.currency)}'),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             StatusChip(s.status, income: item.isIncome),
+            if (d.activeRuleOf(item.id) != null && s.isOpen) Text(
+              '${tt('Your part')}: ${money(ownerOpenAmount(s, d.activeRuleOf(item.id), o.currency), o.currency)} · '
+              '${tt('Partner')}: ${money(d.activeRuleOf(item.id)!.partnerPart(s.expected, o.currency), o.currency)}',
+              style: theme.textTheme.bodySmall),
             if (s.records.isNotEmpty && s.status != PayStatus.paid)
               Text('${tt(item.isIncome ? 'Received so far' : 'Paid so far')}: ${money(s.paid, o.currency)}', style: theme.textTheme.bodySmall),
             if (s.records.isNotEmpty && s.status == PayStatus.paid && s.paid != s.expected)

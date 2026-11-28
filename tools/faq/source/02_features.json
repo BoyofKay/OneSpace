@@ -1270,17 +1270,45 @@
        "es": "Una factura puede guardar un enlace de pago que abre tu banco o la página de pago del proveedor.",
        "fr": "Une facture peut garder un lien de paiement qui ouvre votre banque ou la page de paiement de l’organisme.",
        "de": "Eine Rechnung kann einen Zahlungslink speichern, der deine Bank oder die Zahlungsseite des Anbieters öffnet."
+      },
+      {
+       "en": "Several currencies: each bill or plan keeps its own currency. Totals are shown in your currency (largest, with ≈ when converted with the day’s rate), with the original amounts underneath.",
+       "ar": "عملات متعددة: تحتفظ كل فاتورة أو خطة بعملتها. تظهر الإجماليات بعملتك (بخط أكبر ومع ≈ عند التحويل بسعر اليوم)، والمبالغ الأصلية تحتها.",
+       "es": "Varias monedas: cada factura o plan guarda su moneda. Los totales se muestran en tu moneda (en grande, con ≈ si se convierten al cambio del día) y debajo los importes originales.",
+       "fr": "Plusieurs devises : chaque facture ou plan garde sa devise. Les totaux s’affichent dans votre devise (en grand, avec ≈ quand ils sont convertis au taux du jour), avec les montants d’origine en dessous.",
+       "de": "Mehrere Währungen: Jede Rechnung oder jeder Plan behält seine Währung. Summen erscheinen in deiner Währung (groß, mit ≈ wenn zum Tageskurs umgerechnet), darunter die Originalbeträge."
+      },
+      {
+       "en": "Transfers: moving money between your own accounts is not spending — only the fee counts — and you can note the bank’s rate. Support you send to someone counts as money going out; regular support can be planned like a bill.",
+       "ar": "التحويلات: نقل المال بين حساباتك ليس صرفًا — تُحتسب الرسوم فقط — ويمكنك تسجيل سعر البنك. والدعم الذي ترسله لشخص ما يُحتسب مالًا خارجًا، ويمكن تخطيط الدعم المنتظم كفاتورة.",
+       "es": "Transferencias: mover dinero entre tus cuentas no es gasto —solo cuenta la comisión— y puedes anotar el cambio del banco. El apoyo que envías a alguien cuenta como salida; el apoyo regular se planifica como una factura.",
+       "fr": "Virements : déplacer de l’argent entre vos comptes n’est pas une dépense — seuls les frais comptent — et vous pouvez noter le taux de la banque. Le soutien envoyé à quelqu’un compte comme une sortie ; un soutien régulier se planifie comme une facture.",
+       "de": "Überweisungen: Geld zwischen eigenen Konten zu verschieben ist keine Ausgabe — nur die Gebühr zählt — und du kannst den Bankkurs notieren. Unterstützung für jemanden zählt als Ausgabe; regelmäßige Unterstützung planst du wie eine Rechnung."
+      },
+      {
+       "en": "Sharing: open a bill or plan and choose Share with partner — your partner can just see it, or pay a part (a percentage or a fixed amount). Your partner accepts first, then marks their own part. Together shows what you pay as a couple, counting support between you once.",
+       "ar": "المشاركة: افتح فاتورة أو خطة واختر «مشاركة مع الشريك» — يمكن لشريكك رؤيتها فقط أو دفع جزء منها (نسبة أو مبلغ ثابت). يقبل شريكك أولًا ثم يحدد دفعات جزئه بنفسه. ويعرض «معًا» ما تدفعانه كثنائي مع احتساب الدعم بينكما مرة واحدة.",
+       "es": "Compartir: abre una factura o un plan y elige Compartir con mi pareja: puede solo verlo o pagar una parte (un porcentaje o un importe fijo). Tu pareja acepta primero y luego marca su parte. Juntos muestra lo que pagáis como pareja, contando una sola vez el apoyo entre vosotros.",
+       "fr": "Partage : ouvrez une facture ou un plan et choisissez Partager avec mon partenaire — il peut seulement le voir ou payer une part (un pourcentage ou un montant fixe). Votre partenaire accepte d’abord, puis marque sa part. Ensemble montre ce que vous payez à deux, en comptant une seule fois le soutien entre vous.",
+       "de": "Teilen: Öffne eine Rechnung oder einen Plan und wähle Mit Partner teilen — dein Partner kann es nur sehen oder einen Teil zahlen (Prozent oder fester Betrag). Dein Partner stimmt zuerst zu und markiert dann seinen Teil. Zusammen zeigt, was ihr als Paar zahlt; Unterstützung zwischen euch zählt nur einmal."
+      },
+      {
+       "en": "Privacy: notifications show the name only unless you switch on amounts, and you can lock Finances with your fingerprint, face or phone PIN (Finances settings).",
+       "ar": "الخصوصية: تعرض الإشعارات الاسم فقط ما لم تفعّل إظهار المبالغ، ويمكنك قفل المالية بالبصمة أو الوجه أو رمز الهاتف (إعدادات المالية).",
+       "es": "Privacidad: las notificaciones solo muestran el nombre salvo que actives los importes, y puedes bloquear Finanzas con tu huella, tu cara o el PIN del teléfono (ajustes de Finanzas).",
+       "fr": "Confidentialité : les notifications n’affichent que le nom sauf si vous activez les montants, et vous pouvez verrouiller Finances par empreinte, visage ou code du téléphone (réglages de Finances).",
+       "de": "Privatsphäre: Benachrichtigungen zeigen nur den Namen, außer du schaltest Beträge ein, und du kannst Finanzen mit Fingerabdruck, Gesicht oder Handy-PIN sperren (Finanzen-Einstellungen)."
       }
      ]
     ],
     [
      "p",
      {
-      "en": "Your partner’s view: nothing. Finances is private to you; sharing an item with your partner will come in a later version and will always be your choice. On your own, Finances works exactly the same.",
-      "ar": "ما يراه شريكك: لا شيء. «المالية» خاصة بك، وستأتي مشاركة عنصر مع شريكك في إصدار لاحق وستبقى دائمًا باختيارك. وعندما تستخدم التطبيق وحدك تعمل «المالية» بالطريقة نفسها.",
-      "es": "Lo que ve tu pareja: nada. Finanzas es privado para ti; compartir un elemento con tu pareja llegará en una versión posterior y siempre será tu decisión. Si usas la app tú solo, Finanzas funciona igual.",
-      "fr": "Ce que voit votre partenaire : rien. Finances est privé ; partager un élément avec votre partenaire viendra dans une version ultérieure et restera toujours votre choix. Seul, Finances fonctionne exactement pareil.",
-      "de": "Was dein Partner sieht: nichts. Finanzen ist privat; ein Element mit deinem Partner zu teilen kommt in einer späteren Version und bleibt immer deine Entscheidung. Allein funktioniert Finanzen genauso."
+      "en": "Your partner’s view: nothing, unless you share an item. Everything in Finances is private until you share it, one item at a time; you can stop sharing whenever you like. On your own, Finances works exactly the same.",
+      "ar": "ما يراه شريكك: لا شيء، ما لم تشارك عنصرًا. كل ما في «المالية» خاص حتى تشاركه عنصرًا عنصرًا، ويمكنك إيقاف المشاركة متى شئت. وعندما تستخدم التطبيق وحدك تعمل «المالية» بالطريقة نفسها.",
+      "es": "Lo que ve tu pareja: nada, salvo que compartas un elemento. Todo en Finanzas es privado hasta que lo compartes, de uno en uno, y puedes dejar de compartir cuando quieras. Si usas la app tú solo, Finanzas funciona igual.",
+      "fr": "Ce que voit votre partenaire : rien, sauf si vous partagez un élément. Tout est privé dans Finances jusqu’à ce que vous le partagiez, un élément à la fois ; vous pouvez arrêter quand vous voulez. Seul, Finances fonctionne exactement pareil.",
+      "de": "Was dein Partner sieht: nichts, außer du teilst ein Element. Alles in Finanzen bleibt privat, bis du es einzeln teilst; du kannst das Teilen jederzeit beenden. Allein funktioniert Finanzen genauso."
      }
     ]
    ]

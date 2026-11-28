@@ -8,6 +8,8 @@ import 'fin_data.dart';
 import 'fin_item_screen.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
+import 'fin_fx.dart';
+import 'fin_together.dart';
 import 'fin_widgets.dart';
 
 /// Finances iteration 2 (28 Nov 2026): the Pay tab (income sources, bills
@@ -128,6 +130,8 @@ class PayTab extends StatelessWidget {
           if (await showReserveEditor(context, data: d, existing: r) == true) await reload();
         },
       )),
+      const SizedBox(height: 12),
+      TransfersSection(data: d, reload: reload),
     ]);
   }
 }
@@ -291,8 +295,19 @@ class BudgetLine {
 }
 
 /// Every budget of [month] with what it has used, in its own currency.
+/// What was actually spent: bills and plans as paid, plus transfer fees and
+/// support sent (A14; moving your own money is not spending).
+List<SpentEntry> spentEntries(FinSnapshot d) => [
+      ...paidEntries(d.pairs(d.payables)),
+      for (final t in d.liveTransfers)
+        for (final c in transferSpending(kind: t.kind, fromCurrency: t.fromCurrency, fromAmount: t.fromAmount,
+            feeCurrency: t.feeCurrency, fee: t.fee).currencies)
+          SpentEntry('transfer:${t.id}', null, c, transferSpending(kind: t.kind, fromCurrency: t.fromCurrency,
+            fromAmount: t.fromAmount, feeCurrency: t.feeCurrency, fee: t.fee).of(c), t.on),
+    ];
+
 List<BudgetLine> budgetLines(FinSnapshot d, Day month) {
-  final paid = paidEntries(d.pairs(d.payables));
+  final paid = spentEntries(d);
   final cats = categoryTotals(month, paid, d.spendingTotals);
   final out = <BudgetLine>[];
   for (final b in withBillBudgets(d.budgets, [for (final i in d.payables) i.plan])) {
@@ -335,7 +350,7 @@ class _BudgetsTabState extends State<BudgetsTab> {
     final theme = Theme.of(context);
     final month = monthStart(d.today).addMonths(-monthsBack);
     final lines = budgetLines(d, month);
-    final paid = paidEntries(d.pairs(d.payables));
+    final paid = spentEntries(d);
     final cats = categoryTotals(month, paid, d.spendingTotals);
     final loc = MaterialLocalizations.of(context);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
