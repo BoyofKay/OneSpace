@@ -30,11 +30,13 @@ String frequencyText(Obligation o) {
   return tt(frequencyLabels[o.frequency]!);
 }
 
-String statusLabel(PayStatus s) => switch (s) {
-      PayStatus.paidBefore => tt('Paid before tracking'),
-      PayStatus.paid => tt('Paid'),
-      PayStatus.partial => tt('Partly paid'),
-      PayStatus.notDone => tt('Not done'),
+String statusLabel(PayStatus s, {bool income = false}) => switch (s) {
+      PayStatus.paidBefore => tt(income ? 'Received before tracking' : 'Paid before tracking'),
+      PayStatus.paid => tt(income ? 'Received' : 'Paid'),
+      PayStatus.partial => tt(income ? 'Partly received' : 'Partly paid'),
+      PayStatus.notDone => tt(income ? 'Not received' : 'Not done'),
+      PayStatus.awaitingMark when income => tt('Arrived? Mark it received'),
+      PayStatus.overdue when income => tt('Not confirmed yet'),
       PayStatus.upcoming => tt('Upcoming'),
       PayStatus.dueToday => tt('Due today'),
       PayStatus.overdue => tt('Overdue'),
@@ -63,15 +65,16 @@ Color statusColor(BuildContext context, PayStatus s) {
 }
 
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key});
+  const StatusChip(this.status, {super.key, this.income = false});
   final PayStatus status;
+  final bool income;
   @override
   Widget build(BuildContext context) {
     final color = statusColor(context, status);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(statusIcon(status), size: 16, color: color),
       const SizedBox(width: 4),
-      Flexible(child: Text(statusLabel(status), overflow: TextOverflow.ellipsis,
+      Flexible(child: Text(statusLabel(status, income: income), overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color))),
     ]);
   }

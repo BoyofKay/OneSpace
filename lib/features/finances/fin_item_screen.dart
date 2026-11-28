@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import '../../core/form_kit.dart';
@@ -86,9 +87,12 @@ class _FinItemScreenState extends State<FinItemScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(item.title), actions: [
+        if ((item.paymentLink ?? '').isNotEmpty) IconButton(tooltip: tt('Open payment link'),
+          icon: const Icon(Icons.open_in_new),
+          onPressed: () => openPaymentLink(context, item.paymentLink!)),
         PopupMenuButton<String>(onSelected: (c) => _menu(c, item, recs), itemBuilder: (_) => [
           PopupMenuItem(value: 'edit', child: Text(tt('Edit'))),
-          if (item.isBill) PopupMenuItem(value: 'pause', child: Text(tt(item.paused ? 'Resume' : 'Pause (keep it)'))),
+          if (item.isBill || item.isIncome) PopupMenuItem(value: 'pause', child: Text(tt(item.paused ? 'Resume' : 'Pause (keep it)'))),
           PopupMenuItem(value: 'archive', child: Text(tt(item.archived ? 'Restore' : 'Archive'))),
           if (recs.isEmpty) PopupMenuItem(value: 'delete', child: Text(tt('Delete'))),
         ]),
@@ -124,16 +128,16 @@ class _FinItemScreenState extends State<FinItemScreen> {
             if (item.notes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(item.notes)),
           ]))),
         const SizedBox(height: 16),
-        Text(tt('Payments'), style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
+        Text(tt(item.isIncome ? 'Pays' : 'Payments'), style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
         if (start > 0) TextButton(onPressed: () => setState(() => showAll = true),
           child: Text(tt('Show {} earlier payments').replaceFirst('{}', '$start'))),
         for (final s in states.skip(start)) Card(margin: const EdgeInsets.only(top: 8), child: ListTile(
           leading: CircleAvatar(radius: 16, child: Text('${s.occurrence.number}', style: const TextStyle(fontSize: 12))),
           title: Text('${dayText(context, s.occurrence.due)} · ${money(s.expected, o.currency)}'),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            StatusChip(s.status),
+            StatusChip(s.status, income: item.isIncome),
             if (s.records.isNotEmpty && s.status != PayStatus.paid)
-              Text('${tt('Paid so far')}: ${money(s.paid, o.currency)}', style: theme.textTheme.bodySmall),
+              Text('${tt(item.isIncome ? 'Received so far' : 'Paid so far')}: ${money(s.paid, o.currency)}', style: theme.textTheme.bodySmall),
             if (s.records.isNotEmpty && s.status == PayStatus.paid && s.paid != s.expected)
               Text('${tt('Actual amount')}: ${money(s.paid, o.currency)}', style: theme.textTheme.bodySmall),
           ]),
@@ -212,23 +216,27 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
   Widget build(BuildContext context) {
     final s = widget.state;
     final cur = widget.item.plan.currency;
+    final income = widget.item.isIncome;
     return SafeArea(child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(widget.item.title, style: Theme.of(context).textTheme.titleLarge),
         Text('${tt('Payment')} ${s.occurrence.number} · ${dayText(context, s.occurrence.due)} · ${money(s.expected, cur)}'),
-        if (s.paid.isPositive) Text('${tt('Paid so far')}: ${money(s.paid, cur)}'),
+        if (s.paid.isPositive) Text('${tt(income ? 'Received so far' : 'Paid so far')}: ${money(s.paid, cur)}'),
         const SizedBox(height: 14),
-        ChoiceRow<ConfirmKind>(label: 'Was it paid?', selected: kind, onSelected: (k) => setState(() => kind = k ?? kind),
-          options: const {ConfirmKind.done: 'Done', ConfirmKind.partial: 'Partly paid', ConfirmKind.notDone: 'Not done'},
+        ChoiceRow<ConfirmKind>(label: income ? 'Did it arrive?' : 'Was it paid?', selected: kind,
+          onSelected: (k) => setState(() => kind = k ?? kind),
+          options: income
+              ? const {ConfirmKind.done: 'Received', ConfirmKind.partial: 'Partly received', ConfirmKind.notDone: 'Not received'}
+              : const {ConfirmKind.done: 'Done', ConfirmKind.partial: 'Partly paid', ConfirmKind.notDone: 'Not done'},
           icons: const {ConfirmKind.done: Icons.check_circle_outline, ConfirmKind.partial: Icons.timelapse,
             ConfirmKind.notDone: Icons.cancel_outlined}),
         if (kind != ConfirmKind.notDone) ...[
           TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: '${tt(kind == ConfirmKind.partial ? 'Amount paid' : 'Actual amount')} ($cur) *',
+            decoration: InputDecoration(labelText: '${income ? tt(kind == ConfirmKind.partial ? 'Amount received' : 'Actual amount') : tt(kind == ConfirmKind.partial ? 'Amount paid' : 'Actual amount')} ($cur) *',
               helperText: tt('Change it if the real amount was different.'), border: const OutlineInputBorder())),
           const SizedBox(height: 14),
-          DateField(label: tt('Paid on'), value: paidOn, required: true, onChanged: (v) => setState(() => paidOn = v ?? paidOn)),
+          DateField(label: income ? tt('Received on') : tt('Paid on'), value: paidOn, required: true, onChanged: (v) => setState(() => paidOn = v ?? paidOn)),
         ],
         Text(tt('Saved records are never changed. If something is wrong later, add a correction.'),
           style: Theme.of(context).textTheme.bodySmall),
@@ -322,7 +330,7 @@ class _RecordSheetState extends State<_RecordSheet> {
             amount.text = r.paid.toInput();
           }), child: Text(tt('Correct'))),
         )),
-        if (s.isOpen && s.status != PayStatus.paidBefore) TextButton.icon(
+        if (s.isOpen && s.status != PayStatus.paidBefore && !widget.item.isIncome) TextButton.icon(
           onPressed: () async {
             final saved = await showConfirmSheet(context, item: widget.item, state: s, records: s.records);
             if (saved == true && context.mounted) Navigator.pop(context, true);
@@ -344,5 +352,16 @@ class _RecordSheetState extends State<_RecordSheet> {
             child: Text(tt('Save correction')))),
         ],
       ])));
+  }
+}
+
+/// A18: the item's payment link, opened like other links in the app (in the
+/// browser or the bank's app). Only http and https links are opened.
+Future<void> openPaymentLink(BuildContext context, String link) async {
+  final uri = Uri.tryParse(link);
+  final ok = uri != null && (uri.scheme == 'https' || uri.scheme == 'http') &&
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Could not open this link.'))));
   }
 }

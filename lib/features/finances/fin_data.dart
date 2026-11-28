@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'fin_budget.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
 
@@ -48,6 +49,8 @@ class FinItem {
   String get id => plan.id;
   String get title => plan.title;
   bool get isBill => plan.kind == ObligationKind.bill;
+  bool get isIncome => plan.kind == ObligationKind.income;
+  bool get isInstallment => plan.kind == ObligationKind.installment;
   String? get providerId => row['provider_id']?.toString();
   String? get categoryId => row['category_id']?.toString();
   String get notes => (row['notes'] ?? '').toString();
@@ -60,7 +63,7 @@ class FinItem {
 
 Obligation obligationFromRow(Map<String, dynamic> r) => Obligation(
       id: r['id'].toString(),
-      kind: r['kind'] == 'installment' ? ObligationKind.installment : ObligationKind.bill,
+      kind: switch (r['kind']) { 'installment' => ObligationKind.installment, 'income' => ObligationKind.income, _ => ObligationKind.bill },
       title: (r['title'] ?? '').toString(),
       currency: (r['currency'] ?? 'USD').toString(),
       amount: Amount.fromDb(r['amount']) ?? Amount.zero,
@@ -88,17 +91,31 @@ Obligation obligationFromRow(Map<String, dynamic> r) => Obligation(
 /// Everything the Finances tab shows, loaded at once.
 class FinSnapshot {
   FinSnapshot({required this.items, required this.records, required this.providers,
-    required this.categories, required this.today});
+    required this.categories, required this.today, this.budgets = const [], this.alerts = const {},
+    this.spendingTotals = const [], this.reserves = const [], this.monthEndPrompt = false});
   final List<FinItem> items;
   final Map<String, List<Confirmation>> records;
   final Map<String, FinProvider> providers;
   final Map<String, FinCategory> categories;
   final Day today;
+  final List<Budget> budgets;
+
+  /// Alert levels already sent, by budget key and month ('key|2026-03-01').
+  final Map<String, Set<int>> alerts;
+  final List<SpendingTotal> spendingTotals;
+  final List<Reserve> reserves;
+  final bool monthEndPrompt;
 
   List<Confirmation> recordsOf(String itemId) => records[itemId] ?? const [];
   List<FinItem> get active => items.where((i) => !i.archived).toList();
   List<FinItem> get bills => active.where((i) => i.isBill).toList();
-  List<FinItem> get installments => active.where((i) => !i.isBill).toList();
+  List<FinItem> get installments => active.where((i) => i.isInstallment).toList();
+  List<FinItem> get incomes => active.where((i) => i.isIncome).toList();
+
+  /// Bills and installment plans: everything that is paid out.
+  List<FinItem> get payables => active.where((i) => !i.isIncome).toList();
+
+  List<(Obligation, List<Confirmation>)> pairs(List<FinItem> list) => [for (final i in list) (i.plan, recordsOf(i.id))];
   List<FinItem> get archived => items.where((i) => i.archived).toList();
   FinItem? item(String id) => items.where((i) => i.id == id).firstOrNull;
 }
@@ -128,7 +145,20 @@ class FinRepo {
           .eq('created_by', uid).order('created_at'),
       _db.from('fin_providers').select('id,name').eq('created_by', uid).filter('archived_at', 'is', null).order('name'),
       _db.from('fin_categories').select('id,name,built_in_key').eq('created_by', uid).filter('archived_at', 'is', null),
+      _db.from('fin_budgets').select('id,scope,category_id,item_id,currency,amount::text')
+          .eq('created_by', uid).filter('archived_at', 'is', null),
+      _db.from('fin_budget_alerts').select('budget_key,month,level').eq('created_by', uid),
+      _db.from('fin_spending_totals').select('category_id,month,currency,amount::text,created_at')
+          .eq('created_by', uid).order('created_at'),
+      _db.from('fin_reserves').select('id,title,currency,target_amount::text,per_pay_amount::text,start_on,needed_on,'
+          'source_item_id,for_item_id').eq('created_by', uid).filter('archived_at', 'is', null).order('created_at'),
+      _db.from('fin_settings').select('month_end_prompt').eq('owner_id', uid),
     ]);
+    final alerts = <String, Set<int>>{};
+    for (final r in (results[6] as List).cast<Map<String, dynamic>>()) {
+      alerts.putIfAbsent('${r['budget_key']}|${r['month']}', () => <int>{}).add((r['level'] as num).toInt());
+    }
+    final settings = (results[9] as List).cast<Map<String, dynamic>>();
     final corrections = <String, List<Correction>>{};
     for (final c in (results[2] as List).cast<Map<String, dynamic>>()) {
       corrections.putIfAbsent(c['payment_id'].toString(), () => []).add(Correction(
@@ -148,6 +178,20 @@ class FinRepo {
       categories: {for (final r in (results[4] as List).cast<Map<String, dynamic>>())
         r['id'].toString(): FinCategory(r['id'].toString(), r['name'].toString(), r['built_in_key']?.toString())},
       today: today(),
+      budgets: [for (final r in (results[5] as List).cast<Map<String, dynamic>>()) Budget(
+        id: r['id'].toString(), scope: budgetScopeFromKey(r['scope']?.toString()), currency: r['currency'].toString(),
+        amount: Amount.fromDb(r['amount']) ?? Amount.zero,
+        categoryId: r['category_id']?.toString(), itemId: r['item_id']?.toString())],
+      alerts: alerts,
+      spendingTotals: [for (final r in (results[7] as List).cast<Map<String, dynamic>>()) SpendingTotal(
+        r['category_id'].toString(), Day.parse(r['month'].toString()), r['currency'].toString(),
+        Amount.fromDb(r['amount']) ?? Amount.zero, DateTime.parse(r['created_at'].toString()))],
+      reserves: [for (final r in (results[8] as List).cast<Map<String, dynamic>>()) Reserve(
+        id: r['id'].toString(), title: r['title'].toString(), currency: r['currency'].toString(),
+        target: Amount.fromDb(r['target_amount']) ?? Amount.zero, perPay: Amount.fromDb(r['per_pay_amount']) ?? Amount.zero,
+        startOn: Day.parse(r['start_on'].toString()), neededOn: Day.tryParse(r['needed_on']),
+        sourceId: r['source_item_id']?.toString(), itemId: r['for_item_id']?.toString())],
+      monthEndPrompt: settings.isNotEmpty && settings.first['month_end_prompt'] == true,
     );
   }
 
@@ -270,6 +314,114 @@ class FinRepo {
     return r['id'].toString();
   }
 
+  // ------------------------------------------------------------ iteration 2
+
+  static Future<void> saveBudget({required BudgetScope scope, required String currency, required Amount amount,
+      String? categoryId, String? itemId, String? replaceId}) async {
+    final uid = me!;
+    // A budget is never edited in place: a changed one archives the old row (A10, no rollover).
+    if (replaceId != null && !replaceId.startsWith('bill:')) await archiveBudget(replaceId);
+    await _db.from('fin_budgets').insert({
+      'private_space_id': uid, 'created_by': uid, 'scope': budgetScopeKey(scope), 'currency': currency,
+      'amount': amount.toDb(), 'category_id': categoryId, 'item_id': itemId,
+    });
+  }
+
+  static Future<void> archiveBudget(String id) =>
+      _db.from('fin_budgets').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
+
+  /// "Spent so far this month" for a category (A12). Insert-only; the latest counts.
+  static Future<void> addSpendingTotal(String categoryId, Day month, String currency, Amount amount) async {
+    final uid = me!;
+    await _db.from('fin_spending_totals').insert({
+      'private_space_id': uid, 'created_by': uid, 'category_id': categoryId,
+      'month': monthStart(month).toDb(), 'currency': currency, 'amount': amount.toDb(),
+    });
+  }
+
+  static Future<void> saveReserve(Map<String, dynamic> values, {String? id}) async {
+    final uid = me!;
+    if (id == null) {
+      await _db.from('fin_reserves').insert({...values, 'private_space_id': uid, 'created_by': uid});
+    } else {
+      await _db.from('fin_reserves').update(values).eq('id', id);
+    }
+  }
+
+  static Future<void> archiveReserve(String id) =>
+      _db.from('fin_reserves').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
+
+  static Future<void> setMonthEndPrompt(bool on, {String Function(String)? translate}) async {
+    final uid = me!;
+    await _db.from('fin_settings').upsert({'owner_id': uid, 'month_end_prompt': on}, onConflict: 'owner_id');
+    await syncMonthEndReminder(on, translate: translate);
+  }
+
+  /// The optional month-end prompt (A12): one personal reminder on the last
+  /// day of the month at 18:00, moved on to the next month once it has passed.
+  static Future<void> syncMonthEndReminder(bool on, {String Function(String)? translate}) async {
+    final uid = me;
+    if (uid == null) return;
+    final t = translate ?? (String s) => s;
+    // Found again by its title, in either app language.
+    const titles = ['Month end: enter what you spent', 'نهاية الشهر: أدخل ما صرفته'];
+    try {
+      final existing = await _db.from('reminders').select('id,due_at').eq('created_by', uid)
+          .filter('source_kind', 'is', null).filter('archived_at', 'is', null).inFilter('title', titles);
+      final rows = (existing as List).cast<Map<String, dynamic>>();
+      if (!on) {
+        if (rows.isNotEmpty) {
+          await _db.from('reminders').update({'archived_at': DateTime.now().toUtc().toIso8601String()})
+              .inFilter('id', [for (final r in rows) r['id'].toString()]);
+        }
+        return;
+      }
+      final now = DateTime.now();
+      var end = monthEnd(today());
+      if (DateTime(end.year, end.month, end.day, 18).isBefore(now)) end = monthEnd(end.addDays(1));
+      final at = DateTime(end.year, end.month, end.day, 18).toUtc().toIso8601String();
+      final values = {
+        'title': t('Month end: enter what you spent'),
+        'details': t('Open Finances → Budgets and enter this month’s totals per category.'),
+        'due_at': at,
+      };
+      if (rows.isEmpty) {
+        await _db.from('reminders').insert({...values, 'private_space_id': uid, 'created_by': uid,
+          'visibility': 'private', 'audience': 'me'});
+      } else {
+        await _db.from('reminders').update(values).eq('id', rows.first['id'].toString());
+      }
+    } catch (_) {}
+  }
+
+  /// Sends each budget alert once per level and month (A10): records the level
+  /// and, only if it was new, adds a personal reminder for now. The text names
+  /// the budget and the percentage, never an amount (A19).
+  static Future<void> sendBudgetAlert(String budgetKey, Day month, int level, String name,
+      {String Function(String)? translate}) async {
+    final uid = me;
+    if (uid == null) return;
+    final t = translate ?? (String s) => s;
+    try {
+      await _db.from('fin_budget_alerts').insert({
+        'private_space_id': uid, 'created_by': uid, 'budget_key': budgetKey,
+        'month': monthStart(month).toDb(), 'level': level,
+      });
+    } catch (_) {
+      return; // already sent (unique per budget, month and level) or offline
+    }
+    try {
+      final title = (level > 100 ? t('Budget exceeded: {}') : t('Budget {}% used: {}').replaceFirst('{}', '$level'))
+          .replaceFirst('{}', name);
+      await _db.from('reminders').insert({
+        'title': title.length > 160 ? title.substring(0, 160) : title,
+        'details': t('Open Finances → Budgets to see the details.'),
+        'due_at': DateTime.now().toUtc().add(const Duration(minutes: 1)).toIso8601String(),
+        'private_space_id': uid, 'created_by': uid, 'visibility': 'private', 'audience': 'me',
+      });
+    } catch (_) {}
+  }
+
   /// Keeps the one personal reminder of an item on its next open payment:
   /// [Obligation]'s reminder rule in fin_plan.dart decides the day. The text
   /// names the item, never an amount (A19). Never throws: a reminder problem
@@ -293,13 +445,17 @@ class FinRepo {
         return;
       }
       final at = DateTime(plan.on.year, plan.on.month, plan.on.day, 9).toUtc().toIso8601String();
-      final title = (plan.afterDue
-              ? t('Did {} get paid?')
-              : t('Payment due soon: {}'))
+      final title = (item.isIncome
+              ? t('Did {} arrive?')
+              : plan.afterDue
+                  ? t('Did {} get paid?')
+                  : t('Payment due soon: {}'))
           .replaceFirst('{}', item.title);
       final values = {
         'title': title.length > 160 ? title.substring(0, 160) : title,
-        'details': t('Open Finances to mark it done, not done or partly paid.'),
+        'details': t(item.isIncome
+            ? 'Open Finances to mark it received, partly received or not received.'
+            : 'Open Finances to mark it done, not done or partly paid.'),
         'due_at': at,
       };
       if (ids.isEmpty) {
