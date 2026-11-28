@@ -2,6 +2,7 @@
 Require-Firebase-Config: true
 
 Source: main (iterations 1–4, hardening, form feedback). QA database has 0325–0335.
+Rebuild: run 46191801753 failed at Analyze (unused import); fixed on main.
 Production untouched (0325–0335 pending for go-live).
 
 What to test on two phones (both accounts) — everything of qa-0.1.486, plus:
