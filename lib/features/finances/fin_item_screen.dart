@@ -11,6 +11,7 @@ import 'fin_widgets.dart';
 import 'fin_display.dart';
 import 'fin_fx.dart';
 import 'fin_together.dart';
+import '../../core/record_action_history_view.dart';
 
 /// One bill or installment plan: every expected payment with its status
 /// (paid / partly paid / unpaid / overdue), confirmation and corrections.
@@ -112,6 +113,8 @@ class _FinItemScreenState extends State<FinItemScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(item.title), actions: [
+        // Gap 9: the server's change log of this item (who changed what, never amounts).
+        RecordActionHistoryButton(kind: 'fin_item', recordId: item.id, recordTitle: item.title),
         if ((item.paymentLink ?? '').isNotEmpty) IconButton(tooltip: tt('Open payment link'),
           icon: const Icon(Icons.open_in_new),
           onPressed: () => openPaymentLink(context, item.paymentLink!)),
@@ -175,6 +178,22 @@ class _FinItemScreenState extends State<FinItemScreen> {
           title: Text('${dayText(context, s.occurrence.due)} · ${money(s.expected, o.currency)}'),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             StatusChip(s.status, income: item.isIncome),
+            // Gap 4: a confirmed payment in another currency, at the rate of its own day.
+            if (s.records.isNotEmpty && o.currency != d.home && d.history != null)
+              Builder(builder: (_) {
+                final c = d.history!.convertOn(s.paid, o.currency, d.home, s.occurrence.due);
+                return c == null ? const SizedBox.shrink()
+                    : Text('≈ ${money(c, d.home)} ${tt('at that day’s rate')}', style: theme.textTheme.bodySmall);
+              }),
+            // Gap 2: my partner's own part of this payment, when the item is shared as split or joint.
+            if (d.activeShareOf(item.id) case final sh? when sh.rule.paysPart)
+              Builder(builder: (_) {
+                final recs = (d.partnerShareRecords[sh.id] ?? const <Confirmation>[]).where((r) => r.number == s.occurrence.number).toList();
+                final part = sh.rule.partnerPart(s.expected, o.currency);
+                final paid = recs.fold(Amount.zero, (a, r) => a + r.paid);
+                final label = recs.isEmpty ? tt('not marked yet') : paid >= part ? tt('paid') : tt('partly paid');
+                return Text('${d.partnerName ?? tt('Partner')}: ${money(part, o.currency)} · $label', style: theme.textTheme.bodySmall);
+              }),
             if (d.activeRuleOf(item.id) != null && s.isOpen) Text(
               '${tt('Your part')}: ${money(ownerOpenAmount(s, d.activeRuleOf(item.id), o.currency), o.currency)} · '
               '${tt('Partner')}: ${money(d.activeRuleOf(item.id)!.partnerPart(s.expected, o.currency), o.currency)}',

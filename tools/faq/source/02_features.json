@@ -1298,6 +1298,20 @@
        "es": "Privacidad: las notificaciones solo muestran el nombre salvo que actives los importes, y puedes bloquear Finanzas con tu huella, tu cara o el PIN del teléfono (ajustes de Finanzas).",
        "fr": "Confidentialité : les notifications n’affichent que le nom sauf si vous activez les montants, et vous pouvez verrouiller Finances par empreinte, visage ou code du téléphone (réglages de Finances).",
        "de": "Privatsphäre: Benachrichtigungen zeigen nur den Namen, außer du schaltest Beträge ein, und du kannst Finanzen mit Fingerabdruck, Gesicht oder Handy-PIN sperren (Finanzen-Einstellungen)."
+      },
+      {
+       "en": "Cards: add a credit card and enter each statement (balance, minimum, due date, interest and fees). Record payments; OneSpace shows what is left, whether the minimum is paid, and how much of each payment went to charges.",
+       "ar": "البطاقات: أضف بطاقة ائتمان وأدخل كل كشف (الرصيد والحد الأدنى وتاريخ الاستحقاق والفوائد والرسوم). سجّل الدفعات، ويعرض OneSpace المتبقي وهل دُفع الحد الأدنى وكم ذهب من كل دفعة إلى الرسوم.",
+       "es": "Tarjetas: añade una tarjeta de crédito e introduce cada extracto (saldo, mínimo, vencimiento, intereses y comisiones). Registra los pagos; OneSpace muestra lo que queda, si el mínimo está pagado y cuánto de cada pago fue a cargos.",
+       "fr": "Cartes : ajoutez une carte de crédit et saisissez chaque relevé (solde, minimum, échéance, intérêts et frais). Enregistrez les paiements ; OneSpace montre le reste dû, si le minimum est payé et la part de chaque paiement allée aux frais.",
+       "de": "Karten: Füge eine Kreditkarte hinzu und trage jede Abrechnung ein (Saldo, Mindestbetrag, Fälligkeit, Zinsen und Gebühren). Erfasse Zahlungen; OneSpace zeigt den Rest, ob der Mindestbetrag bezahlt ist und wie viel jeder Zahlung in Gebühren ging."
+      },
+      {
+       "en": "Savings: set a goal with a target (and a date if you like). Each of you logs your own portion; there is no joint pot. Shared goals show both portions, and each portion stays with the person who saved it.",
+       "ar": "الادخار: حدّد هدفًا بمبلغ (وتاريخ إن شئت). يسجّل كل منكما حصته؛ لا يوجد صندوق مشترك. وتعرض الأهداف المشتركة حصتي كليكما، وتبقى كل حصة مع من ادّخرها.",
+       "es": "Ahorro: crea una meta con un objetivo (y una fecha si quieres). Cada uno registra su parte; no hay bote común. Las metas compartidas muestran las dos partes y cada parte es de quien la ahorró.",
+       "fr": "Épargne : créez un objectif avec un montant (et une date si vous voulez). Chacun note sa propre part ; il n’y a pas de cagnotte commune. Les objectifs partagés montrent les deux parts, chacune restant à celui qui l’a épargnée.",
+       "de": "Sparen: Lege ein Ziel mit Betrag (und auf Wunsch Datum) an. Jeder trägt seinen eigenen Anteil ein; es gibt keinen gemeinsamen Topf. Gemeinsame Ziele zeigen beide Anteile, und jeder Anteil bleibt bei der Person, die ihn gespart hat."
       }
      ]
     ],

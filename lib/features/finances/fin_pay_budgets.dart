@@ -9,6 +9,7 @@ import 'fin_item_screen.dart';
 import 'fin_money.dart';
 import 'fin_plan.dart';
 import 'fin_fx.dart';
+import 'fin_cards.dart';
 import 'fin_together.dart';
 import 'fin_widgets.dart';
 
@@ -286,7 +287,8 @@ class _ReserveEditorState extends State<_ReserveEditor> {
 // Budgets tab
 
 class BudgetLine {
-  BudgetLine(this.key, this.name, this.budget, this.spent);
+  BudgetLine(this.key, this.name, this.budget, this.spent, {this.approximate = false});
+  final bool approximate;
   final String key, name;
   final Budget budget;
   final Amount spent;
@@ -304,6 +306,12 @@ List<SpentEntry> spentEntries(FinSnapshot d) => [
             feeCurrency: t.feeCurrency, fee: t.fee).currencies)
           SpentEntry('transfer:${t.id}', null, c, transferSpending(kind: t.kind, fromCurrency: t.fromCurrency,
             fromAmount: t.fromAmount, feeCurrency: t.feeCurrency, fee: t.fee).of(c), t.on),
+      // Iteration 4: card interest and fees are spending; paying the card is not
+      // (the purchases were already counted where they were made).
+      for (final c in d.cards)
+        for (final s in d.statementsOf(c.id))
+          for (final (p, share) in s.chargesShare())
+            if (share.isPositive) SpentEntry(c.id, c.categoryId, c.plan.currency, share, p.paidOn),
     ];
 
 List<BudgetLine> budgetLines(FinSnapshot d, Day month) {
@@ -316,7 +324,10 @@ List<BudgetLine> budgetLines(FinSnapshot d, Day month) {
       BudgetScope.category => tt(d.categories[b.categoryId]?.label ?? 'Category'),
       BudgetScope.item => d.item(b.itemId ?? '')?.title ?? tt('Item'),
     };
-    out.add(BudgetLine(b.id, name, b, budgetSpent(b, cats, paid, month)));
+    // Gap 5: spending in other currencies counts too, at the rate of its own day.
+    final across = budgetSpentAcross(b, month, paid, d.spendingTotals, d.history);
+    out.add(BudgetLine(b.id, name, b, d.history == null ? budgetSpent(b, cats, paid, month) : across.amount,
+      approximate: across.approximate));
   }
   out.sort((a, b) => b.percent.compareTo(a.percent));
   return out;
@@ -381,7 +392,7 @@ class _BudgetsTabState extends State<BudgetsTab> {
           LinearProgressIndicator(value: _fraction(l.spent, l.budget.amount), minHeight: 6,
             color: _levelColor(context, l.level), borderRadius: BorderRadius.circular(3)),
           const SizedBox(height: 4),
-          Text('${money(l.spent, l.budget.currency)} / ${money(l.budget.amount, l.budget.currency)}'
+          Text('${l.approximate ? '≈ ' : ''}${money(l.spent, l.budget.currency)} / ${money(l.budget.amount, l.budget.currency)}'
             '${l.level > 100 ? ' · ${tt('Exceeded')}' : ''}'),
         ]),
         onTap: l.key.startsWith('bill:') ? null : () async {

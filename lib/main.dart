@@ -509,6 +509,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
           onOpenCoordinate:()=>navigate(2),
           onOpenWorld:(){navigate(2);WidgetsBinding.instance.addPostFrameCallback((_)=>_coordinate.currentState?.show(1));},
           onOpenProfile:openMe,
+          onOpenFinances:()=>navigate(4),
         ),
         if(visited.contains(1)) NoSpaceGate(onGetSpace:()=>navigate(0),
             child:RememberScreen(refreshToken:refreshToken))
