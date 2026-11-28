@@ -252,11 +252,11 @@
     [
      "p",
      {
-      "en": "Sharing a single item (for example a bill you split) is planned for a later version. It will be off until you turn it on for that item, and your partner will have to accept before it counts in their plan.",
-      "ar": "مشاركة عنصر واحد (مثل فاتورة تتقاسمانها) مخطط لها في إصدار لاحق. ستكون متوقفة حتى تفعّلها لذلك العنصر، وسيتعيّن على شريكك قبولها قبل أن تُحتسب في خطته.",
-      "es": "Compartir un solo elemento (por ejemplo, una factura que dividís) está previsto para una versión posterior. Estará desactivado hasta que lo actives para ese elemento, y tu pareja tendrá que aceptarlo antes de que cuente en su plan.",
-      "fr": "Le partage d’un seul élément (par exemple une facture partagée) est prévu pour une version ultérieure. Il restera désactivé tant que vous ne l’activez pas pour cet élément, et votre partenaire devra l’accepter avant qu’il compte dans son budget.",
-      "de": "Das Teilen einzelner Elemente (z. B. einer geteilten Rechnung) ist für eine spätere Version geplant. Es bleibt aus, bis du es für dieses Element einschaltest, und dein Partner muss zustimmen, bevor es in seinem Plan zählt."
+      "en": "You can share one item at a time (for example a bill you split): your partner either sees it or pays a part, and must accept before it counts in their plan. Your partner keeps the record of what they paid. If you separate, sharing stops, and each of you keeps your own records.",
+      "ar": "يمكنك مشاركة عنصر واحد في كل مرة (مثل فاتورة تتقاسمانها): إما أن يراه شريكك أو يدفع جزءًا منه، ويجب أن يقبل قبل أن يُحتسب في خطته. ويحتفظ شريكك بسجل ما دفعه. وإذا انفصلتما تتوقف المشاركة ويحتفظ كل منكما بسجلاته.",
+      "es": "Puedes compartir un elemento cada vez (por ejemplo, una factura que dividís): tu pareja lo ve o paga una parte, y debe aceptar antes de que cuente en su plan. Tu pareja conserva el registro de lo que pagó. Si os separáis, se deja de compartir y cada uno conserva sus registros.",
+      "fr": "Vous pouvez partager un élément à la fois (par exemple une facture partagée) : votre partenaire le voit ou en paie une part, et doit accepter avant qu’il compte dans son budget. Il garde la trace de ce qu’il a payé. En cas de séparation, le partage s’arrête et chacun garde ses données.",
+      "de": "Du kannst ein Element nach dem anderen teilen (z. B. eine geteilte Rechnung): Dein Partner sieht es oder zahlt einen Teil und muss zustimmen, bevor es in seinem Plan zählt. Er behält den Nachweis seiner Zahlungen. Bei einer Trennung endet das Teilen, und jeder behält seine eigenen Einträge."
      }
     ]
    ]

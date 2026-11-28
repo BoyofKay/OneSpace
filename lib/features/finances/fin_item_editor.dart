@@ -37,6 +37,10 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
   final paidBefore = TextEditingController(text: '0');
   final notes = TextEditingController();
   final link = TextEditingController();
+  final supportTo = TextEditingController();
+  bool isSupport = false;
+  bool supportPartner = false;
+  bool fromPartnerSupport = false;
   String currency = PreferredCurrency.code;
   AmountKind amountKind = AmountKind.fixed;
   Frequency frequency = Frequency.monthly;
@@ -109,6 +113,10 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
       categoryId = e.categoryId;
       notes.text = e.notes;
       link.text = e.paymentLink ?? '';
+      supportTo.text = e.supportTo ?? '';
+      isSupport = e.supportTo != null;
+      supportPartner = e.supportPartner;
+      fromPartnerSupport = e.fromPartnerSupport;
     } else {
       PreferredCurrency.load().then((c) { if (mounted && widget.existing == null) setState(() => currency = c); });
     }
@@ -117,7 +125,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
 
   @override
   void dispose() {
-    for (final c in [title, amount, changeValue, balloon, count, paidBefore, notes, link]) {
+    for (final c in [title, amount, changeValue, balloon, count, paidBefore, notes, link, supportTo]) {
       c.dispose();
     }
     super.dispose();
@@ -125,7 +133,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
 
   @override
   String get signature => [title.text, amount.text, changeValue.text, balloon.text, count.text, paidBefore.text,
-    notes.text, link.text, currency, amountKind, frequency, interval, secondDay, firstDue, endKind, endOn, changeKind, rising,
+    notes.text, link.text, supportTo.text, isSupport, supportPartner, fromPartnerSupport, currency, amountKind, frequency, interval, secondDay, firstDue, endKind, endOn, changeKind, rising,
     changeEvery, autoPaid, remindersOn, reminderDays, providerId, categoryId, categoryKey].join('|');
 
   Amount? get _amount => Amount.tryParse(amount.text);
@@ -215,6 +223,10 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
         'amount': p.amount.toDb(),
         'amount_kind': isBill || isIncome ? amountKindKey(amountKind) : 'fixed',
         'payment_link': isIncome ? null : l,
+        // A14: support to someone else is planned like a recurring bill.
+        'support_to': isBill && isSupport && supportTo.text.trim().isNotEmpty ? supportTo.text.trim() : null,
+        'support_partner': isBill && isSupport && supportTo.text.trim().isNotEmpty && supportPartner,
+        'from_partner_support': isIncome && fromPartnerSupport,
         'first_due_on': p.firstDue.toDb(),
         'frequency': frequencyKey(p.frequency),
         'interval_months': p.intervalMonths,
@@ -305,7 +317,7 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
       isComplete: () => complete,
       saving: saving,
       onSave: _save,
-      listenTo: [title, amount, changeValue, balloon, count, paidBefore, notes, link],
+      listenTo: [title, amount, changeValue, balloon, count, paidBefore, notes, link, supportTo],
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
         TextField(controller: title, maxLength: 120, textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(labelText: isIncome ? tt('Income name *') : tt(isBill ? 'Bill name *' : 'Plan name *'),
@@ -426,6 +438,22 @@ class _FinItemEditorState extends State<FinItemEditor> with FormChangeTracker {
         SwitchListTile(contentPadding: EdgeInsets.zero, value: remindersOn, onChanged: (v) => setState(() => remindersOn = v),
           title: Text(isIncome ? tt('Ask me the day after if it arrived') : tt('Remind me')),
           subtitle: Text(tt('Reminders show the name only, never the amount.'))),
+        if (isBill) SwitchListTile(contentPadding: EdgeInsets.zero, value: isSupport,
+          onChanged: (v) => setState(() => isSupport = v),
+          title: Text(tt('This is support for someone')),
+          subtitle: Text(tt('Money you send regularly to family or your partner.'))),
+        if (isBill && isSupport) ...[
+          TextField(controller: supportTo, maxLength: 80,
+            decoration: InputDecoration(labelText: tt('Who receives it'), border: const OutlineInputBorder())),
+          CheckboxListTile(contentPadding: EdgeInsets.zero, value: supportPartner,
+            onChanged: (v) => setState(() => supportPartner = v ?? false),
+            title: Text(tt('It goes to my partner')),
+            subtitle: Text(tt('The couple view then counts it once.'))),
+        ],
+        if (isIncome) CheckboxListTile(contentPadding: EdgeInsets.zero, value: fromPartnerSupport,
+          onChanged: (v) => setState(() => fromPartnerSupport = v ?? false),
+          title: Text(tt('This is support from my partner')),
+          subtitle: Text(tt('The couple view then counts it once.'))),
         if (!isIncome) Padding(padding: const EdgeInsets.only(bottom: 14), child: TextField(controller: link,
           keyboardType: TextInputType.url, maxLength: 500,
           decoration: InputDecoration(labelText: tt('Payment link (optional)'), hintText: 'https://',

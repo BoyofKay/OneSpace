@@ -1,5 +1,6 @@
 import '../spaces/my_space_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import '../finances/fin_together.dart' show FinSharedScreen;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../coordinate/activity_detail_screen.dart';
 import '../calendar/calendar_screen.dart';
@@ -134,6 +135,9 @@ Future<void> openNotificationTarget(BuildContext context,
    screen=const CheckinsScreen();
  }else if(type=='space'){
    screen=const MySpaceScreen();
+ }else if(type=='finance'){
+   // 28 Nov 2026: a finance item shared by the partner (Finances › Together).
+   screen=const FinSharedScreen();
  }else if(type=='gesture'){
    if(objectId==null)return;
    await GestureNotificationDialog.show(context,objectId);
@@ -370,6 +374,7 @@ IconData notificationIcon(Map<String,dynamic> item){
  if(kind.startsWith('checkin_'))return Icons.mark_chat_read_outlined;
  switch(object){
    case 'reminder': return Icons.alarm_outlined;
+   case 'finance': return Icons.account_balance_wallet_outlined;
    case 'task': return Icons.checklist_outlined;
    case 'activity': return Icons.forum_outlined;
    case 'memory': case 'scrapbook': return Icons.photo_album_outlined;

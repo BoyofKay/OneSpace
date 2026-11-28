@@ -86,8 +86,11 @@ class StatusChip extends StatelessWidget {
 
 /// A big number with a small caption, for the overview cards.
 class FigureTile extends StatelessWidget {
-  const FigureTile({super.key, required this.caption, required this.value, this.icon, this.alert = false});
+  const FigureTile({super.key, required this.caption, required this.value, this.icon, this.alert = false, this.sub});
   final String caption, value;
+
+  /// A13: the original currencies (and the partner's), in smaller text.
+  final String? sub;
   final IconData? icon;
   final bool alert;
   @override
@@ -102,6 +105,7 @@ class FigureTile extends StatelessWidget {
         ]),
         const SizedBox(height: 6),
         Text(value, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: color)),
+        if (sub != null && sub!.isNotEmpty) Text(sub!, style: theme.textTheme.bodySmall),
       ])));
   }
 }
