@@ -1,3 +1,26 @@
+# OneSpace QA — Finances iteration 2 (28 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (iteration/2026-11-28-finances-income-budgets, on top of iteration 1).
+QA database has 0325–0328. Production untouched (0325–0328 pending for go-live).
+
+What to test on two phones (both accounts) — everything of qa-0.1.484, plus:
+- Finances → Add income (salary monthly; a second source every two weeks or twice a
+  month). The day after a pay: "Did … arrive?"; mark Received / Partly received /
+  Not received; the actual amount replaces the expected one for that pay only.
+- Pay tab: bills grouped under the pay they come from, with Reserved and Left.
+- Reserved funds: target, "needed by", suggested amount per pay; shown on each pay
+  until the target is reached; nothing is moved.
+- Budgets tab: a category budget, a one-bill budget and an overall budget; enter
+  "spent so far" in a category; alerts at 70, 80, 90, 100% and exceeded (once each
+  per month, name and percentage only); a bill set as "A budget limit" counts as
+  its own budget; previous months; month-end reminder switch.
+- A bill with a payment link: Open payment link.
+- Your partner sees none of your income, budgets or reserves.
+- Arabic on every new screen.
+
+---
+
 # OneSpace QA — Finances iteration 1 (28 Nov 2026, one APK)
 Require-Firebase-Config: true
 
