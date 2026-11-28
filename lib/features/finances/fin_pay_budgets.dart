@@ -77,7 +77,7 @@ class PayTab extends StatelessWidget {
             Icon(g.pay == null ? Icons.hourglass_top : Icons.payments_outlined, color: theme.colorScheme.primary),
             const SizedBox(width: 8),
             Expanded(child: Text(g.pay == null
-                ? tt('Before your next pay')
+                ? tt(pays.isEmpty ? 'Before your next pay' : 'Earlier and still open')
                 : '${g.pay!.sourceTitle} · ${dayText(context, g.pay!.on)}',
               style: theme.textTheme.titleSmall)),
             if (g.pay != null) Text(money(g.pay!.amount, g.pay!.currency), style: const TextStyle(fontWeight: FontWeight.w700)),

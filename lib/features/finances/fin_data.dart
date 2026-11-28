@@ -135,21 +135,36 @@ class FinRepo {
 
   static Day today() => Day.fromDateTime(DateTime.now());
 
+  static const _page = 1000;
+
+  /// Every row of a query, [_page] rows at a time.
+  static Future<List<Map<String, dynamic>>> _all(Future<List<Map<String, dynamic>>> Function(int from, int to) page) async {
+    final out = <Map<String, dynamic>>[];
+    for (var from = 0;; from += _page) {
+      final rows = await page(from, from + _page - 1);
+      out.addAll(rows);
+      if (rows.length < _page) return out;
+    }
+  }
+
   static Future<FinSnapshot> load() async {
     final uid = me;
     if (uid == null) throw StateError('Not signed in');
     final results = await Future.wait([
       _db.from('fin_items').select(itemColumns).eq('created_by', uid).order('created_at'),
-      _db.from('fin_payments').select(paymentColumns).eq('created_by', uid).order('created_at'),
-      _db.from('fin_payment_corrections').select('id,payment_id,status,actual_amount::text,reason,created_at')
-          .eq('created_by', uid).order('created_at'),
+      // Hardening: the server returns at most 1,000 rows per request, so the
+      // tables that grow with every payment are read page by page.
+      _all((a, b) => _db.from('fin_payments').select(paymentColumns).eq('created_by', uid)
+          .order('created_at').order('id').range(a, b)),
+      _all((a, b) => _db.from('fin_payment_corrections').select('id,payment_id,status,actual_amount::text,reason,created_at')
+          .eq('created_by', uid).order('created_at').order('id').range(a, b)),
       _db.from('fin_providers').select('id,name').eq('created_by', uid).filter('archived_at', 'is', null).order('name'),
       _db.from('fin_categories').select('id,name,built_in_key').eq('created_by', uid).filter('archived_at', 'is', null),
       _db.from('fin_budgets').select('id,scope,category_id,item_id,currency,amount::text')
           .eq('created_by', uid).filter('archived_at', 'is', null),
       _db.from('fin_budget_alerts').select('budget_key,month,level').eq('created_by', uid),
-      _db.from('fin_spending_totals').select('category_id,month,currency,amount::text,created_at')
-          .eq('created_by', uid).order('created_at'),
+      _all((a, b) => _db.from('fin_spending_totals').select('category_id,month,currency,amount::text,created_at')
+          .eq('created_by', uid).order('created_at').order('id').range(a, b)),
       _db.from('fin_reserves').select('id,title,currency,target_amount::text,per_pay_amount::text,start_on,needed_on,'
           'source_item_id,for_item_id').eq('created_by', uid).filter('archived_at', 'is', null).order('created_at'),
       _db.from('fin_settings').select('month_end_prompt').eq('owner_id', uid),
@@ -276,8 +291,31 @@ class FinRepo {
   static Future<void> setArchived(String id, bool archived) =>
       _db.from('fin_items').update({'archived_at': archived ? DateTime.now().toUtc().toIso8601String() : null}).eq('id', id);
 
-  static Future<void> setPaused(String id, Day? pausedOn) =>
-      _db.from('fin_items').update({'paused_on': pausedOn?.toDb()}).eq('id', id);
+  static Future<void> pause(String id) =>
+      _db.from('fin_items').update({'paused_on': today().toDb()}).eq('id', id);
+
+  /// Resume a paused item: the payments that fell inside the pause are
+  /// recorded as skipped (never overdue, never counted as spending), then the
+  /// pause is lifted.
+  static Future<void> resume(FinItem item, List<Confirmation> records) async {
+    final uid = me!;
+    final pausedOn = item.plan.pausedOn;
+    if (pausedOn != null) {
+      final open = obligationFromRow({...item.row, 'paused_on': null});
+      for (final occ in skippedDuringPause(open, records, pausedOn, today())) {
+        try {
+          await _db.from('fin_payments').insert({
+            'item_id': item.id, 'private_space_id': uid, 'created_by': uid,
+            'occurrence_no': occ.number, 'due_on': occ.due.toDb(), 'currency': item.plan.currency,
+            'expected_amount': occ.expected.toDb(), 'status': 'skipped',
+          });
+        } catch (_) {
+          // Already recorded (for example from another phone): keep going.
+        }
+      }
+    }
+    await _db.from('fin_items').update({'paused_on': null}).eq('id', item.id);
+  }
 
   /// Only possible while nothing was confirmed (the database refuses otherwise).
   static Future<bool> delete(String id) async {
@@ -426,6 +464,28 @@ class FinRepo {
   /// [Obligation]'s reminder rule in fin_plan.dart decides the day. The text
   /// names the item, never an amount (A19). Never throws: a reminder problem
   /// must not undo a saved payment.
+  /// What the reminder of [item] should say and when (null = no reminder).
+  static Map<String, dynamic>? desiredReminder(FinItem item, List<Confirmation> records, String Function(String) t,
+      {DateTime? now}) {
+    final plan = item.archived || item.paused || !item.remindersOn
+        ? null
+        : reminderFor(item.plan, records, today(), daysBefore: item.reminderDaysBefore);
+    if (plan == null) return null;
+    final title = (item.isIncome
+            ? t('Did {} arrive?')
+            : plan.afterDue
+                ? t('Did {} get paid?')
+                : t('Payment due soon: {}'))
+        .replaceFirst('{}', item.title);
+    return {
+      'title': title.length > 160 ? title.substring(0, 160) : title,
+      'details': t(item.isIncome
+          ? 'Open Finances to mark it received, partly received or not received.'
+          : 'Open Finances to mark it done, not done or partly paid.'),
+      'due_at': reminderMoment(plan.on, now ?? DateTime.now()).toUtc().toIso8601String(),
+    };
+  }
+
   static Future<void> syncReminder(FinItem item, List<Confirmation> records, {String Function(String)? translate}) async {
     final uid = me;
     if (uid == null) return;
@@ -435,47 +495,70 @@ class FinRepo {
           .eq('created_by', uid).eq('source_kind', 'finance').eq('source_id', item.id)
           .filter('archived_at', 'is', null);
       final ids = [for (final r in (existing as List)) r['id'].toString()];
-      final plan = item.archived || item.paused || !item.remindersOn
-          ? null
-          : reminderFor(item.plan, records, today(), daysBefore: item.reminderDaysBefore);
-      if (plan == null) {
-        if (ids.isNotEmpty) {
-          await _db.from('reminders').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).inFilter('id', ids);
-        }
-        return;
-      }
-      final at = DateTime(plan.on.year, plan.on.month, plan.on.day, 9).toUtc().toIso8601String();
-      final title = (item.isIncome
-              ? t('Did {} arrive?')
-              : plan.afterDue
-                  ? t('Did {} get paid?')
-                  : t('Payment due soon: {}'))
-          .replaceFirst('{}', item.title);
-      final values = {
-        'title': title.length > 160 ? title.substring(0, 160) : title,
-        'details': t(item.isIncome
-            ? 'Open Finances to mark it received, partly received or not received.'
-            : 'Open Finances to mark it done, not done or partly paid.'),
-        'due_at': at,
-      };
-      if (ids.isEmpty) {
-        await _db.from('reminders').insert({
-          ...values,
-          'private_space_id': uid,
-          'created_by': uid,
-          'visibility': 'private',
-          'audience': 'me',
-          'source_kind': 'finance',
-          'source_id': item.id,
-        });
-      } else {
-        await _db.from('reminders').update(values).eq('id', ids.first);
-        if (ids.length > 1) {
-          await _db.from('reminders').update({'archived_at': DateTime.now().toUtc().toIso8601String()}).inFilter('id', ids.sublist(1));
-        }
-      }
+      await _applyReminder(item, ids, desiredReminder(item, records, t));
     } catch (_) {
       // Reminders are a convenience; the payment record is what matters.
     }
+  }
+
+  static Future<void> _applyReminder(FinItem item, List<String> ids, Map<String, dynamic>? values) async {
+    final uid = me!;
+    final stamp = DateTime.now().toUtc().toIso8601String();
+    if (values == null) {
+      if (ids.isNotEmpty) await _db.from('reminders').update({'archived_at': stamp}).inFilter('id', ids);
+      return;
+    }
+    if (ids.isEmpty) {
+      await _db.from('reminders').insert({
+        ...values, 'private_space_id': uid, 'created_by': uid, 'visibility': 'private', 'audience': 'me',
+        'source_kind': 'finance', 'source_id': item.id,
+      });
+      return;
+    }
+    await _db.from('reminders').update(values).eq('id', ids.first);
+    if (ids.length > 1) await _db.from('reminders').update({'archived_at': stamp}).inFilter('id', ids.sublist(1));
+  }
+
+  /// Hardening: keeps every finance reminder in step with its item with one
+  /// read (items added on another phone, payments that became overdue while
+  /// the app was closed, a changed language). Only differences are written.
+  static Future<void> healReminders(FinSnapshot d, {String Function(String)? translate}) async {
+    final uid = me;
+    if (uid == null) return;
+    final t = translate ?? (String s) => s;
+    try {
+      final rows = (await _db.from('reminders').select('id,source_id,title,due_at')
+          .eq('created_by', uid).eq('source_kind', 'finance').filter('archived_at', 'is', null) as List)
+          .cast<Map<String, dynamic>>();
+      final byItem = <String, List<Map<String, dynamic>>>{};
+      for (final r in rows) {
+        byItem.putIfAbsent(r['source_id'].toString(), () => []).add(r);
+      }
+      final now = DateTime.now();
+      for (final item in d.items) {
+        final have = byItem.remove(item.id) ?? const [];
+        final want = desiredReminder(item, d.recordsOf(item.id), t, now: now);
+        if (want == null && have.isEmpty) continue;
+        if (want != null && have.length == 1 && have.first['title'] == want['title'] &&
+            _sameMinute(have.first['due_at'], want['due_at'], now)) {
+          continue;
+        }
+        await _applyReminder(item, [for (final r in have) r['id'].toString()], want);
+      }
+      // Reminders whose item no longer exists.
+      final orphans = [for (final list in byItem.values) for (final r in list) r['id'].toString()];
+      if (orphans.isNotEmpty) {
+        await _db.from('reminders').update({'archived_at': now.toUtc().toIso8601String()}).inFilter('id', orphans);
+      }
+    } catch (_) {}
+  }
+
+  /// Two reminder times match when they are in the same minute, or both are
+  /// already due (a past reminder is not moved again and again).
+  static bool _sameMinute(Object? a, Object? b, DateTime now) {
+    final x = DateTime.tryParse(a?.toString() ?? ''), y = DateTime.tryParse(b?.toString() ?? '');
+    if (x == null || y == null) return false;
+    if (x.isBefore(now) && !y.isAfter(now.add(const Duration(minutes: 10)))) return true;
+    return x.toUtc().difference(y.toUtc()).inMinutes.abs() < 1;
   }
 }

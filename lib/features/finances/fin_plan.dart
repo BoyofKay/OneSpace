@@ -317,12 +317,16 @@ List<Occurrence> occurrences(Obligation o, {Day? until, int? limit}) {
 }
 
 /// What the owner confirmed (A8): done, not done, or partly paid.
-enum ConfirmKind { done, notDone, partial }
+/// [skipped]: no payment was expected because the item was paused (hardening,
+/// 28 Nov 2026). Recorded when a paused item is resumed, so the paused months
+/// never come back as overdue.
+enum ConfirmKind { done, notDone, partial, skipped }
 
 String confirmKindKey(ConfirmKind k) => switch (k) {
       ConfirmKind.done => 'done',
       ConfirmKind.notDone => 'not_done',
       ConfirmKind.partial => 'partial',
+      ConfirmKind.skipped => 'skipped',
     };
 ConfirmKind confirmKindFromKey(String? k) =>
     ConfirmKind.values.firstWhere((x) => confirmKindKey(x) == k, orElse: () => ConfirmKind.done);
@@ -358,7 +362,7 @@ class Confirmation {
   Amount get paid {
     final k = effectiveKind;
     final a = corrections.isEmpty ? actual : corrections.last.actual;
-    if (k == ConfirmKind.notDone) return Amount.zero;
+    if (k == ConfirmKind.notDone || k == ConfirmKind.skipped) return Amount.zero;
     if (k == ConfirmKind.done) return a ?? expected;
     return a ?? Amount.zero;
   }
@@ -383,6 +387,10 @@ enum PayStatus {
   overdue,
   /// Auto-paid and the date has passed: waiting for the owner's "done" mark.
   awaitingMark,
+  /// Not expected: the item was paused at the time.
+  skipped,
+  /// The amount rule brought this payment to zero: nothing to pay.
+  nothingDue,
 }
 
 class PaymentState {
@@ -398,13 +406,17 @@ class PaymentState {
 
   /// What is still owed on this payment (zero when settled).
   Amount get remaining {
-    if (status == PayStatus.paidBefore || status == PayStatus.paid) return Amount.zero;
+    if (settled) return Amount.zero;
     final r = expected - paid;
     return r.isNegative ? Amount.zero : r;
   }
 
-  bool get settled => status == PayStatus.paidBefore || status == PayStatus.paid;
+  bool get settled => const {PayStatus.paidBefore, PayStatus.paid, PayStatus.skipped, PayStatus.nothingDue}.contains(status);
   bool get isOpen => !settled;
+
+  /// A new payment record may be added only while the payment is still open
+  /// (the database refuses a second "done" for a settled payment too).
+  bool get acceptsPayment => isOpen;
 }
 
 /// Paid / partial / unpaid / overdue for every payment up to [until].
@@ -424,15 +436,19 @@ List<PaymentState> paymentStates(Obligation o, List<Confirmation> records, Day t
       final expected = recs.first.expected;
       var paid = Amount.zero;
       var anyDone = false;
+      var anySkipped = false;
       var allNotDone = true;
       for (final r in recs) {
         paid += r.paid;
         if (r.effectiveKind == ConfirmKind.done) anyDone = true;
+        if (r.effectiveKind == ConfirmKind.skipped) anySkipped = true;
         if (r.effectiveKind != ConfirmKind.notDone) allNotDone = false;
       }
       final PayStatus s;
       if (anyDone || (paid >= expected && expected.isPositive)) {
         s = PayStatus.paid;
+      } else if (anySkipped) {
+        s = PayStatus.skipped;
       } else if (allNotDone) {
         s = PayStatus.notDone;
       } else {
@@ -442,7 +458,9 @@ List<PaymentState> paymentStates(Obligation o, List<Confirmation> records, Day t
       continue;
     }
     final PayStatus s;
-    if (occ.due.isAfter(today)) {
+    if (occ.expected.isZero) {
+      s = PayStatus.nothingDue;
+    } else if (occ.due.isAfter(today)) {
       s = PayStatus.upcoming;
     } else if (occ.due == today) {
       s = PayStatus.dueToday;
@@ -655,3 +673,22 @@ ReminderPlan? reminderFor(Obligation o, List<Confirmation> records, Day today, {
 /// [firstDue] would normally already be due before [today].
 int suggestedPaidBefore(Obligation o, Day today) =>
     occurrences(o, until: today.addDays(-1)).length;
+
+/// The payments that fell inside a pause (from [pausedOn] up to the day
+/// before [resumeOn]) and have no record yet: on resume each is recorded as
+/// skipped, so they never show as overdue. [o] is the item without its pause.
+List<Occurrence> skippedDuringPause(Obligation o, List<Confirmation> records, Day pausedOn, Day resumeOn) {
+  final recorded = {for (final r in records) r.number};
+  return [
+    for (final occ in occurrences(o, until: resumeOn.addDays(-1)))
+      if (!occ.due.isBefore(pausedOn) && !recorded.contains(occ.number) && occ.number > o.paidBeforeCount) occ,
+  ];
+}
+
+/// The moment a reminder for [on] is due: 09:00 on that day, or — when that
+/// is already past (an overdue payment) — a few minutes from [now], so the
+/// reminder is never created in the past.
+DateTime reminderMoment(Day on, DateTime now) {
+  final at = DateTime(on.year, on.month, on.day, 9);
+  return at.isBefore(now) ? now.add(const Duration(minutes: 5)) : at;
+}

@@ -74,13 +74,19 @@ class _CombinedPaymentScreenState extends State<CombinedPaymentScreen> with Form
   String get signature => [total.text, currency, providerId, paidOn,
     for (final l in lines.values) '${l.selected}${l.controller.text}'].join('|');
 
+  /// Hardening: only lines that are ticked AND still shown (same currency and
+  /// provider filter) count; a line hidden by a filter change never sneaks in.
+  bool _counts(_Line l) => l.selected && l.item.plan.currency == currency &&
+      (providerId == null || l.item.providerId == providerId);
+
+  Amount _part(_Line l) => (Amount.tryParse(l.controller.text) ?? Amount.zero).rounded(currencyDecimals(currency!));
+
   CombinedSplit? _split() {
     final t = Amount.tryParse(total.text);
     if (t == null || currency == null) return null;
     final parts = <SplitPart>[
       for (final l in lines.values)
-        if (l.selected && l.item.plan.currency == currency)
-          SplitPart(l.item.id, l.state.occurrence.number, Amount.tryParse(l.controller.text) ?? Amount.zero),
+        if (_counts(l)) SplitPart(l.item.id, l.state.occurrence.number, _part(l)),
     ];
     return CombinedSplit(t.rounded(currencyDecimals(currency!)), parts);
   }
@@ -97,11 +103,10 @@ class _CombinedPaymentScreenState extends State<CombinedPaymentScreen> with Form
         currency: currency!, total: split.total, paidOn: Day.fromDateTime(paidOn), providerId: providerId,
         parts: [
           for (final l in lines.values)
-            if (l.selected && l.item.plan.currency == currency)
-              (l.item, l.state, Amount.parse(l.controller.text).rounded(currencyDecimals(currency!))),
+            if (_counts(l)) (l.item, l.state, _part(l)),
         ]);
       final fresh = await FinRepo.load();
-      for (final id in {for (final l in lines.values) if (l.selected) l.item.id}) {
+      for (final id in {for (final l in lines.values) if (_counts(l)) l.item.id}) {
         final item = fresh.item(id);
         if (item != null) await FinRepo.syncReminder(item, fresh.recordsOf(id), translate: tt);
       }

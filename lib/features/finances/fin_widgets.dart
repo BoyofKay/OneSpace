@@ -41,6 +41,8 @@ String statusLabel(PayStatus s, {bool income = false}) => switch (s) {
       PayStatus.dueToday => tt('Due today'),
       PayStatus.overdue => tt('Overdue'),
       PayStatus.awaitingMark => tt('Paid automatically? Mark it done'),
+      PayStatus.skipped => tt('Skipped (paused)'),
+      PayStatus.nothingDue => tt('Nothing to pay'),
     };
 
 IconData statusIcon(PayStatus s) => switch (s) {
@@ -51,6 +53,8 @@ IconData statusIcon(PayStatus s) => switch (s) {
       PayStatus.dueToday => Icons.today,
       PayStatus.overdue => Icons.warning_amber_rounded,
       PayStatus.awaitingMark => Icons.task_alt,
+      PayStatus.skipped => Icons.pause_circle_outline,
+      PayStatus.nothingDue => Icons.remove_circle_outline,
     };
 
 Color statusColor(BuildContext context, PayStatus s) {
@@ -60,7 +64,7 @@ Color statusColor(BuildContext context, PayStatus s) {
     PayStatus.partial => Colors.orange.shade800,
     PayStatus.notDone || PayStatus.overdue => c.error,
     PayStatus.dueToday || PayStatus.awaitingMark => c.primary,
-    PayStatus.upcoming => c.onSurfaceVariant,
+    PayStatus.upcoming || PayStatus.skipped || PayStatus.nothingDue => c.onSurfaceVariant,
   };
 }
 

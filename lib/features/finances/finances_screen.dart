@@ -48,6 +48,8 @@ class _FinancesScreenState extends State<FinancesScreen> {
       setState(() { data = d; error = null; loading = false; });
       // A10: new budget levels this month become one alert each (never twice).
       sendNewBudgetAlerts(d).catchError((_) {});
+      // Hardening: keep every payment reminder in step (one read, only differences written).
+      FinRepo.healReminders(d, translate: tt);
     } catch (e) {
       if (!mounted) return;
       setState(() { error = e; loading = false; });
@@ -83,7 +85,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
       ]);
     } else {
       body = TabBarView(children: [
-        _refresh(_Overview(data: d, open: _push)),
+        _refresh(_Overview(data: d, open: _push, onChanged: _load)),
         _refresh(PayTab(data: d, open: _push, onAddIncome: _addIncome, reload: _load)),
         _refresh(_BillsList(data: d, open: _push, onAdd: _addBill)),
         _refresh(_InstallmentsView(data: d, open: _push, onAdd: _addPlan, onCombined: _combined)),
@@ -129,7 +131,8 @@ List<(FinItem, PaymentState)> _openPayments(FinSnapshot d, {required Day until})
 }
 
 class _Overview extends StatelessWidget {
-  const _Overview({required this.data, required this.open});
+  const _Overview({required this.data, required this.open, required this.onChanged});
+  final VoidCallback onChanged;
   final FinSnapshot data;
   final Future<void> Function(Widget) open;
 
@@ -144,7 +147,9 @@ class _Overview extends StatelessWidget {
     }
     final in30 = d.today.addDays(30);
     final open30 = _openPayments(d, until: in30);
-    final needs = open30.where((e) => const {PayStatus.overdue, PayStatus.dueToday, PayStatus.awaitingMark, PayStatus.partial}
+    // Hardening: "Not done" stays here until it is paid or corrected (it is still owed).
+    final needs = open30.where((e) => const {PayStatus.overdue, PayStatus.dueToday, PayStatus.awaitingMark, PayStatus.partial,
+      PayStatus.notDone}
         .contains(e.$2.status) && !e.$2.occurrence.due.isAfter(d.today)).toList();
     final coming = open30.where((e) => e.$2.occurrence.due.isAfter(d.today)).toList();
     final due30 = CurrencyTotals();
@@ -193,17 +198,17 @@ class _Overview extends StatelessWidget {
       for (final item in d.incomes)
         for (final s in paymentStates(item.plan, d.recordsOf(item.id), d.today, until: d.today))
           if (s.isOpen && s.status != PayStatus.notDone && s.occurrence.number > item.plan.paidBeforeCount)
-            Padding(padding: const EdgeInsets.only(top: 10), child: _PaymentTile(item: item, state: s, data: d, open: open)),
+            Padding(padding: const EdgeInsets.only(top: 10), child: _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged)),
       const SizedBox(height: 20),
       if (needs.isNotEmpty) ...[
         _Header(tt('Needs you')),
-        for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: open),
+        for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged),
         const SizedBox(height: 12),
       ],
       _Header(tt('Coming up (30 days)')),
       if (coming.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(tt('Nothing due in the next 30 days.'))),
-      for (final (item, s) in coming) _PaymentTile(item: item, state: s, data: d, open: open),
+      for (final (item, s) in coming) _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged),
     ]);
   }
 }
@@ -219,7 +224,8 @@ class _Header extends StatelessWidget {
 
 /// One expected payment; tapping it opens the confirmation (A8).
 class _PaymentTile extends StatelessWidget {
-  const _PaymentTile({required this.item, required this.state, required this.data, required this.open});
+  const _PaymentTile({required this.item, required this.state, required this.data, required this.open, required this.onChanged});
+  final VoidCallback onChanged;
   final FinItem item;
   final PaymentState state;
   final FinSnapshot data;
@@ -234,8 +240,11 @@ class _PaymentTile extends StatelessWidget {
     ]),
     trailing: const Icon(Icons.chevron_right),
     onTap: () async {
-      final saved = await showConfirmSheet(context, item: item, state: state, records: data.recordsOf(item.id));
-      if (saved == true) await open(FinItemScreen(itemId: item.id));
+      // Hardening: after saving, stay on the overview and refresh it (it used to jump into the item).
+      final saved = state.status == PayStatus.notDone
+          ? await showRecordSheet(context, item: item, state: state)
+          : await showConfirmSheet(context, item: item, state: state, records: data.recordsOf(item.id));
+      if (saved == true) onChanged();
     },
   ));
 }

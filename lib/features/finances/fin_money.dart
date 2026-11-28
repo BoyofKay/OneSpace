@@ -24,7 +24,7 @@ class Amount implements Comparable<Amount> {
   /// ignored). Also accepts Arabic-Indic digits and the Arabic decimal mark.
   /// Throws [FormatException] for anything else or more than 4 decimals.
   factory Amount.parse(String input) {
-    final s = _normalizeDigits(input.trim()).replaceAll(',', '').replaceAll(' ', '');
+    final s = _separators(_normalizeDigits(input.trim()).replaceAll(' ', '').replaceAll('\u00A0', ''));
     final m = RegExp(r'^([+-]?)(\d*)(?:\.(\d*))?$').firstMatch(s);
     if (m == null || ((m.group(2) ?? '').isEmpty && (m.group(3) ?? '').isEmpty)) {
       throw FormatException('Not an amount', input);
@@ -43,6 +43,45 @@ class Amount implements Comparable<Amount> {
     var units = BigInt.parse(whole) * _one + BigInt.parse(frac);
     if (m.group(1) == '-') units = -units;
     return Amount._(units);
+  }
+
+  /// Decides what "," and "." mean (hardening, 28 Nov 2026), so "12,50"
+  /// is never read as 1250:
+  /// * both present: the one that comes last is the decimal mark
+  ///   ("1,234.50" and "1.234,50" are both 1234.50);
+  /// * only commas: one comma followed by 1, 2 or 4 digits is the decimal
+  ///   mark ("12,5", "12,50"); otherwise commas group thousands ("1,234");
+  /// * only dots: one dot is the decimal mark; several dots group thousands
+  ///   ("1.234.567").
+  static String _separators(String s) {
+    final comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
+    if (comma >= 0 && dot >= 0) {
+      final decimalMark = comma > dot ? ',' : '.';
+      final thousands = comma > dot ? '.' : ',';
+      final cut = s.lastIndexOf(decimalMark);
+      final whole = s.substring(0, cut), frac = s.substring(cut + 1);
+      if (whole.contains(decimalMark)) return 'x'; // two decimal marks: invalid
+      return '${_ungroup(whole, thousands)}.$frac';
+    }
+    if (comma >= 0) {
+      final parts = s.split(',');
+      if (parts.length == 2 && parts[1].length != 3) return '${parts[0]}.${parts[1]}';
+      return _ungroup(s, ',');
+    }
+    if (dot >= 0 && '.'.allMatches(s).length > 1) return _ungroup(s, '.');
+    return s;
+  }
+
+  /// Removes thousands marks; groups after the first must have exactly three
+  /// digits ("1,234,567"), otherwise the text is invalid ("1,2,3").
+  static String _ungroup(String s, String mark) {
+    final groups = s.split(mark);
+    final sign = groups.first.startsWith(RegExp(r'[+-]')) ? 1 : 0;
+    if (groups.first.length - sign < 1 || groups.first.length - sign > 3 ||
+        groups.skip(1).any((g) => g.length != 3)) {
+      return 'x';
+    }
+    return groups.join();
   }
 
   static Amount? tryParse(String? input) {
