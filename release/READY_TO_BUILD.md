@@ -1,3 +1,27 @@
+# OneSpace QA — Finances iteration 4 + gap fixes + form feedback (28 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (iterations 1–4, hardening, form feedback). QA database has 0325–0335.
+Production untouched (0325–0335 pending for go-live).
+
+What to test on two phones (both accounts) — everything of qa-0.1.486, plus:
+- Income: its own form (kind of income, paid by, paid into, take-home amount, same or
+  varying, payday, until, expected raise). Bills and installment plans: different
+  category and schedule lists.
+- Cards tab: add a card, a statement (minimum suggested), payments (minimum / full),
+  "to charges" shown; cancel a payment; reminder before the due date.
+- Savings tab: a goal "saved toward together"; each partner adds their own portion;
+  cancel one of yours.
+- Together: partner corrects their own share payment (⋮ → My payments); the owner sees
+  the partner's part per payment; support bill to my partner → partner "Add as my income".
+- Today: a private Finances line when something is overdue or due within 3 days.
+- Finances settings: Accounts and wallets (balance, rename, archive); Categories and
+  providers (rename, remove). Item ⋮ menu: change log (history icon).
+- Budgets with spending in two currencies (≈ in the budget's currency).
+- Arabic on every new screen.
+
+---
+
 # OneSpace QA — Finances iteration 3 + review fixes (28 Nov 2026, one APK)
 Require-Firebase-Config: true
 
