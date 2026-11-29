@@ -30,6 +30,7 @@ import '../../theme/appearance_settings_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 import '../reminders/reminder_repeat_rules.dart';
 import 'package:onespace/core/space_members_cache.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// Date-based calendar MVP. RLS filters all server queries; yearly events are
 /// calculated locally without moving birthdays across timezones.
@@ -201,7 +202,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       String? id=await CurrentSpaceCache.instance.get();
       bool personalReady=false;
       if (!OneSpaceEnv.usesLegacyBackend) {
-        final scopes=await _client.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(_client);
         if(scopes is! Map ||
           scopes['private_space_id']?.toString()!=_client.auth.currentUser?.id) {
           throw StateError('Personal calendar scope unavailable');

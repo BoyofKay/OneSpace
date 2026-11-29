@@ -23,6 +23,7 @@ import '../../core/partner_time_zones.dart';
 import 'reminder_repeat_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/space_members_cache.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// R22: first-class shared and personal reminders. The database owns
 /// per-recipient state, privacy checks, delivery and immutable history.
@@ -111,7 +112,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
   try{
    String? id=await CurrentSpaceCache.instance.get();
    if (!OneSpaceEnv.usesLegacyBackend) {
-     final scopes=await db.rpc('my_storage_scopes');
+     final scopes=await StorageScopesCache.get(db);
      if(scopes is! Map || scopes['private_space_id']?.toString()!=me) {
        throw StateError('Personal reminders scope unavailable');
      }

@@ -21,6 +21,7 @@ import 'share_suggestions.dart';
 import '../places/place_location.dart';
 import '../places/places_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// R52 (spec 4.1, backlog B-16): everything shared into OneSpace lands here.
 /// The first choice is always "Save to Items to sort" (one tap, sort later).
@@ -75,7 +76,7 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
     try {
       var id=await CurrentSpaceCache.instance.get();
       if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await db.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(db);
         if(scopes is! Map ||
             scopes['private_space_id']?.toString()!=db.auth.currentUser?.id){
           throw StateError('Personal Share-in scope unavailable');

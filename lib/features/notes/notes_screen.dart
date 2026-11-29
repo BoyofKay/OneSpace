@@ -20,6 +20,7 @@ import '../sharing/private_share_button.dart';
 import '../sharing/share_grant_watcher.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/space_members_cache.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// Partner-visible and creator-only notes. Live list updates are streamed, while
 /// edits use optimistic concurrency to avoid silently overwriting another edit.
@@ -86,7 +87,7 @@ class _NotesScreenState extends State<NotesScreen> {
       final legacy = await CurrentSpaceCache.instance.get();
       String? id = legacy;
       if (!OneSpaceEnv.usesLegacyBackend) {
-        final scopes = await _client.rpc('my_storage_scopes');
+        final scopes = await StorageScopesCache.get(_client);
         if (scopes is! Map || scopes['private_space_id'] == null) {
           throw StateError('Personal scope unavailable');
         }

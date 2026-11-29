@@ -4,6 +4,7 @@ import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
 import 'couple_letter_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 class CoupleLettersScreen extends StatefulWidget {
   const CoupleLettersScreen({super.key});
@@ -32,22 +33,23 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
       var id=await CurrentSpaceCache.instance.get();
       var ownScope=false;
       if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await db.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(db);
         if(scopes is! Map ||
            scopes['private_space_id']?.toString()!=db.auth.currentUser?.id){
           throw StateError('Personal draft space unavailable');
         }
         id=scopes['shared_space_id']?.toString();ownScope=true;
       }
+      // D149 (speed): letters and sealed letters in one round.
+      final sealedFuture=id==null?Future<List<Map<String,dynamic>>>.value(const [])
+        :db.rpc('sealed_letters').then((v)=>List<Map<String,dynamic>>.from(v as List))
+          .catchError((Object _)=>const <Map<String,dynamic>>[]);
       final rows=(id==null&&!ownScope)?null:List<Map<String,dynamic>>.from(
         await (OneSpaceEnv.usesLegacyBackend
           ?db.from('couple_letters').select().eq('space_id',id!)
           :db.from('couple_letters').select())
             .order('updated_at',ascending:false).limit(300));
-      var waiting=const <Map<String,dynamic>>[];
-      if(id!=null)try{
-        waiting=List<Map<String,dynamic>>.from(await db.rpc('sealed_letters') as List);
-      }catch(_){}
+      final waiting=await sealedFuture;
       if(!mounted)return;
       setState((){
         sealed=waiting;

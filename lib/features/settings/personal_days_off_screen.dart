@@ -6,6 +6,7 @@ import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
 import '../calendar/calendar_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// Workdays off are shared calendar dates; optional local sleep overrides
 /// apply only to the specified night-before and morning-of.
@@ -28,7 +29,7 @@ class _PersonalDaysOffScreenState extends State<PersonalDaysOffScreen>{
      var id=await CurrentSpaceCache.instance.get();
      var hasPersonalScope=false;
      if(!OneSpaceEnv.usesLegacyBackend){
-       final scopes=await db.rpc('my_storage_scopes');
+       final scopes=await StorageScopesCache.get(db);
        if(scopes is! Map ||
          scopes['private_space_id']?.toString()!=db.auth.currentUser?.id){
          throw StateError('Personal days-off storage unavailable');
