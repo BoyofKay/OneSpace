@@ -637,4 +637,5 @@ const Map<String, String> arFinancePhrases = {
   'No budgets yet': 'لا ميزانيات بعد',
   'Up to {}% used': 'استُخدم حتى {}٪',
   '{} waiting for your answer': '{} بانتظار ردك',
+  'Show all ({})': 'عرض الكل ({})',
 };

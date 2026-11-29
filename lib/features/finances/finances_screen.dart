@@ -105,7 +105,7 @@ class _FinancesScreenState extends State<FinancesScreen> {
     } else {
       // D150 (owner, 29 Nov 2026): one calm home instead of nine tabs. Every
       // former tab is still one tap away as its own page.
-      body = _refresh(_Home(data: d, open: _push, onChanged: _load, sections: _sections(d)));
+      body = _refresh(FinancesHome(data: d, open: _push, onChanged: _load, sections: _sections(d)));
       // A20: Finances asks for the phone's fingerprint, face or PIN when locked.
       body = FinLockGate(data: d, child: body);
     }
@@ -144,20 +144,20 @@ class _FinancesScreenState extends State<FinancesScreen> {
   }
 
   /// D150: the former tabs, each now its own page opened from the home.
-  List<_Section> _sections(FinSnapshot d) => [
-    _Section('income', tt('Income'), Icons.savings_outlined,
+  List<FinSection> _sections(FinSnapshot d) => [
+    FinSection('income', tt('Income'), Icons.savings_outlined,
       (d, reload, open) => PayTab(data: d, open: open, onAddIncome: () => open(const IncomeEditor()), reload: reload)),
-    _Section('bills', tt('Bills'), Icons.receipt_long_outlined,
+    FinSection('bills', tt('Bills'), Icons.receipt_long_outlined,
       (d, reload, open) => _BillsList(data: d, open: open, onAdd: () => open(const FinItemEditor(kind: ObligationKind.bill)))),
-    _Section('installments', tt('Installments'), Icons.credit_score_outlined,
+    FinSection('installments', tt('Installments'), Icons.credit_score_outlined,
       (d, reload, open) => _InstallmentsView(data: d, open: open,
         onAdd: () => open(const FinItemEditor(kind: ObligationKind.installment)),
         onCombined: () => open(CombinedPaymentScreen(data: d)))),
-    _Section('cards', tt('Cards'), Icons.credit_card_outlined, (d, reload, open) => CardsTab(data: d, reload: reload)),
-    _Section('savings', tt('Savings'), Icons.flag_outlined, (d, reload, open) => SavingsTab(data: d, reload: reload)),
-    _Section('budgets', tt('Budgets'), Icons.donut_large, (d, reload, open) => BudgetsTab(data: d, reload: reload)),
-    _Section('together', tt('Together'), Icons.people_outline, (d, reload, open) => TogetherTab(data: d, reload: reload)),
-    _Section('freedom', tt('Freedom timeline'), Icons.timeline, (d, reload, open) => _FreedomTimeline(data: d, open: open)),
+    FinSection('cards', tt('Cards'), Icons.credit_card_outlined, (d, reload, open) => CardsTab(data: d, reload: reload)),
+    FinSection('savings', tt('Savings'), Icons.flag_outlined, (d, reload, open) => SavingsTab(data: d, reload: reload)),
+    FinSection('budgets', tt('Budgets'), Icons.donut_large, (d, reload, open) => BudgetsTab(data: d, reload: reload)),
+    FinSection('together', tt('Together'), Icons.people_outline, (d, reload, open) => TogetherTab(data: d, reload: reload)),
+    FinSection('freedom', tt('Freedom timeline'), Icons.timeline, (d, reload, open) => _FreedomTimeline(data: d, open: open)),
   ];
 
   Widget _refresh(Widget child) => RefreshIndicator(onRefresh: _load, child: child);
@@ -176,8 +176,8 @@ List<(FinItem, PaymentState)> _openPayments(FinSnapshot d, {required Day until})
 }
 
 /// D150: one former tab, opened as its own page from the home.
-class _Section {
-  const _Section(this.key, this.title, this.icon, this.build);
+class FinSection {
+  const FinSection(this.key, this.title, this.icon, this.build);
   final String key, title;
   final IconData icon;
   final Widget Function(FinSnapshot data, Future<void> Function() reload, Future<void> Function(Widget) open) build;
@@ -187,7 +187,7 @@ class _Section {
 /// refreshes it after anything opened from it (as the tabs did).
 class _SectionPage extends StatefulWidget {
   const _SectionPage({required this.section, required this.initial});
-  final _Section section;
+  final FinSection section;
   final FinSnapshot initial;
   @override
   State<_SectionPage> createState() => _SectionPageState();
@@ -276,19 +276,24 @@ int? sharePercent(FinSnapshot d, CurrencyTotals part, CurrencyTotals whole) {
   return budgetPercent(p.amount, w.amount).clamp(0, 100);
 }
 
-class _Home extends StatefulWidget {
-  const _Home({required this.data, required this.open, required this.onChanged, required this.sections});
+class FinancesHome extends StatefulWidget {
+  const FinancesHome({required this.data, required this.open, required this.onChanged, required this.sections});
   final FinSnapshot data;
   final Future<void> Function(Widget) open;
   final VoidCallback onChanged;
-  final List<_Section> sections;
+  final List<FinSection> sections;
   @override
-  State<_Home> createState() => _HomeState();
+  State<FinancesHome> createState() => _FinancesHomeState();
 }
 
-class _HomeState extends State<_Home> {
+List<(Widget, Widget?)> _pairs(List<Widget> tiles) => [
+  for (var i = 0; i < tiles.length; i += 2) (tiles[i], i + 1 < tiles.length ? tiles[i + 1] : null),
+];
+
+class _FinancesHomeState extends State<FinancesHome> {
   /// Coming in first (owner); the choice is kept while the app runs.
   static bool _showOut = false;
+  bool _allNeeds = false;
 
   void _openSection(String key) {
     final s = widget.sections.firstWhere((x) => x.key == key);
@@ -332,7 +337,7 @@ class _HomeState extends State<_Home> {
         borderRadius: BorderRadius.circular(16),
         onTap: () => _openSection(key),
         child: Padding(padding: const EdgeInsets.all(14), child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Container(width: 36, height: 36, decoration: BoxDecoration(color: tint.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(12)), child: Icon(s.icon, size: 20, color: tint)),
           const SizedBox(height: 10),
@@ -369,8 +374,13 @@ class _HomeState extends State<_Home> {
       if (needs.isNotEmpty || incomeWaiting.isNotEmpty || alerts.isNotEmpty) ...[
         const SizedBox(height: 18),
         _Header(tt('Needs you')),
-        for (final (item, s) in incomeWaiting) _PaymentTile(item: item, state: s, data: d, open: widget.open, onChanged: widget.onChanged),
-        for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: widget.open, onChanged: widget.onChanged),
+        // A short list keeps the home calm; the rest is one tap away.
+        for (final (item, s) in [...incomeWaiting, ...needs].take(_allNeeds ? 1 << 30 : 3))
+          _PaymentTile(item: item, state: s, data: d, open: widget.open, onChanged: widget.onChanged),
+        if (!_allNeeds && incomeWaiting.length + needs.length > 3)
+          Align(alignment: AlignmentDirectional.centerStart, child: TextButton(
+            onPressed: () => setState(() => _allNeeds = true),
+            child: Text(tt('Show all ({})').replaceFirst('{}', '${incomeWaiting.length + needs.length}')))),
         for (final l in alerts) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           leading: Icon(l.level > 100 ? Icons.error_outline : Icons.donut_large,
             color: l.level > 100 ? theme.colorScheme.error : Colors.orange.shade800),
@@ -404,23 +414,27 @@ class _HomeState extends State<_Home> {
         )),
       ],
       const SizedBox(height: 18),
-      GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.45, children: [
+      // Two tiles per row; each row grows with its text (no fixed tile size,
+      // so larger phone text never overflows).
+      for (final pair in _pairs([
         tile('income', d.incomes.isEmpty ? tt('Add your income') : nextPayText, const Color(0xFF1F6B45)),
         tile('bills', billsThisMonth == 0 ? tt('No bills yet') : tt('{} bills').replaceFirst('{}', '$billsThisMonth'), const Color(0xFF244C73)),
         tile('installments', d.installments.isEmpty ? tt('No plans yet') : '${tt('Left to pay')}: ${view.big(free.remaining)}', const Color(0xFF9A4A12)),
         tile('cards', d.cards.isEmpty ? tt('No cards yet') : owedOnCards.isEmpty ? tt('Nothing to clear') : '${tt('To clear')}: ${view.big(owedOnCards)}', const Color(0xFF6B2F80)),
         tile('savings', d.goals.isEmpty ? tt('No goals yet') : tt('{} goals').replaceFirst('{}', '${d.goals.where((g) => !g.archived).length}'), const Color(0xFF1F6B45)),
         tile('budgets', bestBudget == null ? tt('No budgets yet') : tt('Up to {}% used').replaceFirst('{}', '$bestBudget'), const Color(0xFFB45309)),
-      ]),
+      ])) Padding(padding: const EdgeInsets.only(bottom: 10), child: IntrinsicHeight(child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: pair.$1), const SizedBox(width: 10), Expanded(child: pair.$2 ?? const SizedBox()),
+      ]))),
       const SizedBox(height: 14),
       _Header(tt('More')),
       Card(margin: EdgeInsets.zero, child: Column(children: [
-        ListTile(leading: const Icon(Icons.people_outline), title: Text(tt('Together')),
+        ListTile(leading: const Icon(Icons.people_outline), title: Text(widget.sections.firstWhere((x) => x.key == 'together').title),
           subtitle: waitingShares == 0 ? null : Text(tt('{} waiting for your answer').replaceFirst('{}', '$waitingShares')),
           trailing: const Icon(Icons.chevron_right), onTap: () => _openSection('together')),
         const Divider(height: 1),
-        ListTile(leading: const Icon(Icons.timeline), title: Text(tt('Freedom timeline')),
+        ListTile(leading: const Icon(Icons.timeline), title: Text(widget.sections.firstWhere((x) => x.key == 'freedom').title),
           trailing: const Icon(Icons.chevron_right), onTap: () => _openSection('freedom')),
       ])),
     ]);
