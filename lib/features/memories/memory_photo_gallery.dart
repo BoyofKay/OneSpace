@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import '../../core/item_menu.dart';
+import '../../core/media_cache.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'memory_photo_service.dart';
@@ -20,7 +22,11 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
  final db=Supabase.instance.client;
  late MemoryPhotoService service;
  late Stream<List<Map<String,dynamic>>> photos;
- final Map<String,({DateTime issued,Future<String> value})> _urls={};
+ // D142: the photo bytes are kept by path (MediaCache), not downloaded again
+ // every time a new signed link is made.
+ final Map<String,Future<Uint8List>> _bytes={};
+ Future<Uint8List> _photoBytes(String path)=>_bytes[path]??=
+  MediaCache.instance.bytes('memory_photos',path,()=>service.signedUrl(path));
  bool showRemoved=false,busy=false;
  String? error;
  @override void initState(){
@@ -34,27 +40,19 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
  @override void didUpdateWidget(covariant MemoryPhotoGallery oldWidget){
   super.didUpdateWidget(oldWidget);
   if(oldWidget.memoryId!=widget.memoryId){
-   _urls.clear();photos=_loadStream();
+   _bytes.clear();photos=_loadStream();
   }
  }
- Future<String> _sign(String path){
-  final cached=_urls[path];
-  if(cached!=null&&DateTime.now().difference(cached.issued)<const Duration(seconds:65)){
-   return cached.value;
-  }
-  final value=service.signedUrl(path);
-  _urls[path]=(issued:DateTime.now(),value:value);
-  return value;
- }
- void _refresh(String path)=>setState(()=>_urls.remove(path));
+ void _refresh(String path)=>setState((){_bytes.remove(path);
+  MediaCache.instance.forget('memory_photos',path);});
  Future<void> _open(Map<String,dynamic> p)async{
   try{
-   final url=await service.signedUrl(p['object_path'].toString());
+   final data=await _photoBytes(p['object_path'].toString());
    if(!mounted)return;
    await showDialog<void>(context:context,builder:(ctx)=>Dialog(
     insetPadding:const EdgeInsets.all(12),child:Stack(children:[
      InteractiveViewer(minScale:.8,maxScale:5,
-      child:Image.network(url,fit:BoxFit.contain,
+      child:Image.memory(data,fit:BoxFit.contain,
        errorBuilder:(_,__,___)=>Padding(
         padding:EdgeInsets.all(20),child:Text(tt('Image unavailable.'))))),
      Positioned(right:4,top:4,child:IconButton(
@@ -156,7 +154,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
     'archived_at':p['archived_at']==null?
      DateTime.now().toUtc().toIso8601String():null,
    }).eq('id',p['id']);
-   _urls.remove(p['object_path']);
+   _bytes.remove(p['object_path']);
   });
  }
  Widget _photo(Map<String,dynamic> p,{double height=165}){
@@ -164,16 +162,18 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
   if(p['archived_at']!=null)return Container(
    height:height,color:Theme.of(context).colorScheme.surfaceContainerHighest,
    child:const Center(child:Icon(Icons.archive_outlined)));
-  return InkWell(onTap:()=>_open(p),child:FutureBuilder<String>(
-   future:_sign(path),builder:(ctx,snapshot){
+  return InkWell(onTap:()=>_open(p),child:FutureBuilder<Uint8List>(
+   future:_photoBytes(path),builder:(ctx,snapshot){
     if(snapshot.hasError)return SizedBox(height:height,child:Center(
      child:TextButton.icon(onPressed:()=>_refresh(path),
       icon:const Icon(Icons.refresh),label:Text(tt('Retry private photo')))));
     if(!snapshot.hasData)return SizedBox(height:height,child:
      const Center(child:CircularProgressIndicator()));
     return ClipRRect(borderRadius:BorderRadius.circular(12),
-     child:Image.network(snapshot.data!,height:height,
-      width:double.infinity,fit:BoxFit.cover,
+     child:Image.memory(snapshot.data!,height:height,
+      width:double.infinity,fit:BoxFit.cover,gaplessPlayback:true,
+      // Decode at the size shown, not the 1600 px original.
+      cacheHeight:(height*MediaQuery.devicePixelRatioOf(ctx)).round(),
       errorBuilder:(_,__,___)=>SizedBox(height:height,child:Center(
        child:TextButton.icon(onPressed:()=>_refresh(path),
         icon:const Icon(Icons.refresh),label:Text(tt('Refresh photo')))))));

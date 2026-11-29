@@ -1,3 +1,4 @@
+import 'core/media_cache.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'core/app_env.dart';
@@ -192,6 +193,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
       ).timeout(const Duration(seconds: 25));
       PerformanceTimings.instance.record(
         'Supabase session initialization', clock.elapsed);
+      MediaCache.instance.start();
       if (mounted) setState(() { _ready = true; _busy = false; });
     } catch (e) {
       PerformanceTimings.instance.record(

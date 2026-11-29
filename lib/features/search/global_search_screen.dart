@@ -58,116 +58,27 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
      if(id==null && OneSpaceEnv.usesLegacyBackend)
        throw StateError('Connect your shared space first');
      if(!mounted||request!=version||db.auth.currentUser?.id!=account)return;
-     final pattern=GlobalSearchRules.pattern(term);
-     // QA: Row Level Security returns the account's own personal records plus
-     // the current couple's shared ones, so personal-capable sections are not
-     // filtered by space. A solo QA account still searches its personal space.
-     // Couple-only sections are skipped when there is no current relationship.
-     final personal=!OneSpaceEnv.usesLegacyBackend;
-     final couple=id??'';
-     dynamic own(dynamic request)=>personal?request:request.eq('space_id',couple);
-     const none=<Map<String,dynamic>>[];
-     var failedCategories=0;
-     Future<dynamic> guarded(String kind,dynamic request) async {
-       // A category filter avoids starting unrelated network searches.
-       if(!GlobalSearchRules.shouldSearchSection(section,kind)){
-        return <Map<String,dynamic>>[];
-       }
-       try{
-         return await Future<dynamic>.value(request)
-           .timeout(const Duration(seconds:10));
-       }catch(_){
-         failedCategories++;
-         return <Map<String,dynamic>>[];
-       }
-     }
-     final qaNoteTitles = OneSpaceEnv.usesLegacyBackend
-       ? db.from('notes').select('id,title,updated_at').eq('space_id',couple)
-       : db.from('notes').select('id,title,updated_at');
-     final qaNoteBodies = OneSpaceEnv.usesLegacyBackend
-       ? db.from('notes').select('id,title').eq('space_id',couple)
-       : db.from('notes').select('id,title');
-     final groups=await Future.wait([
-       guarded('Activity',own(db.from('activities').select('id,title,updated_at'))
-         .isFilter('archived_at',null).ilike('title',pattern).order('updated_at',ascending:false).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Calendar',own(db.from('space_events').select('id,title,event_date'))
-         .isFilter('archived_at',null).ilike('title',pattern).order('event_date').limit(GlobalSearchRules.maxPerSection)),
-       guarded('To-do',(OneSpaceEnv.usesLegacyBackend
-          ? db.from('tasks').select('id,title,created_at').eq('space_id',couple)
-          : db.from('tasks').select('id,title,created_at'))
-         .isFilter('migrated_to_list',null).ilike('title',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Note',qaNoteTitles
-         .isFilter('archived_at',null).ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Letter',id==null?none:db.from('couple_letters').select('id,title,created_at').eq('space_id',couple)
-         .eq('status','sent').ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Tag',(personal
-          ? db.from('activity_components').select('id,activity_id,label,activities!inner(archived_at)')
-          : db.from('activity_components').select('id,activity_id,label,activities!inner(space_id,archived_at)')
-             .eq('activities.space_id',couple))
-         .eq('kind','tag')
-         .isFilter('archived_at',null).isFilter('activities.archived_at',null)
-         .ilike('label',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Trip',id==null?none:db.from('shared_trips').select('id,title').eq('space_id',couple)
-         .isFilter('archived_at',null).ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Experience',id==null?none:db.from('shared_experiences').select('id,title').eq('space_id',couple)
-         .isFilter('archived_at',null).ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Trip item',id==null?none:db.from('trip_items').select('id,trip_id,title')
-         .isFilter('archived_at',null).ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Travel document',id==null?none:db.from('trip_attachments').select('id,trip_id,title')
-         .isFilter('archived_at',null).ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Occasion',id==null?none:db.from('occasion_plans').select('id,title').eq('space_id',couple)
-         .isFilter('archived_at',null).ilike('title',pattern).limit(GlobalSearchRules.maxPerSection)),
-       guarded('Reminder',(OneSpaceEnv.usesLegacyBackend
-          ? db.from('reminders').select('id,title').eq('space_id',couple)
-          : db.from('reminders').select('id,title'))
-         .isFilter('archived_at',null).ilike('title',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Memory',own(db.from('memories').select('id,title'))
-         .isFilter('archived_at',null).ilike('title',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       // Content search uses independent parameterized PostgREST ilike calls,
-       // never a string-built .or() filter that could alter query grammar.
-       guarded('Activity',own(db.from('activities').select('id,title'))
-         .isFilter('archived_at',null).ilike('body',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Calendar',own(db.from('space_events').select('id,title'))
-         .isFilter('archived_at',null).ilike('details',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Experience',id==null?none:db.from('shared_experiences').select('id,title').eq('space_id',couple)
-         .isFilter('archived_at',null).ilike('description',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Note',qaNoteBodies
-         .isFilter('archived_at',null).ilike('body',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Memory',own(db.from('memories').select('id,title'))
-         .isFilter('archived_at',null).ilike('body',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Reminder',(OneSpaceEnv.usesLegacyBackend
-          ? db.from('reminders').select('id,title').eq('space_id',couple)
-          : db.from('reminders').select('id,title'))
-         .isFilter('archived_at',null).ilike('details',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       // R54: people and the share-in tray are searchable too.
-       guarded('Contact',own(db.from('saved_contacts').select('id,title:label'))
-         .isFilter('archived_at',null).ilike('label',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-       guarded('Item to sort',id==null?none:db.from('items_to_sort').select('id,title').eq('space_id',couple)
-         .isFilter('archived_at',null).isFilter('sorted_at',null).ilike('title',pattern)
-         .limit(GlobalSearchRules.maxPerSection)),
-     ]);
+     // D142 (system audit): one server call instead of 21 requests. The
+     // function runs as the signed-in person, so row security still decides
+     // what is found; couple-only sections need the current couple space.
+     const failedCategories=0;
+     final rows=await db.rpc('search_everything',params:{
+       'p_term':term,'p_section':section,'p_couple':id,
+     }).timeout(const Duration(seconds:12));
      if(!mounted||request!=version||db.auth.currentUser?.id!=account)return;
-     final types=['Activity','Calendar','To-do','Note','Letter','Tag','Trip','Experience','Trip item','Travel document','Occasion','Reminder','Memory',
-      'Activity','Calendar','Experience','Note','Memory','Reminder','Contact','Item to sort'];
-     final output=<_Hit>[];
-     for(var n=0;n<groups.length;n++){
-       for(final row in groups[n]){
-         output.add(_Hit(types[n],
-           (n==5?'#':'')+(row[n==5?'label':'title']?.toString()??''),
-           GlobalSearchRules.destinationId(row,
-             n==5?'activity_id':(n==8||n==9)?'trip_id':'id')??''));
-       }
-     }
+     // Section order, then the server's order inside a section (newest
+     // activities first, calendar by date); Dart's sort is not stable.
+     final all=(rows as List).cast<Map<String,dynamic>>().toList();
+     final order=List<int>.generate(all.length,(i)=>i)
+       ..sort((x,y){
+         final c=((all[x]['ord'] as num?)??0).compareTo((all[y]['ord'] as num?)??0);
+         return c!=0?c:x.compareTo(y);
+       });
+     final output=<_Hit>[
+       for(final i in order)
+         for(final row in [all[i]])
+         _Hit(row['kind']?.toString()??'',row['title']?.toString()??'',row['id']?.toString()??''),
+     ];
      setState((){
        final seen=<String>{};
        hits=output.where((hit)=>

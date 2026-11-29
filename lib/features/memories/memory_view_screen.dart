@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'dart:typed_data';
+import '../../core/media_cache.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -34,20 +36,28 @@ class SignedMemoryPhoto extends StatefulWidget {
 }
 
 class _SignedMemoryPhotoState extends State<SignedMemoryPhoto> {
-  late Future<String> url = SignedMemoryPhoto.sign(widget.path);
+  // D142: bytes kept by path (MediaCache); a signed link is only made on a miss.
+  late Future<Uint8List> bytes = _load();
+  Future<Uint8List> _load() =>
+      MediaCache.instance.bytes('memory_photos', widget.path, () => SignedMemoryPhoto.sign(widget.path));
   @override
-  Widget build(BuildContext context) => FutureBuilder<String>(future: url, builder: (ctx, s) {
+  Widget build(BuildContext context) => FutureBuilder<Uint8List>(future: bytes, builder: (ctx, s) {
     if (!s.hasData) {
       return SizedBox(height: widget.height, child: s.hasError
-        ? IconButton(onPressed: () => setState(() { SignedMemoryPhoto._cache.remove(SignedMemoryPhoto._key(widget.path)); url = SignedMemoryPhoto.sign(widget.path); }),
+        ? IconButton(onPressed: () => setState(() {
+            SignedMemoryPhoto._cache.remove(SignedMemoryPhoto._key(widget.path));
+            MediaCache.instance.forget('memory_photos', widget.path);
+            bytes = _load();
+          }),
             icon: const Icon(Icons.refresh))
         : const Center(child: CircularProgressIndicator(strokeWidth: 2)));
     }
     return GestureDetector(
       onTap: () => showDialog<void>(context: context, builder: (d) => Dialog(insetPadding: const EdgeInsets.all(10),
-        child: InteractiveViewer(maxScale: 5, child: Image.network(s.data!, fit: BoxFit.contain)))),
+        child: InteractiveViewer(maxScale: 5, child: Image.memory(s.data!, fit: BoxFit.contain)))),
       child: ClipRRect(borderRadius: BorderRadius.circular(10),
-        child: Image.network(s.data!, height: widget.height, width: double.infinity, fit: widget.fit,
+        child: Image.memory(s.data!, height: widget.height, width: double.infinity, fit: widget.fit, gaplessPlayback: true,
+          cacheHeight: (widget.height * MediaQuery.devicePixelRatioOf(ctx)).round(),
           errorBuilder: (_, __, ___) => SizedBox(height: widget.height, child: const Center(child: Icon(Icons.broken_image_outlined))))));
   });
 }
