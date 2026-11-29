@@ -642,6 +642,13 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - **Not verified:** on a device (photo cache, search); HawkScan not run. Owner decisions (a)–(f) in section 5.
 - **QA release (29 Nov 2026):** repository public (owner); marker commit `d912047`; run 46209298806 success (build + publish); release `qa-0.1.490` has `OneSpace-QA-0.1.490.apk` (108,467,307 bytes). UAT page: 7 new cases (group "System audit"). Owner returns the repository to private.
 
+### 29 Nov 2026 — Review fixes with the new plugins (branch `iteration/2026-11-29-review-fixes`)
+- Owner installed the Dart and Flutter, Very Good Flutter and Android Emulator QA plugins and asked to use them. Very Good CLI 1.7.0 installed in the session container (owner approved); tests now run through its test tool (its hook blocks `flutter test` in the shell).
+- **Flutter reviewer (read-only agent) findings fixed (D143):** a photo download finishing after sign-out was kept; a cut-off file could be served for ever (writes are now atomic); archived photos stayed on the phone (now removed; files unopened for 30 days are dropped); a large gallery could keep every photo in memory (at most 40); Add showed while Finances was loading before the lock was checked; the lock switch had no mounted checks and no rollback on a failed save; photos had no screen-reader label and opened from a plain gesture. Nothing high severity; one account never sees another's cached photos.
+- **Static security review (D143):** the remembered email and greeting (email + first name) moved from plain preferences to encrypted storage with a one-time migration; 199 packages checked against pub.dev security advisories, none affected (OSV blocked by the session network); QA signing key in the repository is the documented public test key (accepted risk while the repository is public); no hardcoded secrets, no plain HTTP, no certificate bypass, no tokens in logs; release builds are not obfuscated (note).
+- **Tests (local):** `flutter analyze --no-fatal-infos` exit 0; tests 522/522 (new `remembered_accounts_secure_test.dart` 3).
+- **Not verified:** on a device. Follow-ups: tests for the photo cache, the Finances dialogs and search ordering.
+
 ---
 
 ## 7. Branch register
