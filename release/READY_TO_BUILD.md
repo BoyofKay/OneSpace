@@ -1,3 +1,17 @@
+# OneSpace QA — System audit (D142) (29 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (Finances iterations 1–4, hardening, audit D141, system audit D142). QA database has 0325–0337.
+Production untouched (0325–0337 pending for go-live).
+
+What to test — everything of qa-0.1.489 (UAT page), plus:
+- Search: results in every section (title and text), section filter, Arabic words, no results for 1 letter.
+- Memory photos: open a memory twice; the second time photos appear at once, also offline for photos seen before.
+- Sign out and in with the other account: the other account's photos are not shown from the phone.
+- Push notifications still arrive within about a minute.
+
+---
+
 # OneSpace QA — Finances audit (D141) (29 Nov 2026, one APK)
 Require-Firebase-Config: true
 
