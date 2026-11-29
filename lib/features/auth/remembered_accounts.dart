@@ -15,7 +15,7 @@ class RememberedAccounts {
   static const _greetingEmail = 'onespace_greeting_email_v1';
   static const _greetingName = 'onespace_greeting_first_name_v1';
   static const _secure = FlutterSecureStorage();
-  static final _prefs = SharedPreferencesAsync();
+  static SharedPreferencesAsync get _prefs => SharedPreferencesAsync();
 
   /// Reads [key] from encrypted storage, moving an old plain copy over first.
   static Future<String?> _read(String key, {bool list = false}) async {
