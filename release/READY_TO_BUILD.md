@@ -1,3 +1,18 @@
+# OneSpace QA — Finances calm pages (D150 phase 2) (29 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (qa-0.1.493 + D150 phase 2: one calm row style on every Finances page). QA database has 0325–0343 (no change).
+Production untouched by this build.
+
+What to test — everything of qa-0.1.493, plus:
+- Every Finances list (home, Bills, Installments, Cards, Savings, Budgets, Income) shows one-line rows: name, date or detail, amount, coloured status dot.
+- Installments: each provider shows what is left; fully paid plans sit in a closed "Finished plans" group.
+- Savings: open a goal; "Me: … · Partner: …" shows who put aside how much.
+- Budgets: the bar colour follows how much is used; Exceeded shows in red.
+- Arabic: new texts read naturally.
+
+---
+
 # OneSpace QA — Finances home redesign (D150) (29 Nov 2026, one APK)
 Require-Firebase-Config: true
 
