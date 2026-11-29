@@ -3,6 +3,7 @@ import 'package:onespace/l10n/phrases.dart';
 
 import 'fin_money.dart';
 import 'fin_plan.dart';
+import 'fin_data.dart' show FinItem;
 
 /// "1,234.50 USD" — the amount in its own currency (conversion comes in
 /// iteration 3, A13). Digits stay Western so amounts read the same everywhere.
@@ -150,3 +151,61 @@ Future<bool> finTry(BuildContext context, Future<void> Function() action) async 
     return false;
   }
 }
+
+/// D150 phase 2 (owner: Finances looked "like another ERP"): one calm row for
+/// every list — a tinted initial, the name, one line, the amount, and a
+/// coloured dot with one word for the status. No chips, no second counts line.
+class CalmRow extends StatelessWidget {
+  const CalmRow({super.key, required this.title, required this.line, this.amount, this.status, this.statusColor,
+    this.tint, this.onTap, this.progress});
+  final String title, line;
+  final String? amount, status;
+  final Color? statusColor, tint;
+  final VoidCallback? onTap;
+
+  /// 0..1, a thin bar under the line (plans and goals).
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final t = tint ?? theme.colorScheme.primary;
+    final initial = title.trim().isEmpty ? '·' : title.trim().characters.first.toUpperCase();
+    return Card(margin: const EdgeInsets.only(bottom: 8), child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.fromLTRB(12, 12, 14, 12), child: Row(children: [
+        Container(width: 40, height: 40, alignment: Alignment.center,
+          decoration: BoxDecoration(color: t.withValues(alpha: 0.13), shape: BoxShape.circle),
+          child: Text(initial, style: TextStyle(color: t, fontWeight: FontWeight.w700, fontSize: 16))),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          Text(line, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          if (progress != null) ...[
+            const SizedBox(height: 8),
+            ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(
+              value: progress!.clamp(0, 1), minHeight: 5, color: t, backgroundColor: t.withValues(alpha: 0.12))),
+          ],
+        ])),
+        const SizedBox(width: 10),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+          if (amount != null) Text(amount!, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          if (status != null) Padding(padding: const EdgeInsets.only(top: 3), child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 7, height: 7, decoration: BoxDecoration(color: statusColor ?? theme.colorScheme.outline, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+            Text(status!, style: theme.textTheme.labelSmall?.copyWith(color: statusColor ?? theme.colorScheme.onSurfaceVariant)),
+          ])),
+        ]),
+      ])),
+    ));
+  }
+}
+
+/// The tint per kind of item (calm rows and tiles share it).
+Color kindTint(FinItem item) => item.isIncome ? const Color(0xFF1F6B45)
+    : item.isInstallment ? const Color(0xFF9A4A12)
+    : item.plan.kind == ObligationKind.card ? const Color(0xFF6B2F80) : const Color(0xFF244C73);

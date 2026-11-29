@@ -89,21 +89,22 @@ class CardsTab extends StatelessWidget {
       for (final c in cards) Builder(builder: (context) {
         final s = d.statementsOf(c.id).firstOrNull;
         final u = s == null ? null : utilization(s.statement.balance, c.creditLimit);
-        return Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-          leading: const Icon(Icons.credit_card),
-          title: Text(c.title),
-          subtitle: s == null ? Text(tt('No statement yet')) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${tt('Statement')} ${dayText(context, s.statement.statementOn)} · ${money(s.statement.balance, c.plan.currency)}'),
-            Text('${tt('Due')} ${dayText(context, s.statement.dueOn)} · ${tt('minimum')} ${money(s.statement.minimum, c.plan.currency)}'),
-            Text(cardStatusLabel(s.status), style: TextStyle(color: cardStatusColor(context, s.status), fontWeight: FontWeight.w600)),
-            if (u != null) Text(tt('{}% of the limit used').replaceFirst('{}', '$u')),
-          ]),
-          trailing: const Icon(Icons.chevron_right),
+        // Phase 2 (D150): one calm row per card.
+        return CalmRow(
+          title: c.title,
+          line: s == null ? tt('No statement yet')
+              : '${tt('Due')} ${dayText(context, s.statement.dueOn)} · ${tt('minimum')} ${money(s.statement.minimum, c.plan.currency)}'
+                '${u == null ? '' : ' · ${tt('{}% of the limit used').replaceFirst('{}', '$u')}'}',
+          amount: s == null ? null : money(s.leftToFull, c.plan.currency),
+          status: s == null ? null : cardStatusLabel(s.status),
+          statusColor: s == null ? null : cardStatusColor(context, s.status),
+          tint: kindTint(c),
+          progress: u == null ? null : u / 100,
           onTap: () async {
             await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CardScreen(cardId: c.id)));
             await reload();
           },
-        ));
+        );
       }),
       Center(child: TextButton.icon(onPressed: () async {
         if (await showCardEditor(context, data: d) == true) await reload();
@@ -540,30 +541,20 @@ class SavingsTab extends StatelessWidget {
         final p = progressOf(g);
         final mineGoal = g.ownerId == d.me;
         final per = p.perMonth(d.today, g.targetOn);
-        return Card(margin: const EdgeInsets.only(bottom: 10), child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+        // Phase 2 (D150): one calm row per goal; who added what is in the goal.
+        final by = g.targetOn == null ? '' : p.reached ? ' · ${tt('Reached!')}'
+            : ' · ${tt('By')} ${dayText(context, g.targetOn!)}${per == null ? '' : ' (${money(per, g.currency)} ${tt('per month')})'}';
+        return CalmRow(
+          title: g.title,
+          line: '${money(p.total, g.currency)} / ${money(g.target, g.currency)}$by',
+          amount: '${p.percent}%',
+          status: g.shared ? (mineGoal ? tt('Shared') : tt('Shared by your partner')) : null,
+          tint: const Color(0xFF1F6B45),
+          progress: p.percent.clamp(0, 100) / 100,
           onTap: () async {
             if (await showGoalSheet(context, data: d, goal: g) == true) await reload();
           },
-          child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(g.title, style: theme.textTheme.titleMedium)),
-              if (g.shared) Icon(Icons.people_outline, size: 18, color: theme.colorScheme.primary),
-            ]),
-            if (!mineGoal) Text(tt('Shared by your partner'), style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: (p.percent.clamp(0, 100)) / 100, minHeight: 6, borderRadius: BorderRadius.circular(3)),
-            const SizedBox(height: 6),
-            Text('${money(p.total, g.currency)} / ${money(g.target, g.currency)} · ${p.percent}%'),
-            Text([
-              '${tt('Me')}: ${money(p.byPerson[d.me] ?? Amount.zero, g.currency)}',
-              for (final e in p.byPerson.entries) if (e.key != d.me) '${d.partnerName ?? tt('Partner')}: ${money(e.value, g.currency)}',
-            ].join(' · '), style: theme.textTheme.bodySmall),
-            if (g.targetOn != null) Text(p.reached ? tt('Reached!')
-                : '${tt('By')} ${dayText(context, g.targetOn!)}${per == null ? '' : ' · ${money(per, g.currency)} ${tt('per month')}'}',
-              style: theme.textTheme.bodySmall),
-          ])),
-        ));
+        );
       }),
       Center(child: TextButton.icon(onPressed: () async {
         if (await showGoalEditor(context, data: d) == true) await reload();
@@ -732,6 +723,15 @@ class _GoalSheetState extends State<_GoalSheet> {
             if (ok == true && context.mounted) Navigator.pop(context, true);
           }),
         ]),
+        // Phase 2 (D150): who put aside how much (moved here from the list row).
+        Builder(builder: (context) {
+          final p = goalProgress(target: g.target, currency: g.currency,
+            contributions: [for (final c in d.contributions) if (c.goalId == g.id) c], convert: d.history?.convertOn);
+          return Text([
+            '${tt('Me')}: ${money(p.byPerson[d.me] ?? Amount.zero, g.currency)}',
+            for (final e in p.byPerson.entries) if (e.key != d.me) '${d.partnerName ?? tt('Partner')}: ${money(e.value, g.currency)}',
+          ].join(' · '), style: Theme.of(context).textTheme.bodyMedium);
+        }),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true),

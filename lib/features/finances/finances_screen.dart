@@ -509,14 +509,13 @@ class _PaymentTile extends StatelessWidget {
   final FinSnapshot data;
   final Future<void> Function(Widget) open;
   @override
-  Widget build(BuildContext context) => Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-    leading: Icon(item.isIncome ? Icons.savings_outlined : item.isBill ? Icons.receipt_long_outlined : Icons.credit_score_outlined),
-    title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-    subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${dayText(context, state.occurrence.due)} · ${money(state.remaining, item.plan.currency)}'),
-      StatusChip(state.status, income: item.isIncome),
-    ]),
-    trailing: const Icon(Icons.chevron_right),
+  Widget build(BuildContext context) => CalmRow(
+    title: item.title,
+    line: dayText(context, state.occurrence.due),
+    amount: money(state.remaining.isZero ? state.expected : state.remaining, item.plan.currency),
+    status: statusLabel(state.status, income: item.isIncome),
+    statusColor: statusColor(context, state.status),
+    tint: kindTint(item),
     onTap: () async {
       // Hardening: after saving, stay on the overview and refresh it (it used to jump into the item).
       final saved = state.status == PayStatus.notDone
@@ -524,7 +523,7 @@ class _PaymentTile extends StatelessWidget {
           : await showConfirmSheet(context, item: item, state: state, records: data.recordsOf(item.id));
       if (saved == true) onChanged();
     },
-  ));
+  );
 }
 
 class _BillsList extends StatelessWidget {
@@ -566,26 +565,18 @@ class _ItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final next = nextOpen(item.plan, data.recordsOf(item.id), data.today);
     final cat = data.categories[item.categoryId];
-    final parts = <String>[
-      frequencyText(item.plan),
-      if (cat != null) tt(cat.label),
-      if (item.plan.autoPaid) tt('Paid automatically'),
-    ];
-    return Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-      title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(parts.join(' · ')),
-        if (item.paused) Text(tt('Paused'), style: TextStyle(color: Theme.of(context).colorScheme.primary))
-        else if (next != null) Row(children: [
-          Flexible(child: Text('${tt('Next')}: ${dayText(context, next.occurrence.due)}  ')),
-          StatusChip(next.status),
-        ])
-        else Text(tt('All paid')),
-      ]),
-      trailing: Text(money(next?.expected ?? item.plan.amount, item.plan.currency),
-        style: const TextStyle(fontWeight: FontWeight.w700)),
+    final when = item.paused ? tt('Paused')
+        : next == null ? tt('All paid') : '${tt('Next')} ${dayText(context, next.occurrence.due)}';
+    return CalmRow(
+      title: item.title,
+      line: [when, frequencyText(item.plan), if (cat != null) tt(cat.label)].join(' · '),
+      amount: money(next?.expected ?? item.plan.amount, item.plan.currency),
+      status: item.paused || next == null ? null
+          : item.plan.autoPaid && next.status != PayStatus.overdue ? tt('Paid automatically') : statusLabel(next.status),
+      statusColor: next == null ? null : statusColor(context, next.status),
+      tint: kindTint(item),
       onTap: () => open(FinItemScreen(itemId: item.id)),
-    ));
+    );
   }
 }
 
@@ -605,22 +596,44 @@ class _InstallmentsView extends StatelessWidget {
         Center(child: FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: Text(tt('Add an installment plan')))),
       ]);
     }
+    // Phase 2 (S1: hundreds of small plans): finished plans fold away at the
+    // end; each provider shows what is still left on it.
+    bool finished(FinItem p) {
+      final sum = summarize(p.plan, data.recordsOf(p.id), data.today);
+      final total = sum.totalCount ?? sum.states.length;
+      return total > 0 && sum.paidCount >= total;
+    }
+    final done = plans.where(finished).toList();
     final groups = <String?, List<FinItem>>{};
-    for (final p in plans) {
+    for (final p in plans.where((p) => !finished(p))) {
       groups.putIfAbsent(p.providerId, () => []).add(p);
     }
     final keys = groups.keys.toList()
       ..sort((a, b) => (data.providers[a]?.name ?? '\u{FFFF}').compareTo(data.providers[b]?.name ?? '\u{FFFF}'));
+    String leftOn(List<FinItem> ps) {
+      final t = CurrencyTotals();
+      for (final p in ps) {
+        t.add(p.plan.currency, summarize(p.plan, data.recordsOf(p.id), data.today).remainingAmount);
+      }
+      return FxView(data).big(t);
+    }
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
       for (final k in keys) ...[
         Row(children: [
-          Expanded(child: _Header(data.providers[k]?.name ?? tt('No provider'))),
+          Expanded(child: _Header('${data.providers[k]?.name ?? tt('No provider')} · ${tt('Left')} ${leftOn(groups[k]!)}')),
           if (groups[k]!.length > 1) TextButton.icon(onPressed: onCombined,
             icon: const Icon(Icons.call_split_outlined, size: 18), label: Text(tt('Combined payment'))),
         ]),
         for (final p in groups[k]!) _PlanCard(item: p, data: data, open: open),
         const SizedBox(height: 8),
       ],
+      if (done.isNotEmpty) Card(margin: EdgeInsets.zero, child: ExpansionTile(
+        shape: const Border(), collapsedShape: const Border(),
+        leading: const Icon(Icons.check_circle_outline),
+        title: Text(tt('Finished plans ({})').replaceFirst('{}', '${done.length}')),
+        childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+        children: [for (final p in done) _PlanCard(item: p, data: data, open: open)],
+      )),
     ]);
   }
 }
@@ -634,48 +647,25 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final sum = summarize(item.plan, data.recordsOf(item.id), data.today);
     final total = sum.totalCount ?? sum.states.length;
-    final theme = Theme.of(context);
     final cur = item.plan.currency;
-    return Card(margin: const EdgeInsets.only(bottom: 8), child: InkWell(
-      borderRadius: BorderRadius.circular(12),
+    final theme = Theme.of(context);
+    final ends = sum.endsOn == null ? '' : ' · ${tt('Ends')} ${dayText(context, sum.endsOn!)}';
+    final (String? status, Color? color) = sum.overdueCount > 0
+        ? (tt('{} overdue').replaceFirst('{}', '${sum.overdueCount}'), theme.colorScheme.error)
+        : sum.partialCount > 0 ? (tt('Partly paid'), Colors.orange.shade800)
+        : total > 0 && sum.paidCount >= total ? (tt('Finished'), Colors.green.shade700) : (null, null);
+    return CalmRow(
+      title: item.title,
+      line: '${tt('{} of {} paid').replaceFirst('{}', '${sum.paidCount}').replaceFirst('{}', '$total')}$ends',
+      amount: money(item.plan.amount, cur),
+      status: status, statusColor: color,
+      tint: kindTint(item),
+      progress: total == 0 ? 0 : sum.paidCount / total,
       onTap: () => open(FinItemScreen(itemId: item.id)),
-      child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(item.title, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          Text(money(item.plan.amount, cur), style: const TextStyle(fontWeight: FontWeight.w700)),
-        ]),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(value: total == 0 ? 0 : sum.paidCount / total, minHeight: 6,
-          borderRadius: BorderRadius.circular(3)),
-        const SizedBox(height: 8),
-        Text(tt('{} of {} paid').replaceFirst('{}', '${sum.paidCount}').replaceFirst('{}', '$total')),
-        Wrap(spacing: 12, runSpacing: 4, children: [
-          _Count(Icons.schedule, tt('Unpaid'), sum.unpaidCount, theme.colorScheme.onSurfaceVariant),
-          if (sum.partialCount > 0) _Count(Icons.timelapse, tt('Partly paid'), sum.partialCount, Colors.orange.shade800),
-          if (sum.overdueCount > 0) _Count(Icons.warning_amber_rounded, tt('Overdue'), sum.overdueCount, theme.colorScheme.error),
-        ]),
-        const SizedBox(height: 4),
-        Text('${tt('Left to pay')}: ${money(sum.remainingAmount, cur)}'
-          '${sum.endsOn == null ? '' : ' · ${tt('Ends')} ${dayText(context, sum.endsOn!)}'}',
-          style: theme.textTheme.bodySmall),
-      ])),
-    ));
+    );
   }
 }
 
-class _Count extends StatelessWidget {
-  const _Count(this.icon, this.label, this.count, this.color);
-  final IconData icon;
-  final String label;
-  final int count;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(icon, size: 16, color: color),
-    const SizedBox(width: 4),
-    Text('$label: $count', style: TextStyle(color: color)),
-  ]);
-}
 
 /// Audit (D141): what is still owed on credit cards (the latest statement of
 /// each card, less what was paid on it). Plans end on a date; cards do not,
