@@ -132,8 +132,18 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
     final source = historySources[row['record_kind'].toString()];
     if (source == null) return;
     try {
-      await db.from(source.$1).update({'archived_at': null})
-          .eq('id', row['record_id'].toString());
+      // D144: a shared reminder is restored through its own function (either
+      // partner may); any other item must report a changed row, otherwise
+      // nothing was restored and the page must not say it was.
+      final id = row['record_id'].toString();
+      final bool restored;
+      if (source.$1 == 'reminders') {
+        restored = await db.rpc('restore_shared_reminder', params: {'p_id': id}) == true;
+      } else {
+        final rows = await db.from(source.$1).update({'archived_at': null}).eq('id', id).select('id');
+        restored = (rows as List).isNotEmpty;
+      }
+      if (!restored) throw StateError('nothing restored');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Restored.'))));
       await _load();

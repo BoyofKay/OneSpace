@@ -238,8 +238,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
   }finally{if(mounted)setState(()=>busy=false);}
  }
  Future<void> archive(Map<String,dynamic> r)async{
-  if(busy||r['created_by']!=me)return;
   final isArchived=r['archived_at']!=null;
+  // D144: either partner restores a removed shared reminder; only its
+  // creator removes it (and edits it).
+  final partnerRestore=isArchived&&r['created_by']!=me&&r['visibility']=='shared';
+  if(busy||(r['created_by']!=me&&!partnerRestore))return;
   final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(scrollable:true,
    title:Text(tt(isArchived?tt('Restore reminder?'):tt('Remove reminder?'))),
    content:Text(tt('The reminder and its outcome history stay saved.')),
@@ -251,8 +254,15 @@ class _RemindersScreenState extends State<RemindersScreen> {
   if(ok!=true)return;
   setState(()=>busy=true);
   try{
-   await db.from('reminders').update({'archived_at':isArchived?
-    null:DateTime.now().toUtc().toIso8601String()}).eq('id',r['id']);
+   if(isArchived){
+    final ok=await db.rpc('restore_shared_reminder',params:{'p_id':r['id']});
+    if(ok!=true){
+     if(mounted)setState(()=>error=tt('This reminder can no longer be restored.'));
+     return;
+    }
+   }else{
+    await db.from('reminders').update({'archived_at':DateTime.now().toUtc().toIso8601String()}).eq('id',r['id']);
+   }
    await load(quiet:true);
   }on PostgrestException catch(e){
    if(mounted)setState(()=>error=e.message);
@@ -350,7 +360,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
      ],
      onOpen:r['created_by']==me?()=>editor(existing:r):null,
      removed:r['archived_at']!=null,
-     onRemove:r['created_by']==me?()=>archive(r):null),
+     onRemove:(r['created_by']==me||(r['archived_at']!=null&&r['visibility']=='shared'))?()=>archive(r):null),
    childrenPadding:const EdgeInsetsDirectional.fromSTEB(16,0,16,14),
    children:[
     if(OneSpaceEnv.usesLegacyBackend || r['private_space_id']==null)

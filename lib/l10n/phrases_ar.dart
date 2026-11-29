@@ -3290,4 +3290,5 @@ const Map<String, String> arPhrases = {
   // D143 review fixes (29 Nov 2026)
   'Memory photo': 'صورة ذكرى',
   'Open photo': 'فتح الصورة',
+  'This reminder can no longer be restored.': 'لم يعد من الممكن استعادة هذا التذكير.',
 };
