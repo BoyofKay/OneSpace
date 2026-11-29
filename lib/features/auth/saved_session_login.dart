@@ -1,3 +1,4 @@
+import 'remembered_accounts.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -5,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/onespace_strings.dart';
 import 'auth_language_switcher.dart';
 import 'device_unlock.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/first_name.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -37,9 +37,9 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
    // Show the matching device-local greeting immediately, even when offline.
    // Never reuse a first name if the saved account email has changed.
    try {
-    final prefs=SharedPreferencesAsync();
-    final cachedEmail=await prefs.getString('onespace_greeting_email_v1');
-    final name=await prefs.getString('onespace_greeting_first_name_v1');
+    final greeting=await RememberedAccounts.greeting();
+    final cachedEmail=greeting.email;
+    final name=greeting.firstName;
     if(mounted&&cachedEmail==widget.email.trim().toLowerCase()&&
        name!=null&&name.trim().isNotEmpty){
      setState(()=>_firstName=FirstName.of(name,fallback:''));

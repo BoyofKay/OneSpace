@@ -3287,4 +3287,7 @@ const Map<String, String> arPhrases = {
   'the occasion': 'المناسبة',
   'Check your budget and set aside what you need.': 'راجع ميزانيتك وادخر ما تحتاجه.',
   'Step-by-step tutorial': 'الشرح خطوة بخطوة',
+  // D143 review fixes (29 Nov 2026)
+  'Memory photo': 'صورة ذكرى',
+  'Open photo': 'فتح الصورة',
 };

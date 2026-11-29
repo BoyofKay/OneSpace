@@ -615,14 +615,20 @@ class _FinSettingsState extends State<_FinSettings> {
         subtitle: Text(tt('Ask for your fingerprint, face or phone PIN before Finances opens.')),
         onChanged: (v) async {
           if (v && !await DeviceUnlock.isAvailable()) {
+            if (!mounted) return;
             setState(() => note = tt('This phone has no screen lock. Set one up in the phone settings first.'));
             return;
           }
           if (v && !await DeviceUnlock.authenticate(reason: tt('Confirm to lock Finances'))) return;
           // Audit (D141): switching the lock off needs the phone's unlock too.
           if (!v && !await DeviceUnlock.authenticate(reason: tt('Confirm to unlock Finances'))) return;
+          if (!mounted) return;
           setState(() => lock = v);
-          await FinRepo.saveSettings(biometricLock: v);
+          // D143: a failed save puts the switch back and says so.
+          if (!await finTry(context, () => FinRepo.saveSettings(biometricLock: v))) {
+            if (mounted) setState(() => lock = !v);
+            return;
+          }
           FinLockGate.unlockedUntil = DateTime.now().add(FinLockGate.grace);
           await widget.reload();
         }),
