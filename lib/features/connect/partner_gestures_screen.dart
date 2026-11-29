@@ -1,6 +1,8 @@
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
+import 'dart:convert';
 import 'dart:math';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -239,7 +241,38 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
  bool together=false;
 
  @override void initState(){super.initState();_load();}
+
+ /// D149 (owner: "why can't we save the gestures on the phone?"): the screen
+ /// keeps a copy of what it loaded (your own gestures, edited preset texts,
+ /// partner, last sent) in the phone's encrypted storage and shows it at once;
+ /// the server is still asked in the background for any change.
+ static const _store=FlutterSecureStorage();
+ String _copyKey(String me)=>'onespace_gestures_v1_$me';
+ Future<void> _showSavedCopy(String me) async {
+   try{
+     final raw=await _store.read(key:_copyKey(me));
+     if(raw==null||!mounted||spaceId!=null)return;
+     final c=jsonDecode(raw) as Map<String,dynamic>;
+     setState((){
+       spaceId=c['space'] as String?;recipientId=c['recipient'] as String?;
+       recipientName=c['recipient_name'] as String?;sendToLabel=c['label'] as String?;
+       lastSentAt=c['last_sent_at'] as String?;together=c['together']==true;
+       custom=List<Map<String,dynamic>>.from((c['custom'] as List?)??const []);
+       overrides=List<Map<String,dynamic>>.from((c['overrides'] as List?)??const []);
+       loading=false;
+     });
+   }catch(_){/* A damaged copy is ignored. */}
+ }
+ void _saveCopy(String me){
+   _store.write(key:_copyKey(me),value:jsonEncode({
+     'space':spaceId,'recipient':recipientId,'recipient_name':recipientName,'label':sendToLabel,
+     'last_sent_at':lastSentAt,'together':together,'custom':custom,'overrides':overrides,
+   })).catchError((Object _){});
+ }
+
  Future<void> _load() async {
+   final me0=db.auth.currentUser?.id;
+   if(me0!=null)await _showSavedCopy(me0);
    try{
      final space=await CurrentSpaceCache.instance.get();
      final me=db.auth.currentUser?.id;
@@ -301,9 +334,11 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
        together=livingTogether;
        loading=false;
      });
+     _saveCopy(me);
    }catch(_){
+     // With a saved copy on screen, stay quiet; gestures still send or say why.
      if(mounted){setState((){
-       error='Could not load your shared space.';
+       if(spaceId==null)error='Could not load your shared space.';
        loading=false;
      });}
    }
