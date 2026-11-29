@@ -1,6 +1,6 @@
 -- PRODUCTION rollout of 0340 + 0341 + 0342 (29 Nov 2026, D146/D147) — Frankfurt letcgxbnblohhfyeuigz.
--- Apply ONLY after the owner's explicit approval. Out of order on purpose: these two
--- need nothing from 0325-0339 (they use spaces/space_members only).
+-- Apply ONLY after the owner's explicit approval. Out of order on purpose: these three
+-- need nothing from 0325-0339 (they use spaces, space_members and functions Production already has).
 -- Checked 29 Nov 2026 (read-only): Production's 194 is_space_member policies on 55
 -- tables have the same fingerprint as QA's before 0340 (ab9e5ac462da3041d34da7da4b14be93),
 -- and its three change-log policies are word for word QA's, so QA's equivalence proof
