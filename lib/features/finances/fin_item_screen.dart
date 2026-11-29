@@ -30,12 +30,13 @@ class _FinItemScreenState extends State<FinItemScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    data = FinRepo.cached; // D148: opens at once with the list's data
+    _load(recent: true);
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool recent = false}) async {
     try {
-      final d = await FinRepo.load();
+      final d = recent ? await FinRepo.recent() : await FinRepo.load();
       if (mounted) setState(() => data = d);
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Could not load. Check your connection and try again.'))));

@@ -17,6 +17,7 @@ import '../connection/connection_rules.dart';
 import 'checkin_request_rules.dart';
 import 'checkin_acknowledgement_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Each person may make one personal check-in per local calendar date. The
 /// partner can view shared entries, but only the author can edit their entry.
@@ -200,7 +201,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
   Future<void> _loadPartnerName(String space) async {
     try{
       final me=_client.auth.currentUser?.id;
-      final rows=await _client.from('space_members').select('user_id').eq('space_id',space);
+      final rows=await SpaceMembersCache.of(_client, space);
       final peer=rows.where((r)=>r['user_id']!=me).firstOrNull?['user_id'];
       if(peer==null)return;
       final p=await _client.from('profiles').select('display_name').eq('id',peer).maybeSingle();
@@ -229,8 +230,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
     final space=_space,me=_client.auth.currentUser?.id;
     if(space==null||me==null)return;
     try{
-      final people=await _client.from('space_members').select('user_id')
-        .eq('space_id',space);
+      final people=await SpaceMembersCache.of(_client, space);
       final peer=people.where((p)=>p['user_id']!=me).firstOrNull;
       if(peer==null||!mounted){
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(

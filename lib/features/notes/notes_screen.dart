@@ -19,6 +19,7 @@ import '../sharing/object_permissions.dart';
 import '../sharing/private_share_button.dart';
 import '../sharing/share_grant_watcher.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Partner-visible and creator-only notes. Live list updates are streamed, while
 /// edits use optimistic concurrency to avoid silently overwriting another edit.
@@ -371,8 +372,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       return;
     }
     try{
-      final members=await _client.from('space_members').select('user_id')
-        .eq('space_id',widget.spaceId);
+      final members=await SpaceMembersCache.of(_client, widget.spaceId);
       final partner=members.where((r)=>r['user_id']!=me).firstOrNull;
       if(partner==null)return;
       final profile=await _client.from('profiles').select('display_name')

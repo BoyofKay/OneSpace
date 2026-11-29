@@ -368,7 +368,39 @@ class FinRepo {
     }
   }
 
+  /// D148 (speed): the last snapshot, kept for a minute so tab switches,
+  /// coming back from a screen, the Today tile and opening an item do not each
+  /// download all of Finances again (each download is a round trip to Seoul).
+  /// Every save still loads fresh data, and so does pull-to-refresh.
+  static FinSnapshot? _last;
+  static DateTime? _lastAt;
+  static String? _lastUser;
+
+  /// The last snapshot if it is at most [maxAge] old and belongs to this account.
+  static FinSnapshot? get cached {
+    final at = _lastAt;
+    if (_last == null || at == null || _lastUser != me) return null;
+    return _last;
+  }
+
+  /// [cached] when it is recent enough, otherwise a fresh [load].
+  static Future<FinSnapshot> recent({Duration maxAge = const Duration(seconds: 60)}) async {
+    final at = _lastAt;
+    final c = cached;
+    if (c != null && at != null && DateTime.now().difference(at) <= maxAge) return c;
+    return load();
+  }
+
+  /// Forget the kept snapshot (sign-out).
+  static void forget() { _last = null; _lastAt = null; _lastUser = null; }
+
   static Future<FinSnapshot> load() async {
+    final snapshot = await _loadFresh();
+    _last = snapshot; _lastAt = DateTime.now(); _lastUser = snapshot.me;
+    return snapshot;
+  }
+
+  static Future<FinSnapshot> _loadFresh() async {
     final uid = me;
     if (uid == null) throw StateError('Not signed in');
     // D145 (speed): everything comes in one call (fin_snapshot, 0339) instead of
@@ -377,14 +409,21 @@ class FinRepo {
     Map<String, dynamic>? snap;
     List<dynamic>? results;
     try {
-      final r = await Future.wait<dynamic>([_db.rpc('fin_snapshot'), PreferredCurrency.load(), SpacePeople.load()]);
+      final r = await Future.wait<dynamic>([_db.rpc('fin_snapshot'), PreferredCurrency.load()]);
       snap = (r[0] as Map).cast<String, dynamic>();
+      // D148: the partner comes with the snapshot (0343), saving the member and
+      // profile look-ups; an older server without partner_name still uses them.
+      final SpacePeople? people = snap.containsKey('partner_name')
+          ? SpacePeople(me: uid, partnerId: snap['partner_id']?.toString(),
+              partnerName: (snap['partner_name']?.toString().trim().isNotEmpty ?? false)
+                  ? snap['partner_name'].toString().trim() : 'Partner')
+          : await SpacePeople.load();
       List<dynamic> list(String k) => (snap![k] as List?) ?? const [];
       results = [
         list('items'), list('payments'), list('corrections'), list('providers'), list('categories'), list('budgets'),
         list('alerts'), list('totals'), list('reserves'), list('settings'), list('fx'), list('accounts'),
         list('transfers'), list('my_shares'), snap['shared_with_me'] ?? const [], list('share_payments'),
-        r[1], r[2], list('statements'), list('card_payments'), list('goals'), list('contributions'),
+        r[1], people, list('statements'), list('card_payments'), list('goals'), list('contributions'),
         list('share_corrections'),
       ];
     } on PostgrestException catch (e) {
@@ -975,9 +1014,20 @@ class FinRepo {
   /// Hardening: keeps every finance reminder in step with its item with one
   /// read (items added on another phone, payments that became overdue while
   /// the app was closed, a changed language). Only differences are written.
-  static Future<void> healReminders(FinSnapshot d, {String Function(String)? translate}) async {
+  static DateTime? _healedAt;
+  static String? _healedUser;
+
+  /// Keeps every payment reminder in step. D148: at most every 10 minutes
+  /// (each check reads all finance reminders); saves sync their own reminder.
+  static Future<void> healReminders(FinSnapshot d, {String Function(String)? translate, bool force = false}) async {
     final uid = me;
     if (uid == null) return;
+    final now0 = DateTime.now();
+    if (!force && _healedUser == uid && _healedAt != null &&
+        now0.difference(_healedAt!) < const Duration(minutes: 10)) {
+      return;
+    }
+    _healedAt = now0; _healedUser = uid;
     final t = translate ?? (String s) => s;
     try {
       final rows = (await _db.from('reminders').select('id,source_id,title,due_at')

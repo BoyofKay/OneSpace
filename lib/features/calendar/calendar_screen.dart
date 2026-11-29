@@ -29,6 +29,7 @@ import '../occasions/occasions_screen.dart';
 import '../../theme/appearance_settings_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 import '../reminders/reminder_repeat_rules.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Date-based calendar MVP. RLS filters all server queries; yearly events are
 /// calculated locally without moving birthdays across timezones.
@@ -402,8 +403,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Future<void> _loadCalendarNames(String id) async {
     try {
-      final members=await _client.from('space_members').select('user_id')
-        .eq('space_id',id);
+      final members=await SpaceMembersCache.of(_client, id);
       final ids=members.map((entry)=>entry['user_id'].toString()).toList();
       if(ids.isEmpty)return;
       final people=await _client.from('profiles')
@@ -529,8 +529,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     if(space==null||me==null ||
       (!OneSpaceEnv.usesLegacyBackend&&event['private_space_id']!=null))return;
     try{
-      final members=await _client.from('space_members')
-        .select('user_id').eq('space_id',space);
+      final members=await SpaceMembersCache.of(_client, space);
       final partner=members.where((row)=>row['user_id']!=me).firstOrNull;
       if(partner==null){
         if(mounted)ScaffoldMessenger.of(context).showSnackBar(

@@ -22,6 +22,7 @@ import '../../core/device_time_zone.dart';
 import '../../core/partner_time_zones.dart';
 import 'reminder_repeat_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// R22: first-class shared and personal reminders. The database owns
 /// per-recipient state, privacy checks, delivery and immutable history.
@@ -66,7 +67,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
    final space=_memberSpaceId;
    if(space!=null){
     try{
-     final rows=await db.from('space_members').select('user_id').eq('space_id',space);
+     final rows=await SpaceMembersCache.of(db, space);
      for(final r in rows){people.add(r['user_id'].toString());}
     }catch(_){}
    }

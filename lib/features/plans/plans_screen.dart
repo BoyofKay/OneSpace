@@ -19,6 +19,7 @@ import '../sharing/object_permissions.dart';
 import '../sharing/private_share_button.dart';
 import '../sharing/share_grant_watcher.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 export 'task_editor_sheet.dart'
     show SharedTask, TaskPriority, TaskStatus, TaskVisibility, TaskFilter, TaskScope;
 
@@ -177,8 +178,7 @@ class _PlansScreenState extends State<PlansScreen> {
 
   Future<void> _loadMemberNames(String id) async {
     try {
-      final members = await _client.from('space_members')
-          .select('user_id').eq('space_id', id);
+      final members = await SpaceMembersCache.of(_client, id);
       final ids = members.map((entry) => entry['user_id'] as String).toList();
       if (ids.isEmpty) return;
       final profiles = await _client.from('profiles')
