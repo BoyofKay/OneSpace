@@ -1,3 +1,18 @@
+# OneSpace QA — Speed, load test and scale fixes (D145–D147) (29 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (system audit D142, review fixes D143, retention D144, speed D145, load test D146, scale fixes D147). QA database has 0325–0342.
+Production untouched (0325–0342 pending; 0340–0342 prepared separately, awaiting the owner).
+
+What to test on two phones — everything of qa-0.1.490, plus:
+- Speed: Finances, Today, Reminders, Plans, Notes and Search open noticeably faster.
+- Live updates: a change by your partner (new reminder, to-do, note, memory, check-in, activity) appears on your open screen within a few seconds; your personal items still appear.
+- Reminders: when your partner completes or snoozes a shared reminder, your list updates.
+- Removed items: a partner can restore a removed shared reminder; the change log only says "Restored" when it was.
+- Sign-in: the last email and the greeting are remembered after closing the app.
+
+---
+
 # OneSpace QA — System audit (D142) (29 Nov 2026, one APK)
 Require-Firebase-Config: true
 
