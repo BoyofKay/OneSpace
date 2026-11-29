@@ -25,6 +25,7 @@ import 'trip_preparation_section.dart';
 import 'airports.dart';
 import 'trip_widgets.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// R67: the status is automatic; these are its display words.
 const tripStages=TripRules.statusLabels;
@@ -87,7 +88,7 @@ class _TripsScreenState extends State<TripsScreen> {
    var id=await CurrentSpaceCache.instance.get();
    var ownScope=false;
    if(!OneSpaceEnv.usesLegacyBackend){
-     final scopes=await db.rpc('my_storage_scopes');
+     final scopes=await StorageScopesCache.get(db);
      if(scopes is! Map || scopes['private_space_id']?.toString()!=user){
        throw StateError('Account-owned Trips scope unavailable');
      }

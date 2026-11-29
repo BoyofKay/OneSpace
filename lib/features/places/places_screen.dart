@@ -15,6 +15,7 @@ import '../memories/memory_view_screen.dart';
 import '../trips/trips_screen.dart';
 import 'place_location.dart';
 import 'places_map_screen.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// R77 (Ahmed's friend's idea): our places — where we've been together
 /// (visits with dates, captions, photos and stories) and our bucket list.
@@ -97,7 +98,7 @@ class _PlacesScreenState extends State<PlacesScreen> with SingleTickerProviderSt
       var s = await CurrentSpaceCache.instance.get();
       var personal=false;
       if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await db.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(db);
         if(scopes is! Map ||
           scopes['private_space_id']?.toString()!=db.auth.currentUser?.id) {
           throw StateError('Personal Places scope unavailable');
@@ -298,9 +299,14 @@ class _PlaceDetailState extends State<PlaceDetail> {
 
   Future<void> _load() async {
     try {
-      final p = await db.from('places').select().eq('id', widget.placeId).maybeSingle();
+      // D149 (speed): the place and its visits in one round.
+      final both = await Future.wait<dynamic>([
+        db.from('places').select().eq('id', widget.placeId).maybeSingle(),
+        db.from('place_visits').select().eq('place_id', widget.placeId).order('visited_on', ascending: false),
+      ]);
+      final p = both[0] as Map<String, dynamic>?;
       if (p == null) { if (mounted) Navigator.of(context).pop(); return; }
-      final v = await db.from('place_visits').select().eq('place_id', widget.placeId).order('visited_on', ascending: false);
+      final v = both[1] as List;
       Map<String, dynamic>? t;
       if (p['planned_trip_id'] != null) {
         t = await db.from('shared_trips').select('id,title,start_on,status').eq('id', p['planned_trip_id']).maybeSingle();

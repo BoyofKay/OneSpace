@@ -12,6 +12,7 @@ import '../memories/memory_photo_service.dart';
 import '../../core/form_kit.dart';
 import 'share_intake_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// R55: save a photo or PDF shared from another app.
 /// Default: Items to sort, only me. A photo can go straight to Memories.
@@ -53,7 +54,7 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
       // An old cached solo or former-couple ID is not proof of a live pair.
       // Verify the current QA pairing *before* writing any Storage object.
       if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await db.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(db);
         if(scopes is! Map ||
           scopes['private_space_id']?.toString()!=user){
           throw StateError('Account-owned personal files unavailable');

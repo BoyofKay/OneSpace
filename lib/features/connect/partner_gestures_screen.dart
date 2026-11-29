@@ -1,6 +1,8 @@
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
+import 'dart:convert';
 import 'dart:math';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -239,7 +241,38 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
  bool together=false;
 
  @override void initState(){super.initState();_load();}
+
+ /// D149 (owner: "why can't we save the gestures on the phone?"): the screen
+ /// keeps a copy of what it loaded (your own gestures, edited preset texts,
+ /// partner, last sent) in the phone's encrypted storage and shows it at once;
+ /// the server is still asked in the background for any change.
+ static const _store=FlutterSecureStorage();
+ String _copyKey(String me)=>'onespace_gestures_v1_$me';
+ Future<void> _showSavedCopy(String me) async {
+   try{
+     final raw=await _store.read(key:_copyKey(me));
+     if(raw==null||!mounted||spaceId!=null)return;
+     final c=jsonDecode(raw) as Map<String,dynamic>;
+     setState((){
+       spaceId=c['space'] as String?;recipientId=c['recipient'] as String?;
+       recipientName=c['recipient_name'] as String?;sendToLabel=c['label'] as String?;
+       lastSentAt=c['last_sent_at'] as String?;together=c['together']==true;
+       custom=List<Map<String,dynamic>>.from((c['custom'] as List?)??const []);
+       overrides=List<Map<String,dynamic>>.from((c['overrides'] as List?)??const []);
+       loading=false;
+     });
+   }catch(_){/* A damaged copy is ignored. */}
+ }
+ void _saveCopy(String me){
+   _store.write(key:_copyKey(me),value:jsonEncode({
+     'space':spaceId,'recipient':recipientId,'recipient_name':recipientName,'label':sendToLabel,
+     'last_sent_at':lastSentAt,'together':together,'custom':custom,'overrides':overrides,
+   })).catchError((Object _){});
+ }
+
  Future<void> _load() async {
+   final me0=db.auth.currentUser?.id;
+   if(me0!=null)await _showSavedCopy(me0);
    try{
      final space=await CurrentSpaceCache.instance.get();
      final me=db.auth.currentUser?.id;
@@ -247,34 +280,42 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
        if(mounted){setState(()=>loading=false);}
        return;
      }
-     final members=await SpaceMembersCache.of(db, space);
-     final mode=await db.from('spaces').select('relationship_mode').eq('id',space).maybeSingle();
-     final livingTogether=mode?['relationship_mode']=='living_together';
-     final partner=members.where((m)=>m['user_id']!=me).firstOrNull;
-     if(!mounted){return;}
-     final other=partner?['user_id']?.toString();
-     final names=CurrentSpaceCache.instance.memberNamesFor(space);
-     final templates=await db.from('gesture_templates').select('id,title,message,kind')
-       .eq('space_id',space).eq('creator_id',me).order('created_at',ascending:false);
+     // D149 (speed): one round of requests instead of six in a row
+     // (each ~0.3 s to the QA server).
      final presetQuery=OneSpaceEnv.usesLegacyBackend
        ?db.from('gesture_message_overrides')
          .select('kind,message_index,message,disabled').eq('space_id',space)
        :db.from('gesture_message_overrides')
          .select('kind,message_index,message,disabled');
-     final updated=await presetQuery.eq('owner_id',me);
-     String? latest;
-     try{
-       final recent=await db.from('partner_gestures').select('created_at')
-        .eq('space_id',space).eq('sender_id',me)
-        .order('created_at',ascending:false).limit(1);
-       if(recent.isNotEmpty)latest=recent.first['created_at']?.toString();
-     }catch(_){
+     Future<T?> soft<T>(Future<T> f)=>f.then<T?>((v)=>v).catchError((Object _)=>null);
+     final got=await Future.wait<dynamic>([
+       SpaceMembersCache.of(db, space),
+       db.from('spaces').select('relationship_mode').eq('id',space).maybeSingle(),
+       db.from('gesture_templates').select('id,title,message,kind')
+         .eq('space_id',space).eq('creator_id',me).order('created_at',ascending:false),
+       presetQuery.eq('owner_id',me),
        // Sending gestures remains available even if history is offline.
-     }
+       soft(db.from('partner_gestures').select('created_at')
+        .eq('space_id',space).eq('sender_id',me)
+        .order('created_at',ascending:false).limit(1)),
+       soft(db.from('profiles').select('partner_label,partner_labels')
+        .eq('id',me).maybeSingle()),
+     ]);
+     final members=got[0] as List<Map<String,dynamic>>;
+     final mode=got[1] as Map<String,dynamic>?;
+     final livingTogether=mode?['relationship_mode']=='living_together';
+     final partner=members.where((m)=>m['user_id']!=me).firstOrNull;
+     if(!mounted){return;}
+     final other=partner?['user_id']?.toString();
+     final names=CurrentSpaceCache.instance.memberNamesFor(space);
+     final templates=List<Map<String,dynamic>>.from(got[2] as List);
+     final updated=List<Map<String,dynamic>>.from(got[3] as List);
+     String? latest;
+     final recent=got[4] as List?;
+     if(recent!=null&&recent.isNotEmpty)latest=(recent.first as Map)['created_at']?.toString();
      String? label;
+     final mine=got[5] as Map<String,dynamic>?;
      try{
-       final mine=await db.from('profiles').select('partner_label,partner_labels')
-        .eq('id',me).maybeSingle();
        final pet=(mine?['partner_labels'] as List?)?.map((x)=>x.toString().trim())
         .where((x)=>x.isNotEmpty).toList()??const <String>[];
        final plain=mine?['partner_label']?.toString().trim()??'';
@@ -293,9 +334,11 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
        together=livingTogether;
        loading=false;
      });
+     _saveCopy(me);
    }catch(_){
+     // With a saved copy on screen, stay quiet; gestures still send or say why.
      if(mounted){setState((){
-       error='Could not load your shared space.';
+       if(spaceId==null)error='Could not load your shared space.';
        loading=false;
      });}
    }

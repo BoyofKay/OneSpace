@@ -19,6 +19,7 @@ import 'experience_comment_rules.dart';
 import '../mentions/partner_mention_button.dart';
 import '../mentions/inline_mention_field.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 const experienceTypes={'movie':'Movie Watchlist','show':'TV Shows','music':'Music Playlist','book':'Books and articles','game':'Games','other':'Others'};
 /// R71: short names for the Kind chips in the form.
@@ -161,7 +162,7 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen>{
    var id=await CurrentSpaceCache.instance.get();
    var privateReady=false;
    if(!OneSpaceEnv.usesLegacyBackend){
-    final scopes=await db.rpc('my_storage_scopes');
+    final scopes=await StorageScopesCache.get(db);
     if(scopes is! Map||
        scopes['private_space_id']?.toString()!=account){
       throw StateError('Personal Experiences scope unavailable');
@@ -181,18 +182,20 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen>{
    final result=await rootQuery.order('updated_at',ascending:false).limit(250);
    final currentRows=List<Map<String,dynamic>>.from(result);
    final ids=currentRows.map((x)=>x['id'].toString()).toList();
-   final currentInterests=ids.isEmpty?<Map<String,dynamic>>[]:
-    List<Map<String,dynamic>>.from(
-     await db.from('shared_experience_interests')
-      .select('experience_id,user_id,choice').inFilter('experience_id',ids));
-   var currentRatings=<Map<String,dynamic>>[];
-   if(ids.isNotEmpty){
-    try{
-     currentRatings=List<Map<String,dynamic>>.from(await db.from('shared_experience_reviews')
-      .select('experience_id,user_id,rating').inFilter('experience_id',ids));
-    }catch(_){}
+   // D149 (speed): interests, ratings and people in one round.
+   Future<List<Map<String,dynamic>>> rowsOf(String table,String cols,{bool soft=false}){
+    final f=db.from(table).select(cols).inFilter('experience_id',ids)
+      .then((r)=>List<Map<String,dynamic>>.from(r));
+    return soft?f.catchError((Object _)=><Map<String,dynamic>>[]):f;
    }
-   final pp=await SpacePeople.load();
+   final round=await Future.wait<dynamic>([
+    ids.isEmpty?Future.value(<Map<String,dynamic>>[]):rowsOf('shared_experience_interests','experience_id,user_id,choice'),
+    ids.isEmpty?Future.value(<Map<String,dynamic>>[]):rowsOf('shared_experience_reviews','experience_id,user_id,rating',soft:true),
+    SpacePeople.load(),
+   ]);
+   final currentInterests=round[0] as List<Map<String,dynamic>>;
+   final currentRatings=round[1] as List<Map<String,dynamic>>;
+   final pp=round[2] as SpacePeople?;
    if(!mounted||request!=_loadVersion||db.auth.currentUser?.id!=account)return;
    setState((){
     space=id;personalReady=privateReady;

@@ -10,6 +10,7 @@ import '../../core/record_list_top_actions.dart';
 import 'share_intake_screen.dart';
 import 'share_suggestions.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// R52 (spec 4.3): "Items to sort", the tray for things saved quickly from
 /// other apps. Private to the person who saved it unless switched to Shared.
@@ -37,7 +38,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
       var id=await CurrentSpaceCache.instance.get();
       var personal=false;
       if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await db.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(db);
         if(scopes is! Map ||
           scopes['private_space_id']?.toString()!=db.auth.currentUser?.id) {
           throw StateError('Personal inbox scope unavailable');

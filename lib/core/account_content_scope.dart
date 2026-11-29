@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_env.dart';
+import 'storage_scopes_cache.dart';
 
 /// The two independent scopes shown as one experience in QA.
 ///
@@ -40,7 +41,7 @@ class AccountContentScope {
     }
     final userId = client.auth.currentUser?.id;
     if (userId == null) throw StateError('Sign in to load your personal space.');
-    final raw = await client.rpc('my_storage_scopes');
+    final raw = await StorageScopesCache.get(client);
     if (raw is! Map) throw StateError('Personal scope unavailable.');
     final ownerId = raw['private_space_id']?.toString();
     if (ownerId != userId) {

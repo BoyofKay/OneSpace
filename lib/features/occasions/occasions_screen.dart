@@ -20,6 +20,7 @@ import '../mentions/partner_mention_button.dart';
 import 'occasion_budget_workspace.dart';
 import 'occasion_source_picker.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 const occasionKinds=<String,String>{
  'birthday':'Birthday','anniversary':'Anniversary',
@@ -86,7 +87,7 @@ class _OccasionsScreenState extends State<OccasionsScreen>{
    var id=await CurrentSpaceCache.instance.get();
    var ownScope=false;
    if(!OneSpaceEnv.usesLegacyBackend){
-    final scopes=await db.rpc('my_storage_scopes');
+    final scopes=await StorageScopesCache.get(db);
     if(scopes is! Map||scopes['private_space_id']?.toString()!=user){
       throw StateError('Account-owned Occasions scope unavailable');
     }

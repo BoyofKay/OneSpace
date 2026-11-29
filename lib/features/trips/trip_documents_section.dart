@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 
 import 'trip_document_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 const tripDocumentKinds=<String,String>{
  'boarding_pass':'Boarding pass',
@@ -58,7 +59,7 @@ class TravelDocumentService {
     final trip=await db.from('shared_trips')
       .select('space_id,private_space_id,created_by,visibility')
       .eq('id',tripId).maybeSingle();
-    final scopes=await db.rpc('my_storage_scopes');
+    final scopes=await StorageScopesCache.get(db);
     if(trip==null||scopes is! Map||
        scopes['private_space_id']?.toString()!=user){
       throw StateError('Travel document scope is unavailable.');

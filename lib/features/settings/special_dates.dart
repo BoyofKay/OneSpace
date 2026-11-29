@@ -128,19 +128,25 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
       // must disappear as soon as the pairing ends.
       SpacePeople.reset();
       final id = await CurrentSpaceCache.instance.get(refresh: true);
-      final p = await SpacePeople.load();
-      String? mine;
       final me = db.auth.currentUser?.id;
-      if (me != null) {
-        final row = await db.from('profiles').select('display_name').eq('id', me).maybeSingle();
-        mine = (row?['display_name'] ?? '').toString().trim().split(RegExp(r'\s+')).first;
-      }
-      final list = id == null
-        ? (OneSpaceEnv.usesLegacyBackend ? <SpecialDate>[] : await loadPersonBirthdays())
-        : await loadSpecialDates(id);
+      // D149 (speed): the four look-ups in one round (still fresh, see above).
+      final round = await Future.wait<dynamic>([
+        SpacePeople.load(),
+        me == null ? Future<dynamic>.value(null)
+          : db.from('profiles').select('display_name').eq('id', me).maybeSingle(),
+        id == null
+          ? (OneSpaceEnv.usesLegacyBackend ? Future.value(<SpecialDate>[]) : loadPersonBirthdays())
+          : loadSpecialDates(id),
+        OneSpaceEnv.usesLegacyBackend || me == null ? Future<dynamic>.value(null)
+          : db.from('account_birthdays').select('share_with_partner,share_year').eq('user_id', me).maybeSingle(),
+      ]);
+      final p = round[0] as SpacePeople?;
+      final mineRow = round[1] as Map<String, dynamic>?;
+      final mine = mineRow == null ? null
+        : (mineRow['display_name'] ?? '').toString().trim().split(RegExp(r'\s+')).first;
+      final list = round[2] as List<SpecialDate>;
       if (!OneSpaceEnv.usesLegacyBackend && me != null) {
-        final row = await db.from('account_birthdays').select('share_with_partner,share_year')
-          .eq('user_id', me).maybeSingle();
+        final row = round[3] as Map<String, dynamic>?;
         hasBirthday = row != null;
         shareBirthday = row?['share_with_partner'] == true;
         shareYear = row?['share_year'] == true;

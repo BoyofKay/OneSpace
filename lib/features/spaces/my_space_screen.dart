@@ -43,6 +43,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     try {
       final me = _db.auth.currentUser?.id;
       if (me == null) throw StateError('Sign in required');
+      // D149 (speed): the lifecycle check runs alongside the space look-ups.
+      final lifecycle = OneSpaceEnv.usesLegacyBackend
+          ? Future<dynamic>.value(null) : _db.rpc('my_space_lifecycle_status');
       final membership = await _db.from('space_members')
           .select('space_id').eq('user_id', me).limit(1).maybeSingle();
       String? name;
@@ -53,10 +56,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       if (membership != null) {
         final id = membership['space_id'].toString();
         sharedId = id;
-        final space = await _db.from('spaces')
-            .select('name,created_by').eq('id', id).maybeSingle();
-        final list = await _db.from('space_members')
-            .select('user_id').eq('space_id', id);
+        final both = await Future.wait<dynamic>([
+          _db.from('spaces').select('name,created_by').eq('id', id).maybeSingle(),
+          _db.from('space_members').select('user_id').eq('space_id', id),
+        ]);
+        final space = both[0] as Map<String, dynamic>?;
+        final list = both[1] as List;
         final ids = [for (final row in list) row['user_id'].toString()];
         final people = ids.isEmpty ? const [] : await _db.from('profiles')
             .select('id,display_name').inFilter('id', ids);
@@ -70,7 +75,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       }
       Map<String,dynamic>? pending;
       if (!OneSpaceEnv.usesLegacyBackend) {
-        final result = await _db.rpc('my_space_lifecycle_status');
+        final result = await lifecycle;
         if (result is Map && result['active_job'] is Map) {
           pending = Map<String,dynamic>.from(result['active_job'] as Map);
         }

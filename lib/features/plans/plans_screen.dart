@@ -20,6 +20,7 @@ import '../sharing/private_share_button.dart';
 import '../sharing/share_grant_watcher.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/space_members_cache.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 export 'task_editor_sheet.dart'
     show SharedTask, TaskPriority, TaskStatus, TaskVisibility, TaskFilter, TaskScope;
 
@@ -126,7 +127,7 @@ class _PlansScreenState extends State<PlansScreen> {
       String? id = await CurrentSpaceCache.instance.get();
       bool personalReady = false;
       if (!OneSpaceEnv.usesLegacyBackend) {
-        final scopes = await _client.rpc('my_storage_scopes');
+        final scopes = await StorageScopesCache.get(_client);
         if (scopes is! Map || scopes['private_space_id']?.toString()!=userId) {
           throw StateError('Personal scope unavailable');
         }

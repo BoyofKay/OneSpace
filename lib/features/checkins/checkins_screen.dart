@@ -18,6 +18,7 @@ import 'checkin_request_rules.dart';
 import 'checkin_acknowledgement_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/space_members_cache.dart';
+import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// Each person may make one personal check-in per local calendar date. The
 /// partner can view shared entries, but only the author can edit their entry.
@@ -144,7 +145,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
       var id=await CurrentSpaceCache.instance.get();
       var personal=false;
       if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await _client.rpc('my_storage_scopes');
+        final scopes=await StorageScopesCache.get(_client);
         if(scopes is! Map ||
             scopes['private_space_id']?.toString()!=_client.auth.currentUser?.id){
           throw StateError('Personal feelings scope unavailable');
