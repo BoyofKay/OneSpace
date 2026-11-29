@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../l10n/onespace_strings.dart';
 import '../../core/current_space_cache.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/app_env.dart';
 import '../../core/record_list_top_actions.dart';
 import 'note_draft_rules.dart';
@@ -66,11 +67,17 @@ class _NotesScreenState extends State<NotesScreen> {
           ? _client.from('notes').stream(primaryKey: ['id'])
               .eq('space_id', id)
               .order('updated_at', ascending: false)
-          : _client.from('notes').stream(primaryKey: ['id'])
-              .order('updated_at', ascending: false));
+          : _scopedNotes());
       },
     );
   }
+
+  String? _memberSpaceId;
+
+  /// D147: only this couple's and this person's notes, not every change.
+  Stream<List<Map<String, dynamic>>> _scopedNotes() => scopedTableStream(
+      _client, 'notes', memberSpaceId: _memberSpaceId,
+      privateSpaceId: _client.auth.currentUser?.id, orderBy: 'updated_at');
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
@@ -83,6 +90,7 @@ class _NotesScreenState extends State<NotesScreen> {
           throw StateError('Personal scope unavailable');
         }
         id = scopes['shared_space_id']?.toString();
+        _memberSpaceId = scopes['legacy_space_id']?.toString();
       }
       if (!mounted) return;
       setState(() {
@@ -94,8 +102,7 @@ class _NotesScreenState extends State<NotesScreen> {
               .stream(primaryKey: ['id'])
               .eq('space_id', id)
               .order('updated_at', ascending: false))
-          : _client.from('notes').stream(primaryKey: ['id'])
-              .order('updated_at', ascending: false);
+          : _scopedNotes();
       });
       if (id != null) _watchGrants(id);
       if((id!=null||!OneSpaceEnv.usesLegacyBackend)&&widget.initialNoteId!=null&&!_deepLinkOpened){

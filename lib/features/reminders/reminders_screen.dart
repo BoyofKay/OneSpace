@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/app_env.dart';
 import '../../core/record_list_top_actions.dart';
 import '../calendar/calendar_rules.dart';
@@ -52,8 +53,34 @@ class _RemindersScreenState extends State<RemindersScreen> {
    if(mounted)load(quiet:true);
   });
  }
+ /// D147: recipient states of this couple (me and my partner) only. Shared
+ /// reminders have both of us as recipients, personal ones only me.
+ Stream<List<Map<String,dynamic>>> _recipientChanges(){
+  if(OneSpaceEnv.usesLegacyBackend){
+   return db.from('reminder_recipients').stream(primaryKey:['id']).limit(500);
+  }
+  final controller=StreamController<List<Map<String,dynamic>>>();
+  StreamSubscription<List<Map<String,dynamic>>>? inner;
+  controller.onListen=()async{
+   final people=<String>{me};
+   final space=_memberSpaceId;
+   if(space!=null){
+    try{
+     final rows=await db.from('space_members').select('user_id').eq('space_id',space);
+     for(final r in rows){people.add(r['user_id'].toString());}
+    }catch(_){}
+   }
+   if(controller.isClosed)return;
+   inner=db.from('reminder_recipients').stream(primaryKey:['id'])
+    .inFilter('recipient_id',people.toList()).limit(500)
+    .listen(controller.add,onError:controller.addError);
+  };
+  controller.onCancel=()=>inner?.cancel();
+  return controller.stream;
+ }
+ String? _memberSpaceId;
  void _watchChanges(String? id){
-  final key=OneSpaceEnv.usesLegacyBackend ? id : 'personal:$me|pair:$id';
+  final key=OneSpaceEnv.usesLegacyBackend ? id : 'personal:$me|pair:$_memberSpaceId';
   if(_watchedSpace==key)return;
   _watchedSpace=key;
   _reminderSubscription?.cancel();_recipientSubscription?.cancel();
@@ -61,7 +88,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
   final reminderStream=OneSpaceEnv.usesLegacyBackend
    ? db.from('reminders').stream(primaryKey:['id'])
       .eq('space_id',id!).limit(250)
-   : db.from('reminders').stream(primaryKey:['id']).limit(250);
+   // D147: only this couple's and this person's reminders, not every change.
+   : scopedTableStream(db,'reminders',memberSpaceId:_memberSpaceId,
+      privateSpaceId:me,orderBy:'due_at',ascending:true,limit:250);
   _reminderSubscription=reminderStream.listen((rows){
     final stamp=rows.map((r)=>r.toString()).join('|');
     if(_reminderFingerprint!=null&&_reminderFingerprint!=stamp)_queueRefresh();
@@ -69,8 +98,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
    },onError:(Object error,StackTrace stack){});
   // RLS allows reading recipient state only for this user or a shared
   // reminder. This also observes the partner's completion/snooze actions.
-  _recipientSubscription=db.from('reminder_recipients').stream(primaryKey:['id'])
-   .limit(500).listen((rows){
+  _recipientSubscription=_recipientChanges().listen((rows){
     final stamp=rows.map((r)=>r.toString()).join('|');
     if(_recipientFingerprint!=null&&_recipientFingerprint!=stamp)_queueRefresh();
     _recipientFingerprint=stamp;
@@ -87,6 +115,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
        throw StateError('Personal reminders scope unavailable');
      }
      id=scopes['shared_space_id']?.toString();
+     _memberSpaceId=scopes['legacy_space_id']?.toString();
    }
    if(id==null && OneSpaceEnv.usesLegacyBackend){
     if(mounted)setState((){space=null;reminders=[];loading=false;});

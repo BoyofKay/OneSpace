@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/app_env.dart';
 import '../../l10n/onespace_strings.dart';
 import '../sharing/private_share_button.dart';
@@ -96,9 +97,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
             ? _client.from('daily_checkins')
                 .stream(primaryKey:['id']).eq('space_id',id)
                 .order('checkin_date',ascending:false)
-            : _client.from('daily_checkins')
-                .stream(primaryKey:['id'])
-                .order('checkin_date',ascending:false);
+            : _scopedCheckins();
           _requests=_client.from('partner_checkin_requests')
             .stream(primaryKey:['id']).eq('space_id',id)
             .order('requested_at',ascending:false);
@@ -128,6 +127,13 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
     }
   }
 
+  String? _memberSpaceId;
+
+  /// D147: only this couple's and this person's check-ins, not every change.
+  Stream<List<Map<String,dynamic>>> _scopedCheckins()=>scopedTableStream(
+    _client,'daily_checkins',memberSpaceId:_memberSpaceId,
+    privateSpaceId:_client.auth.currentUser?.id,orderBy:'checkin_date');
+
   Future<void> _load() async {
     if(mounted)setState(() {
       _loading=true;_error=null;_stream=null;_requests=null;
@@ -143,6 +149,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
           throw StateError('Personal feelings scope unavailable');
         }
         id=scopes['shared_space_id']?.toString();
+        _memberSpaceId=scopes['legacy_space_id']?.toString();
         personal=true;
       }
       if(!mounted)return;
@@ -152,8 +159,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> with SingleTickerProvid
           (OneSpaceEnv.usesLegacyBackend
             ? _client.from('daily_checkins').stream(primaryKey:['id'])
                 .eq('space_id',id!).order('checkin_date',ascending:false)
-            : _client.from('daily_checkins').stream(primaryKey:['id'])
-                .order('checkin_date',ascending:false));
+            : _scopedCheckins());
         _loading=false;
         _requests=id==null?null:_client.from('partner_checkin_requests')
           .stream(primaryKey:['id']).eq('space_id',id)

@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
 import '../../core/account_content_scope.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/app_env.dart';
 import '../../core/record_list_top_actions.dart';
 import '../../core/status_look.dart';
@@ -76,11 +77,11 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
         space = scopes.sharedSpaceId;
         loading = false;
         error = null;
-        // QA: RLS is the union of account-owned + current-couple rows.
-        // Do not filter by a former/shared space or private items disappear.
+        // QA: RLS is the union of account-owned + current-couple rows; listen
+        // to exactly those two scopes (D147), not to every couple's changes.
         items = scopes.accountOwned
-            ? db.from('activities').stream(primaryKey: ['id'])
-                .order('updated_at', ascending: false)
+            ? scopedTableStream(db, 'activities', memberSpaceId: scopes.memberSpaceId,
+                privateSpaceId: scopes.privateSpaceId, orderBy: 'updated_at')
             : (space == null ? null : db.from('activities')
                 .stream(primaryKey: ['id']).eq('space_id', space!)
                 .order('updated_at', ascending: false));

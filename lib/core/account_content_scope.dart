@@ -12,11 +12,16 @@ class AccountContentScope {
     required this.accountOwned,
     required this.sharedSpaceId,
     this.privateSpaceId,
+    this.memberSpaceId,
   });
 
   final bool accountOwned;
   final String? sharedSpaceId;
   final String? privateSpaceId;
+
+  /// The couple space this account belongs to, paired or not (row security
+  /// shows its rows either way). Live lists listen to it (D147).
+  final String? memberSpaceId;
 
   bool get canCreatePrivate =>
       accountOwned ? privateSpaceId != null : sharedSpaceId != null;
@@ -45,6 +50,7 @@ class AccountContentScope {
       accountOwned: true,
       privateSpaceId: ownerId,
       sharedSpaceId: raw['shared_space_id']?.toString(),
+      memberSpaceId: raw['legacy_space_id']?.toString(),
     );
   }
 

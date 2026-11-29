@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/onespace_strings.dart';
 import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/performance_timings.dart';
 import 'task_editor_sheet.dart';
 import 'task_checklist_panel.dart';
@@ -42,6 +43,15 @@ class _PlansScreenState extends State<PlansScreen> {
   String? _spaceId;
   bool _personalScopeReady = false;
   Stream<List<Map<String, dynamic>>>? _tasksStream;
+  String? _memberSpaceId;
+
+  /// D147: listen to this couple's and this person's to-dos only.
+  Stream<List<Map<String, dynamic>>> _newTasksStream(String? id) =>
+      OneSpaceEnv.usesLegacyBackend
+        ? _client.from('tasks').stream(primaryKey: ['id'])
+            .eq('space_id', id!).order('created_at', ascending: false)
+        : scopedTableStream(_client, 'tasks', memberSpaceId: _memberSpaceId,
+            privateSpaceId: _client.auth.currentUser?.id, orderBy: 'created_at');
   StreamSubscription<List<Map<String, dynamic>>>? _shareWatcher;
   Map<String, String> _memberNames = const {};
   TaskFilter _filter = TaskFilter.open;
@@ -87,11 +97,7 @@ class _PlansScreenState extends State<PlansScreen> {
       objectType: 'task',
       onChanged: () {
         if (!mounted || _spaceId != id) return;
-        setState(() => _tasksStream = OneSpaceEnv.usesLegacyBackend
-           ? _client.from('tasks').stream(primaryKey: ['id'])
-               .eq('space_id', id).order('created_at', ascending: false)
-           : _client.from('tasks').stream(primaryKey: ['id'])
-               .order('created_at', ascending: false));
+        setState(() => _tasksStream = _newTasksStream(id));
       },
     );
   }
@@ -124,6 +130,7 @@ class _PlansScreenState extends State<PlansScreen> {
           throw StateError('Personal scope unavailable');
         }
         id = scopes['shared_space_id']?.toString();
+        _memberSpaceId = scopes['legacy_space_id']?.toString();
         personalReady = true;
       }
       if (!mounted || _client.auth.currentUser?.id!=userId) return;
@@ -148,11 +155,7 @@ class _PlansScreenState extends State<PlansScreen> {
           ...?cachedNames,
           _me: tr(context, 'me'),
         };
-        _tasksStream = OneSpaceEnv.usesLegacyBackend
-          ? _client.from('tasks').stream(primaryKey: ['id'])
-             .eq('space_id', id!).order('created_at', ascending: false)
-          : _client.from('tasks').stream(primaryKey: ['id'])
-             .order('created_at', ascending: false);
+        _tasksStream = _newTasksStream(id);
       });
       if(id!=null) _watchGrants(id);
       if (widget.startNewTask && !_startedNewTask) {
