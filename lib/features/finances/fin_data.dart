@@ -371,7 +371,27 @@ class FinRepo {
   static Future<FinSnapshot> load() async {
     final uid = me;
     if (uid == null) throw StateError('Not signed in');
-    final results = await Future.wait<dynamic>([
+    // D145 (speed): everything comes in one call (fin_snapshot, 0339) instead of
+    // 23 requests (about 0.45 s each from Riyadh to the QA server). A backend
+    // without that function yet gets the separate requests below.
+    Map<String, dynamic>? snap;
+    List<dynamic>? results;
+    try {
+      final r = await Future.wait<dynamic>([_db.rpc('fin_snapshot'), PreferredCurrency.load(), SpacePeople.load()]);
+      snap = (r[0] as Map).cast<String, dynamic>();
+      List<dynamic> list(String k) => (snap![k] as List?) ?? const [];
+      results = [
+        list('items'), list('payments'), list('corrections'), list('providers'), list('categories'), list('budgets'),
+        list('alerts'), list('totals'), list('reserves'), list('settings'), list('fx'), list('accounts'),
+        list('transfers'), list('my_shares'), snap['shared_with_me'] ?? const [], list('share_payments'),
+        r[1], r[2], list('statements'), list('card_payments'), list('goals'), list('contributions'),
+        list('share_corrections'),
+      ];
+    } on PostgrestException catch (e) {
+      if (e.code != 'PGRST202' && e.code != '42883') rethrow; // only "function not found" falls back
+      snap = null;
+    }
+    results ??= await Future.wait<dynamic>([
       _db.from('fin_items').select(itemColumns).eq('created_by', uid).order('created_at'),
       // Hardening: the server returns at most 1,000 rows per request, so the
       // tables that grow with every payment are read page by page.
@@ -420,8 +440,8 @@ class FinRepo {
     final fxRows = (results[10] as List).cast<Map<String, dynamic>>();
     final people = results[17] as SpacePeople?;
     final partnerId = people?.partnerId;
-    String? partnerCurrency;
-    if (partnerId != null) {
+    String? partnerCurrency = snap?['partner_currency']?.toString();
+    if (snap == null && partnerId != null) {
       try {
         final p = await _db.from('profiles').select('preferred_currency').eq('id', partnerId).maybeSingle();
         final c = p?['preferred_currency']?.toString();
@@ -445,7 +465,11 @@ class FinRepo {
     // Gap 2: my partner's share payments on my shared items (readable while sharing is on).
     final myPermIds = [for (final r in (results[13] as List).cast<Map<String, dynamic>>()) r['id'].toString()];
     final partnerShareRecords = <String, List<Confirmation>>{};
-    if (myPermIds.isNotEmpty) {
+    if (snap != null) {
+      for (final p in ((snap['partner_share_payments'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+        partnerShareRecords.putIfAbsent(p['permission_id'].toString(), () => []).add(shareRow(p));
+      }
+    } else if (myPermIds.isNotEmpty) {
       try {
         final rows = await _db.from('fin_share_payments').select('id,permission_id,occurrence_no,due_on,expected_amount::text,'
             'status,actual_amount::text').inFilter('permission_id', myPermIds).neq('created_by', uid);
@@ -485,7 +509,13 @@ class FinRepo {
       for (final c in contributions) if (!c.on.isBefore(since)) c.on.toDb(),
     }.toList()..sort();
     final byDay = <Day, FxRates>{};
-    if (days.isNotEmpty && latestFx != null) {
+    final snapRates = snap?['rates_on'];
+    if (snapRates is Map && latestFx != null) {
+      snapRates.forEach((k, v) {
+        final r = FxRates.fromDb({'day': k, 'rates': v});
+        if (r != null) byDay[r.day] = r;
+      });
+    } else if (days.isNotEmpty && latestFx != null) {
       try {
         final j = await _db.rpc('fin_rates_on', params: {'p_days': days.length > 400 ? days.sublist(days.length - 400) : days});
         if (j is Map) {
