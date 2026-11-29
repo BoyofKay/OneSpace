@@ -7,8 +7,11 @@
 -- "Load test <n>". Accounts have no password, so nobody can sign in as them.
 --
 -- Usage (one call per batch, e.g. 250 couples):
---   select private.loadtest_seed(1, 250);  select private.loadtest_seed(251, 500); ...
---   analyze;
+--   select private.loadtest_seed(1, 250);            -- accounts + couples, real triggers
+--   set local session_replication_role = replica;      -- same call: content without triggers
+--   select private.loadtest_seed_content(1, 250);
+--   ... next batch ...;  analyze;
+-- (QA allows session_replication_role only through a SET statement, not set_config.)
 --
 -- Accounts and couples go through the real sign-up and pairing triggers
 -- (profile, personal space, founder rules, pairing guards). The bulk content
@@ -85,8 +88,26 @@ begin
   insert into public.space_members(space_id, user_id)
   select sid, ua from lt_c union all select sid, ub from lt_c;
 
-  -- 3. content (bulk, no triggers)
-  perform set_config('session_replication_role', 'replica', true);
+  return jsonb_build_object('couples', (select count(*) from lt_c), 'accounts', n_users);
+end $$;
+revoke all on function private.loadtest_seed(int, int) from public, anon, authenticated;
+
+-- 3. content (bulk). Call right after SET LOCAL session_replication_role = replica.
+create or replace function private.loadtest_seed_content(p_from int, p_to int)
+returns jsonb language plpgsql set search_path = '' as $$
+declare n_rows bigint := 0; k bigint;
+begin
+  if current_setting('session_replication_role') <> 'replica' then
+    raise exception 'Run SET LOCAL session_replication_role = replica first';
+  end if;
+  create temp table lt_c on commit drop as
+  select s.space_id sid, a.user_id ua, b.user_id ub, s.couple_no cn,
+         (array['SAR','KRW','GBP','USD','AED'])[1 + s.couple_no % 5] cur
+    from private.loadtest_spaces s
+    join private.loadtest_users a on a.couple_no = s.couple_no and a.side = 'a'
+    join private.loadtest_users b on b.couple_no = s.couple_no and b.side = 'b'
+   where s.couple_no between p_from and p_to
+     and not exists (select 1 from public.notes x where x.space_id = s.space_id);
 
   create temp table lt_p on commit drop as   -- one row per person
   select sid, ua uid, ub partner, cn, cur from lt_c
@@ -187,7 +208,6 @@ begin
   from i, generate_series(1, 12) o;
   get diagnostics k = row_count; n_rows := n_rows + k + k / 12;
 
-  perform set_config('session_replication_role', 'origin', true);
-  return jsonb_build_object('couples', (select count(*) from lt_c), 'accounts', n_users, 'content_rows', n_rows);
+  return jsonb_build_object('couples', (select count(*) from lt_c), 'content_rows', n_rows);
 end $$;
-revoke all on function private.loadtest_seed(int, int) from public, anon, authenticated;
+revoke all on function private.loadtest_seed_content(int, int) from public, anon, authenticated;

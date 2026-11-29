@@ -4,7 +4,8 @@
 -- and the seed function. Real accounts are never touched: every delete is
 -- keyed on the tracked ids only.
 --
--- Usage: select private.loadtest_cleanup();   (repeat until it returns 0)
+-- Usage: set local session_replication_role = replica; select private.loadtest_cleanup();
+--        (one call; repeat until it returns 0)
 --        then the final block at the bottom.
 
 create or replace function private.loadtest_cleanup(p_limit int default 400)
@@ -20,7 +21,9 @@ begin
   sids := sids || coalesce((select array_agg(id) from public.spaces where personal_owner = any(uids)), '{}');
   if cardinality(uids) = 0 then return 0; end if;
 
-  perform set_config('session_replication_role', 'replica', true);
+  if current_setting('session_replication_role') <> 'replica' then
+    raise exception 'Run SET LOCAL session_replication_role = replica first';
+  end if;
   -- Every uuid column in public/private that points at a person or a space.
   for col in
     select c.table_schema s, c.table_name t, c.column_name cname,
@@ -56,7 +59,6 @@ begin
   delete from auth.sessions where user_id = any(uids);
   delete from auth.users where id = any(uids);
   get diagnostics k = row_count; total := total + k;
-  perform set_config('session_replication_role', 'origin', true);
 
   delete from private.loadtest_spaces where space_id = any(sids);
   delete from private.loadtest_users where user_id = any(uids);
@@ -68,6 +70,7 @@ revoke all on function private.loadtest_cleanup(int) from public, anon, authenti
 -- select count(*) from auth.users where email like 'loadtest+%@onespace.invalid';  -- must be 0
 -- select count(*) from public.spaces where name like 'Load test %';                 -- must be 0
 -- drop function private.loadtest_seed(int, int);
+-- drop function private.loadtest_seed_content(int, int);
 -- drop function private.loadtest_cleanup(int);
 -- drop table private.loadtest_users, private.loadtest_spaces;
 -- vacuum analyze;
