@@ -64,14 +64,15 @@ class PayTab extends StatelessWidget {
         subtitle: Text(tt('Add your salary or other income to see your bills grouped by paycheck.')),
         trailing: TextButton(onPressed: onAddIncome, child: Text(tt('Add income'))),
       )),
-      for (final i in d.incomes) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-        leading: const Icon(Icons.savings_outlined),
-        title: Text(i.title),
-        subtitle: Text([incomeTypeLabel(i.incomeType), frequencyText(i.plan), if (i.payer != null) i.payer!,
-          if (i.paused) tt('Paused')].join(' · ')),
-        trailing: Text(money(i.plan.amount, i.plan.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
+      // Phase 2 (D150): calm rows.
+      for (final i in d.incomes) CalmRow(
+        title: i.title,
+        line: [incomeTypeLabel(i.incomeType), frequencyText(i.plan), if (i.payer != null) i.payer!].join(' · '),
+        amount: money(i.plan.amount, i.plan.currency),
+        status: i.paused ? tt('Paused') : null,
+        tint: kindTint(i),
         onTap: () => open(FinItemScreen(itemId: i.id)),
-      )),
+      ),
       const SizedBox(height: 12),
       _title(context, tt('Bills by paycheck')),
       if (groups.isEmpty) Text(tt('Nothing due in the next two months.')),
@@ -87,7 +88,9 @@ class PayTab extends StatelessWidget {
               style: theme.textTheme.titleSmall)),
             if (g.pay != null) Text(money(g.pay!.amount, g.pay!.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
           ]),
-          if (g.pay != null) Padding(padding: const EdgeInsets.only(left: 32), child: StatusChip(g.pay!.state.status, income: true)),
+          if (g.pay != null) Padding(padding: const EdgeInsets.only(left: 32, top: 2), child: Text(
+            statusLabel(g.pay!.state.status, income: true),
+            style: theme.textTheme.labelSmall?.copyWith(color: statusColor(context, g.pay!.state.status)))),
           const Divider(),
           if (g.payments.isEmpty && g.reserved.isEmpty) Text(tt('No bills from this pay.')),
           for (final p in g.payments) InkWell(
@@ -116,23 +119,21 @@ class PayTab extends StatelessWidget {
       Text(tt('Set money aside from each pay for a bigger bill later. Nothing is moved; it is only earmarked.'),
         style: theme.textTheme.bodySmall),
       const SizedBox(height: 6),
-      for (final r in d.reserves) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-        title: Text(r.title),
-        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          LinearProgressIndicator(value: _fraction(r.reservedSoFar(allPays, d.today), r.target), minHeight: 6,
-            borderRadius: BorderRadius.circular(3)),
-          const SizedBox(height: 4),
-          Text('${money(r.reservedSoFar(allPays, d.today), r.currency)} / ${money(r.target, r.currency)} · '
-            '${money(r.perPay, r.currency)} ${tt('per pay')}'),
-          if (r.neededOn != null) Text(r.shortOnNeededDay(allPays).isPositive
-              ? '${tt('Short on')} ${dayText(context, r.neededOn!)}: ${money(r.shortOnNeededDay(allPays), r.currency)}'
-              : '${tt('Ready by')} ${dayText(context, r.neededOn!)}',
-            style: TextStyle(color: r.shortOnNeededDay(allPays).isPositive ? theme.colorScheme.error : Colors.green.shade700)),
-        ]),
-        onTap: () async {
-          if (await showReserveEditor(context, data: d, existing: r) == true) await reload();
-        },
-      )),
+      for (final r in d.reserves) Builder(builder: (context) {
+        final so = r.reservedSoFar(allPays, d.today);
+        final short = r.neededOn == null ? null : r.shortOnNeededDay(allPays);
+        return CalmRow(
+          title: r.title,
+          line: '${money(so, r.currency)} / ${money(r.target, r.currency)} · ${money(r.perPay, r.currency)} ${tt('per pay')}',
+          amount: r.neededOn == null ? null : dayText(context, r.neededOn!),
+          status: short == null ? null : short.isPositive ? '${tt('Short on')} ${money(short, r.currency)}' : tt('Ready by'),
+          statusColor: short == null ? null : short.isPositive ? theme.colorScheme.error : Colors.green.shade700,
+          progress: _fraction(so, r.target),
+          onTap: () async {
+            if (await showReserveEditor(context, data: d, existing: r) == true) await reload();
+          },
+        );
+      }),
       const SizedBox(height: 12),
       TransfersSection(data: d, reload: reload),
     ]);
@@ -384,39 +385,35 @@ class _BudgetsTabState extends State<BudgetsTab> {
         }, icon: const Icon(Icons.add, size: 18), label: Text(tt('Budget'))),
       ]),
       if (lines.isEmpty) Text(tt('No budgets yet. Add one for a category, a bill or everything together.')),
-      for (final l in lines) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-        title: Row(children: [
-          Expanded(child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          Text('${l.percent}%', style: TextStyle(fontWeight: FontWeight.w800, color: _levelColor(context, l.level))),
-        ]),
-        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SizedBox(height: 4),
-          LinearProgressIndicator(value: _fraction(l.spent, l.budget.amount), minHeight: 6,
-            color: _levelColor(context, l.level), borderRadius: BorderRadius.circular(3)),
-          const SizedBox(height: 4),
-          Text('${l.approximate ? '≈ ' : ''}${money(l.spent, l.budget.currency)} / ${money(l.budget.amount, l.budget.currency)}'
-            '${l.level > 100 ? ' · ${tt('Exceeded')}' : ''}'),
-        ]),
+      // Phase 2 (D150): calm rows.
+      for (final l in lines) CalmRow(
+        title: l.name,
+        line: '${l.approximate ? '≈ ' : ''}${money(l.spent, l.budget.currency)} / ${money(l.budget.amount, l.budget.currency)}',
+        amount: '${l.percent}%',
+        status: l.level > 100 ? tt('Exceeded') : null,
+        statusColor: Theme.of(context).colorScheme.error,
+        tint: _levelColor(context, l.level),
+        progress: _fraction(l.spent, l.budget.amount),
         onTap: l.key.startsWith('bill:') ? null : () async {
           if (await showBudgetEditor(context, data: d, existing: l.budget) == true) await widget.reload();
         },
-      )),
+      ),
       const SizedBox(height: 12),
       _title(context, tt('Spending by category')),
       Text(tt('Bills you marked paid count automatically. Add what else you spent in a category whenever you like; the latest total counts.'),
         style: theme.textTheme.bodySmall),
       const SizedBox(height: 6),
-      for (final c in d.categories.values) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-        title: Text(tt(c.label)),
-        subtitle: Text([
+      for (final c in d.categories.values) CalmRow(
+        title: tt(c.label),
+        line: [
           if (!(cats[c.id]?.fromBills.isEmpty ?? true)) '${tt('Bills')}: ${moneyTotals(cats[c.id]!.fromBills)}',
           if (!(cats[c.id]?.entered.isEmpty ?? true)) '${tt('Other spending')}: ${moneyTotals(cats[c.id]!.entered)}',
-        ].join(' · ').ifEmpty(tt('Nothing yet this month'))),
-        trailing: Text(cats[c.id] == null ? '' : moneyTotals(cats[c.id]!.total), style: const TextStyle(fontWeight: FontWeight.w700)),
+        ].join(' · ').ifEmpty(tt('Nothing yet this month')),
+        amount: cats[c.id] == null ? null : moneyTotals(cats[c.id]!.total),
         onTap: () async {
           if (await showSpendingTotalSheet(context, category: c, month: month) == true) await widget.reload();
         },
-      )),
+      ),
       if (d.categories.isEmpty) Text(tt('Categories appear here once you give a bill a category or add a budget.')),
       const SizedBox(height: 12),
       SwitchListTile(contentPadding: EdgeInsets.zero, value: d.monthEndPrompt,
