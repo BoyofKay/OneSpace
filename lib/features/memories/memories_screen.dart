@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
 import '../../core/account_content_scope.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/app_env.dart';
 import '../../core/record_list_top_actions.dart';
 import '../../core/performance_timings.dart';
@@ -65,10 +66,14 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     super.dispose();
   }
 
+  String? _memberSpaceId;
+
+  // D147: only this couple's and this person's memories, not every change.
   Stream<List<Map<String, dynamic>>> _createStream(String? id) =>
       !OneSpaceEnv.usesLegacyBackend
-          ? _client.from('memories').stream(primaryKey: ['id'])
-              .order('memory_date', ascending: false)
+          ? scopedTableStream(_client, 'memories', memberSpaceId: _memberSpaceId,
+              privateSpaceId: _privateSpaceId ?? _client.auth.currentUser?.id,
+              orderBy: 'memory_date')
           : _client.from('memories').stream(primaryKey: ['id'])
               .eq('space_id', id!)
               .order('memory_date', ascending: false);
@@ -85,6 +90,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
       setState(() {
         _spaceId = id;
         _privateSpaceId = scopes.privateSpaceId;
+        _memberSpaceId = scopes.memberSpaceId;
         _photoMetadata = const [];
         _stream = id == null && OneSpaceEnv.usesLegacyBackend
             ? null : _createStream(id);
