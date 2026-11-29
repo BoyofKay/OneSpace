@@ -1,10 +1,11 @@
--- PRODUCTION rollout of 0340 + 0341 (29 Nov 2026, D146) — Frankfurt letcgxbnblohhfyeuigz.
+-- PRODUCTION rollout of 0340 + 0341 + 0342 (29 Nov 2026, D146/D147) — Frankfurt letcgxbnblohhfyeuigz.
 -- Apply ONLY after the owner's explicit approval. Out of order on purpose: these two
 -- need nothing from 0325-0339 (they use spaces/space_members only).
 -- Checked 29 Nov 2026 (read-only): Production's 194 is_space_member policies on 55
 -- tables have the same fingerprint as QA's before 0340 (ab9e5ac462da3041d34da7da4b14be93),
 -- and its three change-log policies are word for word QA's, so QA's equivalence proof
--- (0 mismatches, 9,011 spaces x 6 accounts) holds. Text below = 0340 + 0341 unchanged.
+-- (0 mismatches, 9,011 spaces x 6 accounts) holds. Production's onespace_today has the
+-- form 0342 expects (checked). Text below = 0340 + 0341 + 0342 unchanged.
 
 -- ---------------------------------------------------------------- 1
 create or replace function private.my_space_ids()
@@ -87,3 +88,18 @@ alter policy "Read history of visible experience comments" on public.record_acti
 -- The list's change log filters by kind and newest first.
 create index if not exists record_action_history_space_kind_time_idx
   on public.record_action_history (space_id, record_kind, happened_at desc);
+
+do $today$
+declare def text;
+begin
+  def := pg_get_functiondef('public.onespace_today(date)'::regprocedure);
+  if position('get_home_snapshot_v2(p_today) as snap offset 0) s' in def) > 0 then
+    raise notice '0342: already applied';
+    return;
+  end if;
+  if position('get_home_snapshot_v2(p_today) as snap) s' in def) = 0 then
+    raise exception '0342: onespace_today has an unexpected form; not changed';
+  end if;
+  execute replace(def, 'get_home_snapshot_v2(p_today) as snap) s',
+                       'get_home_snapshot_v2(p_today) as snap offset 0) s');
+end $today$;
