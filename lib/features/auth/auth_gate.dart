@@ -17,7 +17,6 @@ import 'password_recovery_screen.dart';
 import 'remembered_accounts.dart';
 import 'device_unlock.dart';
 import '../../core/first_name.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'session_lock_rules.dart';
 import '../notifications/push_registration_gate.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -143,9 +142,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         final name=FirstName.of(profile['display_name'],fallback:'');
         final email=Supabase.instance.client.auth.currentUser?.email?.toLowerCase();
         if(name.isNotEmpty&&email!=null){
-          final prefs=SharedPreferencesAsync();
-          await prefs.setString('onespace_greeting_first_name_v1',name);
-          await prefs.setString('onespace_greeting_email_v1',email);
+          await RememberedAccounts.saveGreeting(email,name);
         }
       }
     } catch (_) {
@@ -340,9 +337,9 @@ class _SignInScreenState extends State<SignInScreen> {
         await RememberedAccounts.lastUsedEmail();
       if(mounted&&email!=null&&emailController.text.isEmpty){
         emailController.text=email;
-        final prefs=SharedPreferencesAsync();
-        final matching=await prefs.getString('onespace_greeting_email_v1');
-        final name=await prefs.getString('onespace_greeting_first_name_v1');
+        final greeting=await RememberedAccounts.greeting();
+        final matching=greeting.email;
+        final name=greeting.firstName;
         if(mounted&&matching==email&&name!=null&&name.trim().isNotEmpty){
          setState((){
           _rememberedEmail=email;

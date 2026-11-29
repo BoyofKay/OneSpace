@@ -52,13 +52,15 @@ class _SignedMemoryPhotoState extends State<SignedMemoryPhoto> {
             icon: const Icon(Icons.refresh))
         : const Center(child: CircularProgressIndicator(strokeWidth: 2)));
     }
-    return GestureDetector(
+    return Semantics(button: true, label: tt('Open photo'), child: InkWell(
+      borderRadius: BorderRadius.circular(10),
       onTap: () => showDialog<void>(context: context, builder: (d) => Dialog(insetPadding: const EdgeInsets.all(10),
-        child: InteractiveViewer(maxScale: 5, child: Image.memory(s.data!, fit: BoxFit.contain)))),
+        child: InteractiveViewer(maxScale: 5, child: Image.memory(s.data!, fit: BoxFit.contain, semanticLabel: tt('Memory photo'))))),
       child: ClipRRect(borderRadius: BorderRadius.circular(10),
         child: Image.memory(s.data!, height: widget.height, width: double.infinity, fit: widget.fit, gaplessPlayback: true,
+          semanticLabel: tt('Memory photo'),
           cacheHeight: (widget.height * MediaQuery.devicePixelRatioOf(ctx)).round(),
-          errorBuilder: (_, __, ___) => SizedBox(height: widget.height, child: const Center(child: Icon(Icons.broken_image_outlined))))));
+          errorBuilder: (_, __, ___) => SizedBox(height: widget.height, child: const Center(child: Icon(Icons.broken_image_outlined)))))));
   });
 }
 

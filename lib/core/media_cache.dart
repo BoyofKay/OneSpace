@@ -29,6 +29,10 @@ class MediaCache {
   static const memoryBytes = 24 * 1024 * 1024;
   static const diskBytes = 150 * 1024 * 1024;
 
+  /// Files not opened for this long are removed (photos deleted or no
+  /// longer shared on the other phone cannot be seen from here).
+  static const maxAge = Duration(days: 30);
+
   final LinkedHashMap<String, Uint8List> _memory = LinkedHashMap();
   int _memorySize = 0;
   final Map<String, Future<Uint8List>> _inFlight = {};
@@ -36,8 +40,13 @@ class MediaCache {
   StreamSubscription<AuthState>? _auth;
   Directory? _dir;
 
+  /// Bumped by [clear]: a download that started before a sign-out is not
+  /// kept when it finishes.
+  int _generation = 0;
+
   /// Clears everything when the signed-in account changes or signs out.
   void start() {
+    unawaited(_trimDisk());
     _auth ??= Supabase.instance.client.auth.onAuthStateChange.listen((s) {
       final id = s.session?.user.id;
       if (s.event == AuthChangeEvent.signedOut || (id != null && _account != null && id != _account)) {
@@ -69,17 +78,24 @@ class MediaCache {
       _memory[key] = hit; // most recent last
       return Future.value(hit);
     }
-    return _inFlight[key] ??= _load(key, signedUrl).whenComplete(() => _inFlight.remove(key));
+    final running = _inFlight[key];
+    if (running != null) return running;
+    late final Future<Uint8List> load;
+    load = _load(key, signedUrl).whenComplete(() {
+      if (identical(_inFlight[key], load)) _inFlight.remove(key);
+    });
+    return _inFlight[key] = load;
   }
 
   Future<Uint8List> _load(String key, Future<String> Function() signedUrl) async {
+    final generation = _generation;
     File? file;
     try {
       file = File('${(await _folder()).path}/$key');
       if (await file.exists()) {
         final data = await file.readAsBytes();
         unawaited(file.setLastModified(DateTime.now()).catchError((_) {}));
-        _remember(key, data);
+        if (generation == _generation) _remember(key, data);
         return data;
       }
     } catch (_) {
@@ -91,11 +107,21 @@ class MediaCache {
       throw HttpException('Could not load the file (${response.statusCode}).');
     }
     final data = response.bodyBytes;
+    // Signed out (or another account) while downloading: show it once, keep nothing.
+    if (generation != _generation) return data;
     _remember(key, data);
     if (file != null) {
       try {
-        await file.writeAsBytes(data, flush: true);
-        unawaited(_trimDisk());
+        // Write beside it, then rename: a phone switched off mid-write never
+        // leaves a cut-off photo that would be served from then on.
+        final part = File('${file.path}.part');
+        await part.writeAsBytes(data, flush: true);
+        if (generation != _generation) {
+          await part.delete();
+        } else {
+          await part.rename(file.path);
+          unawaited(_trimDisk());
+        }
       } catch (_) {}
     }
     return data;
@@ -117,7 +143,19 @@ class MediaCache {
     _trimming = true;
     try {
       final files = (await (await _folder()).list().toList()).whereType<File>().toList();
-      final stats = [for (final f in files) (f, await f.stat())];
+      final stats = <(File, FileStat)>[];
+      final now = DateTime.now();
+      for (final f in files) {
+        final st = await f.stat();
+        // Leftover partial writes and files not opened for [maxAge] go.
+        if (f.path.endsWith('.part') || now.difference(st.modified) > maxAge) {
+          try {
+            await f.delete();
+          } catch (_) {}
+        } else {
+          stats.add((f, st));
+        }
+      }
       var total = stats.fold<int>(0, (a, e) => a + e.$2.size);
       if (total <= diskBytes) return;
       stats.sort((a, b) => a.$2.modified.compareTo(b.$2.modified));
@@ -148,12 +186,15 @@ class MediaCache {
 
   /// Removes every cached file (sign-out, account change).
   Future<void> clear() async {
+    _generation++;
+    _inFlight.clear();
     _memory.clear();
     _memorySize = 0;
+    final dir = _dir;
+    _dir = null;
     try {
-      final dir = await _folder();
-      if (await dir.exists()) await dir.delete(recursive: true);
-      _dir = null;
+      final target = dir ?? Directory('${(await getApplicationCacheDirectory()).path}/onespace_media');
+      if (await target.exists()) await target.delete(recursive: true);
     } catch (_) {}
   }
 }

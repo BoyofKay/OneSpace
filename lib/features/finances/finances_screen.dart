@@ -129,12 +129,14 @@ class _FinancesScreenState extends State<FinancesScreen> {
           Tab(text: tt('Together')),
           Tab(text: tt('Freedom timeline')),
         ])),
-          IconButton(tooltip: tt('Finances settings'), icon: const Icon(Icons.settings_outlined),
+          IconButton(tooltip: d != null && !FinLockGate.isOpen(d) ? tt('Finances is locked') : tt('Finances settings'),
+            icon: const Icon(Icons.settings_outlined),
             onPressed: d == null || !FinLockGate.isOpen(d) ? null : () => showFinSettings(context, data: d, reload: _load)),
         ]))),
       body: body,
       // Audit (D141): nothing of Finances opens while it is locked.
-      floatingActionButton: d != null && !FinLockGate.isOpen(d) ? null : AddFabMenu(label: 'Add', options: [
+      // D143: also hidden while loading, before the lock can be checked.
+      floatingActionButton: d == null || !FinLockGate.isOpen(d) ? null : AddFabMenu(label: 'Add', options: [
         AddFabOption('Add a bill', Icons.receipt_long_outlined, _addBill),
         AddFabOption('Add income', Icons.savings_outlined, _addIncome),
         AddFabOption('Add an installment plan', Icons.credit_score_outlined, _addPlan),

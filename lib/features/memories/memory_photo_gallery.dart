@@ -24,9 +24,15 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
  late Stream<List<Map<String,dynamic>>> photos;
  // D142: the photo bytes are kept by path (MediaCache), not downloaded again
  // every time a new signed link is made.
+ // At most 40 photo futures are kept by this screen; older ones come back
+ // from MediaCache (whose memory limit applies) when scrolled to again.
  final Map<String,Future<Uint8List>> _bytes={};
- Future<Uint8List> _photoBytes(String path)=>_bytes[path]??=
-  MediaCache.instance.bytes('memory_photos',path,()=>service.signedUrl(path));
+ Future<Uint8List> _photoBytes(String path){
+  final hit=_bytes.remove(path);
+  if(hit!=null){_bytes[path]=hit;return hit;}
+  if(_bytes.length>=40)_bytes.remove(_bytes.keys.first);
+  return _bytes[path]=MediaCache.instance.bytes('memory_photos',path,()=>service.signedUrl(path));
+ }
  bool showRemoved=false,busy=false;
  String? error;
  @override void initState(){
@@ -52,7 +58,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
    await showDialog<void>(context:context,builder:(ctx)=>Dialog(
     insetPadding:const EdgeInsets.all(12),child:Stack(children:[
      InteractiveViewer(minScale:.8,maxScale:5,
-      child:Image.memory(data,fit:BoxFit.contain,
+      child:Image.memory(data,fit:BoxFit.contain,semanticLabel:tt('Memory photo'),
        errorBuilder:(_,__,___)=>Padding(
         padding:EdgeInsets.all(20),child:Text(tt('Image unavailable.'))))),
      Positioned(right:4,top:4,child:IconButton(
@@ -155,6 +161,8 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
      DateTime.now().toUtc().toIso8601String():null,
    }).eq('id',p['id']);
    _bytes.remove(p['object_path']);
+   // An archived photo leaves the phone too (approved deletion rules).
+   await MediaCache.instance.forget('memory_photos',p['object_path'].toString());
   });
  }
  Widget _photo(Map<String,dynamic> p,{double height=165}){
@@ -170,7 +178,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery>{
     if(!snapshot.hasData)return SizedBox(height:height,child:
      const Center(child:CircularProgressIndicator()));
     return ClipRRect(borderRadius:BorderRadius.circular(12),
-     child:Image.memory(snapshot.data!,height:height,
+     child:Image.memory(snapshot.data!,height:height,semanticLabel:tt('Memory photo'),
       width:double.infinity,fit:BoxFit.cover,gaplessPlayback:true,
       // Decode at the size shown, not the 1600 px original.
       cacheHeight:(height*MediaQuery.devicePixelRatioOf(ctx)).round(),
