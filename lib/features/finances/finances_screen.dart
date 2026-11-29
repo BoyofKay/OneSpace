@@ -103,35 +103,17 @@ class _FinancesScreenState extends State<FinancesScreen> {
         Center(child: FilledButton(onPressed: _load, child: Text(tt('Try again')))),
       ]);
     } else {
-      body = TabBarView(children: [
-        _refresh(_Overview(data: d, open: _push, onChanged: _load)),
-        _refresh(PayTab(data: d, open: _push, onAddIncome: _addIncome, reload: _load)),
-        _refresh(_BillsList(data: d, open: _push, onAdd: _addBill)),
-        _refresh(_InstallmentsView(data: d, open: _push, onAdd: _addPlan, onCombined: _combined)),
-        _refresh(BudgetsTab(data: d, reload: _load)),
-        _refresh(CardsTab(data: d, reload: _load)),
-        _refresh(SavingsTab(data: d, reload: _load)),
-        _refresh(TogetherTab(data: d, reload: _load)),
-        _refresh(_FreedomTimeline(data: d, open: _push)),
-      ]);
+      // D150 (owner, 29 Nov 2026): one calm home instead of nine tabs. Every
+      // former tab is still one tap away as its own page.
+      body = _refresh(_Home(data: d, open: _push, onChanged: _load, sections: _sections(d)));
       // A20: Finances asks for the phone's fingerprint, face or PIN when locked.
       body = FinLockGate(data: d, child: body);
     }
-    return DefaultTabController(length: 9, child: Scaffold(
-      appBar: PreferredSize(preferredSize: const Size.fromHeight(kTextTabBarHeight), child: Material(
+    return Scaffold(
+      appBar: PreferredSize(preferredSize: const Size.fromHeight(48), child: Material(
         color: Theme.of(context).colorScheme.surface,
         child: Row(children: [
-          Expanded(child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-          Tab(text: tt('Overview')),
-          Tab(text: tt('Pay')),
-          Tab(text: tt('Bills')),
-          Tab(text: tt('Installments')),
-          Tab(text: tt('Budgets')),
-          Tab(text: tt('Cards')),
-          Tab(text: tt('Savings')),
-          Tab(text: tt('Together')),
-          Tab(text: tt('Freedom timeline')),
-        ])),
+          const Spacer(),
           IconButton(tooltip: d != null && !FinLockGate.isOpen(d) ? tt('Finances is locked') : tt('Finances settings'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: d == null || !FinLockGate.isOpen(d) ? null : () => showFinSettings(context, data: d, reload: _load)),
@@ -158,8 +140,25 @@ class _FinancesScreenState extends State<FinancesScreen> {
           if (dd != null && await showTransferEditor(context, data: dd) == true) await _load();
         }),
       ]),
-    ));
+    );
   }
+
+  /// D150: the former tabs, each now its own page opened from the home.
+  List<_Section> _sections(FinSnapshot d) => [
+    _Section('income', tt('Income'), Icons.savings_outlined,
+      (d, reload, open) => PayTab(data: d, open: open, onAddIncome: () => open(const IncomeEditor()), reload: reload)),
+    _Section('bills', tt('Bills'), Icons.receipt_long_outlined,
+      (d, reload, open) => _BillsList(data: d, open: open, onAdd: () => open(const FinItemEditor(kind: ObligationKind.bill)))),
+    _Section('installments', tt('Installments'), Icons.credit_score_outlined,
+      (d, reload, open) => _InstallmentsView(data: d, open: open,
+        onAdd: () => open(const FinItemEditor(kind: ObligationKind.installment)),
+        onCombined: () => open(CombinedPaymentScreen(data: d)))),
+    _Section('cards', tt('Cards'), Icons.credit_card_outlined, (d, reload, open) => CardsTab(data: d, reload: reload)),
+    _Section('savings', tt('Savings'), Icons.flag_outlined, (d, reload, open) => SavingsTab(data: d, reload: reload)),
+    _Section('budgets', tt('Budgets'), Icons.donut_large, (d, reload, open) => BudgetsTab(data: d, reload: reload)),
+    _Section('together', tt('Together'), Icons.people_outline, (d, reload, open) => TogetherTab(data: d, reload: reload)),
+    _Section('freedom', tt('Freedom timeline'), Icons.timeline, (d, reload, open) => _FreedomTimeline(data: d, open: open)),
+  ];
 
   Widget _refresh(Widget child) => RefreshIndicator(onRefresh: _load, child: child);
 }
@@ -176,137 +175,305 @@ List<(FinItem, PaymentState)> _openPayments(FinSnapshot d, {required Day until})
   return out;
 }
 
-class _Overview extends StatelessWidget {
-  const _Overview({required this.data, required this.open, required this.onChanged});
-  final VoidCallback onChanged;
+/// D150: one former tab, opened as its own page from the home.
+class _Section {
+  const _Section(this.key, this.title, this.icon, this.build);
+  final String key, title;
+  final IconData icon;
+  final Widget Function(FinSnapshot data, Future<void> Function() reload, Future<void> Function(Widget) open) build;
+}
+
+/// A former tab as a full page. It keeps its own copy of the data and
+/// refreshes it after anything opened from it (as the tabs did).
+class _SectionPage extends StatefulWidget {
+  const _SectionPage({required this.section, required this.initial});
+  final _Section section;
+  final FinSnapshot initial;
+  @override
+  State<_SectionPage> createState() => _SectionPageState();
+}
+
+class _SectionPageState extends State<_SectionPage> {
+  late FinSnapshot data = widget.initial;
+
+  Future<void> _reload() async {
+    try {
+      final d = await FinRepo.load();
+      if (mounted) setState(() => data = d);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Could not load. Check your connection and try again.'))));
+    }
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) await _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.section.title)),
+    body: FinLockGate(data: data, child: RefreshIndicator(onRefresh: _reload,
+      child: widget.section.build(data, _reload, _open))),
+  );
+}
+
+/// This month's money, in and out (D150, owner: income first, switch to
+/// what goes out).
+class MonthMoney {
+  final inExpected = CurrencyTotals(), inReceived = CurrencyTotals();
+  final outTotal = CurrencyTotals(), outPaid = CurrencyTotals(), outLeft = CurrencyTotals();
+  Paycheck? nextPay;
+}
+
+MonthMoney monthMoney(FinSnapshot d) {
+  final m = MonthMoney();
+  final from = monthStart(d.today);
+  final to = from.addMonths(1).addDays(-1);
+  bool inMonth(Day day) => !day.isBefore(from) && !day.isAfter(to);
+  for (final p in paychecks(d.pairs(d.incomes), d.today, from: from, until: to)) {
+    m.inExpected.add(p.currency, p.state.expected);
+    if (p.state.records.isNotEmpty) m.inReceived.add(p.currency, p.state.paid);
+  }
+  m.nextPay = paychecks(d.pairs(d.incomes), d.today, from: d.today, until: d.today.addMonths(3))
+      .where((p) => p.state.isOpen).firstOrNull;
+  for (final item in d.payables) {
+    final cur = item.plan.currency;
+    for (final s in paymentStates(item.plan, d.recordsOf(item.id), d.today, until: to)) {
+      if (!inMonth(s.occurrence.due)) continue;
+      if (const {PayStatus.paidBefore, PayStatus.nothingDue, PayStatus.skipped}.contains(s.status)) continue;
+      final left = ownerOpenAmount(s, d.activeRuleOf(item.id), cur);
+      m.outPaid.add(cur, s.paid);
+      m.outLeft.add(cur, left);
+      m.outTotal..add(cur, s.paid)..add(cur, left);
+    }
+  }
+  for (final (sh, st) in openShares(d, until: to)) {
+    if (!inMonth(st.occurrence.due)) continue;
+    m.outLeft.add(sh.currency, st.remaining);
+    m.outTotal.add(sh.currency, st.remaining);
+  }
+  for (final c in d.cards) {
+    final st = d.openStatementOf(c.id);
+    if (st == null || !inMonth(st.statement.dueOn)) continue;
+    m.outLeft.add(c.plan.currency, st.leftToMinimum);
+    m.outTotal.add(c.plan.currency, st.leftToMinimum);
+  }
+  return m;
+}
+
+/// Share of [part] in [whole] (0..100), in my currency; null when it cannot be told.
+int? sharePercent(FinSnapshot d, CurrencyTotals part, CurrencyTotals whole) {
+  if (whole.isEmpty) return null;
+  final fx = d.fx;
+  if (fx == null) {
+    final cs = whole.currencies.toList();
+    if (cs.length != 1) return null;
+    return budgetPercent(part.of(cs.first), whole.of(cs.first)).clamp(0, 100);
+  }
+  final w = fx.total(whole, d.home), p = fx.total(part, d.home);
+  if (w.missing.isNotEmpty || w.amount.isZero) return null;
+  return budgetPercent(p.amount, w.amount).clamp(0, 100);
+}
+
+class _Home extends StatefulWidget {
+  const _Home({required this.data, required this.open, required this.onChanged, required this.sections});
   final FinSnapshot data;
   final Future<void> Function(Widget) open;
+  final VoidCallback onChanged;
+  final List<_Section> sections;
+  @override
+  State<_Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<_Home> {
+  /// Coming in first (owner); the choice is kept while the app runs.
+  static bool _showOut = false;
+
+  void _openSection(String key) {
+    final s = widget.sections.firstWhere((x) => x.key == key);
+    widget.open(_SectionPage(section: s, initial: widget.data));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final d = data;
-    if (d.active.isEmpty) {
-      return ListView(padding: const EdgeInsets.only(bottom: 120), children: [
-        FinEmpty(icon: Icons.account_balance_wallet_outlined, title: tt('Your finances, privately'),
-          text: tt('Add your bills and installment plans. Everything here is private to you until you choose to share it.')),
-      ]);
-    }
+    final d = widget.data;
+    final theme = Theme.of(context);
+    final view = FxView(d);
+    final in7 = d.today.addDays(7);
     final in30 = d.today.addDays(30);
     final open30 = _openPayments(d, until: in30);
     // Hardening: "Not done" stays here until it is paid or corrected (it is still owed).
     final needs = open30.where((e) => const {PayStatus.overdue, PayStatus.dueToday, PayStatus.awaitingMark, PayStatus.partial,
-      PayStatus.notDone}
-        .contains(e.$2.status) && !e.$2.occurrence.due.isAfter(d.today)).toList();
-    final coming = open30.where((e) => e.$2.occurrence.due.isAfter(d.today)).toList();
-    // Iteration 3: while an item is shared as split or joint, only my part is
-    // mine to pay; my partner's accepted shares of their items are added.
-    final due30 = CurrencyTotals();
-    for (final (item, s) in open30) {
-      due30.add(item.plan.currency, ownerOpenAmount(s, d.activeRuleOf(item.id), item.plan.currency));
-    }
-    final shares = openShares(d, until: in30);
-    for (final (sh, st) in shares) {
-      due30.add(sh.currency, st.remaining);
-    }
-    // Iteration 4: what is still due on card statements in the next 30 days (at least the minimum).
+      PayStatus.notDone}.contains(e.$2.status) && !e.$2.occurrence.due.isAfter(d.today)).toList();
+    final coming = open30.where((e) => e.$2.occurrence.due.isAfter(d.today) && !e.$2.occurrence.due.isAfter(in7)).toList();
+    final shares = openShares(d, until: in7);
     final cardDue = [
       for (final c in d.cards)
-        if (d.openStatementOf(c.id) case final st? when !st.statement.dueOn.isAfter(in30)) (c, st),
+        if (d.openStatementOf(c.id) case final st? when !st.statement.dueOn.isAfter(in7)) (c, st),
     ];
-    for (final (c, st) in cardDue) {
-      due30.add(c.plan.currency, st.leftToMinimum);
-    }
-    final overdue = CurrencyTotals();
-    for (final (item, s) in needs) {
-      if (s.status != PayStatus.dueToday) overdue.add(item.plan.currency, ownerOpenAmount(s, d.activeRuleOf(item.id), item.plan.currency));
-    }
-    for (final (sh, st) in shares) {
-      if (st.status == PayStatus.overdue) overdue.add(sh.currency, st.remaining);
-    }
-    final view = FxView(d);
+    final incomeWaiting = [
+      for (final item in d.incomes)
+        for (final s in paymentStates(item.plan, d.recordsOf(item.id), d.today, until: d.today))
+          if (s.isOpen && s.status != PayStatus.notDone && s.occurrence.number > item.plan.paidBeforeCount) (item, s),
+    ];
+    final alerts = budgetLines(d, d.today).where((l) => l.level >= 70).toList();
+    final m = monthMoney(d);
     final timeline = freedomTimeline([for (final i in d.installments) (i.plan, d.recordsOf(i.id))], d.today);
     final free = debtFree(timeline);
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 120), children: [
-      Row(children: [
-        Expanded(child: FigureTile(caption: tt('To pay in the next 30 days'), value: view.big(due30), sub: view.small(due30),
-          icon: Icons.event_note_outlined)),
-        const SizedBox(width: 10),
-        Expanded(child: FigureTile(caption: tt('Overdue'), value: overdue.isEmpty ? tt('Nothing') : view.big(overdue),
-          sub: overdue.isEmpty ? null : view.small(overdue), icon: Icons.warning_amber_rounded, alert: !overdue.isEmpty)),
-      ]),
-      const SizedBox(height: 10),
-      Row(children: [
-        Expanded(child: FigureTile(caption: tt('Left on installment plans'), value: view.big(free.remaining),
-          sub: view.small(free.remaining), icon: Icons.credit_score_outlined)),
-        const SizedBox(width: 10),
-        Expanded(child: FigureTile(caption: tt('Debt-free on'),
-          value: free.lastDay == null ? tt('No plans') : dayText(context, free.lastDay!), icon: Icons.flag_outlined,
-          sub: cardBalances(d).isEmpty ? null : tt('Cards not included'))),
-      ]),
-      if (d.incomes.isNotEmpty) ...[
-        const SizedBox(height: 10),
-        Builder(builder: (context) {
-          final next = paychecks(d.pairs(d.incomes), d.today, from: d.today, until: d.today.addMonths(3))
-              .where((p) => p.state.isOpen).firstOrNull;
-          return FigureTile(caption: tt('Next pay'), icon: Icons.savings_outlined,
-            value: next == null ? tt('None expected') : '${money(next.amount, next.currency)} · ${dayText(context, next.on)}');
-        }),
-      ],
-      for (final l in budgetLines(d, d.today).where((l) => l.level >= 70)) Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Card(margin: EdgeInsets.zero, child: ListTile(
+    final waitingShares = d.sharedWithMe.where((s) => s.pending).length;
+    final bestBudget = budgetLines(d, d.today).fold<int?>(null, (a, l) => a == null || l.percent > a ? l.percent : a);
+    final owedOnCards = cardBalances(d);
+    final billsThisMonth = d.bills.length;
+
+    Widget tile(String key, String line, Color tint) {
+      final s = widget.sections.firstWhere((x) => x.key == key);
+      return Card(margin: EdgeInsets.zero, child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _openSection(key),
+        child: Padding(padding: const EdgeInsets.all(14), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: tint.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12)), child: Icon(s.icon, size: 20, color: tint)),
+          const SizedBox(height: 10),
+          Text(s.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(line, maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ])),
+      ));
+    }
+
+    final nextPayText = m.nextPay == null ? tt('None expected')
+        : '${money(m.nextPay!.amount, m.nextPay!.currency)} · ${dayText(context, m.nextPay!.on)}';
+    final empty = d.active.isEmpty && d.goals.isEmpty;
+
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 120), children: [
+      if (empty)
+        FinEmpty(icon: Icons.account_balance_wallet_outlined, title: tt('Your finances, privately'),
+          text: tt('Add your bills and installment plans. Everything here is private to you until you choose to share it.'))
+      else
+        _MoneyCard(
+          showOut: _showOut,
+          onSwitch: (v) => setState(() => _showOut = v),
+          inTitle: d.incomes.isEmpty ? tt('No income added') : '${view.big(m.inReceived)} ${tt('received')}',
+          inSub: d.incomes.isEmpty ? tt('Income is optional') : '${tt('of')} ${view.big(m.inExpected)} ${tt('expected this month')}',
+          inPercent: sharePercent(d, m.inReceived, m.inExpected),
+          inFoot: '${tt('Next pay')} · $nextPayText',
+          outTitle: '${view.big(m.outPaid)} ${tt('paid')}',
+          outSub: '${tt('of')} ${view.big(m.outTotal)} ${tt('this month')} · ${view.big(m.outLeft)} ${tt('left to pay')}',
+          outPercent: sharePercent(d, m.outPaid, m.outTotal),
+          outFoot: free.lastDay == null ? tt('No installment plans')
+              : '${tt('Debt-free on')} ${dayText(context, free.lastDay!)}${owedOnCards.isEmpty ? '' : ' · ${tt('Cards not included')}'}',
+          onAddIncome: d.incomes.isEmpty ? () => widget.open(const IncomeEditor()) : null,
+        ),
+      if (needs.isNotEmpty || incomeWaiting.isNotEmpty || alerts.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        _Header(tt('Needs you')),
+        for (final (item, s) in incomeWaiting) _PaymentTile(item: item, state: s, data: d, open: widget.open, onChanged: widget.onChanged),
+        for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: widget.open, onChanged: widget.onChanged),
+        for (final l in alerts) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           leading: Icon(l.level > 100 ? Icons.error_outline : Icons.donut_large,
-            color: l.level > 100 ? Theme.of(context).colorScheme.error : Colors.orange.shade800),
+            color: l.level > 100 ? theme.colorScheme.error : Colors.orange.shade800),
           title: Text(l.level > 100 ? tt('Budget exceeded: {}').replaceFirst('{}', l.name)
               : tt('Budget {}% used: {}').replaceFirst('{}', '${l.percent}').replaceFirst('{}', l.name)),
           subtitle: Text('${money(l.spent, l.budget.currency)} / ${money(l.budget.amount, l.budget.currency)}'),
-        ))),
-      // Income still waiting for its "received" mark.
-      for (final item in d.incomes)
-        for (final s in paymentStates(item.plan, d.recordsOf(item.id), d.today, until: d.today))
-          if (s.isOpen && s.status != PayStatus.notDone && s.occurrence.number > item.plan.paidBeforeCount)
-            Padding(padding: const EdgeInsets.only(top: 10), child: _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged)),
-      const SizedBox(height: 20),
-      if (needs.isNotEmpty) ...[
-        _Header(tt('Needs you')),
-        for (final (item, s) in needs) _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged),
-        const SizedBox(height: 12),
+          onTap: () => _openSection('budgets'),
+        )),
       ],
-      if (cardDue.isNotEmpty) ...[
-        _Header(tt('Card payments')),
+      if (!empty) ...[
+        const SizedBox(height: 18),
+        _Header(tt('Coming up · next 7 days')),
+        if (coming.isEmpty && shares.isEmpty && cardDue.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(tt('Nothing due in the next 7 days.'))),
+        for (final (item, s) in coming) _PaymentTile(item: item, state: s, data: d, open: widget.open, onChanged: widget.onChanged),
         for (final (c, st) in cardDue) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           leading: const Icon(Icons.credit_card),
           title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text('${dayText(context, st.statement.dueOn)} · ${tt('minimum')} ${money(st.leftToMinimum, c.plan.currency)}'
-            ' · ${cardStatusLabel(st.status)}'),
+          subtitle: Text('${dayText(context, st.statement.dueOn)} · ${tt('minimum')} ${money(st.leftToMinimum, c.plan.currency)}'),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () async {
-            await open(CardScreen(cardId: c.id));
-          },
+          onTap: () => widget.open(CardScreen(cardId: c.id)),
         )),
-        const SizedBox(height: 12),
-      ],
-      if (shares.isNotEmpty) ...[
-        _Header(tt('Your part of shared bills')),
         for (final (sh, st) in shares) Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           leading: const Icon(Icons.people_outline),
           title: Text(sh.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${dayText(context, st.occurrence.due)} · ${money(st.remaining, sh.currency)}'),
-            StatusChip(st.status),
-          ]),
+          subtitle: Text('${dayText(context, st.occurrence.due)} · ${tt('Your part')} ${money(st.remaining, sh.currency)}'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () async {
-            if (await showSharePaySheet(context, share: sh, state: st) == true) onChanged();
+            if (await showSharePaySheet(context, share: sh, state: st) == true) widget.onChanged();
           },
         )),
-        const SizedBox(height: 12),
       ],
-      _Header(tt('Coming up (30 days)')),
-      if (coming.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(tt('Nothing due in the next 30 days.'))),
-      for (final (item, s) in coming) _PaymentTile(item: item, state: s, data: d, open: open, onChanged: onChanged),
+      const SizedBox(height: 18),
+      GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.45, children: [
+        tile('income', d.incomes.isEmpty ? tt('Add your income') : nextPayText, const Color(0xFF1F6B45)),
+        tile('bills', billsThisMonth == 0 ? tt('No bills yet') : tt('{} bills').replaceFirst('{}', '$billsThisMonth'), const Color(0xFF244C73)),
+        tile('installments', d.installments.isEmpty ? tt('No plans yet') : '${tt('Left to pay')}: ${view.big(free.remaining)}', const Color(0xFF9A4A12)),
+        tile('cards', d.cards.isEmpty ? tt('No cards yet') : owedOnCards.isEmpty ? tt('Nothing to clear') : '${tt('To clear')}: ${view.big(owedOnCards)}', const Color(0xFF6B2F80)),
+        tile('savings', d.goals.isEmpty ? tt('No goals yet') : tt('{} goals').replaceFirst('{}', '${d.goals.where((g) => !g.archived).length}'), const Color(0xFF1F6B45)),
+        tile('budgets', bestBudget == null ? tt('No budgets yet') : tt('Up to {}% used').replaceFirst('{}', '$bestBudget'), const Color(0xFFB45309)),
+      ]),
+      const SizedBox(height: 14),
+      _Header(tt('More')),
+      Card(margin: EdgeInsets.zero, child: Column(children: [
+        ListTile(leading: const Icon(Icons.people_outline), title: Text(tt('Together')),
+          subtitle: waitingShares == 0 ? null : Text(tt('{} waiting for your answer').replaceFirst('{}', '$waitingShares')),
+          trailing: const Icon(Icons.chevron_right), onTap: () => _openSection('together')),
+        const Divider(height: 1),
+        ListTile(leading: const Icon(Icons.timeline), title: Text(tt('Freedom timeline')),
+          trailing: const Icon(Icons.chevron_right), onTap: () => _openSection('freedom')),
+      ])),
     ]);
+  }
+}
+
+/// The month card: Coming in / Going out (D150).
+class _MoneyCard extends StatelessWidget {
+  const _MoneyCard({required this.showOut, required this.onSwitch, required this.inTitle, required this.inSub,
+    required this.inPercent, required this.inFoot, required this.outTitle, required this.outSub,
+    required this.outPercent, required this.outFoot, this.onAddIncome});
+  final bool showOut;
+  final ValueChanged<bool> onSwitch;
+  final String inTitle, inSub, inFoot, outTitle, outSub, outFoot;
+  final int? inPercent, outPercent;
+  final VoidCallback? onAddIncome;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final on = theme.colorScheme.onPrimary;
+    final percent = showOut ? outPercent : inPercent;
+    Widget seg(String label, bool value) => Expanded(child: Material(
+      color: showOut == value ? on : Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(borderRadius: BorderRadius.circular(20), onTap: () => onSwitch(value),
+        child: Container(constraints: const BoxConstraints(minHeight: 40), alignment: Alignment.center,
+          child: Text(label, style: TextStyle(fontWeight: FontWeight.w600,
+            color: showOut == value ? theme.colorScheme.primary : on)))),
+    ));
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(24)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(color: on.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(22)),
+          child: Row(children: [seg(tt('Coming in'), false), seg(tt('Going out'), true)])),
+        const SizedBox(height: 16),
+        Text(showOut ? outTitle : inTitle, style: theme.textTheme.headlineSmall?.copyWith(color: on, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(showOut ? outSub : inSub, style: theme.textTheme.bodyMedium?.copyWith(color: on.withValues(alpha: 0.9))),
+        if (percent != null) ...[
+          const SizedBox(height: 14),
+          ClipRRect(borderRadius: BorderRadius.circular(5), child: LinearProgressIndicator(
+            value: percent / 100, minHeight: 10, color: on, backgroundColor: on.withValues(alpha: 0.25))),
+        ],
+        const SizedBox(height: 12),
+        if (!showOut && onAddIncome != null)
+          FilledButton.tonal(onPressed: onAddIncome, child: Text(tt('Add income')))
+        else
+          Text(showOut ? outFoot : inFoot, style: theme.textTheme.bodyMedium?.copyWith(color: on, fontWeight: FontWeight.w600)),
+      ]),
+    );
   }
 }
 
