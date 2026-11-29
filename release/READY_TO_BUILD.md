@@ -1,3 +1,18 @@
+# OneSpace QA — Finances home redesign (D150) (29 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (qa-0.1.492 + D150 Finances home). QA database has 0325–0343 (no change).
+Production untouched by this build.
+
+What to test — everything of qa-0.1.492, plus:
+- Finances opens on one home: the month card shows Coming in (received, expected, next pay); the switch shows Going out (paid, left, debt-free).
+- Needs you shows at most 3 items, then "Show all".
+- Coming up lists the next 7 days; tapping one opens Paid / Partly / Not done.
+- Each tile (Income, Bills, Installments, Cards, Savings, Budgets) and More (Together, Freedom timeline) opens its full page; Add and settings work as before.
+- Arabic: the new texts read naturally.
+
+---
+
 # OneSpace QA — Fewer round trips (D148, D149) (29 Nov 2026, one APK)
 Require-Firebase-Config: true
 
