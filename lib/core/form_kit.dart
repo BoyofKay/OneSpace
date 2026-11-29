@@ -35,9 +35,11 @@ class SpacePeople {
     final me = db.auth.currentUser?.id;
     if (me == null) return null;
     // The partner may leave from their own phone, so never trust an old
-    // answer for long: re-check membership after 20 seconds.
+    // answer for long: re-check membership after 2 minutes (D148; was 20 s,
+    // which re-asked on almost every screen). Pairing changes on this phone
+    // clear the cache at once, and the server checks every shared action.
     if (_cached != null && _cached!.me == me && _cachedAt != null &&
-        DateTime.now().difference(_cachedAt!) < const Duration(seconds: 20)) {
+        DateTime.now().difference(_cachedAt!) < const Duration(minutes: 2)) {
       return _cached;
     }
     try {
@@ -47,13 +49,14 @@ class SpacePeople {
       final partner = rows.map((r) => r['user_id']?.toString()).where((id) => id != null && id != me).firstOrNull;
       var name = 'Partner';
       if (partner != null) {
-        final mine = await db.from('profiles').select('partner_label').eq('id', me).maybeSingle();
-        final label = mine?['partner_label']?.toString().trim() ?? '';
+        // D148: both profiles in one request.
+        final rows = await db.from('profiles').select('id,partner_label,display_name').inFilter('id', [me, partner]);
+        Map<String, dynamic>? row(String id) => rows.where((r) => r['id']?.toString() == id).firstOrNull;
+        final label = row(me)?['partner_label']?.toString().trim() ?? '';
         if (label.isNotEmpty) {
           name = label;
         } else {
-          final p = await db.from('profiles').select('display_name').eq('id', partner).maybeSingle();
-          final first = (p?['display_name']?.toString().trim() ?? '').split(RegExp(r'\s+')).first;
+          final first = (row(partner)?['display_name']?.toString().trim() ?? '').split(RegExp(r'\s+')).first;
           if (first.isNotEmpty) name = first;
         }
       }

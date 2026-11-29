@@ -8,6 +8,7 @@ import '../connect/shared_experiences_screen.dart';
 import '../trips/trips_screen.dart';
 import '../../core/current_space_cache.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 class SectionHub extends StatelessWidget {
   const SectionHub({super.key, required this.section});
@@ -96,7 +97,7 @@ class _RelationshipSettingsState extends State<RelationshipSettings> {
      if(id==null){if(mounted)setState(()=>loading=false);return;}
      final row=await db.from('spaces').select(
        'relationship_mode,last_met_on,next_meet_on').eq('id',id).single();
-     final members=await db.from('space_members').select('user_id').eq('space_id',id);
+     final members=await SpaceMembersCache.of(db, id);
      if(mounted) { setState((){
        spaceId=id;
        paired=members.length==2;

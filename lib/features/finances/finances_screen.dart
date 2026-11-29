@@ -37,7 +37,9 @@ class _FinancesScreenState extends State<FinancesScreen> {
   void initState() {
     super.initState();
     FinLockGate.changes.addListener(_lockChanged);
-    _load();
+    // D148: show the data kept from a minute ago at once, then refresh.
+    data = FinRepo.cached;
+    _load(recent: true);
   }
 
   @override
@@ -53,13 +55,14 @@ class _FinancesScreenState extends State<FinancesScreen> {
   @override
   void didUpdateWidget(covariant FinancesScreen old) {
     super.didUpdateWidget(old);
-    if (old.refreshToken != widget.refreshToken) _load();
+    // Tab switches elsewhere in the app bump the token; reuse recent data.
+    if (old.refreshToken != widget.refreshToken) _load(recent: true);
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool recent = false}) async {
     setState(() => loading = true);
     try {
-      final d = await FinRepo.load();
+      final d = recent ? await FinRepo.recent() : await FinRepo.load();
       if (!mounted) return;
       setState(() { data = d; error = null; loading = false; });
       // A10: new budget levels this month become one alert each (never twice).

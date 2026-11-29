@@ -93,7 +93,8 @@ class _IncomeEditorState extends State<IncomeEditor> with FormChangeTracker {
     } else {
       PreferredCurrency.load().then((c) { if (mounted && widget.existing == null) setState(() => currency = c); });
     }
-    FinRepo.load().then((d) { if (mounted) setState(() => data = d); }).catchError((_) {});
+    data ??= FinRepo.cached; // D148
+    FinRepo.recent().then((d) { if (mounted) setState(() => data = d); }).catchError((_) {});
   }
 
   @override

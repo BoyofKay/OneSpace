@@ -15,6 +15,7 @@ import 'package:onespace/l10n/phrases.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/repeat_control.dart';
 import '../reminders/reminder_repeat_rules.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Full page owns its controllers; avoids disposing text inputs during
 /// bottom-sheet exit animations (a prior source of Flutter red screens).
@@ -123,8 +124,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor> with FormChan
   Future<void> _loadPeople() async {
     if(!OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty)return;
     try {
-      final members=await _client.from('space_members').select('user_id')
-        .eq('space_id',widget.spaceId);
+      final members=await SpaceMembersCache.of(_client, widget.spaceId);
       final ids=members.map((m)=>m['user_id'].toString()).toList();
       if(ids.isEmpty)return;
       final people=await _client.from('profiles').select('id,display_name,time_zone')

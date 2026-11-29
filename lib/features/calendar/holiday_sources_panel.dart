@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'holiday_calendar_service.dart';
 import '../../l10n/onespace_strings.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Holiday calendars are overlays, not copied or duplicated as editable events.
 /// R69: holidays follow the countries the two of you live in. When a space
@@ -18,7 +19,7 @@ class HolidayDefaults{
   try{
    final rows=await db.from('space_holiday_sources').select('country_code').eq('space_id',spaceId).limit(1);
    if(rows.isNotEmpty)return;
-   final members=await db.from('space_members').select('user_id').eq('space_id',spaceId);
+   final members=await SpaceMembersCache.of(db, spaceId);
    final ids=[for(final m in members)m['user_id'].toString()];
    if(ids.isEmpty)return;
    final profiles=await db.from('profiles').select('time_zone').inFilter('id',ids);

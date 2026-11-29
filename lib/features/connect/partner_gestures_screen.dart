@@ -10,6 +10,7 @@ import 'gesture_experience.dart';
 import 'gesture_pool_rules.dart';
 import 'love_prompt_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Intentionally sent gestures. Messages are explicitly identified as presets;
 /// there is no automated impersonation or push-notification claim here.
@@ -246,8 +247,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
        if(mounted){setState(()=>loading=false);}
        return;
      }
-     final members=await db.from('space_members').select('user_id')
-       .eq('space_id',space);
+     final members=await SpaceMembersCache.of(db, space);
      final mode=await db.from('spaces').select('relationship_mode').eq('id',space).maybeSingle();
      final livingTogether=mode?['relationship_mode']=='living_together';
      final partner=members.where((m)=>m['user_id']!=me).firstOrNull;

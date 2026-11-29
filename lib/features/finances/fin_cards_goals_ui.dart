@@ -914,7 +914,8 @@ class _FinTodayTileState extends State<FinTodayTile> {
 
   Future<void> _load() async {
     try {
-      final d = await FinRepo.load();
+      // D148: Today reuses Finances data from the last minute.
+      final d = await FinRepo.recent();
       var overdue = 0, soon = 0;
       final in3 = d.today.addDays(3);
       for (final i in d.payables) {

@@ -5,6 +5,7 @@ import 'package:onespace/l10n/phrases.dart';
 import '../../core/device_time_zone.dart';
 import '../../core/zone_time.dart';
 import 'calendar_rules.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// One partner's working week, hours and sleep, in their own time zone.
 class CouplePerson {
@@ -31,7 +32,7 @@ class CouplePerson {
     if (me == null) return const [];
     var ids = <String>[me];
     if (spaceId != null && spaceId.isNotEmpty) {
-      final rows = await db.from('space_members').select('user_id').eq('space_id', spaceId);
+      final rows = await SpaceMembersCache.of(db, spaceId);
       ids = {me, ...rows.map((r) => r['user_id'].toString())}.toList();
     }
     final rows = await db.from('profiles').select(

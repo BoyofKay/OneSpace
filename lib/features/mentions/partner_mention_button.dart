@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Inserts the authenticated, connected partner's full name exactly as the
 /// database mention trigger expects. Disabled for private content.
@@ -31,8 +32,7 @@ class _PartnerMentionButtonState extends State<PartnerMentionButton>{
   final client=Supabase.instance.client,me=client.auth.currentUser?.id;
   if(me==null)return;
   try{
-   final rows=await client.from('space_members').select('user_id')
-    .eq('space_id',widget.spaceId);
+   final rows=await SpaceMembersCache.of(client, widget.spaceId);
    final other=rows.where((m)=>m['user_id']!=me).firstOrNull;
    if(other==null)return;
    final profile=await client.from('profiles').select('display_name')

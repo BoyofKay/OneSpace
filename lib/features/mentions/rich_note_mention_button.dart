@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/core/space_members_cache.dart';
 
 /// Mention partner inside Quill's actual document selection. The note's
 /// existing server mention trigger owns notification and permission checks.
@@ -29,8 +30,7 @@ class _RichNoteMentionButtonState extends State<RichNoteMentionButton>{
   final user=db.auth.currentUser?.id;
   if(user==null)return;
   try{
-   final members=await db.from('space_members').select('user_id')
-    .eq('space_id',widget.spaceId);
+   final members=await SpaceMembersCache.of(db, widget.spaceId);
    final other=members.where((m)=>m['user_id']!=user).firstOrNull;
    if(other==null)return;
    final profile=await db.from('profiles').select('display_name')
