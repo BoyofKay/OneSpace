@@ -1,3 +1,20 @@
+# OneSpace QA — Finances audit (D141) (29 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (iterations 1–4, hardening, form feedback, audit). QA database has 0325–0336.
+Production untouched (0325–0336 pending for go-live).
+
+What to test on two phones — everything of qa-0.1.488, plus the audit (UAT page lists the cases):
+- Currency fields show only the code; Finances settings is a gear.
+- Cancelling a transfer, card payment, statement or goal entry asks first; a second cancel is refused.
+- A card with a statement, or an item your partner recorded on, cannot be deleted (archive instead).
+- Locked Finances: settings and Add are closed; switching the lock off asks for fingerprint/PIN.
+- Debt-free date: "Cards not included" and what is still on the cards.
+- Partner sees the owner's corrected payment status.
+- Arabic on every new text.
+
+---
+
 # OneSpace QA — Finances iteration 4 + gap fixes + form feedback (28 Nov 2026, one APK)
 Require-Firebase-Config: true
 
