@@ -1,3 +1,17 @@
+# OneSpace QA — Fewer round trips (D148, D149) (29 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (qa-0.1.491 + D148 Finances kept a minute, partner with the snapshot, shared member look-up; D149 screens ask in one round, scopes remembered, Love gestures copy on the phone). QA database has 0325–0343.
+Production: 0340–0342 applied (owner, 29 Nov). 0325–0339 and 0343 pending for go-live.
+
+What to test — everything of qa-0.1.491, plus:
+- Finances: switch tabs and come back, open a bill, go back: no waiting each time.
+- Love gestures: opens at once the second time; works with the phone offline (shows the last copy).
+- Any screen (Notes, Plans, Calendar, Letters, Experiences): noticeably faster to open.
+- Saving still shows the change at once (Finances, gestures, notes).
+
+---
+
 # OneSpace QA — Speed, load test and scale fixes (D145–D147) (29 Nov 2026, one APK)
 Require-Firebase-Config: true
 
