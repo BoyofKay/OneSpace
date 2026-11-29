@@ -75,8 +75,7 @@ begin
   on conflict (couple_no) do nothing;
 
   create temp table lt_c on commit drop as
-  select s.space_id sid, a.user_id ua, b.user_id ub, s.couple_no cn,
-         (array['SAR','KRW','GBP','USD','AED'])[1 + s.couple_no % 5] cur
+  select s.space_id sid, a.user_id ua, b.user_id ub, s.couple_no cn
     from private.loadtest_spaces s
     join private.loadtest_users a on a.couple_no = s.couple_no and a.side = 'a'
     join private.loadtest_users b on b.couple_no = s.couple_no and b.side = 'b'
