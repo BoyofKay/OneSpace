@@ -67,8 +67,9 @@ def resolve(root, check):
     """The program to run, or None when this machine cannot run the check."""
     if check.get('needs') and not os.path.exists(os.path.join(root, check['needs'])):
         return None
+    # 'alt': preferred absolute paths (e.g. the SDK version CI uses), then the PATH.
     tool = check['cmd'][0]
-    return shutil.which(tool) or next((a for a in check.get('alt', []) if os.path.exists(a)), None)
+    return next((a for a in check.get('alt', []) if os.path.exists(a)), None) or shutil.which(tool)
 
 
 def main():

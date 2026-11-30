@@ -12,14 +12,12 @@ class ChecklistListLoadResult {
 class ChecklistListLoader {
   const ChecklistListLoader._();
 
-  static ChecklistListLoadResult fromRows(
-    Iterable<Map<String,dynamic>> rows,
-  ) {
-    final tasks=<SharedTask>[];
-    var invalid=0;
+  static ChecklistListLoadResult fromRows(Iterable<Map<String, dynamic>> rows) {
+    final tasks = <SharedTask>[];
+    var invalid = 0;
     for (final row in rows) {
-      if(row['migrated_to_list']!=null)continue;
-      final id=row['id'];
+      if (row['migrated_to_list'] != null) continue;
+      final id = row['id'];
       if (id is! String || id.trim().isEmpty) {
         invalid++;
         continue;
@@ -31,6 +29,6 @@ class ChecklistListLoader {
         // One incompatible legacy object is isolated, not fatal.
       }
     }
-    return ChecklistListLoadResult(tasks,invalid);
+    return ChecklistListLoadResult(tasks, invalid);
   }
 }

@@ -33,7 +33,8 @@ class UsageEvents with WidgetsBindingObserver {
     if (_started) return;
     _started = true;
     try {
-      enabled.value = (await SharedPreferences.getInstance()).getBool(_prefKey) ?? true;
+      enabled.value =
+          (await SharedPreferences.getInstance()).getBool(_prefKey) ?? true;
     } catch (_) {}
     WidgetsBinding.instance.addObserver(this);
     _beginSession();
@@ -54,7 +55,9 @@ class UsageEvents with WidgetsBindingObserver {
   Future<void> setEnabled(bool on) async {
     enabled.value = on;
     if (!on) _queue.clear();
-    try { (await SharedPreferences.getInstance()).setBool(_prefKey, on); } catch (_) {}
+    try {
+      (await SharedPreferences.getInstance()).setBool(_prefKey, on);
+    } catch (_) {}
   }
 
   /// Records one event. Unknown/unsafe names are ignored, never sent.
@@ -72,7 +75,9 @@ class UsageEvents with WidgetsBindingObserver {
   }
 
   /// A screen opened with `Navigator.push`, named by its widget class.
-  void screen(Widget page) => log('screen/${page.runtimeType}'.replaceAll(RegExp(r'[^A-Za-z0-9_./-]'), ''));
+  void screen(Widget page) => log(
+    'screen/${page.runtimeType}'.replaceAll(RegExp(r'[^A-Za-z0-9_./-]'), ''),
+  );
 
   void _beginSession() {
     _sessionStart = DateTime.now();
@@ -91,13 +96,18 @@ class UsageEvents with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       if (_sessionStart == null) _beginSession();
-    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
       _endSession();
     }
   }
 
   static String? _uid() {
-    try { return Supabase.instance.client.auth.currentUser?.id; } catch (_) { return null; }
+    try {
+      return Supabase.instance.client.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Call before an intentional sign-out, while the session is still valid,
@@ -108,7 +118,9 @@ class UsageEvents with WidgetsBindingObserver {
     if (began != null) {
       log('session_end', seconds: DateTime.now().difference(began).inSeconds);
     }
-    try { await flush().timeout(const Duration(seconds: 3)); } catch (_) {}
+    try {
+      await flush().timeout(const Duration(seconds: 3));
+    } catch (_) {}
     _queue.clear();
   }
 
@@ -116,20 +128,29 @@ class UsageEvents with WidgetsBindingObserver {
     if (_queue.isEmpty || !enabled.value) return;
     final db = Supabase.instance.client;
     final uid = db.auth.currentUser?.id;
-    if (uid == null) { _queue.clear(); return; }
+    if (uid == null) {
+      _queue.clear();
+      return;
+    }
     // Events recorded while someone else was signed in on this phone are
     // never sent under the current account.
     _queue.removeWhere((e) => e['u'] != uid);
     if (_queue.isEmpty) return;
-    final batch = _queue.take(200)
-        .map((e) => Map<String, Object?>.of(e)..remove('u')).toList();
+    final batch = _queue
+        .take(200)
+        .map((e) => Map<String, Object?>.of(e)..remove('u'))
+        .toList();
     _queue.removeRange(0, batch.length);
     try {
-      await db.rpc('log_app_events', params: {
-        'p_events': batch,
-        'p_platform': AppInfo.platform,
-        'p_app_version': '${AppInfo.version}${OneSpaceEnv.isProduction ? '' : '-qa'}',
-      });
+      await db.rpc(
+        'log_app_events',
+        params: {
+          'p_events': batch,
+          'p_platform': AppInfo.platform,
+          'p_app_version':
+              '${AppInfo.version}${OneSpaceEnv.isProduction ? '' : '-qa'}',
+        },
+      );
     } catch (_) {
       // Offline or the function is not deployed yet: drop quietly, never retry forever.
     }

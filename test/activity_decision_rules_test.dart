@@ -17,7 +17,10 @@ void main() {
       expect(ActivityDecisionRules.stageFor(entry.key), entry.value);
       expect(ActivityDecisionRules.titleFor(entry.key), isNotEmpty);
     }
-    expect(() => ActivityDecisionRules.stageFor('invalid'), throwsArgumentError);
+    expect(
+      () => ActivityDecisionRules.stageFor('invalid'),
+      throwsArgumentError,
+    );
     expect(ActivityDecisionRules.requiresOption('chosen'), isTrue);
     expect(ActivityDecisionRules.requiresOption('purchased'), isFalse);
   });
@@ -30,8 +33,10 @@ void main() {
     ];
     final latest = ActivityDecisionRules.latest(events);
     expect(latest?['action'], 'reopened');
-    expect(ActivityDecisionRules.stageFor(latest?['action'] as String),
-        'exploring');
+    expect(
+      ActivityDecisionRules.stageFor(latest?['action'] as String),
+      'exploring',
+    );
     expect(events.first['action'], 'chosen'); // Input order remains intact
     expect(events.length, 3);
   });

@@ -52,9 +52,10 @@ class ExperienceInterestRules {
     Object? experienceId,
   ) {
     if (mutuallyInterested(votes, experienceId)) return 'Mutual pick';
-    final active = forExperience(votes, experienceId)
-        .where((vote) => vote['choice'] != 'undecided')
-        .toList(growable: false);
+    final active = forExperience(
+      votes,
+      experienceId,
+    ).where((vote) => vote['choice'] != 'undecided').toList(growable: false);
     if (active.isEmpty) return 'No picks yet';
     if (active.any((vote) => vote['choice'] == 'yes')) {
       return 'One partner interested';
@@ -70,12 +71,11 @@ class ExperienceInterestRules {
     Iterable<Map<String, dynamic>> votes,
   ) {
     final activeIds = experiences
-        .where((item) => item['archived_at'] == null &&
-            item['status'] != 'enjoyed')
+        .where(
+          (item) => item['archived_at'] == null && item['status'] != 'enjoyed',
+        )
         .map((item) => item['id'])
         .toSet();
-    return activeIds
-        .where((id) => mutuallyInterested(votes, id))
-        .length;
+    return activeIds.where((id) => mutuallyInterested(votes, id)).length;
   }
 }

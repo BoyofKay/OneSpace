@@ -11,9 +11,15 @@ class PreferredCurrency {
   /// app language and sorted by that name; the code is shown after it.
   static Map<String, String> choices([String language = 'en']) {
     final list = worldCurrencies.entries.toList()
-      ..sort((a, b) => (language == 'ar' ? a.value.$2 : a.value.$1)
-          .compareTo(language == 'ar' ? b.value.$2 : b.value.$1));
-    return {for (final e in list) e.key: '${language == 'ar' ? e.value.$2 : e.value.$1} (${e.key})'};
+      ..sort(
+        (a, b) => (language == 'ar' ? a.value.$2 : a.value.$1).compareTo(
+          language == 'ar' ? b.value.$2 : b.value.$1,
+        ),
+      );
+    return {
+      for (final e in list)
+        e.key: '${language == 'ar' ? e.value.$2 : e.value.$1} (${e.key})',
+    };
   }
 
   static String _code = 'USD';
@@ -52,7 +58,11 @@ class PreferredCurrency {
       final db = Supabase.instance.client;
       final me = db.auth.currentUser?.id;
       if (me == null) return _code;
-      final row = await db.from('profiles').select('preferred_currency').eq('id', me).maybeSingle();
+      final row = await db
+          .from('profiles')
+          .select('preferred_currency')
+          .eq('id', me)
+          .maybeSingle();
       final saved = row?['preferred_currency']?.toString();
       if (saved != null && RegExp(r'^[A-Z]{3}$').hasMatch(saved)) _code = saved;
       _loaded = true;

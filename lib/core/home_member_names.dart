@@ -11,8 +11,7 @@ class HomeMemberNames {
       final id = entry['user_id'];
       if (id is! String || id.isEmpty) continue;
       final label = entry['name'];
-      names[id] = label is String && label.trim().isNotEmpty
-          ? label : 'Member';
+      names[id] = label is String && label.trim().isNotEmpty ? label : 'Member';
     }
     return names.isEmpty ? null : Map<String, String>.unmodifiable(names);
   }

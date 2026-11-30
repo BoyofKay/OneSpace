@@ -6,12 +6,20 @@ class ZoneTime {
   const ZoneTime._();
   static bool _ready = false;
   static void _ensure() {
-    if (!_ready) { tzdb.initializeTimeZones(); _ready = true; }
+    if (!_ready) {
+      tzdb.initializeTimeZones();
+      _ready = true;
+    }
   }
 
   static tz.Location? _loc(String? zone) {
     if (zone == null || zone.isEmpty) return null;
-    try { _ensure(); return tz.getLocation(zone); } catch (_) { return null; }
+    try {
+      _ensure();
+      return tz.getLocation(zone);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The wall-clock time an instant shows in [zone] (phone time if unknown).
@@ -38,9 +46,12 @@ class ZoneTime {
   }
 
   static bool differs(String? a, String? b, [DateTime? at]) =>
-    a != null && b != null && a != b && offsetMinutes(a, at) != offsetMinutes(b, at);
+      a != null &&
+      b != null &&
+      a != b &&
+      offsetMinutes(a, at) != offsetMinutes(b, at);
 
   /// "Europe/London" → "London".
   static String city(String? zone) =>
-    (zone ?? '').split('/').last.replaceAll('_', ' ');
+      (zone ?? '').split('/').last.replaceAll('_', ' ');
 }

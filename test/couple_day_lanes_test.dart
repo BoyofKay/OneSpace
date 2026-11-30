@@ -46,7 +46,9 @@ void main() {
     expect(l[0], (left: 0.0, width: 1.0));
   });
   test('one person space uses the whole width', () {
-    final l = CoupleDayLanes.assign([(top: 0, bottom: 100, col: 0)], columns: 1);
+    final l = CoupleDayLanes.assign([
+      (top: 0, bottom: 100, col: 0),
+    ], columns: 1);
     expect(l[0], (left: 0.0, width: 1.0));
   });
 }

@@ -11,36 +11,92 @@ class OneSpacePhrases {
   const OneSpacePhrases._();
 
   /// Language the app is showing ('en' or 'ar'); set from the app's locale.
-  static String lang = PlatformDispatcher.instance.locale.languageCode == 'ar' ? 'ar' : 'en';
+  static String lang = PlatformDispatcher.instance.locale.languageCode == 'ar'
+      ? 'ar'
+      : 'en';
 
   static bool get arabic => lang == 'ar';
 
   /// Called from MaterialApp.builder. When the language changes, every
   /// screen is rebuilt in place so labels switch without losing your place.
   static void follow(BuildContext context) {
-    final next = Localizations.localeOf(context).languageCode == 'ar' ? 'ar' : 'en';
+    final next = Localizations.localeOf(context).languageCode == 'ar'
+        ? 'ar'
+        : 'en';
     if (next == lang) return;
     lang = next;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      void mark(Element e) { e.markNeedsBuild(); e.visitChildren(mark); }
+      void mark(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(mark);
+      }
+
       WidgetsBinding.instance.rootElement?.visitChildren(mark);
     });
   }
 
-  static const _daysAr = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
-  static const _monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو',
-    'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  static const _daysAr = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+  static const _monthsAr = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
 
   /// Weekday names, Monday first, in the app language.
-  static List<String> get weekdaysShort => arabic ? _daysAr
-    : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static List<String> get weekdaysLong => arabic ? _daysAr
-    : const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  /// Month names, January first, in the app language.
-  static List<String> get monthsShort => arabic ? _monthsAr
-    : const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static List<String> get weekdaysShort => arabic
+      ? _daysAr
+      : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static List<String> get weekdaysLong => arabic
+      ? _daysAr
+      : const [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ];
 
-  static final _edges = RegExp(r'^([^A-Za-z]*)(.*?)([\s:·•,.!?…*]*)$', dotAll: true);
+  /// Month names, January first, in the app language.
+  static List<String> get monthsShort => arabic
+      ? _monthsAr
+      : const [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
+
+  static final _edges = RegExp(
+    r'^([^A-Za-z]*)(.*?)([\s:·•,.!?…*]*)$',
+    dotAll: true,
+  );
 
   static final Map<String, String> _caseless = {
     for (final e in arPhrases.entries) e.key.toLowerCase(): e.value,
@@ -80,10 +136,18 @@ class OneSpacePhrases {
 /// R65: sentence patterns ("Every {} days"), longest first so the most
 /// specific one wins.
 final List<(RegExp, String, bool)> _templates = (() {
-  final keys = arTemplates.keys.toList()..sort((a, b) => b.length.compareTo(a.length));
+  final keys = arTemplates.keys.toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
   return [
     for (final k in keys)
-      (RegExp('^${k.split('{}').map(RegExp.escape).join('(.+?)')}\$', dotAll: true), arTemplates[k]!, k.contains(' · ')),
+      (
+        RegExp(
+          '^${k.split('{}').map(RegExp.escape).join('(.+?)')}\$',
+          dotAll: true,
+        ),
+        arTemplates[k]!,
+        k.contains(' · '),
+      ),
   ];
 })();
 

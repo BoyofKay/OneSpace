@@ -23,7 +23,9 @@ class RememberedAccounts {
     if (saved != null) return saved;
     String? legacy;
     try {
-      legacy = list ? (await _prefs.getStringList(key))?.join('\n') : await _prefs.getString(key);
+      legacy = list
+          ? (await _prefs.getStringList(key))?.join('\n')
+          : await _prefs.getString(key);
     } catch (_) {
       legacy = null;
     }
@@ -39,7 +41,11 @@ class RememberedAccounts {
 
   static Future<List<String>> list() async {
     final raw = await _read(_key, list: true) ?? '';
-    return raw.split('\n').where((email) => email.contains('@')).take(1).toList();
+    return raw
+        .split('\n')
+        .where((email) => email.contains('@'))
+        .take(1)
+        .toList();
   }
 
   static Future<String?> lastUsedEmail() async {
@@ -66,8 +72,10 @@ class RememberedAccounts {
 
   /// The device-local greeting: the account email it belongs to and the
   /// first name to show for it (both null when none is saved).
-  static Future<({String? email, String? firstName})> greeting() async =>
-      (email: await _read(_greetingEmail), firstName: await _read(_greetingName));
+  static Future<({String? email, String? firstName})> greeting() async => (
+    email: await _read(_greetingEmail),
+    firstName: await _read(_greetingName),
+  );
 
   static Future<void> saveGreeting(String email, String firstName) async {
     await _secure.write(key: _greetingName, value: firstName);

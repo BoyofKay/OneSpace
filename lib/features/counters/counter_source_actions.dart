@@ -9,13 +9,20 @@ import 'counters_screen.dart';
 class CounterSourceActions {
   const CounterSourceActions._();
 
-  static Future<void> open(BuildContext context, String spaceId, CounterSource? source) async {
+  static Future<void> open(
+    BuildContext context,
+    String spaceId,
+    CounterSource? source,
+  ) async {
     if (source == null) return;
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => CounterEditor(spaceId: spaceId, source: source)));
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CounterEditor(spaceId: spaceId, source: source),
+      ),
+    );
     if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tt('Counter added.'))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tt('Counter added.'))));
     }
   }
 }

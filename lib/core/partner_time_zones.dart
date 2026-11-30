@@ -17,9 +17,12 @@ class PartnerTimeZones {
 
   static List<String> all() {
     initialize();
-    return tz.timeZoneDatabase.locations.keys.where((name) =>
-      !name.startsWith('Etc/GMT') &&
-      !name.startsWith('SystemV/')).toList()..sort();
+    return tz.timeZoneDatabase.locations.keys
+        .where(
+          (name) => !name.startsWith('Etc/GMT') && !name.startsWith('SystemV/'),
+        )
+        .toList()
+      ..sort();
   }
 
   static bool valid(String? name) {
@@ -53,18 +56,20 @@ class PartnerTimeZones {
     final minutes = offset.inMinutes;
     final sign = minutes < 0 ? '-' : '+';
     final absMinutes = minutes.abs();
-    return 'UTC$sign${(absMinutes ~/ 60).toString().padLeft(2,'0')}:'
-        '${(absMinutes % 60).toString().padLeft(2,'0')}';
+    return 'UTC$sign${(absMinutes ~/ 60).toString().padLeft(2, '0')}:'
+        '${(absMinutes % 60).toString().padLeft(2, '0')}';
   }
 
   static int? differenceHoursMinutes(
-    String? mine, String? partner, DateTime instant,
+    String? mine,
+    String? partner,
+    DateTime instant,
   ) {
     final mineNow = inZone(mine, instant);
     final partnerNow = inZone(partner, instant);
     if (mineNow == null || partnerNow == null) return null;
     return partnerNow.timeZoneOffset.inMinutes -
-      mineNow.timeZoneOffset.inMinutes;
+        mineNow.timeZoneOffset.inMinutes;
   }
 
   static String differenceLabel(int minutes) {

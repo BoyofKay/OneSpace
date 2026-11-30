@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -8,14 +9,28 @@ void main() {
   test('Every tt() text in the app has Arabic', () {
     OneSpacePhrases.lang = 'ar';
     // Brand, language names (always shown in their own language) and codes stay as written.
-    const allowed = {'OneSpace', 'English', 'EN', 'AR', 'العربية (Arabic)', '14A', 'USD'};
+    const allowed = {
+      'OneSpace',
+      'English',
+      'EN',
+      'AR',
+      'العربية (Arabic)',
+      '14A',
+      'USD',
+    };
     final literal = RegExp(r"""\btt\(\s*'((?:[^'\\\n]|\\.)*)'\s*[,)]""");
     final missing = <String>[];
-    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart') || f.path.contains('/l10n/')) continue;
       for (final m in literal.allMatches(f.readAsStringSync())) {
         final en = m.group(1)!.replaceAll(r"\'", "'");
-        if (en.contains(r'$') || !RegExp('[A-Za-z]').hasMatch(en) || allowed.contains(en)) continue;
+        if (en.contains(r'$') ||
+            !RegExp('[A-Za-z]').hasMatch(en) ||
+            allowed.contains(en)) {
+          continue;
+        }
         if (tt(en) == en) missing.add('${f.path}: $en');
       }
     }
@@ -30,10 +45,16 @@ void main() {
     final joined = RegExp(r"""\btt\(\s*((?:'(?:[^'\\\n]|\\.)*'\s*){2,})[,)]""");
     final piece = RegExp(r"""'((?:[^'\\\n]|\\.)*)'""");
     final missing = <String>[];
-    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart') || f.path.contains('/l10n/')) continue;
       for (final m in joined.allMatches(f.readAsStringSync())) {
-        final en = piece.allMatches(m.group(1)!).map((p) => p.group(1)!).join().replaceAll(r"\'", "'");
+        final en = piece
+            .allMatches(m.group(1)!)
+            .map((p) => p.group(1)!)
+            .join()
+            .replaceAll(r"\'", "'");
         if (en.contains(r'$') || !RegExp('[A-Za-z]').hasMatch(en)) continue;
         if (tt(en) == en) missing.add('${f.path}: $en');
       }
@@ -50,7 +71,10 @@ void main() {
     expect(tt('You removed Sam'), contains('Sam'));
     expect(tt('You removed Sam'), isNot(contains('You removed')));
     expect(tt('Planning intelligence'), 'التخطيط الذكي');
-    expect(tt('{} updates you have already seen').replaceFirst('{}', '3'), contains('3'));
+    expect(
+      tt('{} updates you have already seen').replaceFirst('{}', '3'),
+      contains('3'),
+    );
     OneSpacePhrases.lang = 'en';
     expect(tt('Date *'), 'Date *');
   });
@@ -60,14 +84,22 @@ void main() {
     final choice = RegExp(r"""\btt\(([^()\n;]*\?[^()\n;]*)\)""");
     final piece = RegExp(r"""'((?:[^'\\\n]|\\.)*)'""");
     final missing = <String>[];
-    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart') || f.path.contains('/l10n/')) continue;
       for (final m in choice.allMatches(f.readAsStringSync())) {
         for (final p in piece.allMatches(m.group(1)!)) {
           final en = p.group(1)!.replaceAll(r"\'", "'");
           // Skip codes, ids and pieces of ${…} or "…" expressions the simple pattern cuts apart.
-          if (en.contains(r'$') || en.contains('}') || en.contains('"') || en == 'PDF' ||
-              !RegExp('[A-Za-z]{2}').hasMatch(en) || RegExp(r'^[a-z_]+$').hasMatch(en)) continue;
+          if (en.contains(r'$') ||
+              en.contains('}') ||
+              en.contains('"') ||
+              en == 'PDF' ||
+              !RegExp('[A-Za-z]{2}').hasMatch(en) ||
+              RegExp(r'^[a-z_]+$').hasMatch(en)) {
+            continue;
+          }
           if (tt(en) == en) missing.add('${f.path}: $en');
         }
       }

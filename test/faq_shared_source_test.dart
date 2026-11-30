@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onespace/features/support/faq_content.dart';
 
@@ -7,18 +8,28 @@ import 'package:onespace/features/support/faq_content.dart';
 /// generated from tools/faq/source/*.json (a copy of the website's content/faq).
 void main() {
   test('App FAQ matches the shared source exactly', () {
-    final files = Directory('tools/faq/source').listSync().whereType<File>()
-        .where((f) => f.path.endsWith('.json')).toList()..sort((a, b) => a.path.compareTo(b.path));
+    final files =
+        Directory('tools/faq/source')
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
     expect(files, isNotEmpty);
     final expected = <String>[];
     for (final f in files) {
       final g = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
       for (final i in (g['items'] as List).cast<Map<String, dynamic>>()) {
-        if (const ['both', 'app'].contains(i['where'] ?? 'both')) expected.add((i['q'] as Map)['en'] as String);
+        if (const ['both', 'app'].contains(i['where'] ?? 'both')) {
+          expected.add((i['q'] as Map)['en'] as String);
+        }
       }
     }
-    expect(faqEntries.map((e) => e.qEn).toList(), expected,
-        reason: 'Run python3 tools/faq/sync_faq.py ../onespace-app after changing the FAQ');
+    expect(
+      faqEntries.map((e) => e.qEn).toList(),
+      expected,
+      reason: 'Run python3 tools/faq/sync_faq.py ../onespace-app after changing the FAQ',
+    );
     for (final e in faqEntries) {
       expect(e.blocks, isNotEmpty);
       expect(e.qAr.trim(), isNotEmpty);
@@ -30,7 +41,9 @@ void main() {
   });
 
   test('Every feature has a "How do I use" answer with a tutorial link', () {
-    final howTo = faqEntries.where((e) => e.topicEn == 'How to use each feature').toList();
+    final howTo = faqEntries
+        .where((e) => e.topicEn == 'How to use each feature')
+        .toList();
     expect(howTo.length, greaterThanOrEqualTo(14));
     expect(howTo.where((e) => e.tutorial).length, greaterThanOrEqualTo(13));
   });

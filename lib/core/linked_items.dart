@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'app_env.dart';
 
 import '../features/calendar/calendar_event_editor.dart';
@@ -13,6 +14,7 @@ import '../features/occasions/occasions_screen.dart';
 import '../features/plans/plans_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 import '../features/trips/trips_screen.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// R53 (spec 6, backlog B-17, decision D10): item kinds that can be linked.
@@ -40,9 +42,15 @@ enum LinkKind {
 }
 
 class LinkedItem {
-  const LinkedItem({required this.kind, required this.id, required this.title, this.linkId});
+  const LinkedItem({
+    required this.kind,
+    required this.id,
+    required this.title,
+    this.linkId,
+  });
   final LinkKind kind;
   final String id, title;
+
   /// Null for built-in links (a reminder's own source) that cannot be unlinked here.
   final String? linkId;
 
@@ -53,12 +61,22 @@ class LinkedItem {
       final kind = LinkKind.parse(row['kind']);
       final id = row['id']?.toString();
       if (kind == null || id == null) continue;
-      found.add(LinkedItem(kind: kind, id: id,
-        title: (row['title']?.toString().trim().isNotEmpty ?? false) ? row['title'].toString() : kind.label,
-        linkId: row['link_id']?.toString()));
+      found.add(
+        LinkedItem(
+          kind: kind,
+          id: id,
+          title: (row['title']?.toString().trim().isNotEmpty ?? false)
+              ? row['title'].toString()
+              : kind.label,
+          linkId: row['link_id']?.toString(),
+        ),
+      );
     }
-    found.sort((a, b) => a.kind.index != b.kind.index
-        ? a.kind.index.compareTo(b.kind.index) : a.title.compareTo(b.title));
+    found.sort(
+      (a, b) => a.kind.index != b.kind.index
+          ? a.kind.index.compareTo(b.kind.index)
+          : a.title.compareTo(b.title),
+    );
     return found;
   }
 }
@@ -76,7 +94,8 @@ Future<void> openLinkedItem(BuildContext context, LinkKind kind, String id) {
     LinkKind.note => NotesScreen(initialNoteId: id),
     LinkKind.memory => MemoriesScreen(initialMemoryId: id),
   };
-  return Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => page));
+  return Navigator.of(context)
+      .push<void>(MaterialPageRoute<void>(builder: (_) => page));
 }
 
 /// One horizontal strip of linked items (spec 6.3). Tap opens; long-press
@@ -86,7 +105,8 @@ class LinkedItemsStrip extends StatefulWidget {
   const LinkedItemsStrip({super.key, required this.kind, required this.id});
   final LinkKind kind;
   final String id;
-  @override State<LinkedItemsStrip> createState() => LinkedItemsStripState();
+  @override
+  State<LinkedItemsStrip> createState() => LinkedItemsStripState();
 }
 
 class LinkedItemsStripState extends State<LinkedItemsStrip> {
@@ -95,65 +115,116 @@ class LinkedItemsStripState extends State<LinkedItemsStrip> {
   SupabaseClient get db => Supabase.instance.client;
   List<LinkedItem> items = const [];
 
-  @override void initState() { super.initState(); reload(); }
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
 
-  @override void didUpdateWidget(covariant LinkedItemsStrip old) {
+  @override
+  void didUpdateWidget(covariant LinkedItemsStrip old) {
     super.didUpdateWidget(old);
     if (old.id != widget.id) reload();
   }
 
   Future<void> reload() async {
     try {
-      final raw = await db.rpc('item_linked', params: {'p_kind': widget.kind.name, 'p_id': widget.id});
+      final raw = await db.rpc(
+        'item_linked',
+        params: {'p_kind': widget.kind.name, 'p_id': widget.id},
+      );
       if (mounted) setState(() => items = LinkedItem.parseAll(raw));
-    } catch (_) {/* Links are optional context; the item itself still works. */}
+    } catch (_) {
+      /* Links are optional context; the item itself still works. */
+    }
   }
 
   Future<void> _unlink(LinkedItem item) async {
     if (item.linkId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tt('This link is part of the reminder itself. Edit the reminder to change it.'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            tt(
+              'This link is part of the reminder itself. Edit the reminder to change it.',
+            ),
+          ),
+        ),
+      );
       return;
     }
-    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(scrollable:true,
-      title: Text(tt('Unlink?')),
-      content: Text('"${item.title}" ${tt('stays as it is; only the link is removed.')}'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tt('Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tt('Unlink'))),
-      ]));
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: Text(tt('Unlink?')),
+        content: Text(
+          '"${item.title}" ${tt('stays as it is; only the link is removed.')}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tt('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tt('Unlink')),
+          ),
+        ],
+      ),
+    );
     if (ok != true) return;
     try {
-      await db.from('item_links').update({'unlinked_at': DateTime.now().toUtc().toIso8601String()})
+      await db
+          .from('item_links')
+          .update({'unlinked_at': DateTime.now().toUtc().toIso8601String()})
           .eq('id', item.linkId!);
       await reload();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Could not unlink.'))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tt('Could not unlink.'))));
       }
     }
   }
 
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       height: 44,
-      child: ListView(scrollDirection: Axis.horizontal, children: [
-        Padding(padding: const EdgeInsetsDirectional.only(end: 6, top: 12),
-          child: Text(tt('Linked'), style: Theme.of(context).textTheme.labelMedium)),
-        for (final item in items) Padding(
-          padding: const EdgeInsetsDirectional.only(end: 6),
-          child: GestureDetector(
-            onLongPress: () => _unlink(item),
-            child: ActionChip(
-              avatar: Icon(item.kind.icon, size: 18),
-              label: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 180),
-                child: Text(tt(item.title), overflow: TextOverflow.ellipsis)),
-              onPressed: () async {
-                await openLinkedItem(context, item.kind, item.id);
-                await reload();
-              }))),
-      ]),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6, top: 12),
+            child: Text(
+              tt('Linked'),
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+          ),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: GestureDetector(
+                onLongPress: () => _unlink(item),
+                child: ActionChip(
+                  avatar: Icon(item.kind.icon, size: 18),
+                  label: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Text(
+                      tt(item.title),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  onPressed: () async {
+                    await openLinkedItem(context, item.kind, item.id);
+                    await reload();
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -208,8 +279,10 @@ enum CreateFromAction {
     final day = DateTime(sourceDate.year, sourceDate.month, sourceDate.day);
     return switch (this) {
       leaveForAirport => day.add(const Duration(hours: 6)),
-      checkIn => day.subtract(const Duration(days: 1)).add(const Duration(hours: 9)),
-      preparation => day.subtract(const Duration(days: 7)).add(const Duration(hours: 9)),
+      checkIn =>
+        day.subtract(const Duration(days: 1)).add(const Duration(hours: 9)),
+      preparation =>
+        day.subtract(const Duration(days: 7)).add(const Duration(hours: 9)),
       reminder => day.add(const Duration(hours: 9)),
       _ => null,
     };
@@ -219,104 +292,210 @@ enum CreateFromAction {
 /// The "Create from this" button for an item's page or menu. The new item is
 /// pre-filled (title, date, visibility) and linked automatically, both ways.
 class CreateFromThisButton extends StatelessWidget {
-  const CreateFromThisButton({super.key, required this.kind, required this.id,
-    required this.spaceId, required this.title, this.date, this.stripKey, this.shared = true});
+  const CreateFromThisButton({
+    super.key,
+    required this.kind,
+    required this.id,
+    required this.spaceId,
+    required this.title,
+    this.date,
+    this.stripKey,
+    this.shared = true,
+  });
   final LinkKind kind;
   final String id, spaceId, title;
   final DateTime? date;
   final bool shared;
   final GlobalKey<LinkedItemsStripState>? stripKey;
 
-  @override Widget build(BuildContext context) => IconButton(
+  @override
+  Widget build(BuildContext context) => IconButton(
     tooltip: tt('Create from this'),
     icon: const Icon(Icons.add_link),
-    onPressed: () => createFromThis(context, kind: kind, id: id, spaceId: spaceId,
-        title: title, date: date, shared: shared,
-        onLinked: () => stripKey?.currentState?.reload()));
+    onPressed: () => createFromThis(
+      context,
+      kind: kind,
+      id: id,
+      spaceId: spaceId,
+      title: title,
+      date: date,
+      shared: shared,
+      onLinked: () => stripKey?.currentState?.reload(),
+    ),
+  );
 }
 
-Future<void> createFromThis(BuildContext context, {required LinkKind kind,
-    required String id, required String spaceId, required String title,
-    DateTime? date, bool shared = true, VoidCallback? onLinked}) async {
+Future<void> createFromThis(
+  BuildContext context, {
+  required LinkKind kind,
+  required String id,
+  required String spaceId,
+  required String title,
+  DateTime? date,
+  bool shared = true,
+  VoidCallback? onLinked,
+}) async {
   final action = await showModalBottomSheet<CreateFromAction>(
-    context: context, showDragHandle: true,
-    builder: (ctx) => SafeArea(child: SingleChildScrollView(child:Column(mainAxisSize: MainAxisSize.min, children: [
-      ListTile(title: Text('${tt('Create from')} "$title"', maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w700))),
-      for (final a in CreateFromAction.forKind(kind)) ListTile(
-        leading: Icon(a.icon), title: Text(tt(a.label)), onTap: () => Navigator.pop(ctx, a)),
-      const SizedBox(height: 8),
-    ]))));
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                '${tt('Create from')} "$title"',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            for (final a in CreateFromAction.forKind(kind))
+              ListTile(
+                leading: Icon(a.icon),
+                title: Text(tt(a.label)),
+                onTap: () => Navigator.pop(ctx, a),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    ),
+  );
   if (action == null || !context.mounted) return;
   final db = Supabase.instance.client;
   Future<void> link(LinkKind to, String toId) async {
     try {
-      await db.from('item_links').insert({'space_id': spaceId,
-        'from_kind': kind.name, 'from_id': id, 'to_kind': to.name, 'to_id': toId});
+      await db.from('item_links').insert({
+        'space_id': spaceId,
+        'from_kind': kind.name,
+        'from_id': id,
+        'to_kind': to.name,
+        'to_id': toId,
+      });
       onLinked?.call();
-    } catch (_) {/* The new item exists either way; only the link failed. */}
+    } catch (_) {
+      /* The new item exists either way; only the link failed. */
+    }
   }
+
   final newTitle = action.titleFor(title);
   switch (action) {
     case CreateFromAction.reminder:
     case CreateFromAction.leaveForAirport:
     case CreateFromAction.checkIn:
     case CreateFromAction.preparation:
-      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
-        builder: (_) => ReminderEditorScreen(spaceId: spaceId, initialTitle: newTitle,
-          initialDue: action.dueFor(date), initialShared: shared,
-          onCreated: (newId) => link(LinkKind.reminder, newId))));
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => ReminderEditorScreen(
+            spaceId: spaceId,
+            initialTitle: newTitle,
+            initialDue: action.dueFor(date),
+            initialShared: shared,
+            onCreated: (newId) => link(LinkKind.reminder, newId),
+          ),
+        ),
+      );
     case CreateFromAction.calendar:
     case CreateFromAction.planDate:
-      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
-        builder: (_) => CalendarEventEditor(spaceId: spaceId, initialTitle: newTitle,
-          initialDate: date ?? DateTime.now(),
-          onCreated: (newId) => link(LinkKind.event, newId))));
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => CalendarEventEditor(
+            spaceId: spaceId,
+            initialTitle: newTitle,
+            initialDate: date ?? DateTime.now(),
+            onCreated: (newId) => link(LinkKind.event, newId),
+          ),
+        ),
+      );
     case CreateFromAction.turnIntoTrip:
-      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
-        builder: (_) => TripEditor(spaceId: spaceId, prefill: {'title': newTitle},
-          onCreated: (newId) => link(LinkKind.trip, newId))));
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => TripEditor(
+            spaceId: spaceId,
+            prefill: {'title': newTitle},
+            onCreated: (newId) => link(LinkKind.trip, newId),
+          ),
+        ),
+      );
     case CreateFromAction.todo:
       try {
         final personal = !OneSpaceEnv.usesLegacyBackend && !shared;
-        final created = await db.from('tasks').insert({
-          if (personal) 'private_space_id':db.auth.currentUser!.id
-          else 'space_id':spaceId,
-          'created_by': db.auth.currentUser!.id,
-          'title': newTitle, 'status': 'open', 'visibility': shared ? 'shared' : 'private',
-          if (date != null) 'target_date': CalendarRules.sqlDate(date),
-        }).select('id').single();
+        final created = await db
+            .from('tasks')
+            .insert({
+              if (personal)
+                'private_space_id': db.auth.currentUser!.id
+              else
+                'space_id': spaceId,
+              'created_by': db.auth.currentUser!.id,
+              'title': newTitle,
+              'status': 'open',
+              'visibility': shared ? 'shared' : 'private',
+              if (date != null) 'target_date': CalendarRules.sqlDate(date),
+            })
+            .select('id')
+            .single();
         // A private task is never attached to a couple-owned link.
         if (!personal) await link(LinkKind.task, created['id'].toString());
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(personal
-              ? 'Private checklist created.'
-              : '${tt('To-do')} "$newTitle" ${tt('added and linked.')}'),
-            action: SnackBarAction(label: tt('Open'), onPressed: () =>
-              openLinkedItem(context, LinkKind.task, created['id'].toString()))));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                personal
+                    ? 'Private checklist created.'
+                    : '${tt('To-do')} "$newTitle" ${tt('added and linked.')}',
+              ),
+              action: SnackBarAction(
+                label: tt('Open'),
+                onPressed: () => openLinkedItem(
+                  context,
+                  LinkKind.task,
+                  created['id'].toString(),
+                ),
+              ),
+            ),
+          );
         }
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Could not add the to-do.'))));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tt('Could not add the to-do.'))),
+          );
         }
       }
     case CreateFromAction.note:
       try {
         final personal = !OneSpaceEnv.usesLegacyBackend && !shared;
-        final created = await db.from('notes').insert({
-          if (personal) 'private_space_id': db.auth.currentUser!.id
-          else 'space_id': spaceId,
-          'created_by': db.auth.currentUser!.id,
-          'title': 'Notes · $newTitle', 'body': '',
-          'visibility': shared ? 'shared' : 'private',
-        }).select('id').single();
+        final created = await db
+            .from('notes')
+            .insert({
+              if (personal)
+                'private_space_id': db.auth.currentUser!.id
+              else
+                'space_id': spaceId,
+              'created_by': db.auth.currentUser!.id,
+              'title': 'Notes · $newTitle',
+              'body': '',
+              'visibility': shared ? 'shared' : 'private',
+            })
+            .select('id')
+            .single();
         // Never write private-note identifiers into a shared activity link.
         if (!personal) await link(LinkKind.note, created['id'].toString());
-        if (context.mounted) await openLinkedItem(context, LinkKind.note, created['id'].toString());
+        if (context.mounted) {
+          await openLinkedItem(
+            context,
+            LinkKind.note,
+            created['id'].toString(),
+          );
+        }
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt('Could not add the note.'))));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tt('Could not add the note.'))),
+          );
         }
       }
   }

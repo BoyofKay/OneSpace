@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth_redirect.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// Signed-out password recovery. Email delivery depends on Supabase Auth settings.
@@ -86,14 +87,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(tt(_sent
-                    ? 'If that email address has an account, follow the '
-                        'recovery link. Open the link on this device '
-                        'to return to OneSpace.'
-                    : 'We will send a recovery link to your account email.')),
+                Text(
+                  tt(
+                    _sent
+                        ? 'If that email address has an account, follow the '
+                              'recovery link. Open the link on this device '
+                              'to return to OneSpace.'
+                        : 'We will send a recovery link to your account email.',
+                  ),
+                ),
                 if (_sent) ...[
                   const SizedBox(height: 10),
-                  Text(tt('Your current password remains valid until the new one is successfully saved.')),
+                  Text(
+                    tt(
+                      'Your current password remains valid until the new one is successfully saved.',
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 22),
                 if (!_sent)
@@ -108,16 +117,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(
-                    tt(_error!),
-                    style: const TextStyle(color: Colors.red),
-                  ),
+                  Text(tt(_error!), style: const TextStyle(color: Colors.red)),
                 ],
                 const SizedBox(height: 18),
                 if (!_sent)
                   FilledButton(
                     onPressed: _sending ? null : _requestReset,
-                    child: Text(tt(_sending ? tt('Sending...') : tt('Send recovery link'))),
+                    child: Text(
+                      tt(
+                        _sending ? tt('Sending...') : tt('Send recovery link'),
+                      ),
+                    ),
                   ),
                 OutlinedButton(
                   onPressed: widget.onBack ?? () => Navigator.of(context).pop(),
@@ -179,15 +189,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       );
     } on AuthException catch (e) {
       if (mounted) {
-        setState(() => _error = updated
-            ? 'Password changed, but sign out failed. Please sign out manually.'
-            : e.message);
+        setState(
+          () => _error = updated
+              ? 'Password changed, but sign out failed. Please sign out manually.'
+              : e.message,
+        );
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = updated
-            ? 'Password changed, but sign out failed. Please sign out manually.'
-            : 'Unable to update password. Please retry.');
+        setState(
+          () => _error = updated
+              ? 'Password changed, but sign out failed. Please sign out manually.'
+              : 'Unable to update password. Please retry.',
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -217,7 +231,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 const SizedBox(height: 10),
                 Text(tt('Choose a new password to finish account recovery.')),
                 const SizedBox(height: 10),
-                Text(tt('Your current password remains valid until the new one is successfully saved.')),
+                Text(
+                  tt(
+                    'Your current password remains valid until the new one is successfully saved.',
+                  ),
+                ),
                 const SizedBox(height: 24),
                 TextField(
                   controller: _password,
@@ -244,7 +262,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: _busy ? null : _updatePassword,
-                  child: Text(tt(_busy ? tt('Updating...') : tt('Update password'))),
+                  child: Text(
+                    tt(_busy ? tt('Updating...') : tt('Update password')),
+                  ),
                 ),
                 TextButton(
                   onPressed: _busy ? null : _cancel,

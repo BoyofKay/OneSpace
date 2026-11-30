@@ -19,23 +19,32 @@ class AndroidStartupGate {
   }) async {
     final String? installed;
     try {
-      installed = await (readPackageId ??
-          () => methodChannel.invokeMethod<String>('packageId'))()
-          .timeout(timeout);
+      installed =
+          await (readPackageId ??
+                  () => methodChannel.invokeMethod<String>('packageId'))()
+              .timeout(timeout);
     } on TimeoutException {
-      throw StateError('Android startup verification timed out. '
-          'No account data or backend was opened. Retry the app.');
+      throw StateError(
+        'Android startup verification timed out. '
+        'No account data or backend was opened. Retry the app.',
+      );
     } on MissingPluginException {
-      throw StateError('Android startup verification is unavailable. '
-          'Please install the correct signed OneSpace app.');
+      throw StateError(
+        'Android startup verification is unavailable. '
+        'Please install the correct signed OneSpace app.',
+      );
     } on PlatformException {
-      throw StateError('Android could not verify this app installation. '
-          'Please retry without clearing app data.');
+      throw StateError(
+        'Android could not verify this app installation. '
+        'Please retry without clearing app data.',
+      );
     }
     if (!OneSpaceEnv.packageMatchesEnvironment(installed)) {
-      throw StateError('QA/Production configuration mismatch: '
-          'this Android package cannot connect to its configured backend. '
-          'Please use the correct signed OneSpace version.');
+      throw StateError(
+        'QA/Production configuration mismatch: '
+        'this Android package cannot connect to its configured backend. '
+        'Please use the correct signed OneSpace version.',
+      );
     }
     return installed!;
   }

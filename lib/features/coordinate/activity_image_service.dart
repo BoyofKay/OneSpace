@@ -11,7 +11,7 @@ import '../../core/app_env.dart';
 /// unreferenced object without deleting any existing contribution.
 class ActivityImageService {
   ActivityImageService(this.client, {ImagePicker? picker})
-      : picker = picker ?? ImagePicker();
+    : picker = picker ?? ImagePicker();
 
   final SupabaseClient client;
   final ImagePicker picker;
@@ -35,7 +35,8 @@ class ActivityImageService {
     final userId = client.auth.currentUser?.id;
     if (userId == null) throw StateError('Please sign in first.');
 
-    final filename = '${const Uuid().v4()}.${ActivityImageRules.extension(mime)}';
+    final filename =
+        '${const Uuid().v4()}.${ActivityImageRules.extension(mime)}';
     final path = ActivityImageRules.objectPath(
       activityId: activityId,
       userId: userId,
@@ -44,7 +45,8 @@ class ActivityImageService {
     final bucket = await ActivityMediaScope.imageBucket(client, activityId);
     final storage = client.storage.from(bucket);
     await storage.uploadBinary(
-      path, bytes,
+      path,
+      bytes,
       fileOptions: FileOptions(contentType: mime, upsert: false),
     );
 

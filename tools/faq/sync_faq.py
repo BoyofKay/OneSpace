@@ -12,6 +12,7 @@ source it was generated from (the test checks the Dart file matches that copy).
 """
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -83,6 +84,10 @@ def main():
         shutil.copy(f, COPY / f.name)
     groups = [json.loads(f.read_text(encoding='utf-8')) for f in files]
     OUT.write_text(render(groups), encoding='utf-8')
+    # The app code follows `dart format` (30 Nov 2026), so the generated file does too.
+    dart = shutil.which('dart') or ('/opt/flutter/bin/dart' if Path('/opt/flutter/bin/dart').exists() else None)
+    if dart:
+        subprocess.run([dart, 'format', '--output=write', str(OUT)], capture_output=True)
     count = sum(1 for g in groups for i in g['items'] if i.get('where', 'both') in ('both', 'app'))
     print(f'Wrote {OUT.relative_to(APP)}: {count} questions from {len(files)} files')
 

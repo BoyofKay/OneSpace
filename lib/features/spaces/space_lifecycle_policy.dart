@@ -8,7 +8,9 @@ enum SpaceLifecycleAction {
   ownerDeletesAccount,
   invitedPartnerDeletesAccount,
 }
+
 enum SpaceLifecycleRole { owner, invitedPartner }
+
 class SpaceLifecycleOutcome {
   const SpaceLifecycleOutcome({
     required this.ownerKeepsAccount,
@@ -29,6 +31,7 @@ class SpaceLifecycleOutcome {
   final bool ownerAccountDeletionRequested;
   final bool invitedAccountDeletionRequested;
 }
+
 class SpaceLifecyclePolicy {
   const SpaceLifecyclePolicy._();
 

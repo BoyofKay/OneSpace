@@ -25,8 +25,11 @@ class CurrentSpaceCache {
   Future<String?>? _pending;
   int _generation = 0;
 
-  void seed(String userId, String? spaceId,
-      {Map<String, String>? memberNames}) {
+  void seed(
+    String userId,
+    String? spaceId, {
+    Map<String, String>? memberNames,
+  }) {
     _generation++;
     _userId = userId;
     _spaceId = spaceId;
@@ -34,7 +37,8 @@ class CurrentSpaceCache {
     // Only cache names returned by an authenticated, RLS-checked snapshot.
     // They never touch local disk and expire with the membership lookup.
     _memberNames = memberNames == null
-        ? null : Map<String, String>.unmodifiable(memberNames);
+        ? null
+        : Map<String, String>.unmodifiable(memberNames);
     if (spaceId == null) {
       paired.value = false;
     } else if (memberNames != null) {
@@ -46,7 +50,9 @@ class CurrentSpaceCache {
 
   Map<String, String>? memberNamesFor(String spaceId) {
     final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null || _userId != userId || _spaceId != spaceId ||
+    if (userId == null ||
+        _userId != userId ||
+        _spaceId != spaceId ||
         _loadedAt == null ||
         DateTime.now().difference(_loadedAt!) >= const Duration(minutes: 2)) {
       return null;
@@ -81,20 +87,29 @@ class CurrentSpaceCache {
     }
     if (!refresh && _userId == id && _pending != null) return _pending!;
     _userId = id;
-    final generation=++_generation;
-    final request = client.from('space_members')
-        .select('space_id').eq('user_id', id).limit(1)
+    final generation = ++_generation;
+    final request = client
+        .from('space_members')
+        .select('space_id')
+        .eq('user_id', id)
+        .limit(1)
         .then((rows) async {
-          final spaceId = rows.isEmpty ? null : rows.first['space_id'] as String?;
+          final spaceId = rows.isEmpty
+              ? null
+              : rows.first['space_id'] as String?;
           var members = 0;
           if (spaceId != null) {
-            final list = await client.from('space_members')
-                .select('user_id').eq('space_id', spaceId);
+            final list = await client
+                .from('space_members')
+                .select('user_id')
+                .eq('space_id', spaceId);
             members = list.length;
           }
           if (_userId == id && _generation == generation) {
             // Names cached before a partner left would show them again.
-            if (_memberNames != null && _memberNames!.length != members) _memberNames = null;
+            if (_memberNames != null && _memberNames!.length != members) {
+              _memberNames = null;
+            }
             paired.value = members >= 2;
           }
           if (_userId == id && _generation == generation) {

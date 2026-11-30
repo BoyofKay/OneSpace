@@ -10,9 +10,7 @@ class SecureAuthStorage extends LocalStorage {
 
   @override
   Future<void> initialize() async {
-    final old = SharedPreferencesLocalStorage(
-      persistSessionKey: _sessionKey,
-    );
+    final old = SharedPreferencesLocalStorage(persistSessionKey: _sessionKey);
     await old.initialize();
     final saved = await _storage.read(key: _sessionKey);
     if (saved == null) {

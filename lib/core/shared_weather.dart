@@ -21,19 +21,21 @@ class SharedWeather {
     String? safe(String? value) {
       final text = value?.trim() ?? '';
       if (text.isEmpty) return null;
-      return text.replaceAll(RegExp(r'[\n\r\t]'), ' ')
+      return text
+          .replaceAll(RegExp(r'[\n\r\t]'), ' ')
           .substring(0, text.length > 60 ? 60 : text.length);
     }
+
     final place = safe(locality) ?? safe(administrativeArea);
     final nation = safe(country);
     if (place == null) return nation;
     final joined = nation == null || nation.toLowerCase() == place.toLowerCase()
-        ? place : '$place, $nation';
-    return joined.length <= 120 ? joined : joined.substring(0,120);
+        ? place
+        : '$place, $nation';
+    return joined.length <= 120 ? joined : joined.substring(0, 120);
   }
 
-  static double coarseCoordinate(double raw) =>
-      (raw * 10).roundToDouble() / 10;
+  static double coarseCoordinate(double raw) => (raw * 10).roundToDouble() / 10;
 
   static String condition(int code) => switch (code) {
     0 => 'Clear sky',
@@ -49,7 +51,8 @@ class SharedWeather {
     _ => 'Weather',
   };
 
-  static SharedWeather fromResponse(Map<String, dynamic> payload, {
+  static SharedWeather fromResponse(
+    Map<String, dynamic> payload, {
     required String? city,
     required DateTime now,
   }) {
@@ -61,8 +64,13 @@ class SharedWeather {
     final codeRaw = current['weather_code'];
     final temp = tempRaw is num ? tempRaw.toDouble() : null;
     final code = codeRaw is num ? codeRaw.toInt() : null;
-    if (temp == null || !temp.isFinite || temp < -100 || temp > 65 ||
-        code == null || code < 0 || code > 99) {
+    if (temp == null ||
+        !temp.isFinite ||
+        temp < -100 ||
+        temp > 65 ||
+        code == null ||
+        code < 0 ||
+        code > 99) {
       throw const FormatException('Invalid weather readings.');
     }
     return SharedWeather(

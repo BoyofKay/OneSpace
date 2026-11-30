@@ -5,8 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class OneSpaceLocaleController extends ValueNotifier<Locale?> {
   OneSpaceLocaleController._() : super(null);
 
-  static final OneSpaceLocaleController instance =
-      OneSpaceLocaleController._();
+  static final OneSpaceLocaleController instance = OneSpaceLocaleController._();
 
   /// UAT 26 Nov 2026: the language picked on the sign-in screen (EN | AR).
   /// At sign-in it becomes the account's language instead of being replaced

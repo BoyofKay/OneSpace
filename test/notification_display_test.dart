@@ -28,21 +28,41 @@ void main() {
 
   group('notificationIcon', () {
     test('chat messages and changes', () {
-      expect(notificationIcon({'kind': 'message', 'object_kind': 'activity'}),
-          Icons.chat_bubble_outline);
-      expect(notificationIcon({'kind': 'change', 'action': 'moved', 'object_kind': 'calendar'}),
-          Icons.event_repeat_outlined);
-      expect(notificationIcon({'kind': 'change', 'action': 'removed', 'object_kind': 'memory'}),
-          Icons.delete_outline);
+      expect(
+        notificationIcon({'kind': 'message', 'object_kind': 'activity'}),
+        Icons.chat_bubble_outline,
+      );
+      expect(
+        notificationIcon({
+          'kind': 'change',
+          'action': 'moved',
+          'object_kind': 'calendar',
+        }),
+        Icons.event_repeat_outlined,
+      );
+      expect(
+        notificationIcon({
+          'kind': 'change',
+          'action': 'removed',
+          'object_kind': 'memory',
+        }),
+        Icons.delete_outline,
+      );
     });
 
     test('new items follow their type', () {
-      expect(notificationIcon({'kind': 'created', 'object_kind': 'task'}),
-          Icons.checklist_outlined);
-      expect(notificationIcon({'kind': 'created', 'object_kind': 'memory'}),
-          Icons.photo_album_outlined);
-      expect(notificationIcon({'kind': 'reminder', 'object_kind': 'reminder'}),
-          Icons.alarm_outlined);
+      expect(
+        notificationIcon({'kind': 'created', 'object_kind': 'task'}),
+        Icons.checklist_outlined,
+      );
+      expect(
+        notificationIcon({'kind': 'created', 'object_kind': 'memory'}),
+        Icons.photo_album_outlined,
+      );
+      expect(
+        notificationIcon({'kind': 'reminder', 'object_kind': 'reminder'}),
+        Icons.alarm_outlined,
+      );
     });
   });
 }

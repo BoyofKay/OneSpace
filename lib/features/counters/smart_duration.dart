@@ -6,9 +6,15 @@ import 'package:onespace/l10n/phrases.dart';
 ///   < 2 months → weeks + days · < 1 year → months + days
 ///   ≥ 1 year → years + months (or years + days when months are 0)
 class SmartSpan {
-  const SmartSpan({required this.years, required this.months, required this.days,
-    required this.totalDays, required this.future});
+  const SmartSpan({
+    required this.years,
+    required this.months,
+    required this.days,
+    required this.totalDays,
+    required this.future,
+  });
   final int years, months, days, totalDays;
+
   /// The point is after the reference day ("to go").
   final bool future;
 
@@ -21,9 +27,17 @@ class SmartSpan {
     var a = DateTime(from.year, from.month, from.day);
     var b = DateTime(to.year, to.month, to.day);
     final future = b.isAfter(a);
-    if (future) { final t = a; a = b; b = t; }
+    if (future) {
+      final t = a;
+      a = b;
+      b = t;
+    }
     // Now a >= b: count from b up to a.
-    final total = DateTime.utc(a.year, a.month, a.day).difference(DateTime.utc(b.year, b.month, b.day)).inDays;
+    final total = DateTime.utc(
+      a.year,
+      a.month,
+      a.day,
+    ).difference(DateTime.utc(b.year, b.month, b.day)).inDays;
     var years = a.year - b.year;
     var months = a.month - b.month;
     var days = a.day - b.day;
@@ -31,8 +45,17 @@ class SmartSpan {
       months -= 1;
       days += DateTime(b.year, b.month + 1, 0).day; // rest of b's month
     }
-    if (months < 0) { years -= 1; months += 12; }
-    return SmartSpan(years: years, months: months, days: days, totalDays: total, future: future);
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    return SmartSpan(
+      years: years,
+      months: months,
+      days: days,
+      totalDays: total,
+      future: future,
+    );
   }
 
   /// (major, minor) in the right units; minor may be empty.
@@ -41,13 +64,27 @@ class SmartSpan {
     if (totalDays == 1) return (tt(future ? 'Tomorrow' : 'Yesterday'), '');
     if (totalDays < 14) return (SmartUnits.format(totalDays, 'day'), '');
     if (years == 0 && (months < 2)) {
-      return (SmartUnits.format(weeks, 'week'), weekDays == 0 ? '' : SmartUnits.format(weekDays, 'day'));
+      return (
+        SmartUnits.format(weeks, 'week'),
+        weekDays == 0 ? '' : SmartUnits.format(weekDays, 'day'),
+      );
     }
     if (years == 0) {
-      return (SmartUnits.format(months, 'month'), days == 0 ? '' : SmartUnits.format(days, 'day'));
+      return (
+        SmartUnits.format(months, 'month'),
+        days == 0 ? '' : SmartUnits.format(days, 'day'),
+      );
     }
-    if (months > 0) return (SmartUnits.format(years, 'year'), SmartUnits.format(months, 'month'));
-    return (SmartUnits.format(years, 'year'), days == 0 ? '' : SmartUnits.format(days, 'day'));
+    if (months > 0) {
+      return (
+        SmartUnits.format(years, 'year'),
+        SmartUnits.format(months, 'month'),
+      );
+    }
+    return (
+      SmartUnits.format(years, 'year'),
+      days == 0 ? '' : SmartUnits.format(days, 'day'),
+    );
   }
 
   /// "2 years 3 months" (no direction).
@@ -61,8 +98,8 @@ class SmartSpan {
   String get sentence {
     if (totalDays <= 1) return label;
     return OneSpacePhrases.arabic
-      ? (future ? 'بعد $label' : 'منذ $label')
-      : (future ? 'in $label' : '$label ago');
+        ? (future ? 'بعد $label' : 'منذ $label')
+        : (future ? 'in $label' : '$label ago');
   }
 
   /// "to go" / "since" caption under a big number.
@@ -71,8 +108,13 @@ class SmartSpan {
 
 class SmartUnits {
   const SmartUnits._();
-  static const _en = {'day': ('day', 'days'), 'week': ('week', 'weeks'), 'month': ('month', 'months'),
-    'year': ('year', 'years'), 'hour': ('hour', 'hours')};
+  static const _en = {
+    'day': ('day', 'days'),
+    'week': ('week', 'weeks'),
+    'month': ('month', 'months'),
+    'year': ('year', 'years'),
+    'hour': ('hour', 'hours'),
+  };
   // Arabic: 1 · 2 (dual) · 3–10 (plural) · 11+ (singular accusative).
   static const _ar = {
     'day': ('يوم', 'يومان', 'أيام', 'يومًا'),
@@ -113,14 +155,42 @@ class CounterMilestone {
   final DateTime on;
   final int inDays;
 
-  static const _dayMarks = [100, 200, 300, 365, 500, 730, 1000, 1500, 2000, 2500, 3000, 4000, 5000,
-    6000, 7000, 7500, 8000, 9000, 10000, 12500, 15000, 20000, 25000, 30000];
+  static const _dayMarks = [
+    100,
+    200,
+    300,
+    365,
+    500,
+    730,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000,
+    4000,
+    5000,
+    6000,
+    7000,
+    7500,
+    8000,
+    9000,
+    10000,
+    12500,
+    15000,
+    20000,
+    25000,
+    30000,
+  ];
 
   static CounterMilestone? next(DateTime point, DateTime today) {
     final p = DateTime(point.year, point.month, point.day);
     final t = DateTime(today.year, today.month, today.day);
     if (!p.isBefore(t)) return null;
-    final elapsed = DateTime.utc(t.year, t.month, t.day).difference(DateTime.utc(p.year, p.month, p.day)).inDays;
+    final elapsed = DateTime.utc(
+      t.year,
+      t.month,
+      t.day,
+    ).difference(DateTime.utc(p.year, p.month, p.day)).inDays;
     CounterMilestone? best;
     for (final m in _dayMarks) {
       if (m > elapsed) {
@@ -132,11 +202,21 @@ class CounterMilestone {
     // The next whole year, if it comes first.
     var years = t.year - p.year;
     var anniversary = _safe(p.year + years, p.month, p.day);
-    if (!anniversary.isAfter(t)) { years += 1; anniversary = _safe(p.year + years, p.month, p.day); }
-    final yearDays = DateTime.utc(anniversary.year, anniversary.month, anniversary.day)
-      .difference(DateTime.utc(t.year, t.month, t.day)).inDays;
+    if (!anniversary.isAfter(t)) {
+      years += 1;
+      anniversary = _safe(p.year + years, p.month, p.day);
+    }
+    final yearDays = DateTime.utc(
+      anniversary.year,
+      anniversary.month,
+      anniversary.day,
+    ).difference(DateTime.utc(t.year, t.month, t.day)).inDays;
     if (years >= 1 && (best == null || yearDays <= best.inDays)) {
-      return CounterMilestone(SmartUnits.format(years, 'year'), anniversary, yearDays);
+      return CounterMilestone(
+        SmartUnits.format(years, 'year'),
+        anniversary,
+        yearDays,
+      );
     }
     return best;
   }

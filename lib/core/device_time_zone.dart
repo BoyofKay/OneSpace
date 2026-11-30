@@ -18,15 +18,15 @@ class DeviceTimeZone {
     }
   }
 
-  static Future<String?> sync(SupabaseClient client, {
+  static Future<String?> sync(
+    SupabaseClient client, {
     String? storedZone,
   }) async {
     final id = client.auth.currentUser?.id;
     if (id == null) return null;
     final phoneZone = await readPhone();
     if (phoneZone == null || phoneZone == storedZone) return phoneZone;
-    await client.from('profiles')
-        .update({'time_zone': phoneZone}).eq('id',id);
+    await client.from('profiles').update({'time_zone': phoneZone}).eq('id', id);
     return phoneZone;
   }
 }

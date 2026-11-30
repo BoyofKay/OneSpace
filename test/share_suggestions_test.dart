@@ -8,31 +8,55 @@ void main() {
   test('B-16: an Amazon link suggests gift idea and Activity option', () {
     final s = share('Look https://www.amazon.com/dp/B0TEST heater');
     expect(ShareSuggestions.kindOf(s), ShareContentKind.shop);
-    expect(ShareSuggestions.forShare(s).take(2),
-        [ShareDestination.giftIdea, ShareDestination.activityOption]);
+    expect(ShareSuggestions.forShare(s).take(2), [
+      ShareDestination.giftIdea,
+      ShareDestination.activityOption,
+    ]);
   });
 
   test('media, travel and maps links', () {
-    expect(ShareSuggestions.forShare(share('https://youtu.be/abc')).first,
-        ShareDestination.experience);
-    expect(ShareSuggestions.forShare(share('https://www.booking.com/hotel/x')).first,
-        ShareDestination.trip);
-    expect(ShareSuggestions.forShare(share(
-        'RUH to PHL https://www.google.com/travel/flights/booking?tfs=abc')).first,
-        ShareDestination.flightOption);
-    expect(ShareSuggestions.kindOf(share('https://www.skyscanner.net/transport/flights/ruh/phl/')),
-        ShareContentKind.flight);
-    expect(ShareSuggestions.kindOf(share('https://maps.app.goo.gl/xyz')),
-        ShareContentKind.maps);
+    expect(
+      ShareSuggestions.forShare(share('https://youtu.be/abc')).first,
+      ShareDestination.experience,
+    );
+    expect(
+      ShareSuggestions.forShare(share('https://www.booking.com/hotel/x')).first,
+      ShareDestination.trip,
+    );
+    expect(
+      ShareSuggestions.forShare(
+        share(
+          'RUH to PHL https://www.google.com/travel/flights/booking?tfs=abc',
+        ),
+      ).first,
+      ShareDestination.flightOption,
+    );
+    expect(
+      ShareSuggestions.kindOf(
+        share('https://www.skyscanner.net/transport/flights/ruh/phl/'),
+      ),
+      ShareContentKind.flight,
+    );
+    expect(
+      ShareSuggestions.kindOf(share('https://maps.app.goo.gl/xyz')),
+      ShareContentKind.maps,
+    );
   });
 
   test('unknown site and plain text', () {
-    expect(ShareSuggestions.forShare(share('https://example.org/article')).first,
-        ShareDestination.newActivity);
-    expect(ShareSuggestions.forShare(share('Call the plumber tomorrow at 5pm')).first,
-        ShareDestination.reminder);
-    expect(ShareSuggestions.forShare(share('We may need more shelves')).first,
-        ShareDestination.note);
+    expect(
+      ShareSuggestions.forShare(share('https://example.org/article')).first,
+      ShareDestination.newActivity,
+    );
+    expect(
+      ShareSuggestions.forShare(share('Call the plumber tomorrow at 5pm'))
+          .first,
+      ShareDestination.reminder,
+    );
+    expect(
+      ShareSuggestions.forShare(share('We may need more shelves')).first,
+      ShareDestination.note,
+    );
   });
 
   test('More… lists every other destination once', () {

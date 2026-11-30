@@ -1,11 +1,14 @@
-
 import '../../core/preferred_currency.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../calendar/calendar_rules.dart';
 import 'activity_countdown_rules.dart';
 import 'activity_contact.dart';
+
 import 'package:onespace/l10n/phrases.dart';
+
 import '../../core/form_kit.dart';
 
 /// Type-specific inputs produce a reusable structured JSON payload.
@@ -41,34 +44,46 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
   late final TextEditingController contactAddress;
   late final TextEditingController contactHours;
   String? error;
-  List<String> existingTags=[];
-  bool tagsLoading=false;
-  bool _repeatYearly=false;
-  /// R66: Date and Countdown are one component — a date can show a countdown.
-  bool _countdown=false;
+  List<String> existingTags = [];
+  bool tagsLoading = false;
+  bool _repeatYearly = false;
 
-  Map<String, dynamic> get original =>
-      Map<String, dynamic>.from(widget.existing?['payload'] as Map? ?? const {});
+  /// R66: Date and Countdown are one component — a date can show a countdown.
+  bool _countdown = false;
+
+  Map<String, dynamic> get original => Map<String, dynamic>.from(
+    widget.existing?['payload'] as Map? ?? const {},
+  );
 
   @override
   void initState() {
     super.initState();
     final p = original;
-    _repeatYearly=p['repeat_yearly']==true;
-    _countdown=widget.kind=='countdown'||p['countdown']==true;
-    if(widget.kind=='tag')_loadTags();
-    title = TextEditingController(text: widget.existing?['label']?.toString() ?? '');
+    _repeatYearly = p['repeat_yearly'] == true;
+    _countdown = widget.kind == 'countdown' || p['countdown'] == true;
+    if (widget.kind == 'tag') _loadTags();
+    title = TextEditingController(
+      text: widget.existing?['label']?.toString() ?? '',
+    );
     value = TextEditingController(text: p['value']?.toString() ?? '');
     details = TextEditingController(text: p['note']?.toString() ?? '');
     url = TextEditingController(text: p['url']?.toString() ?? '');
     price = TextEditingController(text: p['price']?.toString() ?? '');
-    currency = TextEditingController(text: p['currency']?.toString() ?? PreferredCurrency.code);
+    currency = TextEditingController(
+      text: p['currency']?.toString() ?? PreferredCurrency.code,
+    );
     specs = TextEditingController(text: p['specs']?.toString() ?? '');
-    contactPerson = TextEditingController(text: p['contact_name']?.toString() ?? '');
+    contactPerson = TextEditingController(
+      text: p['contact_name']?.toString() ?? '',
+    );
     contactPhone = TextEditingController(text: p['phone']?.toString() ?? '');
     contactEmail = TextEditingController(text: p['email']?.toString() ?? '');
-    contactAddress = TextEditingController(text: p['address']?.toString() ?? '');
-    contactHours = TextEditingController(text: p['working_hours']?.toString() ?? '');
+    contactAddress = TextEditingController(
+      text: p['address']?.toString() ?? '',
+    );
+    contactHours = TextEditingController(
+      text: p['working_hours']?.toString() ?? '',
+    );
   }
 
   @override
@@ -89,24 +104,33 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
   }
 
   Future<void> _loadTags() async {
-    final space=widget.spaceId;
-    if(space==null)return;
-    setState(()=>tagsLoading=true);
-    try{
-      final rows=await Supabase.instance.client.from('space_tags')
-        .select('label').eq('space_id',space).order('label').limit(100);
-      if(mounted)setState(()=>existingTags=[
-        for(final row in rows)row['label'].toString()]);
-    }catch(_){
+    final space = widget.spaceId;
+    if (space == null) return;
+    setState(() => tagsLoading = true);
+    try {
+      final rows = await Supabase.instance.client
+          .from('space_tags')
+          .select('label')
+          .eq('space_id', space)
+          .order('label')
+          .limit(100);
+      if (mounted) {
+        setState(
+          () =>
+              existingTags = [for (final row in rows) row['label'].toString()],
+        );
+      }
+    } catch (_) {
       // Component creation still works without a loaded tag inventory.
-    }finally{
-      if(mounted)setState(()=>tagsLoading=false);
+    } finally {
+      if (mounted) setState(() => tagsLoading = false);
     }
   }
-  void _chooseTag(String tag){
-    setState((){
-      title.text=tag;
-      value.text=tag;
+
+  void _chooseTag(String tag) {
+    setState(() {
+      title.text = tag;
+      value.text = tag;
     });
   }
 
@@ -118,7 +142,9 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
       lastDate: DateTime(2100),
       initialDate: initial,
     );
-    if (picked != null) setState(() => value.text = CalendarRules.sqlDate(picked));
+    if (picked != null) {
+      setState(() => value.text = CalendarRules.sqlDate(picked));
+    }
   }
 
   Widget input(
@@ -133,7 +159,9 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
     maxLength: max,
     maxLines: lines,
     keyboardType: keyboardType,
-    textCapitalization: lines > 1 ? TextCapitalization.sentences : TextCapitalization.words,
+    textCapitalization: lines > 1
+        ? TextCapitalization.sentences
+        : TextCapitalization.words,
     decoration: InputDecoration(
       labelText: tt(label),
       hintText: hint == null ? null : tt(hint),
@@ -142,46 +170,58 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
     ),
   );
 
-  bool get isDated => widget.kind == 'date' || widget.kind == 'reminder' || widget.kind == 'countdown';
+  bool get isDated =>
+      widget.kind == 'date' ||
+      widget.kind == 'reminder' ||
+      widget.kind == 'countdown';
 
   Future<void> save() async {
-    final label = widget.kind=='tag' && title.text.trim().isEmpty
-      ?value.text.trim():title.text.trim();
+    final label = widget.kind == 'tag' && title.text.trim().isEmpty
+        ? value.text.trim()
+        : title.text.trim();
     final v = value.text.trim();
     final kind = widget.kind;
     if (label.isEmpty) {
       setState(() => error = 'Give this item a name.');
       return;
     }
-    if(kind=='tag'){
-      final tag=(value.text.trim().isEmpty?label:value.text.trim());
-      if(tag.length>50){
-        setState(()=>error='Tag must be 50 characters or fewer.');
+    if (kind == 'tag') {
+      final tag = (value.text.trim().isEmpty ? label : value.text.trim());
+      if (tag.length > 50) {
+        setState(() => error = 'Tag must be 50 characters or fewer.');
         return;
       }
-      final space=widget.spaceId;
-      if(space!=null){
-        try{
-          final found=await Supabase.instance.client.from('space_tags')
-            .select('id').eq('space_id',space).ilike('label',tag).limit(1);
-          if(found.isEmpty){
+      final space = widget.spaceId;
+      if (space != null) {
+        try {
+          final found = await Supabase.instance.client
+              .from('space_tags')
+              .select('id')
+              .eq('space_id', space)
+              .ilike('label', tag)
+              .limit(1);
+          if (found.isEmpty) {
             await Supabase.instance.client.from('space_tags').insert({
-              'space_id':space,'label':tag,
+              'space_id': space,
+              'label': tag,
             });
           }
-        }on PostgrestException catch(e){
-          if(e.code!='23505'){
-            if(mounted)setState(()=>error='Could not add tag to our inventory.');
+        } on PostgrestException catch (e) {
+          if (e.code != '23505') {
+            if (mounted) {
+              setState(() => error = 'Could not add tag to our inventory.');
+            }
             return;
           }
-        }catch(_){
-          if(mounted)setState(()=>error='Could not save tag inventory.');
+        } catch (_) {
+          if (mounted) setState(() => error = 'Could not save tag inventory.');
           return;
         }
       }
-      if(!mounted)return;
+      if (!mounted) return;
       Navigator.of(context).pop({
-        'label':tag,'payload':{...original,'value':tag,'note':details.text.trim()},
+        'label': tag,
+        'payload': {...original, 'value': tag, 'note': details.text.trim()},
       });
       return;
     }
@@ -199,10 +239,9 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
         setState(() => error = invalid);
         return;
       }
-      Navigator.of(context).pop({
-        'label': label,
-        'payload': contact.toPayload(original: original),
-      });
+      Navigator.of(
+        context,
+      ).pop({'label': label, 'payload': contact.toPayload(original: original)});
       return;
     }
     if ((kind == 'link' || kind == 'location') && v.isEmpty) {
@@ -211,14 +250,18 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
     }
     if (kind == 'link') {
       final u = Uri.tryParse(v);
-      if (u == null || !u.hasAuthority || (u.scheme != 'https' && u.scheme != 'http')) {
+      if (u == null ||
+          !u.hasAuthority ||
+          (u.scheme != 'https' && u.scheme != 'http')) {
         setState(() => error = 'Enter a valid https:// or http:// link.');
         return;
       }
     }
     if (kind == 'option' && url.text.trim().isNotEmpty) {
       final u = Uri.tryParse(url.text.trim());
-      if (u == null || !u.hasAuthority || (u.scheme != 'https' && u.scheme != 'http')) {
+      if (u == null ||
+          !u.hasAuthority ||
+          (u.scheme != 'https' && u.scheme != 'http')) {
         setState(() => error = 'The option website must be an http(s) link.');
         return;
       }
@@ -235,7 +278,9 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
         return;
       }
       if (!RegExp(r'^[A-Za-z]{3}$').hasMatch(currency.text.trim())) {
-        setState(() => error = 'Use a three-letter currency such as USD or SAR.');
+        setState(
+          () => error = 'Use a three-letter currency such as USD or SAR.',
+        );
         return;
       }
     }
@@ -253,16 +298,19 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
         payload.putIfAbsent('state', () => 'considering');
       case 'price':
         payload['currency'] = currency.text.trim().toUpperCase();
-        payload.putIfAbsent('observed_at', () => DateTime.now().toUtc().toIso8601String());
+        payload.putIfAbsent(
+          'observed_at',
+          () => DateTime.now().toUtc().toIso8601String(),
+        );
       case 'step':
         payload.putIfAbsent('status', () => 'open');
       case 'reminder':
         payload.putIfAbsent('status', () => 'open');
       case 'countdown':
-        payload['repeat_yearly']=_repeatYearly;
+        payload['repeat_yearly'] = _repeatYearly;
       case 'date':
-        payload['countdown']=_countdown;
-        payload['repeat_yearly']=_countdown&&_repeatYearly;
+        payload['countdown'] = _countdown;
+        payload['repeat_yearly'] = _countdown && _repeatYearly;
     }
     Navigator.of(context).pop({'label': label, 'payload': payload});
   }
@@ -272,69 +320,140 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
     final kind = widget.kind;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        18, 12, 18, MediaQuery.viewInsetsOf(context).bottom + 18,
+        18,
+        12,
+        18,
+        MediaQuery.viewInsetsOf(context).bottom + 18,
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('${tt(widget.existing == null ? 'Add' : 'Edit')} ${tt('${kind[0].toUpperCase()}${kind.substring(1)}')}',
-              style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              '${tt(widget.existing == null ? 'Add' : 'Edit')} ${tt('${kind[0].toUpperCase()}${kind.substring(1)}')}',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 14),
-            input(title, kind == 'spec' ? 'Specification name (e.g., Voltage)' :
-              kind == 'option' ? 'Product or provider name' :
-              kind == 'step' ? 'Next action' :
-              kind == 'contact' ? 'Contact card title (e.g., Gym B admissions)' :
-              kind == 'voice' ? 'Voice note title' :
-              'Title', max: 180),
+            input(
+              title,
+              kind == 'spec'
+                  ? 'Specification name (e.g., Voltage)'
+                  : kind == 'option'
+                  ? 'Product or provider name'
+                  : kind == 'step'
+                  ? 'Next action'
+                  : kind == 'contact'
+                  ? 'Contact card title (e.g., Gym B admissions)'
+                  : kind == 'voice'
+                  ? 'Voice note title'
+                  : 'Title',
+              max: 180,
+            ),
             const SizedBox(height: 12),
             if (kind == 'voice') ...[
               input(details, 'Caption (optional)', max: 1500, lines: 2),
               const SizedBox(height: 5),
-              Text(tt('Only the title and caption can be edited. '
-                'The recording itself remains unchanged.'),
-                style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                tt(
+                  'Only the title and caption can be edited. '
+                  'The recording itself remains unchanged.',
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ] else if (kind == 'contact') ...[
               input(contactPerson, 'Person to contact (optional)', max: 180),
               const SizedBox(height: 12),
-              input(contactPhone, 'Phone number', max: 80,
-                keyboardType: TextInputType.phone, hint: 'Country code and number'),
+              input(
+                contactPhone,
+                'Phone number',
+                max: 80,
+                keyboardType: TextInputType.phone,
+                hint: 'Country code and number',
+              ),
               const SizedBox(height: 12),
-              input(contactEmail, 'Email address', max: 254,
-                keyboardType: TextInputType.emailAddress),
+              input(
+                contactEmail,
+                'Email address',
+                max: 254,
+                keyboardType: TextInputType.emailAddress,
+              ),
               const SizedBox(height: 12),
-              input(contactAddress, 'Physical address', max: 1000, lines: 2,
-                keyboardType: TextInputType.streetAddress),
+              input(
+                contactAddress,
+                'Physical address',
+                max: 1000,
+                lines: 2,
+                keyboardType: TextInputType.streetAddress,
+              ),
               const SizedBox(height: 12),
-              input(contactHours, 'Working hours', max: 800, lines: 3,
-                hint: tt('Mon–Fri 9:00 AM–5:00 PM')),
+              input(
+                contactHours,
+                'Working hours',
+                max: 800,
+                lines: 3,
+                hint: tt('Mon–Fri 9:00 AM–5:00 PM'),
+              ),
               const SizedBox(height: 12),
-              input(details, 'Notes / best time to reach them', max: 3000, lines: 3),
+              input(
+                details,
+                'Notes / best time to reach them',
+                max: 3000,
+                lines: 3,
+              ),
               const SizedBox(height: 5),
-              Text(tt('Add whichever fields you know. Hours are recorded as provided.'),
-                style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                tt(
+                  'Add whichever fields you know. Hours are recorded as provided.',
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ] else if (isDated) ...[
               OutlinedButton.icon(
                 onPressed: chooseDate,
                 icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(tt(value.text.isEmpty ? 'Choose a date' : value.text)),
+                label: Text(
+                  tt(value.text.isEmpty ? 'Choose a date' : value.text),
+                ),
               ),
-              if(kind=='date'||kind=='countdown')...[
-                const SizedBox(height:10),
-                Wrap(spacing:8,runSpacing:6,children:[
-                  if(kind=='date')OptionChip(label:'Show a countdown',icon:Icons.hourglass_bottom_outlined,
-                    value:_countdown,help:'Shows “N days remaining” on the Activity card',
-                    onChanged:(v)=>setState(()=>_countdown=v)),
-                  if(_countdown)OptionChip(label:'Every year',icon:Icons.event_repeat,
-                    value:_repeatYearly,help:'For birthdays and annual celebrations',
-                    onChanged:(v)=>setState(()=>_repeatYearly=v)),
-                ]),
-                const SizedBox(height:8),
-                input(details,'What makes this date special? (optional)',max:1000,lines:2),
-                Text(tt('Dates are calendar dates, so both '
-                  'partners see the same day in different time zones.'),
-                  style:Theme.of(context).textTheme.bodySmall),
+              if (kind == 'date' || kind == 'countdown') ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (kind == 'date')
+                      OptionChip(
+                        label: 'Show a countdown',
+                        icon: Icons.hourglass_bottom_outlined,
+                        value: _countdown,
+                        help: 'Shows “N days remaining” on the Activity card',
+                        onChanged: (v) => setState(() => _countdown = v),
+                      ),
+                    if (_countdown)
+                      OptionChip(
+                        label: 'Every year',
+                        icon: Icons.event_repeat,
+                        value: _repeatYearly,
+                        help: 'For birthdays and annual celebrations',
+                        onChanged: (v) => setState(() => _repeatYearly = v),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                input(
+                  details,
+                  'What makes this date special? (optional)',
+                  max: 1000,
+                  lines: 2,
+                ),
+                Text(
+                  tt(
+                    'Dates are calendar dates, so both '
+                    'partners see the same day in different time zones.',
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ] else if (kind == 'image') ...[
               Text(tt('This photo remains private to authorized partners.')),
@@ -342,68 +461,134 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
               input(details, 'Photo caption', max: 4000, lines: 3),
             ] else if (kind == 'tag') ...[
               Text(tt('Reuse a saved tag or create a new one.')),
-              const SizedBox(height:8),
-              input(value,'Tag',max:50,hint:tt('e.g. Health, Travel, Home')),
-              if(tagsLoading)const LinearProgressIndicator(),
-              if(existingTags.isNotEmpty)...[
-                const SizedBox(height:6),
-                Text(tt('Saved tags'),style:Theme.of(context).textTheme.labelLarge),
-                Wrap(spacing:6,runSpacing:5,children:[
-                  for(final tag in existingTags.where((tag)=>
-                     value.text.trim().isEmpty||
-                     tag.toLowerCase().contains(value.text.trim().toLowerCase())))
-                    ActionChip(
-                      avatar:const Icon(Icons.sell_outlined,size:15),
-                      label:Text(tt(tag)),onPressed:()=>_chooseTag(tag)),
-                ]),
+              const SizedBox(height: 8),
+              input(
+                value,
+                'Tag',
+                max: 50,
+                hint: tt('e.g. Health, Travel, Home'),
+              ),
+              if (tagsLoading) const LinearProgressIndicator(),
+              if (existingTags.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  tt('Saved tags'),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 5,
+                  children: [
+                    for (final tag in existingTags.where(
+                      (tag) =>
+                          value.text.trim().isEmpty ||
+                          tag.toLowerCase().contains(
+                            value.text.trim().toLowerCase(),
+                          ),
+                    ))
+                      ActionChip(
+                        avatar: const Icon(Icons.sell_outlined, size: 15),
+                        label: Text(tt(tag)),
+                        onPressed: () => _chooseTag(tag),
+                      ),
+                  ],
+                ),
               ],
             ] else if (kind == 'price') ...[
-              Text(tt('Capture the amount and currency observed for this option.')),
+              Text(
+                tt('Capture the amount and currency observed for this option.'),
+              ),
             ] else ...[
-              input(value,
-                kind == 'link' ? 'Website URL' :
-                kind == 'location' ? 'Place, address, or coordinates' :
-                kind == 'price' ? 'Amount' :
-                kind == 'spec' ? 'Specification value' :
-                kind == 'note' ? 'Full note' :
-                kind == 'step' ? 'Step instructions (optional)' :
-                kind == 'option' ? 'Why this is an option (optional)' :
-                kind == 'mention' ? tt('Person or message') : tt('Details'),
+              input(
+                value,
+                kind == 'link'
+                    ? 'Website URL'
+                    : kind == 'location'
+                    ? 'Place, address, or coordinates'
+                    : kind == 'price'
+                    ? 'Amount'
+                    : kind == 'spec'
+                    ? 'Specification value'
+                    : kind == 'note'
+                    ? 'Full note'
+                    : kind == 'step'
+                    ? 'Step instructions (optional)'
+                    : kind == 'option'
+                    ? 'Why this is an option (optional)'
+                    : kind == 'mention'
+                    ? tt('Person or message')
+                    : tt('Details'),
                 max: kind == 'note' ? 4000 : 1600,
-                lines: ['note','step','option'].contains(kind) ? 4 : 1,
+                lines: ['note', 'step', 'option'].contains(kind) ? 4 : 1,
                 keyboardType: kind == 'price'
                     ? const TextInputType.numberWithOptions(decimal: true)
-                    : kind == 'link' ? TextInputType.url : null),
+                    : kind == 'link'
+                    ? TextInputType.url
+                    : null,
+              ),
             ],
             if (kind == 'price' || kind == 'option') ...[
               const SizedBox(height: 12),
               if (kind == 'option') ...[
-                input(url, 'Source website (optional)', max: 2048,
-                  keyboardType: TextInputType.url),
+                input(
+                  url,
+                  'Source website (optional)',
+                  max: 2048,
+                  keyboardType: TextInputType.url,
+                ),
                 const SizedBox(height: 12),
-                input(specs, 'Key specifications (optional)', max: 3000, lines: 3),
+                input(
+                  specs,
+                  'Key specifications (optional)',
+                  max: 3000,
+                  lines: 3,
+                ),
                 const SizedBox(height: 12),
               ],
-              Row(children: [
-                Expanded(child: input(priceOrValue(kind), 'Price', max: 20,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true))),
-                const SizedBox(width: 10),
-                SizedBox(width: 90, child: input(currency, 'Currency', max: 3)),
-              ]),
+              Row(
+                children: [
+                  Expanded(
+                    child: input(
+                      priceOrValue(kind),
+                      'Price',
+                      max: 20,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 90,
+                    child: input(currency, 'Currency', max: 3),
+                  ),
+                ],
+              ),
             ],
-            if (kind != 'note' && kind != 'step' && kind != 'tag' &&
-                kind != 'option' && kind != 'reminder' && kind != 'image' &&
-                kind != 'contact' && kind != 'voice') ...[
+            if (kind != 'note' &&
+                kind != 'step' &&
+                kind != 'tag' &&
+                kind != 'option' &&
+                kind != 'reminder' &&
+                kind != 'image' &&
+                kind != 'contact' &&
+                kind != 'voice') ...[
               const SizedBox(height: 12),
               input(details, 'Additional note (optional)', max: 4000, lines: 3),
             ],
             if (error != null) ...[
               const SizedBox(height: 10),
-              Text(tt(error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              Text(
+                tt(error!),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             ],
             const SizedBox(height: 12),
-            FilledButton.icon(onPressed: save,
-              icon: const Icon(Icons.check), label: Text(tt('Save'))),
+            FilledButton.icon(
+              onPressed: save,
+              icon: const Icon(Icons.check),
+              label: Text(tt('Save')),
+            ),
           ],
         ),
       ),

@@ -3,7 +3,14 @@ import 'package:onespace/core/status_look.dart';
 
 void main() {
   test('spec 2.6 status families', () {
-    for (final s in ['completed', 'celebrated', 'enjoyed', 'purchased', 'booked', 'registered']) {
+    for (final s in [
+      'completed',
+      'celebrated',
+      'enjoyed',
+      'purchased',
+      'booked',
+      'registered',
+    ]) {
       expect(StatusLook.isCompleted(s), isTrue, reason: s);
     }
     expect(StatusLook.isCancelled('cancelled'), isTrue);

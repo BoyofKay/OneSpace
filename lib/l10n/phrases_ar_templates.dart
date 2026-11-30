@@ -8,7 +8,8 @@ const Map<String, String> arTemplates = {
   "{}'s birthday": 'عيد ميلاد {}',
   'turns {}': 'يُتم {}',
   '{} years': '{} سنوات',
-  'Your photo sits next to {}’s in the same memory.': 'تظهر صورتك بجانب صورة {} في الذكرى نفسها.',
+  'Your photo sits next to {}’s in the same memory.':
+      'تظهر صورتك بجانب صورة {} في الذكرى نفسها.',
   '{} adult': '{} بالغ',
   '{} children': '{} أطفال',
   '{} child': '{} طفل',
@@ -35,10 +36,12 @@ const Map<String, String> arTemplates = {
   'Unable to save: {}': 'تعذّر الحفظ: {}',
   'Saved to {}.': 'حُفظ في {}.',
   'It will be deleted on {}.': 'سيُحذف في {}.',
-  'It will be deleted on {}. Do you want to keep it?': 'سيُحذف في {}. هل تريد الإبقاء عليه؟',
+  'It will be deleted on {}. Do you want to keep it?':
+      'سيُحذف في {}. هل تريد الإبقاء عليه؟',
   'Save as {}': 'حفظ كـ {}',
   'Good time to talk: now until {}': 'وقت مناسب للحديث: الآن حتى {}',
-  'Next good time to talk: {} {} – {}': 'الوقت المناسب التالي للحديث: {} {} – {}',
+  'Next good time to talk: {} {} – {}':
+      'الوقت المناسب التالي للحديث: {} {} – {}',
   'On this day · {} year ago': 'في مثل هذا اليوم · قبل سنة',
   'On this day · {} years ago': 'في مثل هذا اليوم · قبل {} سنوات',
   'Your space with {}': 'مساحتك مع {}',
@@ -54,7 +57,8 @@ const Map<String, String> arTemplates = {
   'Final preparations for {}': 'اللمسات الأخيرة لـ {}',
   'Partner is {} ahead': 'شريكك متقدم بـ {}',
   'Partner is {} behind': 'شريكك متأخر بـ {}',
-  'It has been {} days since your last little love': 'مرت {} أيام منذ آخر لمسة حب',
+  'It has been {} days since your last little love':
+      'مرت {} أيام منذ آخر لمسة حب',
   'Daily selfie · {}': 'سيلفي اليوم · {}',
   'Selfie could not be saved: {}': 'تعذّر حفظ السيلفي: {}',
   'Could not save your change. {}': 'تعذّر حفظ التغيير. {}',
@@ -69,12 +73,14 @@ const Map<String, String> arTemplates = {
   'Remove this item?': 'حذف هذا العنصر؟',
   'Create from “{}”': 'إنشاء من «{}»',
   'Create from "{}"': 'إنشاء من «{}»',
-  '"{}" stays as it is; only the link is removed.': '«{}» يبقى كما هو؛ يُحذف الرابط فقط.',
+  '"{}" stays as it is; only the link is removed.':
+      '«{}» يبقى كما هو؛ يُحذف الرابط فقط.',
   'To-do "{}" added and linked.': 'أُضيفت المهمة «{}» وتم ربطها.',
   'Showing: {}': 'المعروض: {}',
   'Step {} of {}': 'الخطوة {} من {}',
   'Item {}. {}.': 'العنصر {}. {}.',
-  'All done. There are no unchecked items in {}.': 'تم كل شيء. لا توجد عناصر غير منجزة في {}.',
+  'All done. There are no unchecked items in {}.':
+      'تم كل شيء. لا توجد عناصر غير منجزة في {}.',
   'Compare {} possible flights': 'قارن {} رحلات محتملة',
   'From: {}': 'من: {}',
   'Depart: {}': 'المغادرة: {}',
@@ -83,13 +89,16 @@ const Map<String, String> arTemplates = {
   'Baggage: {}': 'الأمتعة: {}',
   'Status: {}': 'الحالة: {}',
   'No accessible active {} items to link.': 'لا توجد عناصر {} متاحة للربط.',
-  'Times follow this phone’s time zone ({}), even when the clocks change.': 'الأوقات تتبع المنطقة الزمنية لهذا الهاتف ({}) حتى عند تغيير الساعة.',
+  'Times follow this phone’s time zone ({}), even when the clocks change.':
+      'الأوقات تتبع المنطقة الزمنية لهذا الهاتف ({}) حتى عند تغيير الساعة.',
   'Outcome history · {}': 'سجل النتائج · {}',
   'Mutual picks · {}': 'اختيارات مشتركة · {}',
-  'Opens the {} page with this filled in; choose the date and save there.': 'يفتح صفحة {} مملوءة بهذا؛ اختر التاريخ واحفظ هناك.',
+  'Opens the {} page with this filled in; choose the date and save there.':
+      'يفتح صفحة {} مملوءة بهذا؛ اختر التاريخ واحفظ هناك.',
   'Could not open this letter: {}': 'تعذّر فتح هذه الرسالة: {}',
   'Could not change this contact: {}': 'تعذّر تغيير جهة الاتصال: {}',
-  'You already have a saved card matching this phone number or email: {}': 'لديك بطاقة محفوظة بنفس رقم الهاتف أو البريد: {}',
+  'You already have a saved card matching this phone number or email: {}':
+      'لديك بطاقة محفوظة بنفس رقم الهاتف أو البريد: {}',
   // R73: sentence patterns found in the Arabic sweep.
   'About: {}': 'بخصوص: {}',
   'Company: {}': 'الشركة: {}',
@@ -125,11 +134,13 @@ const Map<String, String> arTemplates = {
   'Re: {}': 'رد: {}',
   'Role: {}': 'الدور: {}',
   'Saved to {}': 'حُفظ في {}',
-  'Some holiday sources could not load: {}': 'تعذّر تحميل بعض مصادر العطلات: {}',
+  'Some holiday sources could not load: {}':
+      'تعذّر تحميل بعض مصادر العطلات: {}',
   'Suggested {} · {}': 'مقترح {} · {}',
   'Tags: {}': 'الوسوم: {}',
   'Unable to discard recording: {}': 'تعذّر حذف التسجيل: {}',
-  'Unable to send. Retry or discard. {}': 'تعذّر الإرسال. أعد المحاولة أو احذفه. {}',
+  'Unable to send. Retry or discard. {}':
+      'تعذّر الإرسال. أعد المحاولة أو احذفه. {}',
   'Website: {}': 'الموقع: {}',
   '{} checked on you': 'اطمأن عليك {}',
   '{} · change log': '{} · سجل التغييرات',
@@ -139,10 +150,13 @@ const Map<String, String> arTemplates = {
   '{} days ago': 'قبل {} أيام',
   '{} days to go': 'بعد {} أيام',
   '{} days since': 'مضى {} أيام',
-  '{} items have no price; total is incomplete.': '{} عناصر بلا سعر؛ المجموع غير مكتمل.',
-  '{} items use other currencies and are excluded. No exchange rate is assumed.': '{} عناصر بعملات أخرى ولم تُحتسب. لا نفترض سعر صرف.',
+  '{} items have no price; total is incomplete.':
+      '{} عناصر بلا سعر؛ المجموع غير مكتمل.',
+  '{} items use other currencies and are excluded. No exchange rate is assumed.':
+      '{} عناصر بعملات أخرى ولم تُحتسب. لا نفترض سعر صرف.',
   '{} active messages': '{} رسائل فعّالة',
-  '{} shared calendar items and due dates': '{} عناصر تقويم مشتركة ومواعيد استحقاق',
+  '{} shared calendar items and due dates':
+      '{} عناصر تقويم مشتركة ومواعيد استحقاق',
   '{} · Regional holiday · {}': '{} · عطلة إقليمية · {}',
   '{} KB': '{} ك.ب',
   '{} MB': '{} م.ب',
@@ -154,9 +168,11 @@ const Map<String, String> arTemplates = {
   '{} to enjoy': '{} للاستمتاع',
   '{} updates you have already seen': '{} تحديثات اطّلعت عليها بالفعل',
   'Due {}': 'الاستحقاق {}',
-  'Only {} days until the occasion, and nothing is reserved or purchased yet.': 'بقي {} أيام على المناسبة، ولم يُحجز أو يُشترَ شيء بعد.',
+  'Only {} days until the occasion, and nothing is reserved or purchased yet.':
+      'بقي {} أيام على المناسبة، ولم يُحجز أو يُشترَ شيء بعد.',
   '{} committed item(s) have no price. Add estimates so the remaining balance is trustworthy.': '{} من العناصر المعتمدة بلا سعر. أضف تقديرات ليكون المبلغ المتبقي دقيقًا.',
-  '{} item(s) use different currencies. They are not automatically subtracted from this budget.': '{} من العناصر بعملات مختلفة، ولا تُخصم تلقائيًا من هذه الميزانية.',
+  '{} item(s) use different currencies. They are not automatically subtracted from this budget.':
+      '{} من العناصر بعملات مختلفة، ولا تُخصم تلقائيًا من هذه الميزانية.',
   '{} left your space': 'غادر {} مساحتك',
   'You left {}\'s space': 'غادرت مساحة {}',
   'You removed {}': 'أزلت {}',
@@ -167,5 +183,4 @@ const Map<String, String> arTemplates = {
   'Occasion: {}': 'مناسبة: {}',
   'Prepare: {}': 'تحضير: {}',
   'Save for: {}': 'ادخار لـ: {}',
-
 };

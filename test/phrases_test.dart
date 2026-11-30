@@ -35,18 +35,30 @@ void main() {
     expect(tt('Add milk to the list'), 'Add milk to the list');
     expect(tt('Lord of the Rings'), 'Lord of the Rings');
     // R73: lines joined with " · " are translated piece by piece.
-    expect(tt('Kay · Planning · In 3 days'), 'Kay · ${arPhrases['Planning']} · بعد 3 أيام');
+    expect(
+      tt('Kay · Planning · In 3 days'),
+      'Kay · ${arPhrases['Planning']} · بعد 3 أيام',
+    );
     expect(tt('Lord of the Rings · Kay'), 'Lord of the Rings · Kay');
   });
 
   test('closed-testing workflow and support labels are translated', () {
     OneSpacePhrases.lang = 'ar';
     for (final phrase in [
-      'Invite my partner', 'Resend email — same code', 'Revoke invitation',
-      'Confirm your email address', 'Change password', 'My Space',
-      'Delete your account?', 'Delete shared content permanently',
-      'Daily selfies', 'Search the map', 'Frankfurt API round trip',
-      'Seoul API round trip', 'Environment', 'No timings collected yet.',
+      'Invite my partner',
+      'Resend email — same code',
+      'Revoke invitation',
+      'Confirm your email address',
+      'Change password',
+      'My Space',
+      'Delete your account?',
+      'Delete shared content permanently',
+      'Daily selfies',
+      'Search the map',
+      'Frankfurt API round trip',
+      'Seoul API round trip',
+      'Environment',
+      'No timings collected yet.',
     ]) {
       expect(tt(phrase), isNot(phrase), reason: phrase);
       expect(tt(phrase), contains(RegExp(r'[\u0600-\u06ff]')), reason: phrase);

@@ -38,14 +38,12 @@ class CheckinRequestRules {
     return request['recipient_id'] == userId ? 'to_answer' : 'waiting';
   }
 
-  static String label(
-    Map<String, dynamic> request,
-    DateTime now,
-  ) => switch (status(request, now)) {
-    answered => 'Answered',
-    expired => 'Expired',
-    _ => 'Awaiting response',
-  };
+  static String label(Map<String, dynamic> request, DateTime now) =>
+      switch (status(request, now)) {
+        answered => 'Answered',
+        expired => 'Expired',
+        _ => 'Awaiting response',
+      };
 
   static String expiryHint(Map<String, dynamic> request, DateTime now) {
     if (status(request, now) != pending) return '';
@@ -65,18 +63,19 @@ class CheckinRequestRules {
     String? userId,
     DateTime now,
   ) {
-    final visible = requests.where((request) =>
-      categoryName == 'all' || category(request, userId, now) == categoryName
-    ).toList();
+    final visible = requests
+        .where(
+          (request) =>
+              categoryName == 'all' ||
+              category(request, userId, now) == categoryName,
+        )
+        .toList();
     visible.sort((a, b) {
       final ad = DateTime.tryParse((a['requested_at'] ?? '').toString());
       final bd = DateTime.tryParse((b['requested_at'] ?? '').toString());
-      final date = (bd ?? DateTime(1970))
-          .compareTo(ad ?? DateTime(1970));
+      final date = (bd ?? DateTime(1970)).compareTo(ad ?? DateTime(1970));
       if (date != 0) return date;
-      return (b['id'] ?? '').toString().compareTo(
-        (a['id'] ?? '').toString(),
-      );
+      return (b['id'] ?? '').toString().compareTo((a['id'] ?? '').toString());
     });
     return visible;
   }
@@ -86,7 +85,7 @@ class CheckinRequestRules {
     String categoryName,
     String? userId,
     DateTime now,
-  ) => requests.where(
-    (request) => category(request, userId, now) == categoryName,
-  ).length;
+  ) => requests
+      .where((request) => category(request, userId, now) == categoryName)
+      .length;
 }

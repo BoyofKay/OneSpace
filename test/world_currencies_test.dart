@@ -9,9 +9,26 @@ void main() {
       expect(RegExp(r'^[A-Z]{3}$').hasMatch(e.key), isTrue, reason: e.key);
       expect(e.value.$1.trim(), isNotEmpty, reason: e.key);
       expect(RegExp(r'[؀-ۿ]').hasMatch(e.value.$2), isTrue, reason: e.key);
-      expect(RegExp(r'[A-Za-z]').hasMatch(e.value.$2), isFalse, reason: 'Arabic name of ${e.key}');
+      expect(
+        RegExp(r'[A-Za-z]').hasMatch(e.value.$2),
+        isFalse,
+        reason: 'Arabic name of ${e.key}',
+      );
     }
-    for (final c in ['USD', 'EUR', 'GBP', 'JPY', 'CNY', 'INR', 'BRL', 'SAR', 'EGP', 'NGN', 'MXN', 'KRW']) {
+    for (final c in [
+      'USD',
+      'EUR',
+      'GBP',
+      'JPY',
+      'CNY',
+      'INR',
+      'BRL',
+      'SAR',
+      'EGP',
+      'NGN',
+      'MXN',
+      'KRW',
+    ]) {
       expect(worldCurrencies, contains(c));
     }
   });

@@ -9,7 +9,13 @@ class RememberOccurrence {
 }
 
 class RememberDue {
-  const RememberDue(this.id, this.title, this.date, this.kind, {this.activityId});
+  const RememberDue(
+    this.id,
+    this.title,
+    this.date,
+    this.kind, {
+    this.activityId,
+  });
   final String id;
   final String title;
   final DateTime date;
@@ -41,11 +47,13 @@ class RememberRules {
           CalendarRules.calendarDaysUntil(today, next) > horizonDays) {
         continue;
       }
-      result.add(RememberOccurrence(
-        item['title']?.toString() ?? '',
-        next,
-        item['kind']?.toString() ?? 'event',
-      ));
+      result.add(
+        RememberOccurrence(
+          item['title']?.toString() ?? '',
+          next,
+          item['kind']?.toString() ?? 'event',
+        ),
+      );
     }
     result.sort((a, b) {
       final compared = a.date.compareTo(b.date);
@@ -60,13 +68,15 @@ class RememberRules {
       if (item is! Map) continue;
       final date = DateTime.tryParse(item['due_on']?.toString() ?? '');
       if (date == null) continue;
-      result.add(RememberDue(
-        item['id']?.toString() ?? '',
-        item['title']?.toString() ?? '',
-        date,
-        item['type']?.toString() ?? 'todo',
-        activityId: item['activity_id']?.toString(),
-      ));
+      result.add(
+        RememberDue(
+          item['id']?.toString() ?? '',
+          item['title']?.toString() ?? '',
+          date,
+          item['type']?.toString() ?? 'todo',
+          activityId: item['activity_id']?.toString(),
+        ),
+      );
     }
     result.sort((a, b) {
       final compared = a.date.compareTo(b.date);

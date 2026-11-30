@@ -29,7 +29,10 @@ class RelationshipExitConfirmation extends StatefulWidget {
       context: context,
       barrierDismissible: false,
       builder: (_) => RelationshipExitConfirmation(
-        action: action, spaceName: spaceName, members: members),
+        action: action,
+        spaceName: spaceName,
+        members: members,
+      ),
     );
     return approved == true;
   }
@@ -47,10 +50,10 @@ class _RelationshipExitConfirmationState
       _confirmation.text == RelationshipExitConfirmation.requiredPhrase;
 
   String get _title => switch (widget.action) {
-        RelationshipExitAction.removePartner => 'Remove your partner?',
-        RelationshipExitAction.leaveSpace => 'Leave your shared space?',
-        RelationshipExitAction.deleteSpace => 'Delete your shared space?',
-      };
+    RelationshipExitAction.removePartner => 'Remove your partner?',
+    RelationshipExitAction.leaveSpace => 'Leave your shared space?',
+    RelationshipExitAction.deleteSpace => 'Delete your shared space?',
+  };
 
   @override
   void dispose() {
@@ -60,7 +63,8 @@ class _RelationshipExitConfirmationState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(scrollable:true,
+    return AlertDialog(
+      scrollable: true,
       title: Text(tt(_title)),
       content: SingleChildScrollView(
         child: Column(
@@ -68,22 +72,37 @@ class _RelationshipExitConfirmationState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.spaceName != null) ...[
-              Text(widget.members.isEmpty ? widget.spaceName!
-                : '${widget.spaceName!}: ${widget.members.join(' · ')}',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                widget.members.isEmpty
+                    ? widget.spaceName!
+                    : '${widget.spaceName!}: ${widget.members.join(' · ')}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 12),
             ],
-            Text(tt('This action permanently ends your current shared space. '
-              'All content belonging to this relationship, including shared '
-              'memories, activities, photos and messages, is permanently erased. '
-              'Neither person can recover it in OneSpace.')),
+            Text(
+              tt(
+                'This action permanently ends your current shared space. '
+                'All content belonging to this relationship, including shared '
+                'memories, activities, photos and messages, is permanently erased. '
+                'Neither person can recover it in OneSpace.',
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(tt('Both people keep their own private Notes, Tasks, Memories, '
-              'photos and other account-owned information. Your private data '
-              'will never be given to a future partner.')),
+            Text(
+              tt(
+                'Both people keep their own private Notes, Tasks, Memories, '
+                'photos and other account-owned information. Your private data '
+                'will never be given to a future partner.',
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(tt('No automatic archive, export or restore is created. '
-              'Once completed, this decision cannot be reversed.')),
+            Text(
+              tt(
+                'No automatic archive, export or restore is created. '
+                'Once completed, this decision cannot be reversed.',
+              ),
+            ),
             const SizedBox(height: 16),
             Text(tt('To confirm, enter the exact phrase:')),
             const SizedBox(height: 6),

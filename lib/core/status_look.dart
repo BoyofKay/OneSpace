@@ -7,8 +7,17 @@ import 'package:material_ui/material_ui.dart';
 class StatusLook {
   const StatusLook._();
 
-  static const completedFamily = {'completed', 'done', 'celebrated', 'enjoyed',
-    'watched', 'purchased', 'booked', 'delivered', 'registered'};
+  static const completedFamily = {
+    'completed',
+    'done',
+    'celebrated',
+    'enjoyed',
+    'watched',
+    'purchased',
+    'booked',
+    'delivered',
+    'registered',
+  };
 
   static bool isCompleted(String? status) => completedFamily.contains(status);
   static bool isCancelled(String? status) => status == 'cancelled';
@@ -17,18 +26,28 @@ class StatusLook {
       isCompleted(status) || isCancelled(status) || isMissed(status);
 
   /// Title style for a list row, built on [base].
-  static TextStyle? title(BuildContext context, String? status, [TextStyle? base]) {
+  static TextStyle? title(
+    BuildContext context,
+    String? status, [
+    TextStyle? base,
+  ]) {
     final colors = Theme.of(context).colorScheme;
     if (isCompleted(status)) {
       return (base ?? const TextStyle()).copyWith(
-          decoration: TextDecoration.lineThrough, color: colors.onSurfaceVariant);
+        decoration: TextDecoration.lineThrough,
+        color: colors.onSurfaceVariant,
+      );
     }
     if (isCancelled(status)) {
       return (base ?? const TextStyle()).copyWith(
-          decoration: TextDecoration.lineThrough, color: colors.onSurfaceVariant);
+        decoration: TextDecoration.lineThrough,
+        color: colors.onSurfaceVariant,
+      );
     }
     if (isMissed(status)) {
-      return (base ?? const TextStyle()).copyWith(color: colors.onSurfaceVariant);
+      return (base ?? const TextStyle()).copyWith(
+        color: colors.onSurfaceVariant,
+      );
     }
     return base;
   }
