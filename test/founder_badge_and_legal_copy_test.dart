@@ -49,12 +49,17 @@ void main() {
 
   test('Terms and privacy describe separation and the 7-day grace', () {
     final terms = File('lib/features/auth/terms.dart').readAsStringSync();
-    expect(terms, contains("termsVersion = '2026-11-22'"));
+    // 30 Nov 2026 (D153): removed items restorable for 30 days; everyone agrees once more.
+    expect(terms, contains("termsVersion = '2026-11-30'"));
+    expect(terms, contains('can be restored for 30 days'));
     expect(terms, contains('You can use OneSpace on your own'));
     expect(terms, contains('permanently deleted for both of you'));
     expect(terms, isNot(contains('shared items stay with the other person')));
     final privacy = File('lib/features/support/support_screens.dart').readAsStringSync();
     expect(privacy, contains('If you separate'));
+    expect(privacy, contains("('Removed items',"));
+    expect(privacy, contains('up to 14 days'));
+    expect(privacy, contains('العناصر المحذوفة'));
     expect(privacy, isNot(contains('Shared items stay for your partner')));
   });
 }
