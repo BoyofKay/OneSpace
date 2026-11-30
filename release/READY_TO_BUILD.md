@@ -1,3 +1,17 @@
+# OneSpace QA — Finances retired (D152) (30 Nov 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (qa-0.1.494 without Finances; D148/D149 speed work kept). QA database: Finances tables are removed by 0344 after this APK is installed.
+Production untouched by this build.
+
+What to test — everything of qa-0.1.494 except Finances, plus:
+- The bottom bar has four tabs: Today, Remember, Coordinate, Connect. Me opens from the person button in the top bar.
+- Today has no Finances line; no Finances anywhere (search, notifications, help, What's new).
+- What's new shows "Faster everywhere" once.
+- Reminders, notes and the change log work as before.
+
+---
+
 # OneSpace QA — Finances calm pages (D150 phase 2) (29 Nov 2026, one APK)
 Require-Firebase-Config: true
 
