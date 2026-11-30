@@ -8,12 +8,14 @@ import '../support/support_screens.dart';
 /// Bump [termsVersion] when the text changes in substance; everyone is then
 /// asked once more. 2026-11-22: solo use, shared editing, separation and
 /// account deletion now match ADR-2026-11-20 and the website terms.
-const termsVersion = '2026-11-22';
+/// 2026-11-30 (D144/D153): removed items can be restored for 30 days, then
+/// they are deleted for good (privacy summary: Removed items).
+const termsVersion = '2026-11-30';
 
 const _termsEn = <(String, String)>[
   ('The short version', 'OneSpace is a private space for you, and for you and your partner if you invite one. Use it kindly and lawfully, keep your password safe, and remember that what you mark "Shared" is seen by your partner.'),
   ('Your account', 'You need to be at least 18. Give a real email address and keep your sign-in private. You are responsible for what happens under your account. You can use OneSpace on your own; a shared space connects exactly two people.'),
-  ('Your content', 'What you write and upload stays yours. You give OneSpace only the permission needed to store it, show it to you and your partner, and send you notifications about it. We do not sell it, show ads or use it to profile you.'),
+  ('Your content', 'What you write and upload stays yours. You give OneSpace only the permission needed to store it, show it to you and your partner, and send you notifications about it. We do not sell it, show ads or use it to profile you. Something you remove can be restored for 30 days; after that it is deleted for good (see Removed items in About and privacy).'),
   ('Sharing with your partner', 'Items marked "Shared" are visible to your partner, who can also edit them, and may notify them. "Only me" items are visible only to you. If either of you leaves the shared space, removes the other or deletes it, everything shared in it is permanently deleted for both of you and cannot be restored; each person keeps their own "Only me" items. If you delete your account, the same happens after a 7-day period in which you can cancel.'),
   ('Acceptable use', 'Do not use OneSpace to harass, threaten or spy on anyone, to store illegal material, or to break into other accounts or the service. We may suspend accounts that do.'),
   ('Test version', 'This is an early version shared with a small group of people. Features may change, and something may break. Please keep your own copy of anything important and tell us about problems.'),
@@ -25,7 +27,7 @@ const _termsEn = <(String, String)>[
 const _termsAr = <(String, String)>[
   ('باختصار', 'OneSpace مساحة خاصة لك، ولك ولشريكك إن دعوته. استخدمه بلطف وبما يوافق القانون، واحفظ كلمة مرورك، وتذكّر أن ما تجعله «مشتركًا» يراه شريكك.'),
   ('حسابك', 'يجب أن يكون عمرك 18 عامًا على الأقل. استخدم بريدًا حقيقيًا وحافظ على سرية تسجيل دخولك. أنت مسؤول عمّا يحدث في حسابك. يمكنك استخدام OneSpace بمفردك؛ والمساحة المشتركة تجمع شخصين فقط.'),
-  ('محتواك', 'ما تكتبه وترفعه يبقى ملكك. تمنح OneSpace فقط الإذن اللازم لحفظه وعرضه لك ولشريكك وإرسال إشعارات عنه. لا نبيعه ولا نعرض إعلانات ولا نستخدمه لبناء ملف عنك.'),
+  ('محتواك', 'ما تكتبه وترفعه يبقى ملكك. تمنح OneSpace فقط الإذن اللازم لحفظه وعرضه لك ولشريكك وإرسال إشعارات عنه. لا نبيعه ولا نعرض إعلانات ولا نستخدمه لبناء ملف عنك. ما تحذفه يمكن استعادته خلال 30 يومًا، ثم يُحذف نهائيًا (انظر «العناصر المحذوفة» في «عن التطبيق والخصوصية»).'),
   ('المشاركة مع شريكك', 'العناصر «المشتركة» يراها شريكك ويمكنه تعديلها أيضًا، وقد تصله إشعارات عنها. عناصر «أنا فقط» تراها وحدك. إذا غادر أحدكما المساحة المشتركة أو أزال الآخر أو حذفها، يُحذف كل ما شاركتماه فيها نهائيًا لكليكما ولا يمكن استعادته؛ ويحتفظ كل منكما بعناصره «أنا فقط». وإذا حذفت حسابك، يحدث الأمر نفسه بعد 7 أيام يمكنك الإلغاء خلالها.'),
   ('الاستخدام المقبول', 'لا تستخدم OneSpace للمضايقة أو التهديد أو التجسس على أحد، أو لحفظ مواد غير قانونية، أو لاختراق حسابات أخرى أو الخدمة. قد نوقف الحسابات المخالفة.'),
   ('نسخة تجريبية', 'هذه نسخة مبكرة لمجموعة صغيرة من الأشخاص. قد تتغير الميزات وقد يتعطل شيء. احتفظ بنسخة من كل ما هو مهم، وأخبرنا بأي مشكلة.'),
