@@ -7,7 +7,7 @@ import 'package:onespace/l10n/phrases.dart';
 /// Bump [release] and rewrite [_items] when there is something worth telling.
 class WhatsNew {
   const WhatsNew._();
-  static const release = 'speed1'; // 30 Nov 2026: faster screens (D148, D149); Finances retired (D151)
+  static const release = 'speed1'; // 30 Nov 2026: faster screens (D148, D149); Finances retired (D152)
   static const _key = 'whats_new_seen_v1';
 
   static const _items = <(IconData, String, String, String, String)>[

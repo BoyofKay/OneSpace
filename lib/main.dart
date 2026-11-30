@@ -520,7 +520,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
         if(visited.contains(3))NoSpaceGate(onGetSpace:()=>navigate(0),
             child:const SectionHub(section:'connect'))
           else const SizedBox.shrink(),
-        // Slot 4 was Finances (retired 30 Nov 2026, D151); kept empty so the
+        // Slot 4 was Finances (retired 30 Nov 2026, D152); kept empty so the
         // profile (5) and Me (6) pages keep their places in this stack.
         const SizedBox.shrink(),
         if(showProfile)const ProfileSettingsScreen()

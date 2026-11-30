@@ -1,4 +1,4 @@
--- 0344 (30 Nov 2026, D151): retire Finances for good. QA ONLY (ugwrpeduzyzrujkizqfo).
+-- 0344 (30 Nov 2026, D152): retire Finances for good. QA ONLY (ugwrpeduzyzrujkizqfo).
 -- Owner: "I want to retire the finances module for good … remove it from both QA and
 -- production … remove the module, the tables …". Production never had Finances
 -- (no fin_ tables there), so this file is QA only. Destructive: the QA Finances
