@@ -32,7 +32,6 @@ const historySources = <String, (String table, String titleColumn)>{
   'contact': ('saved_contacts', 'label'),
   'sort_item': ('items_to_sort', 'title'),
   'activity': ('activities', 'title'),
-  'fin_item': ('fin_items', 'title'), // 28 Nov 2026: Finances (owner only)
 };
 
 /// Chip groups (spec 2.4). Database actions map onto the words people use.
