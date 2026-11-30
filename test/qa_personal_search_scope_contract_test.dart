@@ -22,8 +22,9 @@ void main() {
   }
 
   test('the screen uses one search call with the couple space', () {
-    expect(screen, contains("db.rpc('search_everything'"));
-    expect(screen, contains("'p_couple':id"));
+    // dart format splits the call over lines (30 Nov 2026); still one search_everything call on db.
+    expect(screen, matches(RegExp(r"db\s*\.rpc\(\s*'search_everything'")));
+    expect(screen, contains("'p_couple': id"));
     expect(
       screen,
       isNot(contains("throw StateError('No current shared space')")),

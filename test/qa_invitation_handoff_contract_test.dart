@@ -129,7 +129,10 @@ void main() {
   test('Unpaired recipient performs authenticated fallback lookup before generic setup', () {
     final source = File('lib/features/spaces/shared_space_screen.dart')
         .readAsStringSync();
-    expect(source, contains("client.rpc('qa_find_my_addressed_invitation')"));
+    expect(
+      source,
+      matches(RegExp(r"client\s*\.rpc\('qa_find_my_addressed_invitation'\)")),
+    );
     expect(source, contains('rememberVerifiedQaAddressedCode(code)'));
     expect(source, contains('checkingAddressedInvite || inviteLookupFailed'));
     expect(source, contains('Continue without an invitation'));

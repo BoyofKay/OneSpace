@@ -91,7 +91,8 @@ void main() {
     final privacy = File('lib/features/support/support_screens.dart')
         .readAsStringSync();
     expect(privacy, contains('If you separate'));
-    expect(privacy, contains("('Removed items',"));
+    // dart format puts each entry's title on its own line (30 Nov 2026).
+    expect(privacy, matches(RegExp(r"\(\s*'Removed items',")));
     expect(privacy, contains('up to 14 days'));
     expect(privacy, contains('العناصر المحذوفة'));
     expect(privacy, isNot(contains('Shared items stay for your partner')));
