@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Claude Code: personal settings and hook caches stay local
+.claude/settings.local.json
+.claude/hooks/__pycache__/
