@@ -227,39 +227,6 @@
      }
     ]
    ]
-  },
-  {
-   "id": "finances-private",
-   "where": "both",
-   "q": {
-    "en": "Can my partner see my finances?",
-    "ar": "هل يستطيع شريكي رؤية بياناتي المالية؟",
-    "es": "¿Puede mi pareja ver mis finanzas?",
-    "fr": "Mon partenaire peut-il voir mes finances ?",
-    "de": "Kann mein Partner meine Finanzen sehen?"
-   },
-   "a": [
-    [
-     "p",
-     {
-      "en": "No. Every bill, plan and payment in Finances belongs to the person who added it and is kept in their personal space, not in your shared space. Your partner cannot see it. If you separate, you keep your own finance records.",
-      "ar": "لا. كل فاتورة وخطة ودفعة في «المالية» ملك لمن أضافها وتُحفظ في مساحته الشخصية لا في مساحتكما المشتركة، ولا يستطيع شريكك رؤيتها. وإذا انفصلتما تحتفظ بسجلاتك المالية.",
-      "es": "No. Cada factura, plan y pago de Finanzas pertenece a quien lo añadió y se guarda en su espacio personal, no en el espacio compartido. Tu pareja no puede verlo. Si os separáis, conservas tus propios registros.",
-      "fr": "Non. Chaque facture, plan et paiement de Finances appartient à la personne qui l’a ajouté et reste dans son espace personnel, pas dans l’espace partagé. Votre partenaire ne peut pas le voir. En cas de séparation, vous gardez vos propres données.",
-      "de": "Nein. Jede Rechnung, jeder Plan und jede Zahlung in Finanzen gehört der Person, die sie angelegt hat, und liegt in ihrem persönlichen Bereich, nicht im gemeinsamen Bereich. Dein Partner kann sie nicht sehen. Bei einer Trennung behältst du deine eigenen Einträge."
-     }
-    ],
-    [
-     "p",
-     {
-      "en": "You can share one item at a time (for example a bill you split): your partner either sees it or pays a part, and must accept before it counts in their plan. Your partner keeps the record of what they paid. If you separate, sharing stops, and each of you keeps your own records.",
-      "ar": "يمكنك مشاركة عنصر واحد في كل مرة (مثل فاتورة تتقاسمانها): إما أن يراه شريكك أو يدفع جزءًا منه، ويجب أن يقبل قبل أن يُحتسب في خطته. ويحتفظ شريكك بسجل ما دفعه. وإذا انفصلتما تتوقف المشاركة ويحتفظ كل منكما بسجلاته.",
-      "es": "Puedes compartir un elemento cada vez (por ejemplo, una factura que dividís): tu pareja lo ve o paga una parte, y debe aceptar antes de que cuente en su plan. Tu pareja conserva el registro de lo que pagó. Si os separáis, se deja de compartir y cada uno conserva sus registros.",
-      "fr": "Vous pouvez partager un élément à la fois (par exemple une facture partagée) : votre partenaire le voit ou en paie une part, et doit accepter avant qu’il compte dans son budget. Il garde la trace de ce qu’il a payé. En cas de séparation, le partage s’arrête et chacun garde ses données.",
-      "de": "Du kannst ein Element nach dem anderen teilen (z. B. eine geteilte Rechnung): Dein Partner sieht es oder zahlt einen Teil und muss zustimmen, bevor es in seinem Plan zählt. Er behält den Nachweis seiner Zahlungen. Bei einer Trennung endet das Teilen, und jeder behält seine eigenen Einträge."
-     }
-    ]
-   ]
   }
  ]
 }

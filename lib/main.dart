@@ -13,7 +13,6 @@ import 'features/support/whats_new.dart';
 import 'core/voice_assistant.dart';
 import 'features/coordinate/coordinate_hub.dart';
 import 'features/profile/me_screen.dart';
-import 'features/finances/finances_screen.dart';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -463,7 +462,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
     }
   }
 
-  static const _tabNames=['today','remember','coordinate','connect','finances'];
+  static const _tabNames=['today','remember','coordinate','connect'];
   void navigate(int index) {
     _exitPolicy.reset();
     if(index>=0&&index<_tabNames.length&&(index!=selectedIndex||showProfile||showMe))UsageEvents.instance.log('tab/${_tabNames[index]}');
@@ -511,7 +510,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
           onOpenCoordinate:()=>navigate(2),
           onOpenWorld:(){navigate(2);WidgetsBinding.instance.addPostFrameCallback((_)=>_coordinate.currentState?.show(1));},
           onOpenProfile:openMe,
-          onOpenFinances:()=>navigate(4),
         ),
         if(visited.contains(1)) NoSpaceGate(onGetSpace:()=>navigate(0),
             child:RememberScreen(refreshToken:refreshToken))
@@ -522,8 +520,9 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
         if(visited.contains(3))NoSpaceGate(onGetSpace:()=>navigate(0),
             child:const SectionHub(section:'connect'))
           else const SizedBox.shrink(),
-        if(visited.contains(4))FinancesScreen(refreshToken:refreshToken)
-          else const SizedBox.shrink(),
+        // Slot 4 was Finances (retired 30 Nov 2026, D152); kept empty so the
+        // profile (5) and Me (6) pages keep their places in this stack.
+        const SizedBox.shrink(),
         if(showProfile)const ProfileSettingsScreen()
           else const SizedBox.shrink(),
         if(visited.contains(6))const MeScreen()
@@ -602,8 +601,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
            selectedIcon:const Icon(Icons.hub),label:Text(tr(context,'coordinateTab'))),
           NavigationRailDestination(icon:const Icon(Icons.favorite_border),
            selectedIcon:const Icon(Icons.favorite),label:Text(tr(context,'connectTab'))),
-          NavigationRailDestination(icon:const Icon(Icons.account_balance_wallet_outlined),
-           selectedIcon:const Icon(Icons.account_balance_wallet),label:Text(tr(context,'financesTab'))),
          ],
         ),
         VerticalDivider(width:1,color:Theme.of(context).colorScheme.outlineVariant),
@@ -625,8 +622,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome> with WidgetsBindingObserver
             selectedIcon:const Icon(Icons.hub),label:tr(context,'coordinateTab')),
           NavigationDestination(icon:const Icon(Icons.favorite_border),
             selectedIcon:const Icon(Icons.favorite),label:tr(context,'connectTab')),
-          NavigationDestination(icon:const Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon:const Icon(Icons.account_balance_wallet),label:tr(context,'financesTab')),
         ],
       ),
     ));

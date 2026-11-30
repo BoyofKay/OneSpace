@@ -7,12 +7,12 @@ import 'package:onespace/l10n/phrases.dart';
 /// Bump [release] and rewrite [_items] when there is something worth telling.
 class WhatsNew {
   const WhatsNew._();
-  static const release = 'fin1'; // 28 Nov 2026: Finances tab, Me in the top bar
+  static const release = 'speed1'; // 30 Nov 2026: faster screens (D148, D149); Finances retired (D152)
   static const _key = 'whats_new_seen_v1';
 
   static const _items = <(IconData, String, String, String, String)>[
-    (Icons.account_balance_wallet_outlined, 'Finances, private to you', 'A new tab for your bills and installment plans: reminders before each due day, paid, partly paid or overdue at a glance, and a Freedom timeline that shows when each plan ends.',
-      'المالية، خاصة بك', 'تبويب جديد لفواتيرك وخطط أقساطك: تذكيرات قبل كل موعد، وما دُفع أو دُفع جزئيًا أو تأخر بلمحة، و«خط الحرية» الذي يبيّن متى تنتهي كل خطة.'),
+    (Icons.bolt_outlined, 'Faster everywhere', 'Screens open quicker: OneSpace asks the server less often and shows what it already has straight away.',
+      'أسرع في كل مكان', 'تُفتح الشاشات أسرع: يسأل OneSpace الخادم أقل، ويعرض ما لديه فورًا.'),
     (Icons.account_circle_outlined, 'Me has moved', 'Profile, settings, help and your data are now behind the person button at the top of the screen.',
       '«أنا» في مكان جديد', 'الملف الشخصي والإعدادات والمساعدة وبياناتك أصبحت خلف زر الشخص أعلى الشاشة.'),
     (Icons.event_available_outlined, 'In your phone calendar', 'Turn on Me › Settings › Show in my phone calendar to see your events, trips and special dates in Google, Samsung or iPhone calendar.',
