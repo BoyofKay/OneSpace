@@ -48,7 +48,9 @@ class Voice {
           _final = null;
         case 'onError':
           listening.value = false;
-          _final?.completeError(VoiceError(call.arguments?.toString() ?? 'error'));
+          _final?.completeError(
+            VoiceError(call.arguments?.toString() ?? 'error'),
+          );
           _final = null;
         case 'onSpeechDone':
           speaking.value = false;
@@ -84,28 +86,39 @@ class Voice {
     final done = Completer<String?>();
     _final = done;
     try {
-      await _voice.invokeMethod<bool>('start', {'language': language == 'ar' ? 'ar-SA' : 'en-US'});
+      await _voice.invokeMethod<bool>('start', {
+        'language': language == 'ar' ? 'ar-SA' : 'en-US',
+      });
     } on MissingPluginException {
       _final = null;
       throw const VoiceError('unavailable');
     }
-    return done.future.timeout(const Duration(seconds: 20), onTimeout: () {
-      _final = null;
-      cancelListening();
-      return null;
-    }).catchError((Object e) {
-      if (e is VoiceError && e.code == 'nothing') return null;
-      throw e;
-    });
+    return done.future
+        .timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {
+            _final = null;
+            cancelListening();
+            return null;
+          },
+        )
+        .catchError((Object e) {
+          if (e is VoiceError && e.code == 'nothing') return null;
+          throw e;
+        });
   }
 
   static Future<void> stopListening() async {
-    try { await _voice.invokeMethod<void>('stop'); } catch (_) {}
+    try {
+      await _voice.invokeMethod<void>('stop');
+    } catch (_) {}
   }
 
   static Future<void> cancelListening() async {
     listening.value = false;
-    try { await _voice.invokeMethod<void>('cancel'); } catch (_) {}
+    try {
+      await _voice.invokeMethod<void>('cancel');
+    } catch (_) {}
   }
 
   /// Speaks [text] and completes when the phone has finished saying it.
@@ -117,21 +130,33 @@ class Voice {
     _spoken = done;
     speaking.value = true;
     try {
-      await _speech.invokeMethod<void>('speak', {'text': clean, 'language': language, 'rate': 1.0});
+      await _speech.invokeMethod<void>('speak', {
+        'text': clean,
+        'language': language,
+        'rate': 1.0,
+      });
     } catch (_) {
       speaking.value = false;
       _spoken = null;
       return;
     }
     final estimate = Duration(milliseconds: 1500 + clean.length * 75);
-    await done.future.timeout(estimate, onTimeout: () { speaking.value = false; _spoken = null; });
+    await done.future.timeout(
+      estimate,
+      onTimeout: () {
+        speaking.value = false;
+        _spoken = null;
+      },
+    );
   }
 
   static Future<void> stopSpeaking() async {
     speaking.value = false;
     _spoken?.complete();
     _spoken = null;
-    try { await _speech.invokeMethod<void>('stop'); } catch (_) {}
+    try {
+      await _speech.invokeMethod<void>('stop');
+    } catch (_) {}
   }
 }
 
@@ -139,12 +164,21 @@ class VoiceError implements Exception {
   const VoiceError(this.code);
   final String code;
   String message(bool arabic) => switch (code) {
-    'permission' => arabic ? 'اسمح لـ OneSpace باستخدام الميكروفون من إعدادات الهاتف.'
-        : 'Allow OneSpace to use the microphone in your phone settings.',
-    'unavailable' => arabic ? 'التعرف على الكلام غير متاح على هذا الهاتف.'
-        : 'Speech recognition is not available on this phone.',
-    'network' => arabic ? 'تحقق من الاتصال بالإنترنت وحاول مرة أخرى.'
-        : 'Check your internet connection and try again.',
-    _ => arabic ? 'لم أتمكن من السماع. حاول مرة أخرى.' : "I couldn't hear that. Try again.",
+    'permission' =>
+      arabic
+          ? 'اسمح لـ OneSpace باستخدام الميكروفون من إعدادات الهاتف.'
+          : 'Allow OneSpace to use the microphone in your phone settings.',
+    'unavailable' =>
+      arabic
+          ? 'التعرف على الكلام غير متاح على هذا الهاتف.'
+          : 'Speech recognition is not available on this phone.',
+    'network' =>
+      arabic
+          ? 'تحقق من الاتصال بالإنترنت وحاول مرة أخرى.'
+          : 'Check your internet connection and try again.',
+    _ =>
+      arabic
+          ? 'لم أتمكن من السماع. حاول مرة أخرى.'
+          : "I couldn't hear that. Try again.",
   };
 }

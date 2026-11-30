@@ -1,4 +1,5 @@
 import '../../core/item_menu.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +10,7 @@ import '../../core/app_env.dart';
 import '../../core/record_list_top_actions.dart';
 import 'share_intake_screen.dart';
 import 'share_suggestions.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/storage_scopes_cache.dart';
 
@@ -18,106 +20,151 @@ import 'package:onespace/core/storage_scopes_cache.dart';
 /// Nothing is removed automatically; old items get a gentle label.
 class ItemsToSortScreen extends StatefulWidget {
   const ItemsToSortScreen({super.key});
-  @override State<ItemsToSortScreen> createState() => _ItemsToSortScreenState();
+  @override
+  State<ItemsToSortScreen> createState() => _ItemsToSortScreenState();
 }
 
 class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
   final db = Supabase.instance.client;
   bool loading = true, showRemoved = false;
   String? error, spaceId;
-  bool personalReady=false;
+  bool personalReady = false;
   List<Map<String, dynamic>> items = const [];
 
-  @override void initState() { super.initState(); _load(); }
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   Future<void> _load() async {
-    if(mounted)setState(() {
-      loading=true;error=null;items=const [];spaceId=null;personalReady=false;
-    });
+    if (mounted) {
+      setState(() {
+        loading = true;
+        error = null;
+        items = const [];
+        spaceId = null;
+        personalReady = false;
+      });
+    }
     try {
-      var id=await CurrentSpaceCache.instance.get();
-      var personal=false;
-      if(!OneSpaceEnv.usesLegacyBackend){
-        final scopes=await StorageScopesCache.get(db);
-        if(scopes is! Map ||
-          scopes['private_space_id']?.toString()!=db.auth.currentUser?.id) {
+      var id = await CurrentSpaceCache.instance.get();
+      var personal = false;
+      if (!OneSpaceEnv.usesLegacyBackend) {
+        final scopes = await StorageScopesCache.get(db);
+        if (scopes is! Map ||
+            scopes['private_space_id']?.toString() != db.auth.currentUser?.id) {
           throw StateError('Personal inbox scope unavailable');
         }
-        id=scopes['shared_space_id']?.toString();
-        personal=true;
+        id = scopes['shared_space_id']?.toString();
+        personal = true;
       }
-      if(id==null&&!personal){
-        if(mounted)setState((){
-          loading=false;error='Connect a shared space first.';
-        });
+      if (id == null && !personal) {
+        if (mounted) {
+          setState(() {
+            loading = false;
+            error = 'Connect a shared space first.';
+          });
+        }
         return;
       }
-      var query=OneSpaceEnv.usesLegacyBackend
-        ? db.from('items_to_sort').select(
-          'id,created_by,title,link,note,visibility,archived_at,created_at,file_path,file_bucket_id,file_name,file_mime')
-          .eq('space_id',id!)
-        : db.from('items_to_sort').select(
-          'id,private_space_id,created_by,title,link,note,visibility,archived_at,created_at,file_path,file_bucket_id,file_name,file_mime');
-      query=query.isFilter('sorted_at',null);
-      query=showRemoved?query.not('archived_at','is',null)
-        :query.isFilter('archived_at',null);
-      final rows=await query.order('created_at',ascending:false).limit(200);
-      if(!mounted)return;
-      setState((){
-        spaceId=id;personalReady=personal;
-        items=List<Map<String,dynamic>>.from(rows);loading=false;
+      var query = OneSpaceEnv.usesLegacyBackend
+          ? db
+                .from('items_to_sort')
+                .select(
+                  'id,created_by,title,link,note,visibility,archived_at,created_at,file_path,file_bucket_id,file_name,file_mime',
+                )
+                .eq('space_id', id!)
+          : db
+                .from('items_to_sort')
+                .select(
+                  'id,private_space_id,created_by,title,link,note,visibility,archived_at,created_at,file_path,file_bucket_id,file_name,file_mime',
+                );
+      query = query.isFilter('sorted_at', null);
+      query = showRemoved
+          ? query.not('archived_at', 'is', null)
+          : query.isFilter('archived_at', null);
+      final rows = await query.order('created_at', ascending: false).limit(200);
+      if (!mounted) return;
+      setState(() {
+        spaceId = id;
+        personalReady = personal;
+        items = List<Map<String, dynamic>>.from(rows);
+        loading = false;
       });
-    }catch(_){
-      if(mounted)setState((){
-        loading=false;error='Items to sort are unavailable right now.';
-      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          loading = false;
+          error = 'Items to sort are unavailable right now.';
+        });
+      }
     }
   }
 
-  Future<void> _update(Map<String, dynamic> item, Map<String, dynamic> change, String done) async {
+  Future<void> _update(
+    Map<String, dynamic> item,
+    Map<String, dynamic> change,
+    String done,
+  ) async {
     try {
-      await db.from('items_to_sort').update(change).eq('id', item['id'].toString());
+      await db
+          .from('items_to_sort')
+          .update(change)
+          .eq('id', item['id'].toString());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tt(done))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tt(done))));
       await _load();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(tt('Could not save the change. Try again.'))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tt('Could not save the change. Try again.'))),
+        );
       }
     }
   }
 
   Future<void> _sort(Map<String, dynamic> item) async {
-    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
-        builder: (_) => ShareIntakeScreen(trayItem: item)));
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ShareIntakeScreen(trayItem: item),
+      ),
+    );
     if (mounted) await _load();
   }
 
   /// R55: open an attached photo/PDF through a short-lived signed link.
   Future<void> _openFile(Map<String, dynamic> item) async {
     try {
-      final selectedBucket=OneSpaceEnv.usesLegacyBackend
+      final selectedBucket = OneSpaceEnv.usesLegacyBackend
           ? 'onespace-share-in'
-          : (item['file_bucket_id']?.toString()??'onespace-share-in');
-      final url = await db.storage.from(selectedBucket)
+          : (item['file_bucket_id']?.toString() ?? 'onespace-share-in');
+      final url = await db.storage
+          .from(selectedBucket)
           .createSignedUrl(item['file_path'].toString(), 300);
-      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      final ok = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(tt('No app could open this file.'))));
+          SnackBar(content: Text(tt('No app could open this file.'))),
+        );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(tt('Could not open the file. Please retry.'))));
+          SnackBar(content: Text(tt('Could not open the file. Please retry.'))),
+        );
       }
     }
   }
 
   Future<void> _add() async {
-    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
-        builder: (_) => const ShareIntakeScreen()));
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ShareIntakeScreen()),
+    );
     if (mounted) await _load();
   }
 
@@ -125,117 +172,287 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
   bool _matches(Map<String, dynamic> item) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
-    return [item['title'], item['note'], item['link'], item['file_name']]
-        .map((v) => v?.toString().toLowerCase() ?? '').join(' ').contains(q);
+    return [
+      item['title'],
+      item['note'],
+      item['link'],
+      item['file_name'],
+    ].map((v) => v?.toString().toLowerCase() ?? '').join(' ').contains(q);
   }
 
   String _age(Object? raw) {
     final at = DateTime.tryParse(raw?.toString() ?? '')?.toLocal();
     if (at == null) return '';
     final days = DateTime.now().difference(at).inDays;
-    return days == 0 ? 'Saved today' : days == 1 ? 'Saved yesterday' : 'Saved $days days ago';
+    return days == 0
+        ? 'Saved today'
+        : days == 1
+        ? 'Saved yesterday'
+        : 'Saved $days days ago';
   }
 
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final me = db.auth.currentUser?.id;
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Items to sort')), actions: [
-        RecordListTopActions(
-          showHistory: showRemoved,
-          onToggleHistory: () { setState(() => showRemoved = !showRemoved); _load(); },
-          historyKinds: const ['sort_item'], historyTitle: tt('Items to sort')),
-      ]),
-      floatingActionButton: FloatingActionButton.extended(heroTag: 'add-sort-item',
-        onPressed: _add, icon: const Icon(Icons.add), label: Text(tt('Add item'))),
-      body: RefreshIndicator(onRefresh: _load, child: ListView(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 96),
-        children: [
-          TextField(
-            onChanged: (v) => setState(() => query = v),
-            decoration: InputDecoration(prefixIcon: Icon(Icons.search),
-              labelText: tt('Search items to sort'), border: OutlineInputBorder())),
-          const SizedBox(height: 10),
-          if (showRemoved) FilterShowingLine(labels: const ['Removed'],
-            onClear: () { setState(() => showRemoved = false); _load(); }),
-          if (loading) const Padding(padding: EdgeInsets.all(32),
-            child: Center(child: CircularProgressIndicator()))
-          else if (error != null) Padding(padding: const EdgeInsets.all(24),
-            child: Column(children: [Text(tt(error!)),
-              TextButton(onPressed: _load, child: Text(tt('Retry')))]))
-          else if (items.isEmpty) Padding(padding: const EdgeInsets.all(28),
-            child: Text(tt(showRemoved ? 'Nothing removed.'
-                : 'Nothing to sort. Share a link, a note or a product from any app '
-                  'and choose "Save to Items to sort".'),
-              textAlign: TextAlign.center, style: theme.textTheme.bodyMedium))
-          else for (final item in items.where(_matches)) Card(
-            elevation: 0,
-            color: theme.colorScheme.surfaceContainerLow,
-            child: Padding(padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 8), child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text(tt(item['title']?.toString() ?? 'Saved item'),
-                    style: theme.textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
-                  PopupMenuButton<String>(
-                    tooltip: tt('More'),
-                    onSelected: (choice) {
-                      switch (choice) {
-                        case 'share': _update(item, {'visibility': 'shared'}, 'Now visible to both of you.');
-                        case 'private': _update(item, {'visibility': 'private'}, 'Now only you can see it.');
-                        case 'remove': _update(item, {'archived_at': DateTime.now().toUtc().toIso8601String()},
-                            'Removed. Restore it from the filter panel.');
-                        case 'restore': _update(item, {'archived_at': null}, 'Restored.');
-                        case 'sort': _sort(item);
-                        case 'log': openChangeLog(context, kind: 'sort_item',
-                            recordId: item['id'].toString(), recordTitle: item['title']?.toString());
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      if (OneSpaceEnv.usesLegacyBackend && item['created_by'] == me)
-                        item['visibility'] == 'shared'
-                          ? iconMenuItem('private', MenuIcons.private, 'Make it only mine')
-                          : iconMenuItem('share', MenuIcons.share, 'Share with my partner'),
-                      if (item['archived_at'] == null) iconMenuItem('sort', Icons.drive_file_move_outlined, 'Sort'),
-                      const PopupMenuDivider(),
-                      if (item['archived_at'] == null)
-                        iconMenuItem('remove', MenuIcons.remove, 'Remove')
-                      else iconMenuItem('restore', MenuIcons.restore, 'Restore'),
-                      iconMenuItem('log', MenuIcons.changeLog, 'Change log'),
-                    ]),
-                ]),
-                if ((item['link']?.toString() ?? '').isNotEmpty)
-                  Text(tt(item['link'].toString()), maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
-                if (item['file_path'] != null) Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: ActionChip(
-                    avatar: Icon(item['file_mime'] == 'application/pdf'
-                        ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 18),
-                    label: Text(tt(item['file_name']?.toString() ??
-                        (item['file_mime'] == 'application/pdf' ? 'PDF' : 'Photo')),
-                      overflow: TextOverflow.ellipsis),
-                    onPressed: () => _openFile(item))),
-                if ((item['note']?.toString() ?? '').isNotEmpty)
-                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(tt(item['note'].toString()),
-                    maxLines: 3, overflow: TextOverflow.ellipsis)),
-                const SizedBox(height: 6),
-                Row(children: [
-                  Icon(item['visibility'] == 'shared' ? Icons.people_outline : Icons.lock_outline,
-                    size: 16, color: theme.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Expanded(child: Text(tt([
-                    item['visibility'] == 'shared' ? 'Shared' : 'Only me',
-                    _age(item['created_at']),
-                    if (ShareSuggestions.isStale(
-                        DateTime.tryParse(item['created_at']?.toString() ?? '') ?? DateTime.now(),
-                        DateTime.now())) 'still want this?',
-                  ].join(' · ')), style: theme.textTheme.bodySmall)),
-                  if (item['archived_at'] == null) FilledButton.tonal(
-                    onPressed: () => _sort(item), child: Text(tt('Sort'))),
-                ]),
-              ]))),
+      appBar: AppBar(
+        title: Text(tt('Items to sort')),
+        actions: [
+          RecordListTopActions(
+            showHistory: showRemoved,
+            onToggleHistory: () {
+              setState(() => showRemoved = !showRemoved);
+              _load();
+            },
+            historyKinds: const ['sort_item'],
+            historyTitle: tt('Items to sort'),
+          ),
         ],
-      )),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-sort-item',
+        onPressed: _add,
+        icon: const Icon(Icons.add),
+        label: Text(tt('Add item')),
+      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 96),
+          children: [
+            TextField(
+              onChanged: (v) => setState(() => query = v),
+              decoration: InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                labelText: tt('Search items to sort'),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (showRemoved)
+              FilterShowingLine(
+                labels: const ['Removed'],
+                onClear: () {
+                  setState(() => showRemoved = false);
+                  _load();
+                },
+              ),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (error != null)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Text(tt(error!)),
+                    TextButton(onPressed: _load, child: Text(tt('Retry'))),
+                  ],
+                ),
+              )
+            else if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  tt(
+                    showRemoved
+                        ? 'Nothing removed.'
+                        : 'Nothing to sort. Share a link, a note or a product from any app '
+                              'and choose "Save to Items to sort".',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              )
+            else
+              for (final item in items.where(_matches))
+                Card(
+                  elevation: 0,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                tt(item['title']?.toString() ?? 'Saved item'),
+                                style: theme.textTheme.titleSmall,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            PopupMenuButton<String>(
+                              tooltip: tt('More'),
+                              onSelected: (choice) {
+                                switch (choice) {
+                                  case 'share':
+                                    _update(item, {
+                                      'visibility': 'shared',
+                                    }, 'Now visible to both of you.');
+                                  case 'private':
+                                    _update(item, {
+                                      'visibility': 'private',
+                                    }, 'Now only you can see it.');
+                                  case 'remove':
+                                    _update(
+                                      item,
+                                      {
+                                        'archived_at': DateTime.now()
+                                            .toUtc()
+                                            .toIso8601String(),
+                                      },
+                                      'Removed. Restore it from the filter panel.',
+                                    );
+                                  case 'restore':
+                                    _update(item, {
+                                      'archived_at': null,
+                                    }, 'Restored.');
+                                  case 'sort':
+                                    _sort(item);
+                                  case 'log':
+                                    openChangeLog(
+                                      context,
+                                      kind: 'sort_item',
+                                      recordId: item['id'].toString(),
+                                      recordTitle: item['title']?.toString(),
+                                    );
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                if (OneSpaceEnv.usesLegacyBackend &&
+                                    item['created_by'] == me)
+                                  item['visibility'] == 'shared'
+                                      ? iconMenuItem(
+                                          'private',
+                                          MenuIcons.private,
+                                          'Make it only mine',
+                                        )
+                                      : iconMenuItem(
+                                          'share',
+                                          MenuIcons.share,
+                                          'Share with my partner',
+                                        ),
+                                if (item['archived_at'] == null)
+                                  iconMenuItem(
+                                    'sort',
+                                    Icons.drive_file_move_outlined,
+                                    'Sort',
+                                  ),
+                                const PopupMenuDivider(),
+                                if (item['archived_at'] == null)
+                                  iconMenuItem(
+                                    'remove',
+                                    MenuIcons.remove,
+                                    'Remove',
+                                  )
+                                else
+                                  iconMenuItem(
+                                    'restore',
+                                    MenuIcons.restore,
+                                    'Restore',
+                                  ),
+                                iconMenuItem(
+                                  'log',
+                                  MenuIcons.changeLog,
+                                  'Change log',
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        if ((item['link']?.toString() ?? '').isNotEmpty)
+                          Text(
+                            tt(item['link'].toString()),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        if (item['file_path'] != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: ActionChip(
+                              avatar: Icon(
+                                item['file_mime'] == 'application/pdf'
+                                    ? Icons.picture_as_pdf_outlined
+                                    : Icons.image_outlined,
+                                size: 18,
+                              ),
+                              label: Text(
+                                tt(
+                                  item['file_name']?.toString() ??
+                                      (item['file_mime'] == 'application/pdf'
+                                          ? 'PDF'
+                                          : 'Photo'),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              onPressed: () => _openFile(item),
+                            ),
+                          ),
+                        if ((item['note']?.toString() ?? '').isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              tt(item['note'].toString()),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Icon(
+                              item['visibility'] == 'shared'
+                                  ? Icons.people_outline
+                                  : Icons.lock_outline,
+                              size: 16,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                tt(
+                                  [
+                                    item['visibility'] == 'shared'
+                                        ? 'Shared'
+                                        : 'Only me',
+                                    _age(item['created_at']),
+                                    if (ShareSuggestions.isStale(
+                                      DateTime.tryParse(
+                                            item['created_at']?.toString() ??
+                                                '',
+                                          ) ??
+                                          DateTime.now(),
+                                      DateTime.now(),
+                                    ))
+                                      'still want this?',
+                                  ].join(' · '),
+                                ),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                            if (item['archived_at'] == null)
+                              FilledButton.tonal(
+                                onPressed: () => _sort(item),
+                                child: Text(tt('Sort')),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+          ],
+        ),
+      ),
     );
   }
 }

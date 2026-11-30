@@ -25,7 +25,10 @@ void main() {
     expect(s.days, 14);
     expect(s.totalDays, 2450);
     expect(s.sentence, '6 years 8 months ago');
-    expect(SmartSpan.between(today, DateTime(2026, 12, 9)).sentence, 'in 3 weeks 2 days');
+    expect(
+      SmartSpan.between(today, DateTime(2026, 12, 9)).sentence,
+      'in 3 weeks 2 days',
+    );
   });
 
   test('month ends', () {
@@ -50,6 +53,9 @@ void main() {
     expect(y.label, '6 years');
     expect(y.inDays, 4);
     expect(CounterMilestone.next(DateTime(2027, 1, 1), today), isNull);
-    expect(CounterMilestone.nextYearly(DateTime(2020, 2, 29), today), DateTime(2027, 2, 28));
+    expect(
+      CounterMilestone.nextYearly(DateTime(2020, 2, 29), today),
+      DateTime(2027, 2, 28),
+    );
   });
 }

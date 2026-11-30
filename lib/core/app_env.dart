@@ -11,8 +11,12 @@
 class OneSpaceEnv {
   const OneSpaceEnv._();
 
-  static const name = String.fromEnvironment('ONESPACE_ENV', defaultValue: 'qa');
+  static const name = String.fromEnvironment(
+    'ONESPACE_ENV',
+    defaultValue: 'qa',
+  );
   static const isProduction = name == 'production';
+
   /// Before the November 2026 upgrade, the Production database lacked the
   /// personal/shared space model (schema 0142+), so Production builds took
   /// older code paths. Production now runs the same schema as QA
@@ -21,8 +25,9 @@ class OneSpaceEnv {
   /// package, labels), never to change how a feature behaves.
   static const usesLegacyBackend = false;
 
-  static const expectedAndroidPackage =
-      isProduction ? 'live.onespace.app' : 'onespace.qa';
+  static const expectedAndroidPackage = isProduction
+      ? 'live.onespace.app'
+      : 'onespace.qa';
 
   /// Refuse a build whose Android package and Supabase target disagree.
   /// This prevents a QA-configured app from accidentally using the Production
@@ -44,12 +49,15 @@ class OneSpaceEnv {
 
   /// Native callback for email confirmation, password recovery and Google / Apple sign-in.
   /// Each must be listed in that project's Supabase Auth > URL Configuration > Redirect URLs.
-  static const authRedirect = isProduction ? 'onespace://auth-callback/' : 'onespace-preview://auth-callback/';
+  static const authRedirect = isProduction
+      ? 'onespace://auth-callback/'
+      : 'onespace-preview://auth-callback/';
 
   /// Native iPhone identity must match the Dart environment. The iOS build
   /// preflight checks this before opening Supabase, preventing cross-env data.
   static const iosBundleId = isProduction
-      ? 'com.onespace.onespace' : 'com.onespace.onespace.qa';
+      ? 'com.onespace.onespace'
+      : 'com.onespace.onespace.qa';
 
   /// Shown in Support so testers can tell the two apps apart.
   static const label = isProduction ? 'OneSpace' : 'OneSpace QA';

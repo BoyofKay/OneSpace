@@ -40,7 +40,9 @@ class AccountContentScope {
       );
     }
     final userId = client.auth.currentUser?.id;
-    if (userId == null) throw StateError('Sign in to load your personal space.');
+    if (userId == null) {
+      throw StateError('Sign in to load your personal space.');
+    }
     final raw = await StorageScopesCache.get(client);
     if (raw is! Map) throw StateError('Personal scope unavailable.');
     final ownerId = raw['private_space_id']?.toString();

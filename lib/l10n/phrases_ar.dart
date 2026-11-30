@@ -6,30 +6,38 @@ const Map<String, String> arPhrases = {
   'Send an invitation by email': 'إرسال دعوة عبر البريد الإلكتروني',
   'Send a professionally formatted email with the OneSpace logo, a clickable invitation, and app store availability.': 'أرسل رسالة منسقة تحمل شعار OneSpace ورابط دعوة قابلًا للنقر وحالة توفر التطبيق في المتاجر.',
   'Your partner’s email': 'البريد الإلكتروني لشريكك',
-  'Invitation sent. The code and expiry have not changed.': 'تم إرسال الدعوة. لم يتغير الرمز أو موعد انتهاء صلاحيته.',
+  'Invitation sent. The code and expiry have not changed.':
+      'تم إرسال الدعوة. لم يتغير الرمز أو موعد انتهاء صلاحيته.',
   'Or open a plain-text draft in Gmail or your email app. The draft cannot include images or store badges.': 'أو افتح مسودة نصية في Gmail أو تطبيق البريد. لا يمكن للمسودة النصية عرض الصور أو شارات المتاجر.',
   'Open email draft': 'فتح مسودة البريد',
   'No email app is available.': 'لا يوجد تطبيق بريد متاح.',
   'Send branded email': 'إرسال البريد المنسق',
-  'Unable to send the email. Use the draft or copy the invitation instead.': 'تعذر إرسال البريد. استخدم المسودة أو انسخ الدعوة بدلاً من ذلك.',
+  'Unable to send the email. Use the draft or copy the invitation instead.':
+      'تعذر إرسال البريد. استخدم المسودة أو انسخ الدعوة بدلاً من ذلك.',
   // R84: opt-in counters and meaningful map markers
   'Add to counters': 'إضافة إلى العدادات',
-  'Choose from calendar, dates, occasions, flights or trips': 'اختر من التقويم أو التواريخ أو المناسبات أو الرحلات',
+  'Choose from calendar, dates, occasions, flights or trips':
+      'اختر من التقويم أو التواريخ أو المناسبات أو الرحلات',
   'Choose a date for your counter': 'اختر تاريخًا للعداد',
   'Calendar events': 'أحداث التقويم',
   'Trip itinerary': 'برنامج الرحلة',
   'Initials = who can see it': 'الحروف الأولى توضح من يمكنه رؤيته',
   'Counter added.': 'تمت إضافة العداد.',
-  'Could not load dates. Check your connection and try again.': 'تعذر تحميل التواريخ. تحقق من الاتصال وحاول مرة أخرى.',
-  'No dated items to choose from yet.': 'لا توجد عناصر مؤرخة للاختيار منها بعد.',
+  'Could not load dates. Check your connection and try again.':
+      'تعذر تحميل التواريخ. تحقق من الاتصال وحاول مرة أخرى.',
+  'No dated items to choose from yet.':
+      'لا توجد عناصر مؤرخة للاختيار منها بعد.',
   // R66
   'Any day': 'أي يوم',
   'Custom repeat (kept as it is)': 'تكرار مخصص (يبقى كما هو)',
-  'Set up before the new Repeat options. Change it to use them.': 'أُعد قبل خيارات التكرار الجديدة. غيّره لاستخدامها.',
+  'Set up before the new Repeat options. Change it to use them.':
+      'أُعد قبل خيارات التكرار الجديدة. غيّره لاستخدامها.',
   'Change': 'تغيير',
   'Skip public holidays': 'تخطي العطلات الرسمية',
-  'Uses the days off of the person it belongs to': 'يستخدم أيام إجازة الشخص الذي تخصه',
-  'Holidays where the person it belongs to lives': 'العطلات في بلد الشخص الذي تخصه',
+  'Uses the days off of the person it belongs to':
+      'يستخدم أيام إجازة الشخص الذي تخصه',
+  'Holidays where the person it belongs to lives':
+      'العطلات في بلد الشخص الذي تخصه',
   'Remind us before': 'ذكّرنا قبلها',
   'No reminder': 'بدون تذكير',
   'That morning': 'صباح اليوم نفسه',
@@ -42,15 +50,19 @@ const Map<String, String> arPhrases = {
   'Pin': 'تثبيت',
   'Add photos': 'إضافة صور',
   'Link an item': 'ربط عنصر',
-  'Add a title first, then photos and links.': 'أضف عنوانًا أولًا، ثم الصور والروابط.',
+  'Add a title first, then photos and links.':
+      'أضف عنوانًا أولًا، ثم الصور والروابط.',
   'Events': 'المواعيد',
   'Choose one': 'اختر واحدًا',
   'Next': 'التالي',
   'Date or countdown': 'تاريخ أو عد تنازلي',
   'Show a countdown': 'عرض عد تنازلي',
-  'Shows “N days remaining” on the Activity card': 'يعرض «متبقٍ N يومًا» على بطاقة النشاط',
-  'What makes this date special? (optional)': 'ما الذي يجعل هذا التاريخ مميزًا؟ (اختياري)',
-  'Dates are calendar dates, so both partners see the same day in different time zones.': 'التواريخ تقويمية، فيرى الشريكان اليوم نفسه رغم اختلاف المناطق الزمنية.',
+  'Shows “N days remaining” on the Activity card':
+      'يعرض «متبقٍ N يومًا» على بطاقة النشاط',
+  'What makes this date special? (optional)':
+      'ما الذي يجعل هذا التاريخ مميزًا؟ (اختياري)',
+  'Dates are calendar dates, so both partners see the same day in different time zones.':
+      'التواريخ تقويمية، فيرى الشريكان اليوم نفسه رغم اختلاف المناطق الزمنية.',
   '1 day remaining': 'متبقٍ يوم واحد',
   'On': 'في',
   'day': 'يوم',
@@ -66,21 +78,26 @@ const Map<String, String> arPhrases = {
   'About and privacy': 'عن التطبيق والخصوصية',
   'What we keep, what we never do': 'ما نحفظه، وما لا نفعله أبدًا',
   // R64: help & support, themes.
-  'A gentle pattern behind every screen. Seasonal decorations replace it while they are on.': 'نقش هادئ خلف كل الشاشات. تحل الزينة الموسمية محله أثناء تفعيلها.',
+  'A gentle pattern behind every screen. Seasonal decorations replace it while they are on.':
+      'نقش هادئ خلف كل الشاشات. تحل الزينة الموسمية محله أثناء تفعيلها.',
   'Account or privacy': 'الحساب أو الخصوصية',
-  'App version, phone type, language and loading times. No content or names.': 'إصدار التطبيق ونوع الهاتف واللغة وأوقات التحميل. بلا محتوى أو أسماء.',
+  'App version, phone type, language and loading times. No content or names.':
+      'إصدار التطبيق ونوع الهاتف واللغة وأوقات التحميل. بلا محتوى أو أسماء.',
   'Arabesque': 'زخرفة عربية',
   'Background': 'الخلفية',
   'Calm circles': 'دوائر هادئة',
   'Contact us': 'تواصل معنا',
-  'Could not load your messages. Pull down to retry.': 'تعذّر تحميل رسائلك. اسحب للأسفل لإعادة المحاولة.',
-  'Could not send. Check your connection and try again.': 'تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.',
+  'Could not load your messages. Pull down to retry.':
+      'تعذّر تحميل رسائلك. اسحب للأسفل لإعادة المحاولة.',
+  'Could not send. Check your connection and try again.':
+      'تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.',
   'Crash or freeze': 'توقف أو تجمّد',
   'Desert Sand': 'رمال الصحراء',
   'Complaint': 'شكوى',
   'Share usage statistics': 'مشاركة إحصاءات الاستخدام',
   'Which tabs you open, how long the app is open and notification taps. Never your content.': 'أي التبويبات تفتحها، ومدة فتح التطبيق، والنقر على الإشعارات. لا يُرسل أي من محتواك أبدًا.',
-  'The map pictures could not load. Check your internet connection and try again.': 'تعذّر تحميل صور الخريطة. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.',
+  'The map pictures could not load. Check your internet connection and try again.':
+      'تعذّر تحميل صور الخريطة. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.',
   'Could not write to the phone calendar. We were sent the error details — try "Update now" again later.': 'تعذّرت الكتابة في تقويم الهاتف. وصلتنا تفاصيل الخطأ — جرّب «التحديث الآن» لاحقًا.',
   'Where to find it: Google Calendar → ☰ menu → scroll down → tick "OneSpace". Samsung Calendar → ☰ → Manage calendars → turn on "OneSpace". It lives on this phone only, so it does not appear in Google Calendar on the web or on other devices.': 'أين تجده: تقويم Google ← القائمة ☰ ← مرّر للأسفل ← فعّل «OneSpace». تقويم Samsung ← ☰ ← إدارة التقاويم ← فعّل «OneSpace». هو محفوظ على هذا الهاتف فقط، لذلك لا يظهر في تقويم Google على الويب أو على أجهزة أخرى.',
   'Pin a place': 'ثبّت مكانًا على الخريطة',
@@ -97,14 +114,16 @@ const Map<String, String> arPhrases = {
   'Include technical details': 'إرفاق التفاصيل التقنية',
   'Lavender Dusk': 'غسق الخزامى',
   'Little hearts': 'قلوب صغيرة',
-  'No answer matches. Ask us with Contact us.': 'لا توجد إجابة مطابقة. اسألنا عبر «تواصل معنا».',
+  'No answer matches. Ask us with Contact us.':
+      'لا توجد إجابة مطابقة. اسألنا عبر «تواصل معنا».',
   'Ocean Teal': 'أزرق المحيط',
   'OneSpace Coral & Teal': 'مرجاني وفيروزي OneSpace',
   'Photos or files': 'الصور أو الملفات',
   'Plain': 'سادة',
   'Question': 'سؤال',
   'Questions and answers': 'الأسئلة والأجوبة',
-  'Questions, feedback or ideas — we read everything and reply by email.': 'أسئلة أو ملاحظات أو أفكار — نقرأ كل شيء ونرد عبر البريد.',
+  'Questions, feedback or ideas — we read everything and reply by email.':
+      'أسئلة أو ملاحظات أو أفكار — نقرأ كل شيء ونرد عبر البريد.',
   'Ramadan': 'رمضان',
   'Reply to (email)': 'الرد إلى (البريد الإلكتروني)',
   'Report a technical issue': 'الإبلاغ عن مشكلة تقنية',
@@ -117,24 +136,30 @@ const Map<String, String> arPhrases = {
   'Starry night': 'ليلة مرصعة بالنجوم',
   'Still need help? Contact us': 'ما زلت تحتاج مساعدة؟ تواصل معنا',
   'Subject *': 'الموضوع *',
-  'Tell us what happened and we will fix it. Your notes, photos and messages are never included.': 'أخبرنا بما حدث وسنصلحه. لا نرفق أبدًا ملاحظاتك أو صورك أو رسائلك.',
+  'Tell us what happened and we will fix it. Your notes, photos and messages are never included.':
+      'أخبرنا بما حدث وسنصلحه. لا نرفق أبدًا ملاحظاتك أو صورك أو رسائلك.',
   'Thank you — we got it': 'شكرًا — وصلتنا رسالتك',
   'The calendar does not open': 'التقويم لا يفتح',
   'Tip: a screenshot helps. Send it with Contact us after this report, or reply to our email with it.': 'نصيحة: لقطة الشاشة تساعد. أرسلها عبر «تواصل معنا» بعد هذا البلاغ، أو أرفقها في ردك على بريدنا.',
   'Valentine\'s': 'عيد الحب',
   'We only use it to answer you.': 'نستخدمه فقط للرد عليك.',
-  'We read every message and will reply by email. You can see what you sent under Your messages.': 'نقرأ كل رسالة وسنرد عبر البريد. يمكنك رؤية ما أرسلته في «رسائلك».',
-  'We will look into it and reply by email. You can see what you sent under Your messages.': 'سنبحث في الأمر ونرد عبر البريد. يمكنك رؤية ما أرسلته في «رسائلك».',
+  'We read every message and will reply by email. You can see what you sent under Your messages.':
+      'نقرأ كل رسالة وسنرد عبر البريد. يمكنك رؤية ما أرسلته في «رسائلك».',
+  'We will look into it and reply by email. You can see what you sent under Your messages.':
+      'سنبحث في الأمر ونرد عبر البريد. يمكنك رؤية ما أرسلته في «رسائلك».',
   'What happened? *': 'ماذا حدث؟ *',
   'What is it about?': 'عن ماذا؟',
   'What kind of problem?': 'ما نوع المشكلة؟',
-  'What you tapped, what you expected and what you saw instead.': 'ما الذي ضغطته، وما الذي توقعته، وما الذي ظهر بدلًا منه.',
+  'What you tapped, what you expected and what you saw instead.':
+      'ما الذي ضغطته، وما الذي توقعته، وما الذي ظهر بدلًا منه.',
   'Write as much as you like.': 'اكتب ما تشاء.',
   'You have not sent anything yet.': 'لم ترسل شيئًا بعد.',
-  'You have sent several messages today. Please try again tomorrow.': 'أرسلت عدة رسائل اليوم. حاول مرة أخرى غدًا.',
+  'You have sent several messages today. Please try again tomorrow.':
+      'أرسلت عدة رسائل اليوم. حاول مرة أخرى غدًا.',
   'Your messages': 'رسائلك',
   'Name, partner and password': 'الاسم والشريك وكلمة المرور',
-  'How OneSpace works, privacy, notifications': 'كيف يعمل OneSpace، الخصوصية، الإشعارات',
+  'How OneSpace works, privacy, notifications':
+      'كيف يعمل OneSpace، الخصوصية، الإشعارات',
   'Questions, feedback or ideas': 'أسئلة أو ملاحظات أو أفكار',
   'Something is broken or looks wrong': 'شيء معطل أو يبدو خطأ',
   'What you sent us and its status': 'ما أرسلته لنا وحالته',
@@ -145,97 +170,132 @@ const Map<String, String> arPhrases = {
   'Peaceful nights and shared iftars': 'ليالٍ هادئة وإفطار مشترك',
   'Happy National Day': 'يوم وطني سعيد',
   'Proud moments, together': 'لحظات فخر، معًا',
-  'Relationship, theme, schedule, holidays, weather': 'العلاقة، المظهر، الجدول، العطلات، الطقس',
+  'Relationship, theme, schedule, holidays, weather':
+      'العلاقة، المظهر، الجدول، العطلات، الطقس',
   'English · العربية': 'English · العربية',
   // R64: new gesture types and messages.
   'I love you': 'أحبك',
-  'I love you. Simply, completely, always.': 'أحبك. ببساطة، وبكل قلبي، ودائمًا.',
-  'Just a reminder: I love you more today than yesterday.': 'مجرد تذكير: أحبك اليوم أكثر من الأمس.',
-  'I love you — in every language and every time zone.': 'أحبك — بكل اللغات وفي كل المناطق الزمنية.',
+  'I love you. Simply, completely, always.':
+      'أحبك. ببساطة، وبكل قلبي، ودائمًا.',
+  'Just a reminder: I love you more today than yesterday.':
+      'مجرد تذكير: أحبك اليوم أكثر من الأمس.',
+  'I love you — in every language and every time zone.':
+      'أحبك — بكل اللغات وفي كل المناطق الزمنية.',
   'You are my favorite person. I love you.': 'أنت شخصي المفضل. أحبك.',
   'Send a kiss': 'أرسل قبلة',
   'A kiss for you': 'قبلة لك',
   'Sending you a kiss.': 'أرسل لك قبلة.',
-  'A little kiss, delivered right to your heart.': 'قبلة صغيرة تصل مباشرة إلى قلبك.',
-  'Close your eyes — that was a kiss from me.': 'أغمض عينيك — كانت هذه قبلة مني.',
+  'A little kiss, delivered right to your heart.':
+      'قبلة صغيرة تصل مباشرة إلى قلبك.',
+  'Close your eyes — that was a kiss from me.':
+      'أغمض عينيك — كانت هذه قبلة مني.',
   'Kisses across the miles, just for you.': 'قبلات عبر المسافات، لك وحدك.',
   'I am sorry': 'أنا آسف',
   'An apology': 'اعتذار',
-  'I am sorry. You matter more to me than being right.': 'أنا آسف. أنت أهم عندي من أن أكون على حق.',
-  'I did not handle that well. I am sorry, my love.': 'لم أتصرف بشكل جيد. أنا آسف يا حبيبي.',
+  'I am sorry. You matter more to me than being right.':
+      'أنا آسف. أنت أهم عندي من أن أكون على حق.',
+  'I did not handle that well. I am sorry, my love.':
+      'لم أتصرف بشكل جيد. أنا آسف يا حبيبي.',
   'Can we start again? I am sorry.': 'هل نبدأ من جديد؟ أنا آسف.',
   'I hear you, and I am sorry I hurt you.': 'أسمعك، وآسف لأنني جرحتك.',
   'Congratulations!': 'مبروك!',
   'Celebrating you': 'نحتفل بك',
   'Congratulations! I knew you could do it.': 'مبروك! كنت أعرف أنك ستنجح.',
-  'So proud of this moment — let us celebrate!': 'فخور جدًا بهذه اللحظة — لنحتفل!',
+  'So proud of this moment — let us celebrate!':
+      'فخور جدًا بهذه اللحظة — لنحتفل!',
   'You did it! Cheering for you so loudly.': 'لقد فعلتها! أشجعك بكل صوتي.',
   'Today is your day. Congratulations, my love.': 'اليوم يومك. مبروك يا حبيبي.',
   'Feel better soon': 'سلامتك',
   'Get well soon': 'سلامتك',
-  'Feel better soon. Rest, drink water, and let me spoil you.': 'سلامتك. ارتح واشرب الماء ودعني أدلّلك.',
-  'Sending healing hugs and a warm blanket of love.': 'أرسل لك أحضانًا للشفاء وغطاءً دافئًا من الحب.',
-  'I wish I could take care of you right now. Get well soon.': 'ليتني أستطيع الاعتناء بك الآن. سلامتك.',
-  'Take it easy today. Your only job is to rest.': 'خذها ببساطة اليوم. مهمتك الوحيدة أن ترتاح.',
+  'Feel better soon. Rest, drink water, and let me spoil you.':
+      'سلامتك. ارتح واشرب الماء ودعني أدلّلك.',
+  'Sending healing hugs and a warm blanket of love.':
+      'أرسل لك أحضانًا للشفاء وغطاءً دافئًا من الحب.',
+  'I wish I could take care of you right now. Get well soon.':
+      'ليتني أستطيع الاعتناء بك الآن. سلامتك.',
+  'Take it easy today. Your only job is to rest.':
+      'خذها ببساطة اليوم. مهمتك الوحيدة أن ترتاح.',
   'Safe travels': 'رحلة آمنة',
-  'Safe travels, my love. Text me when you land.': 'رحلة آمنة يا حبيبي. راسلني عندما تصل.',
-  'Every mile brings you closer. Travel safe.': 'كل ميل يقربك أكثر. سافر بسلامة.',
-  'Wishing you smooth skies and an easy journey.': 'أتمنى لك أجواءً هادئة ورحلة سهلة.',
-  'Have a safe trip. My heart is traveling with you.': 'رحلة سعيدة. قلبي مسافر معك.',
+  'Safe travels, my love. Text me when you land.':
+      'رحلة آمنة يا حبيبي. راسلني عندما تصل.',
+  'Every mile brings you closer. Travel safe.':
+      'كل ميل يقربك أكثر. سافر بسلامة.',
+  'Wishing you smooth skies and an easy journey.':
+      'أتمنى لك أجواءً هادئة ورحلة سهلة.',
+  'Have a safe trip. My heart is traveling with you.':
+      'رحلة سعيدة. قلبي مسافر معك.',
   'Call me when you can': 'كلمني لما تقدر',
   'Let us talk': 'لنتكلم',
   'Call me when you can — I miss your voice.': 'كلمني لما تقدر — اشتقت لصوتك.',
-  'No rush. Whenever you are free, I would love to talk.': 'لا تستعجل. متى ما كنت متفرغًا، أحب أن نتكلم.',
-  'I have something to tell you. Call me when you can?': 'عندي شيء أريد أن أخبرك به. تكلمني لما تقدر؟',
-  'Your voice would make my day. Call me later?': 'صوتك سيجعل يومي أجمل. تكلمني لاحقًا؟',
+  'No rush. Whenever you are free, I would love to talk.':
+      'لا تستعجل. متى ما كنت متفرغًا، أحب أن نتكلم.',
+  'I have something to tell you. Call me when you can?':
+      'عندي شيء أريد أن أخبرك به. تكلمني لما تقدر؟',
+  'Your voice would make my day. Call me later?':
+      'صوتك سيجعل يومي أجمل. تكلمني لاحقًا؟',
   'Cannot wait for our date': 'متشوق لموعدنا',
   'Date night': 'موعد غرامي',
   'I cannot wait for our date.': 'لا أطيق الانتظار لموعدنا.',
   'Counting the hours until our date night.': 'أعد الساعات حتى موعدنا الليلة.',
-  'Save your best smile for tonight — it is a date.': 'احتفظ بأجمل ابتسامة لليلة — إنه موعدنا.',
+  'Save your best smile for tonight — it is a date.':
+      'احتفظ بأجمل ابتسامة لليلة — إنه موعدنا.',
   'Our date is the best part of my week.': 'موعدنا أجمل جزء في أسبوعي.',
   'Here is a hug that lasts all day.': 'هذا حضن يدوم طوال اليوم.',
-  'Hold on — a long, tight hug is coming your way.': 'انتظر — حضن طويل ودافئ في طريقه إليك.',
+  'Hold on — a long, tight hug is coming your way.':
+      'انتظر — حضن طويل ودافئ في طريقه إليك.',
   'Everything reminds me of you today.': 'كل شيء يذكرني بك اليوم.',
   'Counting down until I can see you again.': 'أعد الأيام حتى أراك من جديد.',
   'You are on my mind, as always.': 'أنت في بالي، كالعادة.',
-  'A quiet moment, and of course I thought of you.': 'لحظة هادئة، وبالطبع فكرت فيك.',
-  'Remembering your laugh made my whole day.': 'تذكرت ضحكتك فأصبح يومي كله أجمل.',
+  'A quiet moment, and of course I thought of you.':
+      'لحظة هادئة، وبالطبع فكرت فيك.',
+  'Remembering your laugh made my whole day.':
+      'تذكرت ضحكتك فأصبح يومي كله أجمل.',
   'You have a way of making everything lighter.': 'لديك طريقة تجعل كل شيء أخف.',
-  'Look how far you have come. I am proud of you.': 'انظر كم وصلت. أنا فخور بك.',
+  'Look how far you have come. I am proud of you.':
+      'انظر كم وصلت. أنا فخور بك.',
   'You inspire me every single day.': 'أنت تلهمني كل يوم.',
   'Whatever today brings, we face it together.': 'مهما حمل اليوم، نواجهه معًا.',
   'Breathe. You are stronger than you think.': 'تنفس. أنت أقوى مما تظن.',
   'Thank you for loving me the way you do.': 'شكرًا لأنك تحبني بهذه الطريقة.',
-  'Thank you for every little thing, every day.': 'شكرًا على كل شيء صغير، كل يوم.',
+  'Thank you for every little thing, every day.':
+      'شكرًا على كل شيء صغير، كل يوم.',
   'Out of everyone, I got you. Lucky me.': 'من بين الجميع، حظيت بك. يا لحظي.',
-  'Loving you is the best thing that ever happened to me.': 'حبك أجمل ما حدث لي.',
+  'Loving you is the best thing that ever happened to me.':
+      'حبك أجمل ما حدث لي.',
   'Our next hug is going to be a long one.': 'حضننا القادم سيكون طويلًا.',
   'I miss sharing ordinary days with you.': 'اشتقت لمشاركة الأيام العادية معك.',
   'I miss our coffee mornings at home.': 'اشتقت لقهوة الصباح في بيتنا.',
-  'Our place is not the same without both of us.': 'مكاننا ليس كما هو بدوننا معًا.',
+  'Our place is not the same without both of us.':
+      'مكاننا ليس كما هو بدوننا معًا.',
   'Give the little ones a big hug from me.': 'عانق الصغار عناقًا كبيرًا مني.',
-  'Tell the kids I love them to the moon and back.': 'أخبر الأطفال أنني أحبهم حتى القمر والعودة.',
-  'Tell our furry ones I will be home soon.': 'أخبر حيواناتنا الأليفة أنني سأعود قريبًا.',
+  'Tell the kids I love them to the moon and back.':
+      'أخبر الأطفال أنني أحبهم حتى القمر والعودة.',
+  'Tell our furry ones I will be home soon.':
+      'أخبر حيواناتنا الأليفة أنني سأعود قريبًا.',
   'A scratch behind the ears from me, please.': 'حكة خلف الأذنين مني، من فضلك.',
   'Good morning! Do not forget your breakfast.': 'صباح الخير! لا تنس فطورك.',
   'Rise and shine, my love. Today is yours.': 'صباح النور يا حبيبي. اليوم لك.',
-  'Goodnight. I will meet you in our dreams.': 'تصبح على خير. نلتقي في أحلامنا.',
+  'Goodnight. I will meet you in our dreams.':
+      'تصبح على خير. نلتقي في أحلامنا.',
   'Sleep well. I am right here in your heart.': 'نم جيدًا. أنا هنا في قلبك.',
   'AM': 'ص',
   'PM': 'م',
   ' · Only me': ' · أنا فقط',
   '1 · What it is': '1 · ما هو',
   '1, 15, -1 for the last day': '1، 15، ‎-1 لآخر يوم',
-  'A beautiful page for the moments we share.': 'صفحة جميلة للحظات التي نتشاركها.',
+  'A beautiful page for the moments we share.':
+      'صفحة جميلة للحظات التي نتشاركها.',
   'A beautiful season of togetherness': 'موسم جميل من القرب',
   'A chapter of our story': 'فصل من قصتنا',
-  'A dramatic timeline for life-changing days': 'خط زمني مميز للأيام التي تغيّر الحياة',
+  'A dramatic timeline for life-changing days':
+      'خط زمني مميز للأيام التي تغيّر الحياة',
   'A file with everything you created or received: notes, events, to-dos, reminders, memories, letters, check-ins, trips and your settings. Photos and documents stay in the app.': 'ملف بكل ما أنشأته أو استلمته: الملاحظات والمواعيد والمهام والتذكيرات والذكريات والرسائل والتواصل اليومي والرحلات وإعداداتك. تبقى الصور والمستندات داخل التطبيق.',
-  'A free day. Nothing planned for the next 7 days.': 'يوم فارغ. لا شيء مخطط له في الأيام السبعة القادمة.',
+  'A free day. Nothing planned for the next 7 days.':
+      'يوم فارغ. لا شيء مخطط له في الأيام السبعة القادمة.',
   'A fresh chapter': 'فصل جديد',
   'A gentle invitation to share how they feel. They choose whether and when to answer. It stays open for seven days, then quietly moves to Past without reminders.': 'دعوة لطيفة ليشارك ما يشعر به. يختار هو متى وهل يرد. تبقى مفتوحة سبعة أيام ثم تنتقل بهدوء إلى «السابقة» دون تذكير.',
-  'A gentle way to connect. You choose when to reply.': 'طريقة لطيفة للتواصل. أنت تختار متى ترد.',
+  'A gentle way to connect. You choose when to reply.':
+      'طريقة لطيفة للتواصل. أنت تختار متى ترد.',
   'A goodnight hug from miles away.': 'حضن قبل النوم من بعيد.',
   'A grateful season': 'موسم امتنان',
   'A hug is on its way to you, my love.': 'حضن في طريقه إليك يا حبيبي.',
@@ -245,19 +305,23 @@ const Map<String, String> arPhrases = {
   'A memory': 'ذكرى',
   'A memory in words': 'ذكرى بالكلمات',
   'A morning kiss and a whole lot of love for you.': 'قبلة الصباح وحب كبير لك.',
-  'A mutual pick! You both want to enjoy this together.': 'اختيار مشترك! كلاكما يريد الاستمتاع بهذا معًا.',
+  'A mutual pick! You both want to enjoy this together.':
+      'اختيار مشترك! كلاكما يريد الاستمتاع بهذا معًا.',
   'A new chapter': 'فصل جديد',
   'A personal gesture from your love': 'لفتة خاصة من حبيبك',
   'A scheduled gesture from your love': 'لفتة مجدولة من حبيبك',
   'A season for thoughtful gestures': 'موسم للفتات المعبّرة',
   'A smile for you': 'ابتسامة لك',
-  'A trail of decisions, changes and purchases.': 'سجل القرارات والتغييرات والمشتريات.',
+  'A trail of decisions, changes and purchases.':
+      'سجل القرارات والتغييرات والمشتريات.',
   'A warm hug': 'حضن دافئ',
-  'A warm morning thought for someone very special.': 'فكرة صباحية دافئة لشخص مميز جدًا.',
+  'A warm morning thought for someone very special.':
+      'فكرة صباحية دافئة لشخص مميز جدًا.',
   'About': 'نبذة',
   'About an item (optional)': 'عن عنصر (اختياري)',
   'Accept invitation': 'قبول الدعوة',
-  'Accept to add your own photos and words to any page.': 'اقبل لتضيف صورك وكلماتك إلى أي صفحة.',
+  'Accept to add your own photos and words to any page.':
+      'اقبل لتضيف صورك وكلماتك إلى أي صفحة.',
   'Accommodation': 'الإقامة',
   'Acknowledged': 'تم الإقرار',
   'Across the distance, I am missing you.': 'رغم المسافة، أشتاق إليك.',
@@ -271,19 +335,25 @@ const Map<String, String> arPhrases = {
   'Activity photo': 'صورة نشاط',
   'Activity recording': 'تسجيل نشاط',
   'Add a component': 'إضافة مكوّن',
-  'Add a few words about what made this day special.': 'أضف بضع كلمات عمّا جعل هذا اليوم مميزًا.',
-  'Add a flight, stay, activity or reservation to build the journey.': 'أضف رحلة طيران أو إقامة أو نشاطًا أو حجزًا لبناء الرحلة.',
+  'Add a few words about what made this day special.':
+      'أضف بضع كلمات عمّا جعل هذا اليوم مميزًا.',
+  'Add a flight, stay, activity or reservation to build the journey.':
+      'أضف رحلة طيران أو إقامة أو نشاطًا أو حجزًا لبناء الرحلة.',
   'Add a link or note first.': 'أضف رابطًا أو ملاحظة أولًا.',
   'Add a note': 'إضافة ملاحظة',
   'Add a note or response': 'إضافة ملاحظة أو رد',
   'Add a preferred name': 'إضافة اسم مفضل',
-  'Add a product, link, note, step or map location.': 'أضف منتجًا أو رابطًا أو ملاحظة أو خطوة أو موقعًا على الخريطة.',
+  'Add a product, link, note, step or map location.':
+      'أضف منتجًا أو رابطًا أو ملاحظة أو خطوة أو موقعًا على الخريطة.',
   'Add a specification': 'إضافة مواصفة',
   'Add a step title.': 'أضف عنوانًا للخطوة.',
-  'Add a title (up to 160 characters) and optional details.': 'أضف عنوانًا (حتى 160 حرفًا) وتفاصيل اختيارية.',
-  'Add a title and keep the note within 30,000 characters.': 'أضف عنوانًا واجعل الملاحظة في حدود 30,000 حرف.',
+  'Add a title (up to 160 characters) and optional details.':
+      'أضف عنوانًا (حتى 160 حرفًا) وتفاصيل اختيارية.',
+  'Add a title and keep the note within 30,000 characters.':
+      'أضف عنوانًا واجعل الملاحظة في حدود 30,000 حرف.',
   'Add a title.': 'أضف عنوانًا.',
-  'Add a valid platform link in Edit first.': 'أضف رابط منصة صحيحًا من «تعديل» أولًا.',
+  'Add a valid platform link in Edit first.':
+      'أضف رابط منصة صحيحًا من «تعديل» أولًا.',
   'Add an Option first, then choose it.': 'أضف خيارًا أولًا، ثم اختره.',
   'Add an item': 'إضافة عنصر',
   'Add an occasion name.': 'أضف اسم المناسبة.',
@@ -291,7 +361,8 @@ const Map<String, String> arPhrases = {
   'Add at least one contact detail.': 'أضف وسيلة اتصال واحدة على الأقل.',
   'Add booked flight to itinerary?': 'إضافة الرحلة المحجوزة إلى البرنامج؟',
   'Add contact card': 'إضافة بطاقة جهة اتصال',
-  'Add daily selfies, a favorite memory, or several photos for a collage.': 'أضف صور سيلفي يومية أو ذكرى مفضلة أو عدة صور لمجموعة.',
+  'Add daily selfies, a favorite memory, or several photos for a collage.':
+      'أضف صور سيلفي يومية أو ذكرى مفضلة أو عدة صور لمجموعة.',
   'Add day off': 'إضافة يوم إجازة',
   'Add event': 'إضافة موعد',
   'Add experience': 'إضافة تجربة',
@@ -310,7 +381,8 @@ const Map<String, String> arPhrases = {
   'Add purchase': 'إضافة مشترى',
   'Add reference': 'إضافة مرجع',
   'Add reminder': 'إضافة تذكير',
-  'Add shopping, reservations, surprises or budget milestones.': 'أضف المشتريات أو الحجوزات أو المفاجآت أو مراحل الميزانية.',
+  'Add shopping, reservations, surprises or budget milestones.':
+      'أضف المشتريات أو الحجوزات أو المفاجآت أو مراحل الميزانية.',
   'Add step': 'إضافة خطوة',
   'Add to calendar': 'إضافة إلى التقويم',
   'Add to itinerary': 'إضافة إلى البرنامج',
@@ -318,10 +390,13 @@ const Map<String, String> arPhrases = {
   'Add to the itinerary': 'إضافة إلى البرنامج',
   'Add to this Activity': 'إضافة إلى هذا النشاط',
   'Add trip': 'إضافة رحلة',
-  'Add two or more options before comparing.': 'أضف خيارين أو أكثر قبل المقارنة.',
-  'Add whichever fields you know. Hours are recorded as provided.': 'أضف ما تعرفه من الحقول. تُسجَّل الساعات كما وردت.',
+  'Add two or more options before comparing.':
+      'أضف خيارين أو أكثر قبل المقارنة.',
+  'Add whichever fields you know. Hours are recorded as provided.':
+      'أضف ما تعرفه من الحقول. تُسجَّل الساعات كما وردت.',
   'Add wish': 'إضافة أمنية',
-  'Add your work and sleep hours in Profile to see good times to talk.': 'أضف ساعات عملك ونومك في الملف الشخصي لترى أفضل أوقات الحديث.',
+  'Add your work and sleep hours in Profile to see good times to talk.':
+      'أضف ساعات عملك ونومك في الملف الشخصي لترى أفضل أوقات الحديث.',
   'Added ': 'تمت إضافة ',
   'Added by partner': 'أضافه الشريك',
   'Added by you': 'أضفته أنت',
@@ -333,23 +408,28 @@ const Map<String, String> arPhrases = {
   'Agree on a decision date': 'الاتفاق على موعد للقرار',
   'Airline': 'شركة الطيران',
   'Airline and flight number': 'شركة الطيران ورقم الرحلة',
-  'Alerts even during your partner\'s sleep hours. Without it, alerts wait until they wake up.': 'ينبّه حتى أثناء ساعات نوم شريكك. بدونه تنتظر التنبيهات حتى يستيقظ.',
+  'Alerts even during your partner\'s sleep hours. Without it, alerts wait until they wake up.':
+      'ينبّه حتى أثناء ساعات نوم شريكك. بدونه تنتظر التنبيهات حتى يستيقظ.',
   'All': 'الكل',
   'All caught up.': 'لا شيء بانتظارك.',
   'All day': 'طوال اليوم',
   'All day & deadlines': 'طوال اليوم والمواعيد النهائية',
   'All items': 'كل العناصر',
   'All notifications': 'كل الإشعارات',
-  'Allow OneSpace to use the microphone in your phone settings.': 'اسمح لـ OneSpace باستخدام الميكروفون من إعدادات هاتفك.',
+  'Allow OneSpace to use the microphone in your phone settings.':
+      'اسمح لـ OneSpace باستخدام الميكروفون من إعدادات هاتفك.',
   'Already in this occasion plan.': 'موجود بالفعل في خطة هذه المناسبة.',
   'Amazon, Walmart…': 'أمازون، نون…',
   'Amount': 'المبلغ',
-  'An editorial photo diary for ordinary magic': 'يوميات مصورة للحظات العادية الساحرة',
+  'An editorial photo diary for ordinary magic':
+      'يوميات مصورة للحظات العادية الساحرة',
   'Anniversary': 'ذكرى سنوية',
   'Another': 'آخر',
   'Another chapter together': 'فصل آخر معًا',
-  'Another day, another reminder that you are loved.': 'يوم آخر، وتذكير آخر بأنك محبوب.',
-  'Another edit was saved on the other phone. Refresh before trying again.': 'حُفظ تعديل آخر على الهاتف الآخر. حدّث قبل المحاولة مجددًا.',
+  'Another day, another reminder that you are loved.':
+      'يوم آخر، وتذكير آخر بأنك محبوب.',
+  'Another edit was saved on the other phone. Refresh before trying again.':
+      'حُفظ تعديل آخر على الهاتف الآخر. حدّث قبل المحاولة مجددًا.',
   'Answer the check-in': 'الرد على التواصل اليومي',
   'Answered': 'تم الرد',
   'Answered ': 'تم الرد ',
@@ -357,14 +437,16 @@ const Map<String, String> arPhrases = {
   'Any time': 'أي وقت',
   'Apart': 'منفصلان',
   'App': 'التطبيق',
-  'Appears in Today and Remember. Phone alerts are not yet enabled.': 'يظهر في «اليوم» و«تذكّر». تنبيهات الهاتف غير مفعّلة بعد.',
+  'Appears in Today and Remember. Phone alerts are not yet enabled.':
+      'يظهر في «اليوم» و«تذكّر». تنبيهات الهاتف غير مفعّلة بعد.',
   'Apply': 'تطبيق',
   'Are you sure?': 'هل أنت متأكد؟',
   'Arrives': 'يصل',
   'Arrives after occasion': 'يصل بعد المناسبة',
   'Arrives after the occasion date.': 'يصل بعد موعد المناسبة.',
   'Ask about times and prices': 'السؤال عن المواعيد والأسعار',
-  'Ask your partner to contribute photos and stories.': 'اطلب من شريكك المساهمة بالصور والقصص.',
+  'Ask your partner to contribute photos and stories.':
+      'اطلب من شريكك المساهمة بالصور والقصص.',
   'Attach': 'إرفاق',
   'Attach another component': 'إرفاق مكوّن آخر',
   'Attach another source link': 'إرفاق رابط مصدر آخر',
@@ -382,13 +464,17 @@ const Map<String, String> arPhrases = {
   'Back to wishlist': 'العودة لقائمة الأمنيات',
   'Baggage: ': 'الأمتعة: ',
   'Bedtime': 'وقت النوم',
-  'Before sleep, a little reminder you are in my heart.': 'قبل النوم، تذكير صغير بأنك في قلبي.',
-  'Being yours is one of my favorite things.': 'أن أكون لك من أجمل الأشياء عندي.',
+  'Before sleep, a little reminder you are in my heart.':
+      'قبل النوم، تذكير صغير بأنك في قلبي.',
+  'Being yours is one of my favorite things.':
+      'أن أكون لك من أجمل الأشياء عندي.',
   'Belongs to': 'يخص',
   'Birthday': 'عيد ميلاد',
   'Birthday celebration': 'احتفال عيد ميلاد',
-  'Birthdays, anniversaries & special dates': 'أعياد الميلاد والذكريات والتواريخ المميزة',
-  'Blank = each person’s phone time zone': 'فارغ = المنطقة الزمنية لهاتف كل شخص',
+  'Birthdays, anniversaries & special dates':
+      'أعياد الميلاد والذكريات والتواريخ المميزة',
+  'Blank = each person’s phone time zone':
+      'فارغ = المنطقة الزمنية لهاتف كل شخص',
   'Boarding pass': 'بطاقة صعود',
   'Boarding passes, tickets, travel PDFs and photo scans. Files stay private to people who can view this trip.': 'بطاقات الصعود والتذاكر وملفات السفر والصور الممسوحة. تبقى الملفات خاصة بمن يمكنهم رؤية هذه الرحلة.',
   'Bold': 'عريض',
@@ -403,14 +489,16 @@ const Map<String, String> arPhrases = {
   'Both interested': 'كلانا مهتم',
   'Both of us': 'كلانا',
   'Both of you can edit every page.': 'يمكن لكليكما تعديل كل صفحة.',
-  'Bring an option from Coordinate into your shopping plan. The source Activity remains unchanged.': 'انقل خيارًا من «تنسيق» إلى خطة التسوق. يبقى النشاط الأصلي كما هو.',
+  'Bring an option from Coordinate into your shopping plan. The source Activity remains unchanged.':
+      'انقل خيارًا من «تنسيق» إلى خطة التسوق. يبقى النشاط الأصلي كما هو.',
   'Browse Activity ideas': 'تصفح أفكار الأنشطة',
   'Budget': 'الميزانية',
   'Budget less selection: ': 'الميزانية ناقص المختار: ',
   'Build a proposed gift list': 'إعداد قائمة هدايا مقترحة',
   'Bullets': 'نقاط',
   'Buy something': 'شراء شيء',
-  'Cabin / checked baggage and seat details': 'تفاصيل أمتعة المقصورة والشحن والمقعد',
+  'Cabin / checked baggage and seat details':
+      'تفاصيل أمتعة المقصورة والشحن والمقعد',
   'Calendar': 'التقويم',
   'Calendar event': 'موعد في التقويم',
   'Call the clinic, take the vitamins…': 'اتصل بالعيادة، خذ الفيتامينات…',
@@ -424,12 +512,15 @@ const Map<String, String> arPhrases = {
   'Cancel task': 'إلغاء المهمة',
   'Cancel task?': 'إلغاء المهمة؟',
   'Cancelled': 'ملغاة',
-  'Cancelled tasks remain in history and can be reopened.': 'تبقى المهام الملغاة في السجل ويمكن إعادة فتحها.',
-  'Cannot check days-off/work schedule right now. Retry when connected.': 'لا يمكن التحقق من أيام الإجازة/جدول العمل الآن. حاول عند الاتصال.',
+  'Cancelled tasks remain in history and can be reopened.':
+      'تبقى المهام الملغاة في السجل ويمكن إعادة فتحها.',
+  'Cannot check days-off/work schedule right now. Retry when connected.':
+      'لا يمكن التحقق من أيام الإجازة/جدول العمل الآن. حاول عند الاتصال.',
   'Cannot open that action.': 'لا يمكن فتح هذا الإجراء.',
   'Cannot open website; link copied.': 'لا يمكن فتح الموقع؛ تم نسخ الرابط.',
   'Caption (optional)': 'تعليق على الصورة (اختياري)',
-  'Capture the amount and currency observed for this option.': 'سجّل المبلغ والعملة الملاحظين لهذا الخيار.',
+  'Capture the amount and currency observed for this option.':
+      'سجّل المبلغ والعملة الملاحظين لهذا الخيار.',
   'Celebrate what matters': 'احتفلا بما يهم',
   'Celebrate your moments together': 'احتفلا بلحظاتكما معًا',
   'Celebrate your story': 'احتفلا بقصتكما',
@@ -441,12 +532,17 @@ const Map<String, String> arPhrases = {
   'Change log': 'سجل التغييرات',
   'Change password': 'تغيير كلمة المرور',
   'Change temperature unit': 'تغيير وحدة الحرارة',
-  'Check actual shipping estimates before placing an order.': 'تحقق من مواعيد الشحن الفعلية قبل الطلب.',
-  'Check arrivals, wrapping, reservations and any missing supplies.': 'تحقق من الوصول والتغليف والحجوزات وأي لوازم ناقصة.',
-  'Check dates, stops, currency, link and price.': 'تحقق من التواريخ والتوقفات والعملة والرابط والسعر.',
-  'Check your current password, new password length and confirmation.': 'تحقق من كلمة المرور الحالية وطول الجديدة وتأكيدها.',
+  'Check actual shipping estimates before placing an order.':
+      'تحقق من مواعيد الشحن الفعلية قبل الطلب.',
+  'Check arrivals, wrapping, reservations and any missing supplies.':
+      'تحقق من الوصول والتغليف والحجوزات وأي لوازم ناقصة.',
+  'Check dates, stops, currency, link and price.':
+      'تحقق من التواريخ والتوقفات والعملة والرابط والسعر.',
+  'Check your current password, new password length and confirmation.':
+      'تحقق من كلمة المرور الحالية وطول الجديدة وتأكيدها.',
   'Check your email': 'تحقق من بريدك الإلكتروني',
-  'Check your internet connection and try again.': 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+  'Check your internet connection and try again.':
+      'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
   'Check-in': 'تسجيل الوصول',
   'Check-in could not be sent: ': 'تعذّر إرسال التواصل: ',
   'Check-ins': 'التواصل اليومي',
@@ -456,16 +552,19 @@ const Map<String, String> arPhrases = {
   'Checklist (compact)': 'قائمة مراجعة (مختصر)',
   'Checklist readout.': 'قراءة القائمة.',
   'Checklist temporarily unavailable.': 'القائمة غير متاحة مؤقتًا.',
-  'Checklist voice is not supported in this build.': 'قراءة القائمة صوتيًا غير مدعومة في هذا الإصدار.',
+  'Checklist voice is not supported in this build.':
+      'قراءة القائمة صوتيًا غير مدعومة في هذا الإصدار.',
   'Checkmarks could not synchronize.': 'تعذّرت مزامنة علامات الإنجاز.',
   'Choose': 'اختر',
   'Choose a city': 'اختر مدينة',
   'Choose a date': 'اختر تاريخًا',
   'Choose a date and time': 'اختر تاريخًا ووقتًا',
-  'Choose a future date and time for this reminder.': 'اختر تاريخًا ووقتًا مستقبليين لهذا التذكير.',
+  'Choose a future date and time for this reminder.':
+      'اختر تاريخًا ووقتًا مستقبليين لهذا التذكير.',
   'Choose a future date and time.': 'اختر تاريخًا ووقتًا مستقبليين.',
   'Choose a milestone date': 'اختر تاريخ المحطة',
-  'Choose a new password to finish account recovery.': 'اختر كلمة مرور جديدة لإكمال استرداد الحساب.',
+  'Choose a new password to finish account recovery.':
+      'اختر كلمة مرور جديدة لإكمال استرداد الحساب.',
   'Choose a page design': 'اختر تصميم الصفحة',
   'Choose a time in the future.': 'اختر وقتًا في المستقبل.',
   'Choose a valid date.': 'اختر تاريخًا صحيحًا.',
@@ -474,17 +573,20 @@ const Map<String, String> arPhrases = {
   'Choose an option': 'اختر خيارًا',
   'Choose an option…': 'اختر خيارًا…',
   'Choose from gallery': 'اختر من المعرض',
-  'Choose the countries in our shared calendar.': 'اختر الدول في تقويمنا المشترك.',
+  'Choose the countries in our shared calendar.':
+      'اختر الدول في تقويمنا المشترك.',
   'Choose this option': 'اختر هذا الخيار',
   'Choose when to send': 'اختر وقت الإرسال',
   'Choose where it should go': 'اختر أين يذهب',
   'Choose where to buy': 'اختر من أين تشتري',
   'Choose which national calendars we see': 'اختر التقاويم الوطنية التي نراها',
-  'Choose your city; use the phone time zone automatically': 'اختر مدينتك؛ أو استخدم المنطقة الزمنية للهاتف تلقائيًا',
+  'Choose your city; use the phone time zone automatically':
+      'اختر مدينتك؛ أو استخدم المنطقة الزمنية للهاتف تلقائيًا',
   'Choose your time zone': 'اختر منطقتك الزمنية',
   'Christmas': 'الكريسماس',
   'Christmas glow': 'بريق الكريسماس',
-  'A family visit, a weekend away, a summer holiday…': 'زيارة عائلية، عطلة نهاية أسبوع، إجازة صيفية…',
+  'A family visit, a weekend away, a summer holiday…':
+      'زيارة عائلية، عطلة نهاية أسبوع، إجازة صيفية…',
   'City or city, country': 'المدينة أو المدينة، الدولة',
   'City search: GeoNames / Open-Meteo': 'بحث المدن: GeoNames / Open-Meteo',
   'City unavailable': 'المدينة غير متاحة',
@@ -501,7 +603,8 @@ const Map<String, String> arPhrases = {
   'Close filters': 'إغلاق عوامل التصفية',
   'Close photo': 'إغلاق الصورة',
   'Close voice readout': 'إغلاق القراءة الصوتية',
-  'Collect wishes, reserve decisions and track each purchase without losing your budget.': 'اجمعوا الأمنيات واتخذوا القرارات وتابعوا كل مشترى دون تجاوز الميزانية.',
+  'Collect wishes, reserve decisions and track each purchase without losing your budget.':
+      'اجمعوا الأمنيات واتخذوا القرارات وتابعوا كل مشترى دون تجاوز الميزانية.',
   'Collection': 'مجموعة',
   'Coming back': 'العودة',
   'Coming up': 'قادم',
@@ -514,12 +617,14 @@ const Map<String, String> arPhrases = {
   'Compare an option': 'قارن خيارًا',
   'Compare at least two options': 'قارن خيارين على الأقل',
   'Compare by': 'المقارنة حسب',
-  'Compare ideas, prices, preferences, reviews and sellers.': 'قارن الأفكار والأسعار والتفضيلات والمراجعات والبائعين.',
+  'Compare ideas, prices, preferences, reviews and sellers.':
+      'قارن الأفكار والأسعار والتفضيلات والمراجعات والبائعين.',
   'Compare links, price snapshots, stops, baggage and flexible travel dates before booking.': 'قارن الروابط ولقطات الأسعار والتوقفات والأمتعة والتواريخ المرنة قبل الحجز.',
   'Compare options': 'مقارنة الخيارات',
   'Comparison notes (optional)': 'ملاحظات المقارنة (اختياري)',
   'Completed': 'مكتملة',
-  'Completed decisions and experiences will stay here.': 'ستبقى القرارات والتجارب المكتملة هنا.',
+  'Completed decisions and experiences will stay here.':
+      'ستبقى القرارات والتجارب المكتملة هنا.',
   'Component history': 'سجل المكوّن',
   'Conditions unavailable': 'حالة الطقس غير متاحة',
   'Confirm new password': 'تأكيد كلمة المرور الجديدة',
@@ -527,20 +632,24 @@ const Map<String, String> arPhrases = {
   'Connect': 'تواصل',
   'Connect a decision to this occasion': 'اربط قرارًا بهذه المناسبة',
   'Connect a shared space first.': 'اربط مساحة مشتركة أولًا.',
-  'Connect your partner before sending a check-in.': 'اربط شريكك قبل إرسال التواصل.',
+  'Connect your partner before sending a check-in.':
+      'اربط شريكك قبل إرسال التواصل.',
   'Connect your partner first.': 'اربط شريكك أولًا.',
   'Connect your partner to send a gesture.': 'اربط شريكك لإرسال لفتة.',
   'Connect your shared space first.': 'اربط مساحتكما المشتركة أولًا.',
-  'Connect your shared space to start coordinating.': 'اربط مساحتكما المشتركة لتبدآ التنسيق.',
+  'Connect your shared space to start coordinating.':
+      'اربط مساحتكما المشتركة لتبدآ التنسيق.',
   'Considering': 'قيد التفكير',
   'Console or app': 'الجهاز أو التطبيق',
   'Contact': 'جهة اتصال',
-  'Contact card title (e.g., Gym B admissions)': 'عنوان بطاقة الاتصال (مثل: قبول نادي B)',
+  'Contact card title (e.g., Gym B admissions)':
+      'عنوان بطاقة الاتصال (مثل: قبول نادي B)',
   'Contact cards': 'بطاقات جهات الاتصال',
   'Contact edit history': 'سجل تعديلات جهة الاتصال',
   'Contact history': 'سجل جهة الاتصال',
   'Contact history could not be loaded.': 'تعذّر تحميل سجل جهة الاتصال.',
-  'Contact import is unavailable on this device.': 'استيراد جهات الاتصال غير متاح على هذا الجهاز.',
+  'Contact import is unavailable on this device.':
+      'استيراد جهات الاتصال غير متاح على هذا الجهاز.',
   'Contact information': 'معلومات الاتصال',
   'Contact notes': 'ملاحظات جهة الاتصال',
   'Contact person': 'الشخص المسؤول',
@@ -550,55 +659,70 @@ const Map<String, String> arPhrases = {
   'Copy booking reference': 'نسخ رقم الحجز',
   'Copy error details': 'نسخ تفاصيل الخطأ',
   'Copy message': 'نسخ الرسالة',
-  'Copy the technical details so we can identify and repair the cause.': 'انسخ التفاصيل التقنية لنتمكن من تحديد السبب وإصلاحه.',
+  'Copy the technical details so we can identify and repair the cause.':
+      'انسخ التفاصيل التقنية لنتمكن من تحديد السبب وإصلاحه.',
   'Cost': 'التكلفة',
   'Could not add item.': 'تعذّرت إضافة العنصر.',
   'Could not add tag to our inventory.': 'تعذّرت إضافة الوسم إلى مخزوننا.',
-  'Could not add the link. Check the item is still available.': 'تعذّرت إضافة الرابط. تأكد أن العنصر ما زال متاحًا.',
+  'Could not add the link. Check the item is still available.':
+      'تعذّرت إضافة الرابط. تأكد أن العنصر ما زال متاحًا.',
   'Could not add the note.': 'تعذّرت إضافة الملاحظة.',
   'Could not add the to-do.': 'تعذّرت إضافة المهمة.',
   'Could not attach image. Please retry.': 'تعذّر إرفاق الصورة. حاول مرة أخرى.',
   'Could not cancel. Please try again.': 'تعذّر الإلغاء. حاول مرة أخرى.',
   'Could not change this contact: ': 'تعذّر تغيير جهة الاتصال: ',
-  'Could not connect checklist details. Close and reopen to retry.': 'تعذّر ربط تفاصيل القائمة. أغلق وأعد الفتح للمحاولة.',
+  'Could not connect checklist details. Close and reopen to retry.':
+      'تعذّر ربط تفاصيل القائمة. أغلق وأعد الفتح للمحاولة.',
   'Could not create a page: ': 'تعذّر إنشاء صفحة: ',
   'Could not create a travel checklist.': 'تعذّر إنشاء قائمة سفر.',
   'Could not create the Activity.': 'تعذّر إنشاء النشاط.',
-  'Could not create the reminder. Try again.': 'تعذّر إنشاء التذكير. حاول مرة أخرى.',
+  'Could not create the reminder. Try again.':
+      'تعذّر إنشاء التذكير. حاول مرة أخرى.',
   'Could not create your scrapbook.': 'تعذّر إنشاء ألبومك.',
   'Could not delete gesture.': 'تعذّر حذف اللفتة.',
-  'Could not export the page. Make sure all photos are loaded.': 'تعذّر تصدير الصفحة. تأكد من تحميل كل الصور.',
-  'Could not import the selected contact.': 'تعذّر استيراد جهة الاتصال المختارة.',
-  'Could not load Activities. Pull down to retry.': 'تعذّر تحميل الأنشطة. اسحب للأسفل لإعادة المحاولة.',
+  'Could not export the page. Make sure all photos are loaded.':
+      'تعذّر تصدير الصفحة. تأكد من تحميل كل الصور.',
+  'Could not import the selected contact.':
+      'تعذّر استيراد جهة الاتصال المختارة.',
+  'Could not load Activities. Pull down to retry.':
+      'تعذّر تحميل الأنشطة. اسحب للأسفل لإعادة المحاولة.',
   'Could not load Activity options.': 'تعذّر تحميل خيارات النشاط.',
   'Could not load attached items.': 'تعذّر تحميل العناصر المرفقة.',
-  'Could not load days off. Check your connection.': 'تعذّر تحميل أيام الإجازة. تحقق من الاتصال.',
+  'Could not load days off. Check your connection.':
+      'تعذّر تحميل أيام الإجازة. تحقق من الاتصال.',
   'Could not load eligible occasions.': 'تعذّر تحميل المناسبات المؤهلة.',
   'Could not load holiday sources.': 'تعذّر تحميل مصادر العطلات.',
-  'Could not load partner check-ins. Pull down to retry.': 'تعذّر تحميل تواصل شريكك. اسحب للأسفل لإعادة المحاولة.',
+  'Could not load partner check-ins. Pull down to retry.':
+      'تعذّر تحميل تواصل شريكك. اسحب للأسفل لإعادة المحاولة.',
   'Could not load related notes.': 'تعذّر تحميل الملاحظات المرتبطة.',
   'Could not load relationship settings': 'تعذّر تحميل إعدادات العلاقة',
   'Could not load scrapbook pages.': 'تعذّر تحميل صفحات الألبوم.',
   'Could not load the conversation.': 'تعذّر تحميل المحادثة.',
-  'Could not load the shopping list. Reopen the occasion to retry.': 'تعذّر تحميل قائمة التسوق. أعد فتح المناسبة للمحاولة.',
+  'Could not load the shopping list. Reopen the occasion to retry.':
+      'تعذّر تحميل قائمة التسوق. أعد فتح المناسبة للمحاولة.',
   'Could not load your letters.': 'تعذّر تحميل رسائلك.',
   'Could not load your shared space.': 'تعذّر تحميل مساحتكما المشتركة.',
   'Could not mark all as read.': 'تعذّر تحديد الكل كمقروء.',
   'Could not mark as watched.': 'تعذّر وضع علامة «تمت المشاهدة».',
-  'Could not open photo. Check your connection and access.': 'تعذّر فتح الصورة. تحقق من الاتصال والصلاحية.',
+  'Could not open photo. Check your connection and access.':
+      'تعذّر فتح الصورة. تحقق من الاتصال والصلاحية.',
   'Could not open plan.': 'تعذّر فتح الخطة.',
-  'Could not open private document. Try again.': 'تعذّر فتح المستند الخاص. حاول مرة أخرى.',
+  'Could not open private document. Try again.':
+      'تعذّر فتح المستند الخاص. حاول مرة أخرى.',
   'Could not open the file. Please retry.': 'تعذّر فتح الملف. حاول مرة أخرى.',
   'Could not open the link.': 'تعذّر فتح الرابط.',
   'Could not open the linked item.': 'تعذّر فتح العنصر المرتبط.',
   'Could not open this contact detail.': 'تعذّر فتح بيانات الاتصال هذه.',
-  'Could not open this letter. Refresh to retry.': 'تعذّر فتح هذه الرسالة. حدّث للمحاولة.',
+  'Could not open this letter. Refresh to retry.':
+      'تعذّر فتح هذه الرسالة. حدّث للمحاولة.',
   'Could not open this letter: ': 'تعذّر فتح هذه الرسالة: ',
   'Could not open this link.': 'تعذّر فتح هذا الرابط.',
   'Could not open this platform.': 'تعذّر فتح هذه المنصة.',
-  'Could not open this scrapbook. Check access and retry.': 'تعذّر فتح هذا الألبوم. تحقق من الصلاحية وحاول مجددًا.',
+  'Could not open this scrapbook. Check access and retry.':
+      'تعذّر فتح هذا الألبوم. تحقق من الصلاحية وحاول مجددًا.',
   'Could not open your phone Contacts app.': 'تعذّر فتح تطبيق جهات الاتصال.',
-  'Could not prepare your data. Please try again.': 'تعذّر تجهيز بياناتك. حاول مرة أخرى.',
+  'Could not prepare your data. Please try again.':
+      'تعذّر تجهيز بياناتك. حاول مرة أخرى.',
   'Could not preview the recording.': 'تعذّرت معاينة التسجيل.',
   'Could not refresh experience.': 'تعذّر تحديث التجربة.',
   'Could not refresh your tasks.': 'تعذّر تحديث مهامك.',
@@ -606,8 +730,10 @@ const Map<String, String> arPhrases = {
   'Could not remove item.': 'تعذّر حذف العنصر.',
   'Could not remove or restore this item.': 'تعذّر حذف هذا العنصر أو استعادته.',
   'Could not remove photo.': 'تعذّر حذف الصورة.',
-  'Could not request a reset email. Try again.': 'تعذّر طلب رسالة إعادة التعيين. حاول مرة أخرى.',
-  'Could not request deletion. Please try again.': 'تعذّر طلب الحذف. حاول مرة أخرى.',
+  'Could not request a reset email. Try again.':
+      'تعذّر طلب رسالة إعادة التعيين. حاول مرة أخرى.',
+  'Could not request deletion. Please try again.':
+      'تعذّر طلب الحذف. حاول مرة أخرى.',
   'Could not restore this item.': 'تعذّرت استعادة هذا العنصر.',
   'Could not save change.': 'تعذّر حفظ التغيير.',
   'Could not save contact. Retry.': 'تعذّر حفظ جهة الاتصال. حاول مجددًا.',
@@ -621,22 +747,34 @@ const Map<String, String> arPhrases = {
   'Could not save the combination.': 'تعذّر حفظ التشكيلة.',
   'Could not save the file.': 'تعذّر حفظ الملف.',
   'Could not save this day off.': 'تعذّر حفظ يوم الإجازة هذا.',
-  'Could not save this file. Please retry.': 'تعذّر حفظ هذا الملف. حاول مرة أخرى.',
+  'Could not save this file. Please retry.':
+      'تعذّر حفظ هذا الملف. حاول مرة أخرى.',
   'Could not save this gesture.': 'تعذّر حفظ هذه اللفتة.',
-  'Could not save this item. Try again.': 'تعذّر حفظ هذا العنصر. حاول مرة أخرى.',
-  'Could not save your acknowledgment. Try again.': 'تعذّر حفظ إقرارك. حاول مرة أخرى.',
+  'Could not save this item. Try again.':
+      'تعذّر حفظ هذا العنصر. حاول مرة أخرى.',
+  'Could not save your acknowledgment. Try again.':
+      'تعذّر حفظ إقرارك. حاول مرة أخرى.',
   'Could not save your note.': 'تعذّر حفظ ملاحظتك.',
-  'Could not save. Check your connection and try again.': 'تعذّر الحفظ. تحقق من الاتصال وحاول مرة أخرى.',
-  'Could not save. Nothing was shared; please try again.': 'تعذّر الحفظ. لم تتم مشاركة أي شيء؛ حاول مرة أخرى.',
+  'Could not save. Check your connection and try again.':
+      'تعذّر الحفظ. تحقق من الاتصال وحاول مرة أخرى.',
+  'Could not save. Nothing was shared; please try again.':
+      'تعذّر الحفظ. لم تتم مشاركة أي شيء؛ حاول مرة أخرى.',
   'Could not save. Please try again.': 'تعذّر الحفظ. حاول مرة أخرى.',
-  'Could not search cities. Check your connection.': 'تعذّر البحث عن المدن. تحقق من الاتصال.',
-  'Could not send check-in. Please retry.': 'تعذّر إرسال التواصل. حاول مرة أخرى.',
-  'Could not send the option to this occasion.': 'تعذّر إرسال الخيار إلى هذه المناسبة.',
+  'Could not search cities. Check your connection.':
+      'تعذّر البحث عن المدن. تحقق من الاتصال.',
+  'Could not send check-in. Please retry.':
+      'تعذّر إرسال التواصل. حاول مرة أخرى.',
+  'Could not send the option to this occasion.':
+      'تعذّر إرسال الخيار إلى هذه المناسبة.',
   'Could not send the reminder.': 'تعذّر إرسال التذكير.',
-  'Could not send the reminder. Please try again.': 'تعذّر إرسال التذكير. حاول مرة أخرى.',
-  'Could not send this gesture. Please retry.': 'تعذّر إرسال هذه اللفتة. حاول مرة أخرى.',
-  'Could not send. Your recording is saved here to retry.': 'تعذّر الإرسال. تسجيلك محفوظ هنا لإعادة المحاولة.',
-  'Could not start reading. Try another device voice.': 'تعذّر بدء القراءة. جرّب صوتًا آخر من الجهاز.',
+  'Could not send the reminder. Please try again.':
+      'تعذّر إرسال التذكير. حاول مرة أخرى.',
+  'Could not send this gesture. Please retry.':
+      'تعذّر إرسال هذه اللفتة. حاول مرة أخرى.',
+  'Could not send. Your recording is saved here to retry.':
+      'تعذّر الإرسال. تسجيلك محفوظ هنا لإعادة المحاولة.',
+  'Could not start reading. Try another device voice.':
+      'تعذّر بدء القراءة. جرّب صوتًا آخر من الجهاز.',
   'Could not stop recording. Try again.': 'تعذّر إيقاف التسجيل. حاول مرة أخرى.',
   'Could not stop sharing. Try again.': 'تعذّر إيقاف المشاركة. حاول مرة أخرى.',
   'Could not unlink this item.': 'تعذّر فك ربط هذا العنصر.',
@@ -687,10 +825,12 @@ const Map<String, String> arPhrases = {
   'Delete draft': 'حذف المسودة',
   'Delete my account': 'حذف حسابي',
   'Deletion cancelled. Welcome back.': 'تم إلغاء الحذف. أهلًا بعودتك.',
-  'Deletion cancelled. Your account stays as it is.': 'تم إلغاء الحذف. يبقى حسابك كما هو.',
+  'Deletion cancelled. Your account stays as it is.':
+      'تم إلغاء الحذف. يبقى حسابك كما هو.',
   'Delivered': 'تم التوصيل',
   'Delivery details (optional)': 'تفاصيل التوصيل (اختياري)',
-  'Delivery warning: a selected option arrives after the occasion.': 'تحذير توصيل: أحد الخيارات المختارة يصل بعد المناسبة.',
+  'Delivery warning: a selected option arrives after the occasion.':
+      'تحذير توصيل: أحد الخيارات المختارة يصل بعد المناسبة.',
   'Depart ': 'المغادرة ',
   'Depart: ': 'المغادرة: ',
   'Departs': 'يغادر',
@@ -701,7 +841,8 @@ const Map<String, String> arPhrases = {
   'Departure: ': 'المغادرة: ',
   'Details': 'التفاصيل',
   'Details / instructions': 'التفاصيل / التعليمات',
-  'Device unlock unavailable. Use your password.': 'فتح الجهاز غير متاح. استخدم كلمة المرور.',
+  'Device unlock unavailable. Use your password.':
+      'فتح الجهاز غير متاح. استخدم كلمة المرور.',
   'Dinner with friends, doctor visit…': 'عشاء مع الأصدقاء، زيارة الطبيب…',
   'Discard': 'تجاهل',
   'Discard changes?': 'تجاهل التغييرات؟',
@@ -714,7 +855,8 @@ const Map<String, String> arPhrases = {
   'Document': 'مستند',
   'Document picker is unavailable.': 'منتقي المستندات غير متاح.',
   'Document title cannot be empty.': 'لا يمكن ترك عنوان المستند فارغًا.',
-  'Documents unavailable. Check your connection.': 'المستندات غير متاحة. تحقق من الاتصال.',
+  'Documents unavailable. Check your connection.':
+      'المستندات غير متاحة. تحقق من الاتصال.',
   'Does not repeat': 'لا يتكرر',
   'Done': 'تم',
   'Done for this time': 'انتهى لهذه المرة',
@@ -779,19 +921,29 @@ const Map<String, String> arPhrases = {
   'Enter a city name and search.': 'اكتب اسم مدينة وابحث.',
   'Enter a link or location.': 'أدخل رابطًا أو موقعًا.',
   'Enter a non-negative numeric amount.': 'أدخل مبلغًا رقميًا غير سالب.',
-  'Enter a valid IANA timezone such as America/New_York.': 'أدخل منطقة زمنية صحيحة مثل America/New_York.',
-  'Enter a valid carrier tracking URL or leave it blank.': 'أدخل رابط تتبع صحيحًا أو اتركه فارغًا.',
+  'Enter a valid IANA timezone such as America/New_York.':
+      'أدخل منطقة زمنية صحيحة مثل America/New_York.',
+  'Enter a valid carrier tracking URL or leave it blank.':
+      'أدخل رابط تتبع صحيحًا أو اتركه فارغًا.',
   'Enter a valid email address.': 'أدخل بريدًا إلكترونيًا صحيحًا.',
-  'Enter a valid estimate or leave it blank.': 'أدخل تقديرًا صحيحًا أو اتركه فارغًا.',
-  'Enter a valid https:// or http:// link.': 'أدخل رابطًا صحيحًا يبدأ بـ https:// أو http://.',
+  'Enter a valid estimate or leave it blank.':
+      'أدخل تقديرًا صحيحًا أو اتركه فارغًا.',
+  'Enter a valid https:// or http:// link.':
+      'أدخل رابطًا صحيحًا يبدأ بـ https:// أو http://.',
   'Enter a valid nonnegative budget.': 'أدخل ميزانية صحيحة غير سالبة.',
-  'Enter a valid positive cost, or leave it blank.': 'أدخل تكلفة موجبة صحيحة، أو اتركها فارغة.',
-  'Enter a valid price or leave it blank.': 'أدخل سعرًا صحيحًا أو اتركه فارغًا.',
-  'Enter a valid product URL (http/https).': 'أدخل رابط منتج صحيحًا (http/https).',
-  'Enter a valid telephone number (include country code when needed).': 'أدخل رقم هاتف صحيحًا (مع رمز الدولة عند الحاجة).',
+  'Enter a valid positive cost, or leave it blank.':
+      'أدخل تكلفة موجبة صحيحة، أو اتركها فارغة.',
+  'Enter a valid price or leave it blank.':
+      'أدخل سعرًا صحيحًا أو اتركه فارغًا.',
+  'Enter a valid product URL (http/https).':
+      'أدخل رابط منتج صحيحًا (http/https).',
+  'Enter a valid telephone number (include country code when needed).':
+      'أدخل رقم هاتف صحيحًا (مع رمز الدولة عند الحاجة).',
   'Enter an http or https link.': 'أدخل رابط http أو https.',
-  'Enter at least two letters of the city name.': 'أدخل حرفين على الأقل من اسم المدينة.',
-  'Enter what you actually paid. The item moves from reserved to spent.': 'أدخل المبلغ الذي دفعته فعلًا. ينتقل العنصر من المحجوز إلى المصروف.',
+  'Enter at least two letters of the city name.':
+      'أدخل حرفين على الأقل من اسم المدينة.',
+  'Enter what you actually paid. The item moves from reserved to spent.':
+      'أدخل المبلغ الذي دفعته فعلًا. ينتقل العنصر من المحجوز إلى المصروف.',
   'Estimate not set': 'لم يُحدد التقدير',
   'Estimated cost': 'التكلفة التقديرية',
   'Estimated cost: ': 'التكلفة التقديرية: ',
@@ -808,7 +960,8 @@ const Map<String, String> arPhrases = {
   'Every how many days? *': 'كل كم يوم؟ *',
   'Every how many weeks? *': 'كل كم أسبوع؟ *',
   'Every month': 'كل شهر',
-  'Every trip we take, from the next reunion to a weekend away.': 'كل رحلة نخوضها، من اللقاء القادم إلى عطلة نهاية أسبوع.',
+  'Every trip we take, from the next reunion to a weekend away.':
+      'كل رحلة نخوضها، من اللقاء القادم إلى عطلة نهاية أسبوع.',
   'Every week': 'كل أسبوع',
   'Every week on…': 'كل أسبوع يوم…',
   'Every weekday': 'كل أيام العمل',
@@ -817,16 +970,19 @@ const Map<String, String> arPhrases = {
   'Everyone': 'الجميع',
   'Everything we saved, in one search': 'كل ما حفظناه، في بحث واحد',
   'Exceptions to my usual working days': 'استثناءات لأيام عملي المعتادة',
-  'Excluded dates must use YYYY-MM-DD.': 'يجب أن تكون التواريخ المستثناة بصيغة YYYY-MM-DD.',
+  'Excluded dates must use YYYY-MM-DD.':
+      'يجب أن تكون التواريخ المستثناة بصيغة YYYY-MM-DD.',
   'Expected arrival: ': 'الوصول المتوقع: ',
   'Expected delivery': 'التوصيل المتوقع',
   'Experience': 'تجربة',
   'Experience history is unavailable.': 'سجل التجارب غير متاح.',
   'Expired': 'منتهية',
   'Export this page as PNG': 'تصدير هذه الصفحة كصورة PNG',
-  'Family, friends, useful contacts and shared context': 'العائلة والأصدقاء وجهات الاتصال المفيدة والسياق المشترك',
+  'Family, friends, useful contacts and shared context':
+      'العائلة والأصدقاء وجهات الاتصال المفيدة والسياق المشترك',
   'Favorite quote / highlight': 'اقتباس مفضل / أبرز لحظة',
-  'Federal holidays, including observed weekdays': 'العطلات الرسمية، بما فيها أيام العمل البديلة',
+  'Federal holidays, including observed weekdays':
+      'العطلات الرسمية، بما فيها أيام العمل البديلة',
   'Feelings journal': 'يوميات المشاعر',
   'Fewer': 'أقل',
   'Fill a photo slot': 'املأ خانة صورة',
@@ -853,7 +1009,8 @@ const Map<String, String> arPhrases = {
   'Forgot your password?': 'نسيت كلمة المرور؟',
   'Founding Day': 'يوم التأسيس',
   'Founding Day and National Day only': 'يوم التأسيس واليوم الوطني فقط',
-  'Four colors · Light, dark or follow phone · Holidays': 'أربعة ألوان · فاتح أو داكن أو حسب الهاتف · العطلات',
+  'Four colors · Light, dark or follow phone · Holidays':
+      'أربعة ألوان · فاتح أو داكن أو حسب الهاتف · العطلات',
   'Fri': 'الجمعة',
   'Friday': 'الجمعة',
   'From': 'من',
@@ -872,7 +1029,8 @@ const Map<String, String> arPhrases = {
   'Gallery': 'المعرض',
   'Game': 'لعبة',
   'Games': 'الألعاب',
-  'Generate checklists in Remember. Edit every item and tick your own progress independently.': 'أنشئ قوائم مراجعة في «تذكّر». عدّل كل عنصر وتابع تقدمك بشكل مستقل.',
+  'Generate checklists in Remember. Edit every item and tick your own progress independently.':
+      'أنشئ قوائم مراجعة في «تذكّر». عدّل كل عنصر وتابع تقدمك بشكل مستقل.',
   'Gesture name *': 'اسم اللفتة *',
   'Gesture types · tap to expand': 'أنواع اللفتات · اضغط للتوسيع',
   'Getting ready': 'نستعد',
@@ -880,7 +1038,8 @@ const Map<String, String> arPhrases = {
   'Gift idea for an occasion': 'فكرة هدية لمناسبة',
   'Gift ideas, plans or wishes': 'أفكار هدايا أو خطط أو أمنيات',
   'Gift, item or experience *': 'هدية أو عنصر أو تجربة *',
-  'Gifts, holidays, budgets and early preparation': 'الهدايا والعطلات والميزانيات والتحضير المبكر',
+  'Gifts, holidays, budgets and early preparation':
+      'الهدايا والعطلات والميزانيات والتحضير المبكر',
   'Give it a title': 'أعطه عنوانًا',
   'Give it a title *': 'أعطه عنوانًا *',
   'Give the contact a name.': 'أعطِ جهة الاتصال اسمًا.',
@@ -893,10 +1052,14 @@ const Map<String, String> arPhrases = {
   'Good afternoon': 'مساء الخير',
   'Good evening': 'مساء الخير',
   'Good morning': 'صباح الخير',
-  'Good morning! Love is cheering you on from afar.': 'صباح الخير! الحب يشجعك من بعيد.',
-  'Good morning, my love. I hope your day is kind to you.': 'صباح الخير يا حبيبي. أتمنى أن يكون يومك لطيفًا معك.',
-  'Good morning, my love. Wishing you a gentle day.': 'صباح الخير يا حبيبي. أتمنى لك يومًا هادئًا.',
-  'Google Flights / airline / booking URL': 'رابط Google Flights / شركة الطيران / الحجز',
+  'Good morning! Love is cheering you on from afar.':
+      'صباح الخير! الحب يشجعك من بعيد.',
+  'Good morning, my love. I hope your day is kind to you.':
+      'صباح الخير يا حبيبي. أتمنى أن يكون يومك لطيفًا معك.',
+  'Good morning, my love. Wishing you a gentle day.':
+      'صباح الخير يا حبيبي. أتمنى لك يومًا هادئًا.',
+  'Google Flights / airline / booking URL':
+      'رابط Google Flights / شركة الطيران / الحجز',
   'Great': 'رائع',
   'Grid': 'شبكة',
   'Groceries, packing for the trip…': 'البقالة، تجهيز حقيبة السفر…',
@@ -914,7 +1077,8 @@ const Map<String, String> arPhrases = {
   'Hide this memory from Today': 'إخفاء هذه الذكرى من «اليوم»',
   'High priority · no due date': 'أولوية عالية · بلا تاريخ استحقاق',
   'History': 'السجل',
-  'History is unavailable or you no longer have access.': 'السجل غير متاح أو لم تعد لديك صلاحية الوصول.',
+  'History is unavailable or you no longer have access.':
+      'السجل غير متاح أو لم تعد لديك صلاحية الوصول.',
   'History is unavailable right now.': 'السجل غير متاح الآن.',
   'Holiday': 'عطلة',
   'Holiday overlays are informational. Local/state observances and announced lunar-calendar holidays may differ. Add your own important dates below.': 'العطلات المعروضة للعلم فقط. قد تختلف المناسبات المحلية والعطلات المعلنة بالتقويم الهجري. أضف تواريخك المهمة أدناه.',
@@ -927,62 +1091,82 @@ const Map<String, String> arPhrases = {
   'How they felt · ': 'ما شعرا به · ',
   'How we live': 'كيف نعيش',
   'I am here for you, even from far away.': 'أنا هنا من أجلك، حتى من بعيد.',
-  'I am missing our kids and all their little moments.': 'اشتقت لأطفالنا وكل لحظاتهم الصغيرة.',
+  'I am missing our kids and all their little moments.':
+      'اشتقت لأطفالنا وكل لحظاتهم الصغيرة.',
   'I am so proud of you.': 'أنا فخور بك جدًا.',
-  'I cannot wait for our next moment together.': 'لا أطيق الانتظار للحظتنا القادمة معًا.',
+  'I cannot wait for our next moment together.':
+      'لا أطيق الانتظار للحظتنا القادمة معًا.',
   'I couldn\'t hear that. Try again.': 'لم أسمع ذلك. حاول مرة أخرى.',
-  'I feel so lucky to have you in my life.': 'أشعر بأنني محظوظ جدًا بوجودك في حياتي.',
-  'I hope the rest of your evening feels peaceful.': 'أتمنى أن يكون باقي مسائك هادئًا.',
-  'I hope today brings you peace and happy surprises.': 'أتمنى أن يحمل لك اليوم السلام ومفاجآت سعيدة.',
+  'I feel so lucky to have you in my life.':
+      'أشعر بأنني محظوظ جدًا بوجودك في حياتي.',
+  'I hope the rest of your evening feels peaceful.':
+      'أتمنى أن يكون باقي مسائك هادئًا.',
+  'I hope today brings you peace and happy surprises.':
+      'أتمنى أن يحمل لك اليوم السلام ومفاجآت سعيدة.',
   'I hope you can enjoy some rest now.': 'أتمنى أن تستمتع ببعض الراحة الآن.',
   'I hope you fall asleep with a smile.': 'أتمنى أن تنام وأنت مبتسم.',
-  'I hope your morning starts with something beautiful.': 'أتمنى أن يبدأ صباحك بشيء جميل.',
+  'I hope your morning starts with something beautiful.':
+      'أتمنى أن يبدأ صباحك بشيء جميل.',
   'I miss our furry ones': 'اشتقت لحيواناتنا الأليفة',
   'I miss our home': 'اشتقت لبيتنا',
   'I miss our kids': 'اشتقت لأطفالنا',
-  'I miss our laughter and the ordinary magic of us together.': 'اشتقت لضحكنا ولسحر لحظاتنا العادية معًا.',
+  'I miss our laughter and the ordinary magic of us together.':
+      'اشتقت لضحكنا ولسحر لحظاتنا العادية معًا.',
   'I miss the feeling of being home with you.': 'اشتقت لشعور البيت معك.',
-  'I miss the simple moments when we are side by side.': 'اشتقت للحظات البسيطة ونحن جنبًا إلى جنب.',
-  'I miss their little paws and all the chaos they bring.': 'اشتقت لأقدامهم الصغيرة وكل الفوضى التي يصنعونها.',
+  'I miss the simple moments when we are side by side.':
+      'اشتقت للحظات البسيطة ونحن جنبًا إلى جنب.',
+  'I miss their little paws and all the chaos they bring.':
+      'اشتقت لأقدامهم الصغيرة وكل الفوضى التي يصنعونها.',
   'I miss us together': 'اشتقت لنا معًا',
   'I miss you': 'اشتقت لك',
   'I miss you more than words can say.': 'أشتاق إليك أكثر مما تقول الكلمات.',
-  'I notice all the little things you do. Thank you, love.': 'ألاحظ كل الأشياء الصغيرة التي تفعلها. شكرًا يا حبيبي.',
+  'I notice all the little things you do. Thank you, love.':
+      'ألاحظ كل الأشياء الصغيرة التي تفعلها. شكرًا يا حبيبي.',
   'I see everything you do, and I appreciate you.': 'أرى كل ما تفعله، وأقدّرك.',
-  'I wish I could share this moment with our family.': 'أتمنى لو أشارك هذه اللحظة مع عائلتنا.',
-  'Ideas become plans, comparisons, decisions and memories.': 'الأفكار تصبح خططًا ومقارنات وقرارات وذكريات.',
+  'I wish I could share this moment with our family.':
+      'أتمنى لو أشارك هذه اللحظة مع عائلتنا.',
+  'Ideas become plans, comparisons, decisions and memories.':
+      'الأفكار تصبح خططًا ومقارنات وقرارات وذكريات.',
   'Image unavailable.': 'الصورة غير متاحة.',
   'Import from phone': 'استيراد من الهاتف',
-  'Imported from your phone. Check the details before saving.': 'تم الاستيراد من هاتفك. راجع التفاصيل قبل الحفظ.',
+  'Imported from your phone. Check the details before saving.':
+      'تم الاستيراد من هاتفك. راجع التفاصيل قبل الحفظ.',
   'Interested': 'مهتم',
   'Invitation sent': 'تم إرسال الدعوة',
   'Invitation sent to your partner.': 'تم إرسال الدعوة إلى شريكك.',
   'Invite': 'دعوة',
   'Invite your partner': 'ادعُ شريكك',
-  'It moves to Removed. You can restore it from the filter anytime.': 'ينتقل إلى «المحذوفة». يمكنك استعادته من عامل التصفية في أي وقت.',
-  'It stays open for seven days, then quietly moves to Past without reminders.': 'تبقى مفتوحة سبعة أيام ثم تنتقل بهدوء إلى «السابقة» دون تذكير.',
+  'It moves to Removed. You can restore it from the filter anytime.':
+      'ينتقل إلى «المحذوفة». يمكنك استعادته من عامل التصفية في أي وقت.',
+  'It stays open for seven days, then quietly moves to Past without reminders.':
+      'تبقى مفتوحة سبعة أيام ثم تنتقل بهدوء إلى «السابقة» دون تذكير.',
   'It will be deleted soon.': 'سيُحذف قريبًا.',
-  'It will move to experience history. Reviews remain saved.': 'ستنتقل إلى سجل التجارب. تبقى المراجعات محفوظة.',
+  'It will move to experience history. Reviews remain saved.':
+      'ستنتقل إلى سجل التجارب. تبقى المراجعات محفوظة.',
   'Italic': 'مائل',
   'Item': 'عنصر',
   'Item to sort': 'عنصر للفرز',
   'Items still to do.': 'عناصر ما زالت للإنجاز.',
   'Items to sort': 'عناصر للفرز',
   'Items to sort are unavailable right now.': 'عناصر الفرز غير متاحة الآن.',
-  'Items you shared stay for your partner, shown as written by "Former partner".': 'تبقى العناصر التي شاركتها لشريكك، وتظهر باسم «الشريك السابق».',
+  'Items you shared stay for your partner, shown as written by "Former partner".':
+      'تبقى العناصر التي شاركتها لشريكك، وتظهر باسم «الشريك السابق».',
   'Itinerary': 'برنامج الرحلة',
   'Itinerary (': 'البرنامج (',
   'Itinerary item': 'عنصر في البرنامج',
   'Job title or role': 'المسمى الوظيفي أو الدور',
   'Just a note': 'مجرد ملاحظة',
   'Just now': 'الآن',
-  'Just wanted you to know I am thinking about you.': 'أردت فقط أن تعرف أنني أفكر فيك.',
-  'A birthday, an anniversary, a graduation…': 'عيد ميلاد، ذكرى سنوية، حفل تخرج…',
+  'Just wanted you to know I am thinking about you.':
+      'أردت فقط أن تعرف أنني أفكر فيك.',
+  'A birthday, an anniversary, a graduation…':
+      'عيد ميلاد، ذكرى سنوية، حفل تخرج…',
   'Keep': 'إبقاء',
   'Keep editing': 'متابعة التعديل',
   'Keep my account': 'الإبقاء على حسابي',
   'Keep the original item up to date. Links are checked against its visibility before opening.': 'حافظ على تحديث العنصر الأصلي. يتم التحقق من صلاحية رؤية الروابط قبل فتحها.',
-  'Keep the scrapbook title under 120 characters.': 'اجعل عنوان الألبوم أقل من 120 حرفًا.',
+  'Keep the scrapbook title under 120 characters.':
+      'اجعل عنوان الألبوم أقل من 120 حرفًا.',
   'Key specifications (optional)': 'المواصفات الأساسية (اختياري)',
   'Language': 'اللغة',
   'Last sent ': 'آخر إرسال ',
@@ -990,7 +1174,8 @@ const Map<String, String> arPhrases = {
   'Last time we met': 'آخر مرة التقينا',
   'Later today · 2 hours': 'لاحقًا اليوم · ساعتان',
   'Layout': 'التخطيط',
-  'Lead times must be between 0 and 365 days.': 'يجب أن تكون المدد بين 0 و365 يومًا.',
+  'Lead times must be between 0 and 365 days.':
+      'يجب أن تكون المدد بين 0 و365 يومًا.',
   'Leaving': 'المغادرة',
   'Leaving home': 'نغادر البيت',
   'Less often': 'بشكل أقل',
@@ -1005,7 +1190,8 @@ const Map<String, String> arPhrases = {
   'Link something in OneSpace': 'اربط شيئًا في OneSpace',
   'Linked': 'مرتبط',
   'Linked OneSpace items': 'عناصر OneSpace المرتبطة',
-  'Linked checklists temporarily unavailable.': 'القوائم المرتبطة غير متاحة مؤقتًا.',
+  'Linked checklists temporarily unavailable.':
+      'القوائم المرتبطة غير متاحة مؤقتًا.',
   'Linked item': 'عنصر مرتبط',
   'Linked item closed': 'العنصر المرتبط مغلق',
   'Linked items': 'العناصر المرتبطة',
@@ -1019,8 +1205,10 @@ const Map<String, String> arPhrases = {
   'Little Moments': 'لحظات صغيرة',
   'Living apart': 'نعيش منفصلين',
   'Living arrangement & meeting dates': 'ترتيب المعيشة ومواعيد اللقاء',
-  'Local times match the booking and do not convert between time zones.': 'الأوقات المحلية تطابق الحجز ولا تتحول بين المناطق الزمنية.',
-  'Local times, exactly as on the booking.': 'الأوقات المحلية، كما في الحجز تمامًا.',
+  'Local times match the booking and do not convert between time zones.':
+      'الأوقات المحلية تطابق الحجز ولا تتحول بين المناطق الزمنية.',
+  'Local times, exactly as on the booking.':
+      'الأوقات المحلية، كما في الحجز تمامًا.',
   'Love Letters': 'رسائل حب',
   'Love gesture settings': 'إعدادات لفتات الحب',
   'Lucky to have you': 'محظوظ بك',
@@ -1029,10 +1217,13 @@ const Map<String, String> arPhrases = {
   'Make room for playful memories': 'أفسحوا المجال لذكريات مرحة',
   'Make the day feel extraordinary': 'اجعلوا اليوم استثنائيًا',
   'Make the guest list': 'إعداد قائمة الضيوف',
-  'Make this contact visible again without losing its history.': 'أعد إظهار جهة الاتصال دون فقدان سجلها.',
-  'Manage milestones and important occasions': 'إدارة المحطات والمناسبات المهمة',
+  'Make this contact visible again without losing its history.':
+      'أعد إظهار جهة الاتصال دون فقدان سجلها.',
+  'Manage milestones and important occasions':
+      'إدارة المحطات والمناسبات المهمة',
   'Manage my gesture types and messages': 'إدارة أنواع لفتاتي ورسائلها',
-  'Manage the names used for your partner': 'إدارة الأسماء التي تنادي بها شريكك',
+  'Manage the names used for your partner':
+      'إدارة الأسماء التي تنادي بها شريكك',
   'Map location': 'الموقع على الخريطة',
   'Mark Activity completed?': 'وضع علامة «مكتمل» على النشاط؟',
   'Mark all read': 'تحديد الكل كمقروء',
@@ -1049,9 +1240,12 @@ const Map<String, String> arPhrases = {
   'Mark reminder handled for both of us': 'اعتبار التذكير منجزًا لكلينا',
   'Mark step completed': 'وضع علامة اكتمال الخطوة',
   'Mark watched': 'وضع علامة «شاهدنا»',
-  'May today bring you a hundred little smiles.': 'أتمنى أن يحمل لك اليوم مئة ابتسامة صغيرة.',
-  'May tonight bring you rest and beautiful dreams.': 'أتمنى أن تحمل لك الليلة الراحة وأحلامًا جميلة.',
-  'May your evening be softer than your workday.': 'أتمنى أن يكون مساؤك ألطف من يوم عملك.',
+  'May today bring you a hundred little smiles.':
+      'أتمنى أن يحمل لك اليوم مئة ابتسامة صغيرة.',
+  'May tonight bring you rest and beautiful dreams.':
+      'أتمنى أن تحمل لك الليلة الراحة وأحلامًا جميلة.',
+  'May your evening be softer than your workday.':
+      'أتمنى أن يكون مساؤك ألطف من يوم عملك.',
   'Maybe': 'ربما',
   'Me': 'أنا',
   'Meeting date passed': 'مضى موعد اللقاء',
@@ -1065,8 +1259,10 @@ const Map<String, String> arPhrases = {
   'Messages, topics and responses': 'الرسائل والمواضيع والردود',
   'Metric · Celsius (°C)': 'متري · درجة مئوية (°م)',
   'Metric · °C': 'متري · °م',
-  'Microphone permission is required to record a voice note.': 'يلزم إذن الميكروفون لتسجيل ملاحظة صوتية.',
-  'Microphone unavailable. Check permission and try again.': 'الميكروفون غير متاح. تحقق من الإذن وحاول مرة أخرى.',
+  'Microphone permission is required to record a voice note.':
+      'يلزم إذن الميكروفون لتسجيل ملاحظة صوتية.',
+  'Microphone unavailable. Check permission and try again.':
+      'الميكروفون غير متاح. تحقق من الإذن وحاول مرة أخرى.',
   'Midnight Blue': 'أزرق ليلي',
   'Milestone': 'محطة',
   'Milestone Story': 'قصة محطة',
@@ -1076,7 +1272,8 @@ const Map<String, String> arPhrases = {
   'Missing our furry ones': 'اشتياق لحيواناتنا الأليفة',
   'Missing our home': 'اشتياق لبيتنا',
   'Missing our kids': 'اشتياق لأطفالنا',
-  'Missing our little routines and our place.': 'اشتقت لروتيننا الصغير ولمكاننا.',
+  'Missing our little routines and our place.':
+      'اشتقت لروتيننا الصغير ولمكاننا.',
   'Missing our togetherness': 'اشتياق لقربنا',
   'Mon': 'الاثنين',
   'Monday': 'الاثنين',
@@ -1090,7 +1287,8 @@ const Map<String, String> arPhrases = {
   'More options': 'خيارات أكثر',
   'More…': 'المزيد…',
   'Morning coffee wish': 'أمنية قهوة الصباح',
-  'Morning hugs, delivered across the distance.': 'أحضان الصباح، تصلك رغم المسافة.',
+  'Morning hugs, delivered across the distance.':
+      'أحضان الصباح، تصلك رغم المسافة.',
   'Move contact to Recently deleted?': 'نقل جهة الاتصال إلى «المحذوفة مؤخرًا»؟',
   'Movie Watchlist': 'قائمة الأفلام',
   'Movie title': 'اسم الفيلم',
@@ -1115,7 +1313,8 @@ const Map<String, String> arPhrases = {
   'Name this proposed combination.': 'سمِّ هذه التشكيلة المقترحة.',
   'Name your item (up to 200 characters).': 'سمِّ عنصرك (حتى 200 حرف).',
   'Names, phones, places or notes': 'أسماء أو أرقام هواتف أو أماكن أو ملاحظات',
-  'National public holidays · from Nager.Date': 'العطلات الرسمية الوطنية · من Nager.Date',
+  'National public holidays · from Nager.Date':
+      'العطلات الرسمية الوطنية · من Nager.Date',
   'Needs attention': 'يحتاج انتباه',
   'Needs follow-up': 'تحتاج متابعة',
   'Needs your attention': 'يحتاج انتباهك',
@@ -1135,22 +1334,31 @@ const Map<String, String> arPhrases = {
   'Next week': 'الأسبوع القادم',
   'No ': 'لا يوجد ',
   'No Activities in this view.': 'لا أنشطة في هذا العرض.',
-  'No active messages in this gesture type.': 'لا توجد رسائل مفعّلة في هذا النوع من اللفتات.',
+  'No active messages in this gesture type.':
+      'لا توجد رسائل مفعّلة في هذا النوع من اللفتات.',
   'No app could open this file.': 'لا يوجد تطبيق يمكنه فتح هذا الملف.',
   'No changes recorded yet.': 'لم تُسجَّل أي تغييرات بعد.',
   'No checklists in this view.': 'لا توجد قوائم في هذا العرض.',
-  'No choice yet? Save it to Items to sort (only you) and decide later.': 'لم تختر بعد؟ احفظه في «عناصر للفرز» (لك وحدك) وقرر لاحقًا.',
+  'No choice yet? Save it to Items to sort (only you) and decide later.':
+      'لم تختر بعد؟ احفظه في «عناصر للفرز» (لك وحدك) وقرر لاحقًا.',
   'No city selected yet': 'لم تُختر مدينة بعد',
-  'No compatible app found. Contact detail copied.': 'لم يُعثر على تطبيق مناسب. تم نسخ بيانات الاتصال.',
+  'No compatible app found. Contact detail copied.':
+      'لم يُعثر على تطبيق مناسب. تم نسخ بيانات الاتصال.',
   'No compatible app. Link copied.': 'لا يوجد تطبيق مناسب. تم نسخ الرابط.',
   'No contacts match this view.': 'لا جهات اتصال تطابق هذا العرض.',
-  'No conversations yet. Check on each other anytime.': 'لا توجد محادثات بعد. اطمئنا على بعضكما في أي وقت.',
-  'No days off added. Tap Day off to create one.': 'لم تُضف أيام إجازة. اضغط «يوم إجازة» لإنشاء واحد.',
-  'No decision yet. Choose an option or record an outcome.': 'لا قرار بعد. اختر خيارًا أو سجّل نتيجة.',
+  'No conversations yet. Check on each other anytime.':
+      'لا توجد محادثات بعد. اطمئنا على بعضكما في أي وقت.',
+  'No days off added. Tap Day off to create one.':
+      'لم تُضف أيام إجازة. اضغط «يوم إجازة» لإنشاء واحد.',
+  'No decision yet. Choose an option or record an outcome.':
+      'لا قرار بعد. اختر خيارًا أو سجّل نتيجة.',
   'No edits yet.': 'لا توجد تعديلات بعد.',
-  'No edits, removals or restorations yet.': 'لا توجد تعديلات أو حذف أو استعادة بعد.',
-  'No eligible occasions yet. Create one in Remember.': 'لا توجد مناسبات مؤهلة بعد. أنشئ واحدة في «تذكّر».',
-  'No eligible options. Compare choices in Coordinate first.': 'لا توجد خيارات مؤهلة. قارن الخيارات في «تنسيق» أولًا.',
+  'No edits, removals or restorations yet.':
+      'لا توجد تعديلات أو حذف أو استعادة بعد.',
+  'No eligible occasions yet. Create one in Remember.':
+      'لا توجد مناسبات مؤهلة بعد. أنشئ واحدة في «تذكّر».',
+  'No eligible options. Compare choices in Coordinate first.':
+      'لا توجد خيارات مؤهلة. قارن الخيارات في «تنسيق» أولًا.',
   'No email app available. Event copied.': 'لا يوجد تطبيق بريد. تم نسخ الموعد.',
   'No estimated costs': 'لا تكاليف تقديرية',
   'No items in this selection.': 'لا عناصر في هذا الاختيار.',
@@ -1160,7 +1368,8 @@ const Map<String, String> arPhrases = {
   'No linked notes visible here yet. Open a saved note and use Link item to connect it.': 'لا توجد ملاحظات مرتبطة ظاهرة هنا بعد. افتح ملاحظة محفوظة واستخدم «ربط عنصر» لربطها.',
   'No matching Activities.': 'لا أنشطة مطابقة.',
   'No matching items found.': 'لم يُعثر على عناصر مطابقة.',
-  'No matter the distance, you are in my thoughts.': 'مهما كانت المسافة، أنت في أفكاري.',
+  'No matter the distance, you are in my thoughts.':
+      'مهما كانت المسافة، أنت في أفكاري.',
   'No photos attached yet.': 'لم تُرفق صور بعد.',
   'No pick yet': 'لا اختيار بعد',
   'No picks yet': 'لا اختيارات بعد',
@@ -1173,9 +1382,12 @@ const Map<String, String> arPhrases = {
   'No reminders in this view.': 'لا توجد تذكيرات في هذا العرض.',
   'No removed Activities to restore.': 'لا أنشطة محذوفة للاستعادة.',
   'No response deadline': 'بلا موعد نهائي للرد',
-  'No saved combinations yet. Select options to compare and keep your favorites.': 'لا توجد تشكيلات محفوظة بعد. اختر خيارات للمقارنة واحتفظ بالمفضلة.',
-  'No travel documents here yet. Attach a PDF or an image.': 'لا توجد مستندات سفر هنا بعد. أرفق ملف PDF أو صورة.',
-  'No trips in this view yet. Your next adventure can start here.': 'لا توجد رحلات في هذا العرض بعد. مغامرتكما القادمة تبدأ من هنا.',
+  'No saved combinations yet. Select options to compare and keep your favorites.':
+      'لا توجد تشكيلات محفوظة بعد. اختر خيارات للمقارنة واحتفظ بالمفضلة.',
+  'No travel documents here yet. Attach a PDF or an image.':
+      'لا توجد مستندات سفر هنا بعد. أرفق ملف PDF أو صورة.',
+  'No trips in this view yet. Your next adventure can start here.':
+      'لا توجد رحلات في هذا العرض بعد. مغامرتكما القادمة تبدأ من هنا.',
   'No unread notifications.': 'لا توجد إشعارات غير مقروءة.',
   'Not available': 'غير متاح',
   'Not found': 'غير موجود',
@@ -1194,20 +1406,27 @@ const Map<String, String> arPhrases = {
   'Not yet': 'ليس بعد',
   'Note': 'ملاحظة',
   'Note (optional)': 'ملاحظة (اختياري)',
-  'Note changed on another device. Reopen it.': 'تغيّرت الملاحظة على جهاز آخر. أعد فتحها.',
+  'Note changed on another device. Reopen it.':
+      'تغيّرت الملاحظة على جهاز آخر. أعد فتحها.',
   'Notes': 'الملاحظات',
   'Notes & references': 'الملاحظات والمراجع',
   'Notes and details': 'الملاحظات والتفاصيل',
-  'Notes linked to this item and visible to you': 'الملاحظات المرتبطة بهذا العنصر والظاهرة لك',
-  'Nothing here yet. Changes appear as either of you works.': 'لا شيء هنا بعد. تظهر التغييرات كلما عمل أحدكما.',
-  'Nothing in this collection yet. Add the first title.': 'لا شيء في هذه المجموعة بعد. أضف أول عنوان.',
-  'Nothing in this part of your check-in history.': 'لا شيء في هذا الجزء من سجل تواصلك.',
+  'Notes linked to this item and visible to you':
+      'الملاحظات المرتبطة بهذا العنصر والظاهرة لك',
+  'Nothing here yet. Changes appear as either of you works.':
+      'لا شيء هنا بعد. تظهر التغييرات كلما عمل أحدكما.',
+  'Nothing in this collection yet. Add the first title.':
+      'لا شيء في هذه المجموعة بعد. أضف أول عنوان.',
+  'Nothing in this part of your check-in history.':
+      'لا شيء في هذا الجزء من سجل تواصلك.',
   'Nothing is waiting on you right now.': 'لا شيء بانتظارك الآن.',
   'Nothing planned for today.': 'لا شيء مخطط لليوم.',
-  'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.': 'لا شيء مخطط هنا بعد. ابدأ بعيد ميلاد أو ذكرى أو عطلة قادمة.',
+  'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.':
+      'لا شيء مخطط هنا بعد. ابدأ بعيد ميلاد أو ذكرى أو عطلة قادمة.',
   'Nothing removed.': 'لم يُحذف شيء.',
   'Nothing scheduled on this day.': 'لا شيء مجدول في هذا اليوم.',
-  'Nothing shows here until something is linked, for example with Create from this.': 'لا يظهر شيء هنا حتى يُربط عنصر، مثلًا عبر «إنشاء من هذا».',
+  'Nothing shows here until something is linked, for example with Create from this.':
+      'لا يظهر شيء هنا حتى يُربط عنصر، مثلًا عبر «إنشاء من هذا».',
   'Nothing urgent or due soon.': 'لا شيء عاجل أو مستحق قريبًا.',
   'Notification filters': 'تصفية الإشعارات',
   'Notification not active': 'الإشعار غير مفعّل',
@@ -1226,9 +1445,11 @@ const Map<String, String> arPhrases = {
   'Occasion: ': 'المناسبة: ',
   'Occasions': 'المناسبات',
   'Occurrence of ': 'موعد ',
-  'Of all the people in the world, I get to love you.': 'من بين كل الناس في العالم، حظيت بحبك.',
+  'Of all the people in the world, I get to love you.':
+      'من بين كل الناس في العالم، حظيت بحبك.',
   'Off': 'إيقاف',
-  'Off by default. Keep a surprise private until you choose to share it.': 'مغلق افتراضيًا. احتفظ بالمفاجأة خاصة حتى تقرر مشاركتها.',
+  'Off by default. Keep a surprise private until you choose to share it.':
+      'مغلق افتراضيًا. احتفظ بالمفاجأة خاصة حتى تقرر مشاركتها.',
   'Okay': 'حسنًا',
   'On a date': 'في موعد',
   'On my mind': 'في بالي',
@@ -1240,30 +1461,39 @@ const Map<String, String> arPhrases = {
   'One large': 'صورة كبيرة',
   'One of the contact fields is too long.': 'أحد حقول الاتصال طويل جدًا.',
   'One partner interested': 'أحد الشريكين مهتم',
-  'One shared setting, visible to both of you.': 'إعداد مشترك واحد، يراه كلاكما.',
+  'One shared setting, visible to both of you.':
+      'إعداد مشترك واحد، يراه كلاكما.',
   'One-time': 'مرة واحدة',
   'OneSpace': 'OneSpace',
-  'OneSpace can vary these affectionate names when greeting you.': 'يمكن لـ OneSpace التنويع في أسماء الدلع عند تحيتك.',
+  'OneSpace can vary these affectionate names when greeting you.':
+      'يمكن لـ OneSpace التنويع في أسماء الدلع عند تحيتك.',
   'OneSpace logo': 'شعار OneSpace',
   'OneSpace: ': 'OneSpace: ',
   'Online check-in reminder': 'تذكير تسجيل الوصول عبر الإنترنت',
   'Only ': 'فقط ',
-  'Only changes to Movies, TV, Music, Books, Games and Others.': 'التغييرات على الأفلام والمسلسلات والموسيقى والكتب والألعاب وغيرها فقط.',
+  'Only changes to Movies, TV, Music, Books, Games and Others.':
+      'التغييرات على الأفلام والمسلسلات والموسيقى والكتب والألعاب وغيرها فقط.',
   'Only http or https links can be saved.': 'يمكن حفظ روابط http أو https فقط.',
-  'Only invited collaborators can edit scrapbook pages.': 'فقط المدعوون يمكنهم تعديل صفحات الألبوم.',
+  'Only invited collaborators can edit scrapbook pages.':
+      'فقط المدعوون يمكنهم تعديل صفحات الألبوم.',
   'Only me': 'أنا فقط',
   'Only the person who added it can change this.': 'فقط من أضافه يمكنه تغييره.',
-  'Only the title and caption can be edited. ': 'يمكن تعديل العنوان والتعليق فقط. ',
-  'Only the title and caption can be edited. The recording itself remains unchanged.': 'يمكن تعديل العنوان والتعليق فقط. يبقى التسجيل نفسه كما هو.',
-  'Only you can edit until your invitation is accepted.': 'أنت فقط من يمكنه التعديل حتى تُقبل دعوتك.',
+  'Only the title and caption can be edited. ':
+      'يمكن تعديل العنوان والتعليق فقط. ',
+  'Only the title and caption can be edited. The recording itself remains unchanged.':
+      'يمكن تعديل العنوان والتعليق فقط. يبقى التسجيل نفسه كما هو.',
+  'Only you can edit until your invitation is accepted.':
+      'أنت فقط من يمكنه التعديل حتى تُقبل دعوتك.',
   'Only you can see and restore them': 'أنت فقط من يمكنه رؤيتها واستعادتها',
   'Only you can view and edit it.': 'أنت فقط من يمكنه رؤيته وتعديله.',
   'Only your partner sees your answer.': 'شريكك فقط يرى إجابتك.',
   'Open': 'فتح',
   'Open A little love': 'افتح «لمسة حب»',
-  'Open A little love and choose a thoughtful gesture.': 'افتح «لمسة حب» واختر لفتة معبّرة.',
+  'Open A little love and choose a thoughtful gesture.':
+      'افتح «لمسة حب» واختر لفتة معبّرة.',
   'Open Notes': 'فتح الملاحظات',
-  'Open a memory to add photos, choose a collage layout and write captions.': 'افتح ذكرى لإضافة الصور واختيار تصميم المجموعة وكتابة التعليقات.',
+  'Open a memory to add photos, choose a collage layout and write captions.':
+      'افتح ذكرى لإضافة الصور واختيار تصميم المجموعة وكتابة التعليقات.',
   'Open booking link': 'فتح رابط الحجز',
   'Open in Maps': 'فتح في الخرائط',
   'Open link': 'فتح الرابط',
@@ -1326,11 +1556,13 @@ const Map<String, String> arPhrases = {
   'Partner': 'الشريك',
   'Password changed, but sign out failed. Please sign out manually.': 'تم تغيير كلمة المرور لكن تعذّر تسجيل الخروج. سجّل الخروج يدويًا من فضلك.',
   'Check your email for the OneSpace reset link. Your current password will keep working until you successfully set a new one.': 'تحقق من بريدك الإلكتروني للعثور على رابط إعادة تعيين كلمة مرور OneSpace. ستظل كلمة مرورك الحالية صالحة حتى تعيّن كلمة مرور جديدة بنجاح.',
-  'Your current password remains valid until the new one is successfully saved.': 'ستظل كلمة مرورك الحالية صالحة حتى حفظ كلمة المرور الجديدة بنجاح.',
+  'Your current password remains valid until the new one is successfully saved.':
+      'ستظل كلمة مرورك الحالية صالحة حتى حفظ كلمة المرور الجديدة بنجاح.',
   'If that email address has an account, follow the recovery link. Open the link on this device to return to OneSpace.': 'إذا كان لهذا البريد حساب، فاتبع رابط الاستعادة. افتح الرابط على هذا الجهاز للعودة إلى OneSpace.',
   'Password recovery': 'استعادة كلمة المرور',
   'Password updated.': 'تم تحديث كلمة المرور.',
-  'Password updated. Please sign in.': 'تم تحديث كلمة المرور. سجّل الدخول من فضلك.',
+  'Password updated. Please sign in.':
+      'تم تحديث كلمة المرور. سجّل الدخول من فضلك.',
   'Passwords do not match.': 'كلمتا المرور غير متطابقتين.',
   'Past': 'السابقة',
   'Past occasion': 'مناسبة سابقة',
@@ -1344,8 +1576,10 @@ const Map<String, String> arPhrases = {
   'People, places and photo tags': 'الأشخاص والأماكن ووسوم الصور',
   'Person or message': 'شخص أو رسالة',
   'Person to contact (optional)': 'الشخص للتواصل (اختياري)',
-  'Personal and shared alerts, snoozes and follow-up notes': 'تنبيهات شخصية ومشتركة، وتأجيلات وملاحظات متابعة',
-  'Personal and shared reminders, with separate follow-up and snooze outcomes for each of you.': 'تذكيرات شخصية ومشتركة، مع متابعة وتأجيل منفصلين لكل منكما.',
+  'Personal and shared alerts, snoozes and follow-up notes':
+      'تنبيهات شخصية ومشتركة، وتأجيلات وملاحظات متابعة',
+  'Personal and shared reminders, with separate follow-up and snooze outcomes for each of you.':
+      'تذكيرات شخصية ومشتركة، مع متابعة وتأجيل منفصلين لكل منكما.',
   'Personal message (optional)': 'رسالة شخصية (اختياري)',
   'Personal names for your partner': 'أسماء خاصة لشريكك',
   'Personal occasion · ': 'مناسبة شخصية · ',
@@ -1363,22 +1597,27 @@ const Map<String, String> arPhrases = {
   'Photo upload failed: ': 'فشل رفع الصورة: ',
   'Photos': 'الصور',
   'Photos & scrapbook': 'الصور والألبوم',
-  'Photos and documents stay in the app.': 'تبقى الصور والمستندات داخل التطبيق.',
-  'Photos and writing stay intact when you change designs.': 'تبقى الصور والكتابة كما هي عند تغيير التصميم.',
+  'Photos and documents stay in the app.':
+      'تبقى الصور والمستندات داخل التطبيق.',
+  'Photos and writing stay intact when you change designs.':
+      'تبقى الصور والكتابة كما هي عند تغيير التصميم.',
   'Photos cannot be loaded.': 'تعذّر تحميل الصور.',
   'Photos in this note': 'الصور في هذه الملاحظة',
   'Physical address': 'العنوان الفعلي',
-  'Pick a beautiful starting point. Add photos and words, then invite your partner to write the next chapter.': 'اختر بداية جميلة. أضف صورًا وكلمات، ثم ادعُ شريكك ليكتب الفصل التالي.',
+  'Pick a beautiful starting point. Add photos and words, then invite your partner to write the next chapter.':
+      'اختر بداية جميلة. أضف صورًا وكلمات، ثم ادعُ شريكك ليكتب الفصل التالي.',
   'Pick a start date': 'اختر تاريخ البدء',
   'Picks': 'الاختيارات',
   'Pin to the top': 'تثبيت في الأعلى',
   'Place': 'المكان',
-  'Places, events, themes — comma separated': 'أماكن، مناسبات، مواضيع — مفصولة بفواصل',
+  'Places, events, themes — comma separated':
+      'أماكن، مناسبات، مواضيع — مفصولة بفواصل',
   'Plan': 'الخطة',
   'Plan a date': 'التخطيط لموعد',
   'Plan a purchase': 'التخطيط لشراء',
   'Plan an event': 'التخطيط لمناسبة',
-  'Plan an occasion first, then add gift ideas to it.': 'خطّط لمناسبة أولًا، ثم أضف إليها أفكار الهدايا.',
+  'Plan an occasion first, then add gift ideas to it.':
+      'خطّط لمناسبة أولًا، ثم أضف إليها أفكار الهدايا.',
   'Plan the thoughtful moments': 'خطّط للحظات المميزة',
   'Plan together': 'خطّطا معًا',
   'Planned': 'مخطط لها',
@@ -1395,8 +1634,10 @@ const Map<String, String> arPhrases = {
   'Play recording': 'تشغيل التسجيل',
   'PlayStation, phone…': 'بلايستيشن، الهاتف…',
   'Played': 'لعبناها',
-  'Please add an outcome note for follow-up.': 'أضف ملاحظة نتيجة للمتابعة من فضلك.',
-  'Please give our furry ones an extra cuddle from me.': 'عانق حيواناتنا الأليفة عناقًا إضافيًا مني.',
+  'Please add an outcome note for follow-up.':
+      'أضف ملاحظة نتيجة للمتابعة من فضلك.',
+  'Please give our furry ones an extra cuddle from me.':
+      'عانق حيواناتنا الأليفة عناقًا إضافيًا مني.',
   'Polaroids': 'صور بولارويد',
   'Possible duplicate contact': 'جهة اتصال قد تكون مكررة',
   'Postponed': 'مؤجل',
@@ -1405,7 +1646,8 @@ const Map<String, String> arPhrases = {
   'Preferred names & labels': 'الأسماء والتسميات المفضلة',
   'Preparation (': 'التحضير (',
   'Preparation reminder': 'تذكير التحضير',
-  'Preparation reminder saved. You can manage it in Remember → Reminders.': 'تم حفظ تذكير التحضير. يمكنك إدارته من «تذكّر» ← «التذكيرات».',
+  'Preparation reminder saved. You can manage it in Remember → Reminders.':
+      'تم حفظ تذكير التحضير. يمكنك إدارته من «تذكّر» ← «التذكيرات».',
   'Preparation reminders': 'تذكيرات التحضير',
   'Prepare what we need': 'تجهيز ما نحتاجه',
   'Preparing': 'قيد التحضير',
@@ -1419,12 +1661,15 @@ const Map<String, String> arPhrases = {
   'Price': 'السعر',
   'Price (observed)': 'السعر (الملاحظ)',
   'Price (optional)': 'السعر (اختياري)',
-  'Prices are manually recorded, not live.': 'الأسعار مسجلة يدويًا وليست مباشرة.',
+  'Prices are manually recorded, not live.':
+      'الأسعار مسجلة يدويًا وليست مباشرة.',
   'Priority': 'الأولوية',
   'Privacy': 'الخصوصية',
-  'Private drafts, sent letters, replies and read status': 'المسودات الخاصة والرسائل المرسلة والردود وحالة القراءة',
+  'Private drafts, sent letters, replies and read status':
+      'المسودات الخاصة والرسائل المرسلة والردود وحالة القراءة',
   'Private file · Maximum 10 MB': 'ملف خاص · الحد الأقصى 10 ميجابايت',
-  'Private occasion · reminder visible only to you.': 'مناسبة خاصة · التذكير ظاهر لك وحدك.',
+  'Private occasion · reminder visible only to you.':
+      'مناسبة خاصة · التذكير ظاهر لك وحدك.',
   'Private scrapbook': 'ألبوم خاص',
   'Private tasks are visible only to you.': 'المهام الخاصة ظاهرة لك وحدك.',
   'Product link': 'رابط المنتج',
@@ -1457,12 +1702,14 @@ const Map<String, String> arPhrases = {
   'Receipt': 'إيصال',
   'Received': 'مستلمة',
   'Recently deleted': 'المحذوفة مؤخرًا',
-  'Recently deleted contacts · Restore an item to keep it.': 'جهات الاتصال المحذوفة مؤخرًا · استعد العنصر للإبقاء عليه.',
+  'Recently deleted contacts · Restore an item to keep it.':
+      'جهات الاتصال المحذوفة مؤخرًا · استعد العنصر للإبقاء عليه.',
   'Reconnect': 'إعادة الاتصال',
   'Record action history': 'سجل الإجراءات',
   'Record again': 'سجّل مرة أخرى',
   'Record an outcome': 'تسجيل نتيجة',
-  'Record at least one second before sending.': 'سجّل ثانية واحدة على الأقل قبل الإرسال.',
+  'Record at least one second before sending.':
+      'سجّل ثانية واحدة على الأقل قبل الإرسال.',
   'Record at least one second.': 'سجّل ثانية واحدة على الأقل.',
   'Record my feeling': 'تسجيل شعوري',
   'Record the purchase': 'تسجيل الشراء',
@@ -1473,7 +1720,8 @@ const Map<String, String> arPhrases = {
   'Refresh photo': 'تحديث الصورة',
   'Refresh scrapbook': 'تحديث الألبوم',
   'Regional holidays': 'العطلات الإقليمية',
-  'Regional holidays are unavailable. Personal events are unaffected.': 'العطلات الإقليمية غير متاحة. المناسبات الشخصية لم تتأثر.',
+  'Regional holidays are unavailable. Personal events are unaffected.':
+      'العطلات الإقليمية غير متاحة. المناسبات الشخصية لم تتأثر.',
   'Registered': 'مسجّل',
   'Registration details (optional)': 'تفاصيل التسجيل (اختياري)',
   'Related notes': 'ملاحظات مرتبطة',
@@ -1484,12 +1732,16 @@ const Map<String, String> arPhrases = {
   'Remind partner now': 'ذكّر شريكك الآن',
   'Remind us': 'ذكّرنا',
   'Reminder': 'تذكير',
-  'Reminder already saved · Tap to manage it': 'التذكير محفوظ بالفعل · اضغط لإدارته',
+  'Reminder already saved · Tap to manage it':
+      'التذكير محفوظ بالفعل · اضغط لإدارته',
   'Reminder sent to your partner.': 'تم إرسال التذكير إلى شريكك.',
-  'Reminder status is unavailable. Check again when connected.': 'حالة التذكير غير متاحة. تحقق مجددًا عند الاتصال.',
+  'Reminder status is unavailable. Check again when connected.':
+      'حالة التذكير غير متاحة. تحقق مجددًا عند الاتصال.',
   'Reminders': 'التذكيرات',
-  'Reminders could not load. Pull down to retry.': 'تعذّر تحميل التذكيرات. اسحب للأسفل لإعادة المحاولة.',
-  'Reminders, activities, trips, notes and more': 'التذكيرات والأنشطة والرحلات والملاحظات والمزيد',
+  'Reminders could not load. Pull down to retry.':
+      'تعذّر تحميل التذكيرات. اسحب للأسفل لإعادة المحاولة.',
+  'Reminders, activities, trips, notes and more':
+      'التذكيرات والأنشطة والرحلات والملاحظات والمزيد',
   'Remove': 'حذف',
   'Remove attached photo': 'حذف الصورة المرفقة',
   'Remove day off': 'حذف يوم الإجازة',
@@ -1505,9 +1757,12 @@ const Map<String, String> arPhrases = {
   'Remove this experience?': 'حذف هذه التجربة؟',
   'Remove trip': 'حذف الرحلة',
   'Removed': 'المحذوفة',
-  'Removed Activities · Open one to restore it.': 'الأنشطة المحذوفة · افتح أحدها لاستعادته.',
-  'Removed occasions · Open one to restore it.': 'المناسبات المحذوفة · افتح إحداها لاستعادتها.',
-  'Removed trips · Use ⋮ › Restore to bring one back.': 'الرحلات المحذوفة · استخدم ⋮ › استعادة لإرجاع إحداها.',
+  'Removed Activities · Open one to restore it.':
+      'الأنشطة المحذوفة · افتح أحدها لاستعادته.',
+  'Removed occasions · Open one to restore it.':
+      'المناسبات المحذوفة · افتح إحداها لاستعادتها.',
+  'Removed trips · Use ⋮ › Restore to bring one back.':
+      'الرحلات المحذوفة · استخدم ⋮ › استعادة لإرجاع إحداها.',
   'Removed · kept in history': 'محذوف · محفوظ في السجل',
   'Removed · restore it from the ⋮ menu': 'محذوف · استعده من قائمة ⋮',
   'Removed.': 'تم الحذف.',
@@ -1533,17 +1788,20 @@ const Map<String, String> arPhrases = {
   'Reservation reference': 'رقم الحجز',
   'Reservations and purchases are above the occasion budget. Review your shopping priorities before committing more.': 'الحجوزات والمشتريات تتجاوز ميزانية المناسبة. راجع أولويات التسوق قبل الالتزام بالمزيد.',
   'Reserve': 'حجز',
-  'Reserve the estimated cost and connect the original decision. Private ideas remain private.': 'احجز التكلفة التقديرية واربط القرار الأصلي. الأفكار الخاصة تبقى خاصة.',
+  'Reserve the estimated cost and connect the original decision. Private ideas remain private.':
+      'احجز التكلفة التقديرية واربط القرار الأصلي. الأفكار الخاصة تبقى خاصة.',
   'Reserved': 'محجوز',
   'Respond': 'رد',
   'Respond to your love': 'رد على حبيبك',
-  'Rest easy. Tomorrow holds another little beginning.': 'نم مرتاحًا. الغد يحمل بداية صغيرة جديدة.',
+  'Rest easy. Tomorrow holds another little beginning.':
+      'نم مرتاحًا. الغد يحمل بداية صغيرة جديدة.',
   'Restaurant or venue': 'المطعم أو المكان',
   'Restore': 'استعادة',
   'Restore component': 'استعادة المكوّن',
   'Restore contact?': 'استعادة جهة الاتصال؟',
   'Restore reminder?': 'استعادة التذكير؟',
-  'Restore this Activity without losing history.': 'استعد هذا النشاط دون فقدان السجل.',
+  'Restore this Activity without losing history.':
+      'استعد هذا النشاط دون فقدان السجل.',
   'Restore this Activity?': 'استعادة هذا النشاط؟',
   'Restore this component?': 'استعادة هذا المكوّن؟',
   'Restore trip': 'استعادة الرحلة',
@@ -1559,17 +1817,20 @@ const Map<String, String> arPhrases = {
   'Retry checklists': 'إعادة تحميل القوائم',
   'Retry opening letter': 'إعادة محاولة فتح الرسالة',
   'Retry private photo': 'إعادة محاولة الصورة الخاصة',
-  'Return in progress: review alternatives from your saved options.': 'الإرجاع قيد التنفيذ: راجع البدائل من خياراتك المحفوظة.',
+  'Return in progress: review alternatives from your saved options.':
+      'الإرجاع قيد التنفيذ: راجع البدائل من خياراتك المحفوظة.',
   'Return requested': 'طُلب الإرجاع',
   'Return this component to the Activity.': 'أرجع هذا المكوّن إلى النشاط.',
   'Return: ': 'العودة: ',
   'Returned': 'تم الإرجاع',
-  'Reuse a saved tag or create a new one.': 'أعد استخدام وسم محفوظ أو أنشئ وسمًا جديدًا.',
+  'Reuse a saved tag or create a new one.':
+      'أعد استخدام وسم محفوظ أو أنشئ وسمًا جديدًا.',
   'Review': 'مراجعة',
   'Review (optional)': 'المراجعة (اختياري)',
   'Review items': 'مراجعة العناصر',
   'Review wishes': 'مراجعة الأمنيات',
-  'Review your available salary-month budget and save what you can.': 'راجع ميزانية شهر الراتب المتاحة وادّخر ما تستطيع.',
+  'Review your available salary-month budget and save what you can.':
+      'راجع ميزانية شهر الراتب المتاحة وادّخر ما تستطيع.',
   'Same local time': 'نفس الوقت المحلي',
   'Sat': 'السبت',
   'Saturday': 'السبت',
@@ -1585,44 +1846,55 @@ const Map<String, String> arPhrases = {
   'Save our journey apart as a memory? Nothing is deleted; the meeting counters simply hide while you live together.': 'نحفظ رحلة البُعد كذكرى؟ لن يُحذف شيء؛ ستختفي عدادات اللقاء فقط وأنتما تعيشان معًا.',
   'Save outcome': 'حفظ النتيجة',
   'Save page': 'حفظ الصفحة',
-  'Save people directly, or find contacts linked to our Activities.': 'احفظ الأشخاص مباشرة، أو ابحث عن جهات اتصال مرتبطة بأنشطتنا.',
+  'Save people directly, or find contacts linked to our Activities.':
+      'احفظ الأشخاص مباشرة، أو ابحث عن جهات اتصال مرتبطة بأنشطتنا.',
   'Save privately as draft': 'حفظ كمسودة خاصة',
   'Save proposed list': 'حفظ القائمة المقترحة',
   'Save rating': 'حفظ التقييم',
   'Save selfie': 'حفظ السيلفي',
   'Save separately': 'حفظ بشكل منفصل',
-  'Save several flight ideas to compare price, baggage and dates.': 'احفظ عدة أفكار رحلات لمقارنة السعر والأمتعة والتواريخ.',
+  'Save several flight ideas to compare price, baggage and dates.':
+      'احفظ عدة أفكار رحلات لمقارنة السعر والأمتعة والتواريخ.',
   'Save shared PDF': 'حفظ ملف PDF المشترك',
   'Save shared photo': 'حفظ الصورة المشتركة',
   'Save tags': 'حفظ الوسوم',
-  'Save the note first, then add photos and links.': 'احفظ الملاحظة أولًا، ثم أضف الصور والروابط.',
-  'Save the story first, then add photos to it.': 'احفظ القصة أولًا، ثم أضف إليها الصور.',
-  'Save this note to attach pictures securely.': 'احفظ هذه الملاحظة لإرفاق الصور بأمان.',
+  'Save the note first, then add photos and links.':
+      'احفظ الملاحظة أولًا، ثم أضف الصور والروابط.',
+  'Save the story first, then add photos to it.':
+      'احفظ القصة أولًا، ثم أضف إليها الصور.',
+  'Save this note to attach pictures securely.':
+      'احفظ هذه الملاحظة لإرفاق الصور بأمان.',
   'Save to': 'حفظ في',
   'Save to Items to sort': 'حفظ في «عناصر للفرز»',
   'Save to OneSpace': 'حفظ في OneSpace',
   'Save to phone': 'حفظ في الهاتف',
   'Saved as': 'حُفظ كـ',
-  'Saved as a gift idea in that occasion\'s plan.': 'حُفظ كفكرة هدية في خطة تلك المناسبة.',
+  'Saved as a gift idea in that occasion\'s plan.':
+      'حُفظ كفكرة هدية في خطة تلك المناسبة.',
   'Saved contact': 'جهة اتصال محفوظة',
   'Saved directly': 'محفوظة مباشرة',
   'Saved from other apps': 'محفوظ من تطبيقات أخرى',
   'Saved item': 'عنصر محفوظ',
   'Saved link': 'رابط محفوظ',
   'Saved price (optional; not live)': 'السعر المحفوظ (اختياري؛ غير مباشر)',
-  'Saved proposal lists temporarily unavailable.': 'قوائم الاقتراحات المحفوظة غير متاحة مؤقتًا.',
+  'Saved proposal lists temporarily unavailable.':
+      'قوائم الاقتراحات المحفوظة غير متاحة مؤقتًا.',
   'Saved proposed lists': 'القوائم المقترحة المحفوظة',
   'Saved tags': 'الوسوم المحفوظة',
   'Saved to Items to sort.': 'حُفظ في «عناصر للفرز».',
-  'Saved to Items to sort. Sort it whenever you like.': 'حُفظ في «عناصر للفرز». رتّبه متى شئت.',
+  'Saved to Items to sort. Sort it whenever you like.':
+      'حُفظ في «عناصر للفرز». رتّبه متى شئت.',
   'Saved to Memories.': 'حُفظ في «الذكريات».',
   'Saved today': 'حُفظ اليوم',
   'Saved yesterday': 'حُفظ أمس',
-  'Saved your plan. Your partner can see it too.': 'حُفظت خطتك. يمكن لشريكك رؤيتها أيضًا.',
+  'Saved your plan. Your partner can see it too.':
+      'حُفظت خطتك. يمكن لشريكك رؤيتها أيضًا.',
   'Saved: we live apart': 'تم الحفظ: نعيش منفصلين',
   'Saved: we live together': 'تم الحفظ: نعيش معًا',
-  'Saving files is not available on this phone yet.': 'حفظ الملفات غير متاح على هذا الهاتف بعد.',
-  'Saving to phone is unavailable on this device.': 'الحفظ في الهاتف غير متاح على هذا الجهاز.',
+  'Saving files is not available on this phone yet.':
+      'حفظ الملفات غير متاح على هذا الهاتف بعد.',
+  'Saving to phone is unavailable on this device.':
+      'الحفظ في الهاتف غير متاح على هذا الجهاز.',
   'Saving…': 'نحفظ…',
   'Scheduled automatically': 'مجدول تلقائيًا',
   'Scrapbook Studio': 'استوديو الألبوم',
@@ -1632,12 +1904,14 @@ const Map<String, String> arPhrases = {
   'Search': 'بحث',
   'Search Google Flights externally': 'البحث في Google Flights خارجيًا',
   'Search activities': 'البحث في الأنشطة',
-  'Search by region or city. No location access needed.': 'ابحث بالمنطقة أو المدينة. لا حاجة للوصول إلى الموقع.',
+  'Search by region or city. No location access needed.':
+      'ابحث بالمنطقة أو المدينة. لا حاجة للوصول إلى الموقع.',
   'Search check-in conversations': 'البحث في محادثات التواصل',
   'Search cities': 'البحث عن مدن',
   'Search contact cards': 'البحث في بطاقات جهات الاتصال',
   'Search conversation': 'البحث في المحادثة',
-  'Search could not finish. Please try again.': 'تعذّر إكمال البحث. حاول مرة أخرى.',
+  'Search could not finish. Please try again.':
+      'تعذّر إكمال البحث. حاول مرة أخرى.',
   'Search experiences': 'البحث في التجارب',
   'Search feelings journal': 'البحث في يوميات المشاعر',
   'Search for any city. Choose the correct region/country and OneSpace will remember it. No GPS permission.': 'ابحث عن أي مدينة. اختر المنطقة/الدولة الصحيحة وسيتذكرها OneSpace. دون إذن GPS.',
@@ -1660,11 +1934,13 @@ const Map<String, String> arPhrases = {
   'Selected option': 'الخيار المختار',
   'Selected weekdays': 'أيام محددة من الأسبوع',
   'Selected: ': 'المختار: ',
-  'Selfie could not be saved. Please try again.': 'تعذّر حفظ السيلفي. حاول مرة أخرى.',
+  'Selfie could not be saved. Please try again.':
+      'تعذّر حفظ السيلفي. حاول مرة أخرى.',
   'Send': 'إرسال',
   'Send a hug': 'أرسل حضنًا',
   'Send a hug, a thought or a good-night': 'أرسل حضنًا أو فكرة أو تصبح على خير',
-  'Send a hug, a thought, support or sweet dreams': 'أرسل حضنًا أو فكرة أو دعمًا أو أحلامًا سعيدة',
+  'Send a hug, a thought, support or sweet dreams':
+      'أرسل حضنًا أو فكرة أو دعمًا أو أحلامًا سعيدة',
   'Send a letter to your partner, save a private draft, or write back. Sent letters cannot be edited.': 'أرسل رسالة لشريكك، أو احفظ مسودة خاصة، أو اكتب ردًا. الرسائل المرسلة لا يمكن تعديلها.',
   'Send invitations': 'إرسال الدعوات',
   'Send message': 'إرسال رسالة',
@@ -1677,17 +1953,22 @@ const Map<String, String> arPhrases = {
   'Send voice message': 'إرسال رسالة صوتية',
   'Send your first little love': 'أرسل أول لمسة حب',
   'Sending a hug': 'أرسل لك حضنًا',
-  'Sending care and comfort after a busy day.': 'أرسل لك الاهتمام والراحة بعد يوم مزدحم.',
-  'Sending extra love to the little ones today.': 'أرسل حبًا إضافيًا للصغار اليوم.',
+  'Sending care and comfort after a busy day.':
+      'أرسل لك الاهتمام والراحة بعد يوم مزدحم.',
+  'Sending extra love to the little ones today.':
+      'أرسل حبًا إضافيًا للصغار اليوم.',
   'Sending love': 'أرسل لك حبًا',
-  'Sending peaceful thoughts as bedtime approaches.': 'أرسل أفكارًا هادئة مع اقتراب وقت النوم.',
+  'Sending peaceful thoughts as bedtime approaches.':
+      'أرسل أفكارًا هادئة مع اقتراب وقت النوم.',
   'Sending you a big, warm hug.': 'أرسل لك حضنًا كبيرًا ودافئًا.',
-  'Sending you sunshine and a little extra courage.': 'أرسل لك شمسًا وقليلًا من الشجاعة الإضافية.',
+  'Sending you sunshine and a little extra courage.':
+      'أرسل لك شمسًا وقليلًا من الشجاعة الإضافية.',
   'Sending...': 'نرسل...',
   'Sending…': 'نرسل…',
   'Sent': 'أُرسلت',
   'Sent and received history': 'سجل المرسَل والمستلَم',
-  'Sent letters are permanent, shared with your partner and cannot be silently changed afterward.': 'الرسائل المرسلة دائمة ومشتركة مع شريكك ولا يمكن تغييرها بصمت لاحقًا.',
+  'Sent letters are permanent, shared with your partner and cannot be silently changed afterward.':
+      'الرسائل المرسلة دائمة ومشتركة مع شريكك ولا يمكن تغييرها بصمت لاحقًا.',
   'Sent messages remain in gesture history. This only removes your reusable template.': 'تبقى الرسائل المرسلة في سجل اللفتات. هذا يحذف القالب القابل لإعادة الاستخدام فقط.',
   'Sent personally': 'أُرسلت شخصيًا',
   'Sent recently': 'أُرسلت مؤخرًا',
@@ -1696,27 +1977,33 @@ const Map<String, String> arPhrases = {
   'Server-recorded actions since action history was enabled. Older edits may not appear.': 'إجراءات سجلها الخادم منذ تفعيل سجل الإجراءات. قد لا تظهر التعديلات الأقدم.',
   'Session initialization failed': 'فشل بدء الجلسة',
   'Sign out and use another account': 'تسجيل الخروج واستخدام حساب آخر',
-  'Session locked. Use your phone PIN, fingerprint or password.': 'الجلسة مقفلة. استخدم رمز PIN أو البصمة أو كلمة مرور الهاتف.',
+  'Session locked. Use your phone PIN, fingerprint or password.':
+      'الجلسة مقفلة. استخدم رمز PIN أو البصمة أو كلمة مرور الهاتف.',
   'Set a budget': 'تحديد ميزانية',
   'Set a new password': 'تعيين كلمة مرور جديدة',
-  'Set an occasion budget to see the remaining amount after every reserved or purchased item.': 'حدد ميزانية للمناسبة لترى المبلغ المتبقي بعد كل عنصر محجوز أو مشترى.',
-  'Set days, hours and quiet-time preferences': 'حدد الأيام والساعات وتفضيلات أوقات الهدوء',
+  'Set an occasion budget to see the remaining amount after every reserved or purchased item.':
+      'حدد ميزانية للمناسبة لترى المبلغ المتبقي بعد كل عنصر محجوز أو مشترى.',
+  'Set days, hours and quiet-time preferences':
+      'حدد الأيام والساعات وتفضيلات أوقات الهدوء',
   'Set due date': 'تحديد تاريخ الاستحقاق',
   'Set preparation reminder': 'تعيين تذكير تحضير',
   'Set the date and place': 'تحديد التاريخ والمكان',
   'Settings': 'الإعدادات',
   'Share a thought': 'شارك فكرة',
   'Share by email': 'مشاركة عبر البريد',
-  'Share days off on our calendar; adjust bedtime and wake-up': 'شارك أيام الإجازة في تقويمنا؛ واضبط وقت النوم والاستيقاظ',
+  'Share days off on our calendar; adjust bedtime and wake-up':
+      'شارك أيام الإجازة في تقويمنا؛ واضبط وقت النوم والاستيقاظ',
   'Share how you feel today': 'شارك ما تشعر به اليوم',
-  'Share ideas or updates for this trip.': 'شارك أفكارًا أو مستجدات لهذه الرحلة.',
+  'Share ideas or updates for this trip.':
+      'شارك أفكارًا أو مستجدات لهذه الرحلة.',
   'Share with my partner': 'مشاركة مع شريكي',
   'Share your thoughts': 'شارك أفكارك',
   'Shared': 'مشترك',
   'Shared PDF': 'ملف PDF مشترك',
   'Shared experience': 'تجربة مشتركة',
   'Shared experiences': 'التجارب المشتركة',
-  'Shared experiences are visible to both of you.': 'التجارب المشتركة ظاهرة لكليكما.',
+  'Shared experiences are visible to both of you.':
+      'التجارب المشتركة ظاهرة لكليكما.',
   'Shared idea': 'فكرة مشتركة',
   'Shared memories are written together: both of you can add photos, captions and tags.': 'الذكريات المشتركة تُكتب معًا: يمكن لكليكما إضافة الصور والتعليقات والوسوم.',
   'Shared photo': 'صورة مشتركة',
@@ -1744,7 +2031,8 @@ const Map<String, String> arPhrases = {
   'Skip US holidays': 'تخطي العطلات الأمريكية',
   'Skip days off': 'تخطي أيام الإجازة',
   'Skipped': 'تم تخطيه',
-  'Small gestures, felt across any distance.': 'لفتات صغيرة، تُحَس عبر أي مسافة.',
+  'Small gestures, felt across any distance.':
+      'لفتات صغيرة، تُحَس عبر أي مسافة.',
   'Small moments, new memories': 'لحظات صغيرة، ذكريات جديدة',
   'Snooze': 'تأجيل',
   'Snooze for me': 'تأجيل لي',
@@ -1756,10 +2044,14 @@ const Map<String, String> arPhrases = {
   'Soft Rose': 'وردي ناعم',
   'Some holiday sources could not load: ': 'تعذّر تحميل بعض مصادر العطلات: ',
   'Some occasion details could not refresh. Existing information is kept; pull down to retry.': 'تعذّر تحديث بعض تفاصيل المناسبة. المعلومات الحالية محفوظة؛ اسحب للأسفل لإعادة المحاولة.',
-  'Some older checklists could not be displayed. Your saved data has not been deleted.': 'تعذّر عرض بعض القوائم القديمة. بياناتك المحفوظة لم تُحذف.',
-  'Some older subitems could not be displayed. They are still saved.': 'تعذّر عرض بعض العناصر الفرعية القديمة. ما زالت محفوظة.',
-  'Some photos could not be added. Check the gallery and retry.': 'تعذّرت إضافة بعض الصور. تحقق من المعرض وحاول مجددًا.',
-  'Some sections are temporarily unavailable. Showing the results we found.': 'بعض الأقسام غير متاحة مؤقتًا. نعرض النتائج التي وجدناها.',
+  'Some older checklists could not be displayed. Your saved data has not been deleted.':
+      'تعذّر عرض بعض القوائم القديمة. بياناتك المحفوظة لم تُحذف.',
+  'Some older subitems could not be displayed. They are still saved.':
+      'تعذّر عرض بعض العناصر الفرعية القديمة. ما زالت محفوظة.',
+  'Some photos could not be added. Check the gallery and retry.':
+      'تعذّرت إضافة بعض الصور. تحقق من المعرض وحاول مجددًا.',
+  'Some sections are temporarily unavailable. Showing the results we found.':
+      'بعض الأقسام غير متاحة مؤقتًا. نعرض النتائج التي وجدناها.',
   'Some trip sections could not refresh. Existing information is kept; pull down to retry.': 'تعذّر تحديث بعض أقسام الرحلة. المعلومات الحالية محفوظة؛ اسحب للأسفل لإعادة المحاولة.',
   'Something I’m grateful for': 'شيء أنا ممتن له',
   'Something to research': 'شيء للبحث عنه',
@@ -1778,7 +2070,8 @@ const Map<String, String> arPhrases = {
   'Specification value': 'قيمة المواصفة',
   'Specifications': 'المواصفات',
   'Specifications or pros/cons': 'المواصفات أو المزايا/العيوب',
-  'Speech recognition is not available on this phone.': 'التعرف على الكلام غير متاح على هذا الهاتف.',
+  'Speech recognition is not available on this phone.':
+      'التعرف على الكلام غير متاح على هذا الهاتف.',
   'Spent': 'المصروف',
   'Spooky season': 'موسم مخيف',
   'Spotify, Anghami…': 'سبوتيفاي، أنغامي…',
@@ -1792,8 +2085,10 @@ const Map<String, String> arPhrases = {
   'Start preparing (days before)': 'ابدأ التحضير (قبل بأيام)',
   'Start saving (days before)': 'ابدأ الادخار (قبل بأيام)',
   'Start setting money aside': 'ابدأ بتجنيب المال',
-  'Start talking here. Every message stays with this Activity.': 'ابدأ الحديث هنا. كل رسالة تبقى مع هذا النشاط.',
-  'Start with a meaningful gift idea, or import an option you already compared in Coordinate.': 'ابدأ بفكرة هدية معبّرة، أو استورد خيارًا قارنته مسبقًا في «تنسيق».',
+  'Start talking here. Every message stays with this Activity.':
+      'ابدأ الحديث هنا. كل رسالة تبقى مع هذا النشاط.',
+  'Start with a meaningful gift idea, or import an option you already compared in Coordinate.':
+      'ابدأ بفكرة هدية معبّرة، أو استورد خيارًا قارنته مسبقًا في «تنسيق».',
   'Starts': 'يبدأ',
   'Starts with these steps': 'يبدأ بهذه الخطوات',
   'Status': 'الحالة',
@@ -1818,10 +2113,13 @@ const Map<String, String> arPhrases = {
   'Sun': 'الأحد',
   'Sunday': 'الأحد',
   'Sweet dreams': 'أحلامًا سعيدة',
-  'Sweet dreams. I am holding you in my heart.': 'أحلامًا سعيدة. أحملك في قلبي.',
-  'Sweet dreams. You are loved more than words.': 'أحلامًا سعيدة. أنت محبوب أكثر مما تقول الكلمات.',
+  'Sweet dreams. I am holding you in my heart.':
+      'أحلامًا سعيدة. أحملك في قلبي.',
+  'Sweet dreams. You are loved more than words.':
+      'أحلامًا سعيدة. أنت محبوب أكثر مما تقول الكلمات.',
   'Swipe back again to exit OneSpace': 'اسحب للخلف مرة أخرى للخروج من OneSpace',
-  'Swipe sideways to see every candidate. Prices are manually recorded, not live.': 'اسحب جانبيًا لرؤية كل الخيارات. الأسعار مسجلة يدويًا وليست مباشرة.',
+  'Swipe sideways to see every candidate. Prices are manually recorded, not live.':
+      'اسحب جانبيًا لرؤية كل الخيارات. الأسعار مسجلة يدويًا وليست مباشرة.',
   'System': 'النظام',
   'TV Shows': 'المسلسلات',
   'Tag must be 50 characters or fewer.': 'يجب ألا يتجاوز الوسم 50 حرفًا.',
@@ -1829,7 +2127,8 @@ const Map<String, String> arPhrases = {
   'Take a photo': 'التقط صورة',
   'Take or choose a photo first': 'التقط صورة أو اخترها أولًا',
   'Take photo': 'التقاط صورة',
-  'Tap a gesture to send it. Manage your gesture library in Settings.': 'اضغط لفتة لإرسالها. أدر مكتبة لفتاتك من الإعدادات.',
+  'Tap a gesture to send it. Manage your gesture library in Settings.':
+      'اضغط لفتة لإرسالها. أدر مكتبة لفتاتك من الإعدادات.',
   'Tap microphone to record': 'اضغط الميكروفون للتسجيل',
   'Tap to add details…': 'اضغط لإضافة التفاصيل…',
   'Tap to take today’s selfie': 'اضغط لالتقاط سيلفي اليوم',
@@ -1841,56 +2140,86 @@ const Map<String, String> arPhrases = {
   'Thank you for sharing': 'شكرًا لمشاركتك',
   'Thanksgiving': 'عيد الشكر',
   'That website address is invalid.': 'عنوان الموقع غير صحيح.',
-  'The camera could not open. Try the gallery instead.': 'تعذّر فتح الكاميرا. جرّب المعرض بدلًا منها.',
-  'The day and who can see it were set when it was recorded.': 'تم تحديد اليوم ومن يمكنه الرؤية عند التسجيل.',
+  'The camera could not open. Try the gallery instead.':
+      'تعذّر فتح الكاميرا. جرّب المعرض بدلًا منها.',
+  'The day and who can see it were set when it was recorded.':
+      'تم تحديد اليوم ومن يمكنه الرؤية عند التسجيل.',
   'The day begins with you in my heart.': 'يبدأ اليوم وأنت في قلبي.',
-  'The day is ending, but my love for you never does.': 'ينتهي اليوم، لكن حبي لك لا ينتهي.',
-  'The end date cannot precede the start date.': 'لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء.',
-  'The linked item must be visible to the reminder recipients.': 'يجب أن يكون العنصر المرتبط ظاهرًا لمستلمي التذكير.',
-  'The memory could not be saved; you can add it from Memories.': 'تعذّر حفظ الذكرى؛ يمكنك إضافتها من «الذكريات».',
+  'The day is ending, but my love for you never does.':
+      'ينتهي اليوم، لكن حبي لك لا ينتهي.',
+  'The end date cannot precede the start date.':
+      'لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء.',
+  'The linked item must be visible to the reminder recipients.':
+      'يجب أن يكون العنصر المرتبط ظاهرًا لمستلمي التذكير.',
+  'The memory could not be saved; you can add it from Memories.':
+      'تعذّر حفظ الذكرى؛ يمكنك إضافتها من «الذكريات».',
   'The memory was created but the photo did not upload. Open it from Memories to retry.': 'أُنشئت الذكرى لكن الصورة لم تُرفع. افتحها من «الذكريات» لإعادة المحاولة.',
-  'The moments and conversations that keep us close.': 'اللحظات والأحاديث التي تبقينا قريبين.',
+  'The moments and conversations that keep us close.':
+      'اللحظات والأحاديث التي تبقينا قريبين.',
   'The moments worth keeping': 'لحظات تستحق الاحتفاظ',
-  'The option website must be an http(s) link.': 'يجب أن يكون موقع الخيار رابط http(s).',
-  'The phone could not read this checklist.': 'تعذّر على الهاتف قراءة هذه القائمة.',
-  'The phones automatically handle time zones and daylight saving.': 'يتعامل الهاتفان تلقائيًا مع المناطق الزمنية والتوقيت الصيفي.',
+  'The option website must be an http(s) link.':
+      'يجب أن يكون موقع الخيار رابط http(s).',
+  'The phone could not read this checklist.':
+      'تعذّر على الهاتف قراءة هذه القائمة.',
+  'The phones automatically handle time zones and daylight saving.':
+      'يتعامل الهاتفان تلقائيًا مع المناطق الزمنية والتوقيت الصيفي.',
   'The question we need to answer.': 'السؤال الذي نحتاج إجابته.',
   'The recording itself remains unchanged.': 'يبقى التسجيل نفسه كما هو.',
-  'The reminder and its outcome history stay saved.': 'يبقى التذكير وسجل نتائجه محفوظين.',
-  'The return date cannot be before departure.': 'لا يمكن أن يكون تاريخ العودة قبل المغادرة.',
+  'The reminder and its outcome history stay saved.':
+      'يبقى التذكير وسجل نتائجه محفوظين.',
+  'The return date cannot be before departure.':
+      'لا يمكن أن يكون تاريخ العودة قبل المغادرة.',
   'The story': 'القصة',
-  'The suggested date has passed, so a future date was selected. You can change it.': 'مضى التاريخ المقترح، فاخترنا تاريخًا مستقبليًا. يمكنك تغييره.',
+  'The suggested date has passed, so a future date was selected. You can change it.':
+      'مضى التاريخ المقترح، فاخترنا تاريخًا مستقبليًا. يمكنك تغييره.',
   'The whole trip': 'الرحلة كاملة',
   'Theme': 'المظهر',
-  'There are no Activities yet. Choose "New Activity" instead.': 'لا توجد أنشطة بعد. اختر «نشاط جديد» بدلًا من ذلك.',
-  'There is no upcoming occasion yet. Plan one in Occasions first.': 'لا توجد مناسبة قادمة بعد. خطّط لواحدة في «المناسبات» أولًا.',
+  'There are no Activities yet. Choose "New Activity" instead.':
+      'لا توجد أنشطة بعد. اختر «نشاط جديد» بدلًا من ذلك.',
+  'There is no upcoming occasion yet. Plan one in Occasions first.':
+      'لا توجد مناسبة قادمة بعد. خطّط لواحدة في «المناسبات» أولًا.',
   'These are competing options, not a combined purchase total. Prices are saved snapshots, not live quotes.': 'هذه خيارات متنافسة وليست مجموع شراء واحد. الأسعار لقطات محفوظة وليست عروضًا مباشرة.',
   'These settings belong to your account. ': 'هذه الإعدادات خاصة بحسابك. ',
-  'These settings belong to your account. Your partner can choose different preferences.': 'هذه الإعدادات خاصة بحسابك. يمكن لشريكك اختيار تفضيلات مختلفة.',
-  'Things shared into OneSpace to decide on later': 'أشياء أُرسلت إلى OneSpace لنقرر بشأنها لاحقًا',
+  'These settings belong to your account. Your partner can choose different preferences.':
+      'هذه الإعدادات خاصة بحسابك. يمكن لشريكك اختيار تفضيلات مختلفة.',
+  'Things shared into OneSpace to decide on later':
+      'أشياء أُرسلت إلى OneSpace لنقرر بشأنها لاحقًا',
   'Things to do': 'أشياء نفعلها',
   'Thinking about you just made me smile.': 'التفكير فيك جعلني أبتسم.',
   'Thinking of our furry family today.': 'أفكر في عائلتنا ذات الفرو اليوم.',
   'Thinking of you': 'أفكر فيك',
   'Thinking of you as your workday winds down.': 'أفكر فيك مع انتهاء يوم عملك.',
   'This Activity could not be loaded.': 'تعذّر تحميل هذا النشاط.',
-  'This card comes from an Activity, so it follows that Activity’s privacy.': 'هذه البطاقة من نشاط، لذا تتبع خصوصية ذلك النشاط.',
-  'This comment changed on the other phone. Refresh and try again.': 'تغيّر هذا التعليق على الهاتف الآخر. حدّث وحاول مجددًا.',
-  'This comment changed on the other phone. Refresh before editing.': 'تغيّر هذا التعليق على الهاتف الآخر. حدّث قبل التعديل.',
+  'This card comes from an Activity, so it follows that Activity’s privacy.':
+      'هذه البطاقة من نشاط، لذا تتبع خصوصية ذلك النشاط.',
+  'This comment changed on the other phone. Refresh and try again.':
+      'تغيّر هذا التعليق على الهاتف الآخر. حدّث وحاول مجددًا.',
+  'This comment changed on the other phone. Refresh before editing.':
+      'تغيّر هذا التعليق على الهاتف الآخر. حدّث قبل التعديل.',
   'This copies the saved booking details into your trip. It does not purchase a ticket or check in.': 'ينسخ هذا تفاصيل الحجز المحفوظة إلى رحلتك. لا يشتري تذكرة ولا يسجل الوصول.',
   'This date appears on both calendars.': 'يظهر هذا التاريخ في كلا التقويمين.',
-  'This document is too large. Shorten it or split into two notes.': 'هذا المستند كبير جدًا. اختصره أو قسّمه إلى ملاحظتين.',
-  'This experience was changed on the other phone. Go back and reopen it before editing.': 'تغيّرت هذه التجربة على الهاتف الآخر. ارجع وأعد فتحها قبل التعديل.',
+  'This document is too large. Shorten it or split into two notes.':
+      'هذا المستند كبير جدًا. اختصره أو قسّمه إلى ملاحظتين.',
+  'This experience was changed on the other phone. Go back and reopen it before editing.':
+      'تغيّرت هذه التجربة على الهاتف الآخر. ارجع وأعد فتحها قبل التعديل.',
   'This gesture is no longer available.': 'هذه اللفتة لم تعد متاحة.',
-  'This invitation has expired. Your history is preserved, and either partner can start a new check-in.': 'انتهت صلاحية هذه الدعوة. سجلك محفوظ، ويمكن لأي منكما بدء تواصل جديد.',
-  'This item is no longer available to your account.': 'هذا العنصر لم يعد متاحًا لحسابك.',
-  'This link is part of the reminder itself. Edit the reminder to change it.': 'هذا الرابط جزء من التذكير نفسه. عدّل التذكير لتغييره.',
-  'This note already links to that item.': 'هذه الملاحظة مرتبطة بهذا العنصر بالفعل.',
-  'This note was updated elsewhere. Reopen it to avoid overwriting your partner’s work.': 'تم تحديث هذه الملاحظة من مكان آخر. أعد فتحها كي لا تكتب فوق عمل شريكك.',
-  'This only removes your reusable template.': 'هذا يحذف القالب القابل لإعادة الاستخدام فقط.',
-  'This option has already been added to the occasion.': 'أُضيف هذا الخيار إلى المناسبة بالفعل.',
+  'This invitation has expired. Your history is preserved, and either partner can start a new check-in.':
+      'انتهت صلاحية هذه الدعوة. سجلك محفوظ، ويمكن لأي منكما بدء تواصل جديد.',
+  'This item is no longer available to your account.':
+      'هذا العنصر لم يعد متاحًا لحسابك.',
+  'This link is part of the reminder itself. Edit the reminder to change it.':
+      'هذا الرابط جزء من التذكير نفسه. عدّل التذكير لتغييره.',
+  'This note already links to that item.':
+      'هذه الملاحظة مرتبطة بهذا العنصر بالفعل.',
+  'This note was updated elsewhere. Reopen it to avoid overwriting your partner’s work.':
+      'تم تحديث هذه الملاحظة من مكان آخر. أعد فتحها كي لا تكتب فوق عمل شريكك.',
+  'This only removes your reusable template.':
+      'هذا يحذف القالب القابل لإعادة الاستخدام فقط.',
+  'This option has already been added to the occasion.':
+      'أُضيف هذا الخيار إلى المناسبة بالفعل.',
   'This part of OneSpace could not open': 'تعذّر فتح هذا الجزء من OneSpace',
-  'This photo remains private to authorized partners.': 'تبقى هذه الصورة خاصة بالشريكين المصرّح لهما.',
+  'This photo remains private to authorized partners.':
+      'تبقى هذه الصورة خاصة بالشريكين المصرّح لهما.',
   'This scrapbook has no pages yet.': 'لا توجد صفحات في هذا الألبوم بعد.',
   'This week': 'هذا الأسبوع',
   'Thu': 'الخميس',
@@ -1903,13 +2232,16 @@ const Map<String, String> arPhrases = {
   'Time unavailable': 'الوقت غير متاح',
   'Time zone (optional)': 'المنطقة الزمنية (اختياري)',
   'Time zone and dates to skip': 'المنطقة الزمنية وتواريخ التخطي',
-  'Time zone — automatic from this phone': 'المنطقة الزمنية — تلقائيًا من هذا الهاتف',
-  'Times follow this phone’s time zone (': 'الأوقات تتبع المنطقة الزمنية لهذا الهاتف (',
+  'Time zone — automatic from this phone':
+      'المنطقة الزمنية — تلقائيًا من هذا الهاتف',
+  'Times follow this phone’s time zone (':
+      'الأوقات تتبع المنطقة الزمنية لهذا الهاتف (',
   'Times of day': 'أوقات اليوم',
   'Tip: download your data first.': 'نصيحة: نزّل بياناتك أولًا.',
   'Title': 'العنوان',
   'Title *': 'العنوان *',
-  'Title, person, occasion type or notes': 'العنوان أو الشخص أو نوع المناسبة أو الملاحظات',
+  'Title, person, occasion type or notes':
+      'العنوان أو الشخص أو نوع المناسبة أو الملاحظات',
   'Title, platform or description': 'العنوان أو المنصة أو الوصف',
   'Titles and details': 'العناوين والتفاصيل',
   'Titles and note text': 'العناوين ونص الملاحظة',
@@ -1917,7 +2249,8 @@ const Map<String, String> arPhrases = {
   'To / destination airport': 'إلى / مطار الوصول',
   'To airport': 'إلى مطار',
   'To answer': 'بانتظار الرد',
-  'To import a contact, allow Contacts permission in Android Settings.': 'لاستيراد جهة اتصال، اسمح بإذن جهات الاتصال من إعدادات Android.',
+  'To import a contact, allow Contacts permission in Android Settings.':
+      'لاستيراد جهة اتصال، اسمح بإذن جهات الاتصال من إعدادات Android.',
   'To-do': 'مهمة',
   'To-do lists': 'قوائم المهام',
   'Today': 'اليوم',
@@ -1926,12 +2259,14 @@ const Map<String, String> arPhrases = {
   'Today is the day!': 'اليوم هو اليوم!',
   'Today or overdue': 'اليوم أو متأخرة',
   'Together': 'معًا',
-  'Together or apart, last visit, next reunion': 'معًا أو منفصلين، آخر زيارة، اللقاء القادم',
+  'Together or apart, last visit, next reunion':
+      'معًا أو منفصلين، آخر زيارة، اللقاء القادم',
   'Together time': 'وقت معًا',
   'Together under one roof': 'معًا تحت سقف واحد',
   'Tomorrow': 'غدًا',
   'Tomorrow · 9:00 AM': 'غدًا · 9:00 ص',
-  'Too many tags. Maximum 20 people and 30 other tags.': 'وسوم كثيرة جدًا. الحد الأقصى 20 شخصًا و30 وسمًا آخر.',
+  'Too many tags. Maximum 20 people and 30 other tags.':
+      'وسوم كثيرة جدًا. الحد الأقصى 20 شخصًا و30 وسمًا آخر.',
   'Total budget': 'الميزانية الإجمالية',
   'Tracking link': 'رابط التتبع',
   'Train, car or transfer': 'قطار أو سيارة أو توصيل',
@@ -1942,7 +2277,8 @@ const Map<String, String> arPhrases = {
   'Travel essentials': 'أساسيات السفر',
   'Travel item': 'عنصر سفر',
   'Travel note': 'ملاحظة سفر',
-  'Travel postcards, three photos and a story': 'بطاقات بريدية من السفر، ثلاث صور وقصة',
+  'Travel postcards, three photos and a story':
+      'بطاقات بريدية من السفر، ثلاث صور وقصة',
   'Travel-ready checklists': 'قوائم جاهزة للسفر',
   'Traveling': 'في السفر',
   'Traveling with baby': 'السفر مع رضيع',
@@ -1958,11 +2294,13 @@ const Map<String, String> arPhrases = {
   'Trips or destinations': 'رحلات أو وجهات',
   'Troubleshooting': 'استكشاف الأخطاء',
   'Try again': 'حاول مرة أخرى',
-  'Try different combinations before deciding. No orders or budget reservations are created.': 'جرّب تشكيلات مختلفة قبل القرار. لا تُنشأ طلبات ولا حجوزات من الميزانية.',
+  'Try different combinations before deciding. No orders or budget reservations are created.':
+      'جرّب تشكيلات مختلفة قبل القرار. لا تُنشأ طلبات ولا حجوزات من الميزانية.',
   'Tue': 'الثلاثاء',
   'Tuesday': 'الثلاثاء',
   'Turn into trip': 'تحويل إلى رحلة',
-  'Turn your plan into reminders at the right time. Nothing is scheduled automatically.': 'حوّل خطتك إلى تذكيرات في الوقت المناسب. لا شيء يُجدول تلقائيًا.',
+  'Turn your plan into reminders at the right time. Nothing is scheduled automatically.':
+      'حوّل خطتك إلى تذكيرات في الوقت المناسب. لا شيء يُجدول تلقائيًا.',
   'Two of Us. One Space.': 'Two of Us. One Space.',
   'Type': 'النوع',
   'Type DELETE to confirm *': 'اكتب DELETE للتأكيد *',
@@ -1971,23 +2309,30 @@ const Map<String, String> arPhrases = {
   'US · Fahrenheit (°F)': 'أمريكي · فهرنهايت (°ف)',
   'US · °F': 'أمريكي · °ف',
   'USD': 'USD',
-  'Unable to attach the document. Try again.': 'تعذّر إرفاق المستند. حاول مرة أخرى.',
+  'Unable to attach the document. Try again.':
+      'تعذّر إرفاق المستند. حاول مرة أخرى.',
   'Unable to change password.': 'تعذّر تغيير كلمة المرور.',
   'Unable to delete this draft.': 'تعذّر حذف هذه المسودة.',
-  'Unable to link this option. Try again.': 'تعذّر ربط هذا الخيار. حاول مرة أخرى.',
-  'Unable to load contacts. Pull down to retry.': 'تعذّر تحميل جهات الاتصال. اسحب للأسفل لإعادة المحاولة.',
-  'Unable to load experiences. Pull down to retry.': 'تعذّر تحميل التجارب. اسحب للأسفل لإعادة المحاولة.',
+  'Unable to link this option. Try again.':
+      'تعذّر ربط هذا الخيار. حاول مرة أخرى.',
+  'Unable to load contacts. Pull down to retry.':
+      'تعذّر تحميل جهات الاتصال. اسحب للأسفل لإعادة المحاولة.',
+  'Unable to load experiences. Pull down to retry.':
+      'تعذّر تحميل التجارب. اسحب للأسفل لإعادة المحاولة.',
   'Unable to load gesture history': 'تعذّر تحميل سجل اللفتات',
-  'Unable to load journeys. Pull down to retry.': 'تعذّر تحميل الرحلات. اسحب للأسفل لإعادة المحاولة.',
+  'Unable to load journeys. Pull down to retry.':
+      'تعذّر تحميل الرحلات. اسحب للأسفل لإعادة المحاولة.',
   'Unable to load occasion plans.': 'تعذّر تحميل خطط المناسبات.',
   'Unable to load private memory photos.': 'تعذّر تحميل صور الذكرى الخاصة.',
   'Unable to load the shared workspace.': 'تعذّر تحميل مساحة العمل المشتركة.',
   'Unable to load your settings.': 'تعذّر تحميل إعداداتك.',
   'Unable to open that airline link.': 'تعذّر فتح رابط شركة الطيران.',
-  'Unable to open the photo. Check your connection or access.': 'تعذّر فتح الصورة. تحقق من الاتصال أو الصلاحية.',
+  'Unable to open the photo. Check your connection or access.':
+      'تعذّر فتح الصورة. تحقق من الاتصال أو الصلاحية.',
   'Unable to open this private image.': 'تعذّر فتح هذه الصورة الخاصة.',
   'Unable to open this trip.': 'تعذّر فتح هذه الرحلة.',
-  'Unable to play this private voice note.': 'تعذّر تشغيل هذه الملاحظة الصوتية الخاصة.',
+  'Unable to play this private voice note.':
+      'تعذّر تشغيل هذه الملاحظة الصوتية الخاصة.',
   'Unable to preview this recording.': 'تعذّرت معاينة هذا التسجيل.',
   'Unable to save occasion.': 'تعذّر حفظ المناسبة.',
   'Unable to save review. Try again.': 'تعذّر حفظ المراجعة. حاول مرة أخرى.',
@@ -1997,9 +2342,11 @@ const Map<String, String> arPhrases = {
   'Unable to save this plan. Try again.': 'تعذّر حفظ هذه الخطة. حاول مرة أخرى.',
   'Unable to save trip.': 'تعذّر حفظ الرحلة.',
   'Unable to save your profile.': 'تعذّر حفظ ملفك الشخصي.',
-  'Unable to snooze this item. Try again.': 'تعذّر تأجيل هذا العنصر. حاول مرة أخرى.',
+  'Unable to snooze this item. Try again.':
+      'تعذّر تأجيل هذا العنصر. حاول مرة أخرى.',
   'Unable to update gesture message.': 'تعذّر تحديث رسالة اللفتة.',
-  'Unable to update password. Please retry.': 'تعذّر تحديث كلمة المرور. حاول مرة أخرى.',
+  'Unable to update password. Please retry.':
+      'تعذّر تحديث كلمة المرور. حاول مرة أخرى.',
   'Undo': 'تراجع',
   'Undo purchase': 'التراجع عن الشراء',
   'United States': 'الولايات المتحدة',
@@ -2025,21 +2372,26 @@ const Map<String, String> arPhrases = {
   'Updating...': 'نحدّث...',
   'Upload': 'رفع',
   'Urgent': 'عاجل',
-  'Use a three-letter currency code, for example USD or SAR.': 'استخدم رمز عملة من ثلاثة أحرف، مثل USD أو SAR.',
+  'Use a three-letter currency code, for example USD or SAR.':
+      'استخدم رمز عملة من ثلاثة أحرف، مثل USD أو SAR.',
   'Use a three-letter currency code.': 'استخدم رمز عملة من ثلاثة أحرف.',
-  'Use a three-letter currency such as USD or SAR.': 'استخدم عملة من ثلاثة أحرف مثل USD أو SAR.',
+  'Use a three-letter currency such as USD or SAR.':
+      'استخدم عملة من ثلاثة أحرف مثل USD أو SAR.',
   'Use a three-letter currency.': 'استخدم عملة من ثلاثة أحرف.',
   'Use a title of 1–160 characters.': 'استخدم عنوانًا من 1 إلى 160 حرفًا.',
   'Use a valid http or https link.': 'استخدم رابط http أو https صحيحًا.',
   'Use an existing scrapbook photo': 'استخدم صورة موجودة من الألبوم',
   'Use at least 8 characters.': 'استخدم 8 أحرف على الأقل.',
-  'Use month dates 1–31 or -1 for the last day.': 'استخدم أيام الشهر 1–31 أو ‎-1 لآخر يوم.',
+  'Use month dates 1–31 or -1 for the last day.':
+      'استخدم أيام الشهر 1–31 أو ‎-1 لآخر يوم.',
   'Use this list': 'استخدم هذه القائمة',
-  'Use valid nonnegative prices or leave them empty.': 'استخدم أسعارًا صحيحة غير سالبة أو اتركها فارغة.',
+  'Use valid nonnegative prices or leave them empty.':
+      'استخدم أسعارًا صحيحة غير سالبة أو اتركها فارغة.',
   'Use your phone PIN or fingerprint': 'استخدم رمز PIN أو بصمة الهاتف',
   'Uses each person’s Days off': 'يستخدم أيام إجازة كل شخص',
   'Uses your phone’s speech engine, which may require internet for some voices. No microphone, recording, or automatic completion.': 'يستخدم محرك النطق في هاتفك، وقد يحتاج الإنترنت لبعض الأصوات. لا ميكروفون ولا تسجيل ولا إكمال تلقائي.',
-  'Using phone time; zone not synced yet': 'نستخدم وقت الهاتف؛ لم تُزامن المنطقة بعد',
+  'Using phone time; zone not synced yet':
+      'نستخدم وقت الهاتف؛ لم تُزامن المنطقة بعد',
   'Very low': 'منخفض جدًا',
   'View': 'عرض',
   'View removed items': 'عرض العناصر المحذوفة',
@@ -2053,21 +2405,25 @@ const Map<String, String> arPhrases = {
   'Waiting for an answer since ': 'بانتظار الرد منذ ',
   'Waiting for your answer': 'بانتظار ردك',
   'Wake-up': 'الاستيقاظ',
-  'Warm keepsakes, two photos and a little note': 'تذكارات دافئة، صورتان وملاحظة صغيرة',
+  'Warm keepsakes, two photos and a little note':
+      'تذكارات دافئة، صورتان وملاحظة صغيرة',
   'Warm moments across the miles': 'لحظات دافئة عبر المسافات',
   'Warm wishes': 'أمنيات دافئة',
   'Watch': 'شاهد',
   'Watched': 'شاهدناها',
   'Watchlist': 'قائمة المشاهدة',
   'We live in different places for now': 'نعيش في مكانين مختلفين حاليًا',
-  'We lived apart and kept our love close across the distance. ': 'عشنا منفصلين وحافظنا على قربنا رغم المسافة. ',
+  'We lived apart and kept our love close across the distance. ':
+      'عشنا منفصلين وحافظنا على قربنا رغم المسافة. ',
   'We share one home': 'نتشارك بيتًا واحدًا',
-  'We will send a recovery link to your account email.': 'سنرسل رابط استرداد إلى بريد حسابك.',
+  'We will send a recovery link to your account email.':
+      'سنرسل رابط استرداد إلى بريد حسابك.',
   'Weather': 'الطقس',
   'Weather by Open-Meteo': 'الطقس من Open-Meteo',
   'Weather city': 'مدينة الطقس',
   'Weather city not selected': 'لم تُختر مدينة الطقس',
-  'Weather sharing stopped and saved city cleared.': 'توقفت مشاركة الطقس ومُسحت المدينة المحفوظة.',
+  'Weather sharing stopped and saved city cleared.':
+      'توقفت مشاركة الطقس ومُسحت المدينة المحفوظة.',
   'Weather temperature': 'درجة الحرارة',
   'Website': 'الموقع الإلكتروني',
   'Website / search source': 'الموقع / مصدر البحث',
@@ -2081,13 +2437,15 @@ const Map<String, String> arPhrases = {
   'Weekly': 'أسبوعيًا',
   'What are we celebrating? *': 'بماذا نحتفل؟ *',
   'What do you want them to know?': 'ماذا تريد أن يعرف؟',
-  'What happened, how it felt, what you want to remember…': 'ما حدث، وكيف شعرتما، وما تريدان تذكره…',
+  'What happened, how it felt, what you want to remember…':
+      'ما حدث، وكيف شعرتما، وما تريدان تذكره…',
   'What happens:': 'ما يحدث:',
   'What is happening? *': 'ماذا يحدث؟ *',
   'What is it for?': 'لأي غرض؟',
   'What is it?': 'ما هو؟',
   'What is this about? *': 'عن ماذا هذا؟ *',
-  'What makes this moment special? (optional)': 'ما الذي يجعل هذه اللحظة مميزة؟ (اختياري)',
+  'What makes this moment special? (optional)':
+      'ما الذي يجعل هذه اللحظة مميزة؟ (اختياري)',
   'What needs to happen? *': 'ما الذي يجب أن يحدث؟ *',
   'What shall we do together?': 'ماذا نفعل معًا؟',
   'What still needs attention?': 'ما الذي ما زال يحتاج اهتمامًا؟',
@@ -2096,7 +2454,8 @@ const Map<String, String> arPhrases = {
   'What we are looking for, and when.': 'ما الذي نبحث عنه، ومتى.',
   'What we need and why.': 'ما نحتاجه ولماذا.',
   'What we will do': 'ما سنفعله',
-  'What you changed on this page will not be saved.': 'التغييرات في هذه الصفحة لن تُحفظ.',
+  'What you changed on this page will not be saved.':
+      'التغييرات في هذه الصفحة لن تُحفظ.',
   'What your partner will read': 'ما سيقرؤه شريكك',
   'What\'s on the list?': 'ما الذي في القائمة؟',
   'What’s on my mind': 'ما يدور في بالي',
@@ -2113,9 +2472,12 @@ const Map<String, String> arPhrases = {
   'Which option did we choose?': 'أي خيار اخترنا؟',
   'Who can see': 'من يمكنه الرؤية',
   'Who can see it': 'من يمكنه رؤيته',
-  'Who can see it stays as it was created, to protect surprises.': 'تبقى صلاحية الرؤية كما أُنشئت، لحماية المفاجآت.',
-  'Who can see it stays as it was created, to protect travel documents.': 'تبقى صلاحية الرؤية كما أُنشئت، لحماية مستندات السفر.',
-  'Who can see it was set when it was created.': 'حُددت صلاحية الرؤية عند الإنشاء.',
+  'Who can see it stays as it was created, to protect surprises.':
+      'تبقى صلاحية الرؤية كما أُنشئت، لحماية المفاجآت.',
+  'Who can see it stays as it was created, to protect travel documents.':
+      'تبقى صلاحية الرؤية كما أُنشئت، لحماية مستندات السفر.',
+  'Who can see it was set when it was created.':
+      'حُددت صلاحية الرؤية عند الإنشاء.',
   'Whole trip': 'الرحلة كاملة',
   'Why choose this option?': 'لماذا هذا الخيار؟',
   'Why return it? Alternatives?': 'لماذا الإرجاع؟ بدائل؟',
@@ -2125,45 +2487,56 @@ const Map<String, String> arPhrases = {
   'Winter celebrations': 'احتفالات الشتاء',
   'Wish you were here with me right now.': 'ليتك هنا معي الآن.',
   'Wishing you a calm and comforting night.': 'أتمنى لك ليلة هادئة ومريحة.',
-  'Wishing you a gentle and beautiful morning.': 'أتمنى لك صباحًا لطيفًا وجميلًا.',
+  'Wishing you a gentle and beautiful morning.':
+      'أتمنى لك صباحًا لطيفًا وجميلًا.',
   'Wishlist': 'قائمة الأمنيات',
   'Wishlist (not deducted)': 'قائمة الأمنيات (غير مخصومة)',
   'Wishlist and Considering are free to explore. Reserved counts against the budget; Purchased uses what you paid.': 'قائمة الأمنيات و«قيد التفكير» مفتوحة للاستكشاف. «المحجوز» يُحسب من الميزانية؛ و«المشترى» يستخدم ما دفعته.',
   'Words worth keeping': 'كلمات تستحق الاحتفاظ',
   'Work': 'العمل',
   'Work ends': 'نهاية العمل',
-  'Work is behind you. Sending a well-earned hug.': 'انتهى العمل. أرسل لك حضنًا تستحقه.',
+  'Work is behind you. Sending a well-earned hug.':
+      'انتهى العمل. أرسل لك حضنًا تستحقه.',
   'Work starts': 'بداية العمل',
   'Working days': 'أيام العمل',
   'Working hours': 'ساعات العمل',
   'Working hours & sleep': 'ساعات العمل والنوم',
   'World': 'العالم',
-  'Wrapping you in a little extra love today.': 'أحيطك اليوم بقليل من الحب الإضافي.',
+  'Wrapping you in a little extra love today.':
+      'أحيطك اليوم بقليل من الحب الإضافي.',
   'Write': 'اكتب',
   'Write a letter': 'كتابة رسالة',
   'Write a message before sending.': 'اكتب رسالة قبل الإرسال.',
   'Write a reply': 'اكتب ردًا',
   'Write down the options': 'اكتب الخيارات',
   'Write your scrapbook page': 'اكتب صفحة ألبومك',
-  'Write your thoughts. Select text then tap a formatting action above.': 'اكتب أفكارك. حدد النص ثم اضغط أحد أزرار التنسيق بالأعلى.',
+  'Write your thoughts. Select text then tap a formatting action above.':
+      'اكتب أفكارك. حدد النص ثم اضغط أحد أزرار التنسيق بالأعلى.',
   'Yearly': 'سنويًا',
   'Yesterday': 'أمس',
   'You': 'أنت',
-  'You already have a saved card matching this phone number or email: ': 'لديك بطاقة محفوظة بنفس رقم الهاتف أو البريد: ',
-  'You already have an active reminder for this step. Open it to edit or remove it.': 'لديك تذكير نشط لهذه الخطوة بالفعل. افتحه لتعديله أو حذفه.',
-  'You already reminded your partner about this event today.': 'لقد ذكّرت شريكك بهذا الموعد اليوم بالفعل.',
+  'You already have a saved card matching this phone number or email: ':
+      'لديك بطاقة محفوظة بنفس رقم الهاتف أو البريد: ',
+  'You already have an active reminder for this step. Open it to edit or remove it.':
+      'لديك تذكير نشط لهذه الخطوة بالفعل. افتحه لتعديله أو حذفه.',
+  'You already reminded your partner about this event today.':
+      'لقد ذكّرت شريكك بهذا الموعد اليوم بالفعل.',
   'You are amazing. I hope you know that.': 'أنت رائع. أتمنى أن تعرف ذلك.',
   'You are the brightest part of my day.': 'أنت أجمل جزء في يومي.',
   'You can contribute': 'يمكنك المساهمة',
-  'You can use the password instead.': 'يمكنك استخدام كلمة المرور بدلًا من ذلك.',
+  'You can use the password instead.':
+      'يمكنك استخدام كلمة المرور بدلًا من ذلك.',
   'You crossed my mind, and I smiled.': 'خطرت ببالي، فابتسمت.',
-  'You did enough today. Be gentle with yourself.': 'فعلت ما يكفي اليوم. كن لطيفًا مع نفسك.',
+  'You did enough today. Be gentle with yourself.':
+      'فعلت ما يكفي اليوم. كن لطيفًا مع نفسك.',
   'You do not have to carry today alone.': 'لست مضطرًا لحمل هذا اليوم وحدك.',
-  'You have 7 days to change your mind: sign in again and tap Keep my account.': 'لديك 7 أيام لتغيير رأيك: سجّل الدخول مجددًا واضغط «الإبقاء على حسابي».',
+  'You have 7 days to change your mind: sign in again and tap Keep my account.':
+      'لديك 7 أيام لتغيير رأيك: سجّل الدخول مجددًا واضغط «الإبقاء على حسابي».',
   'You have got this': 'أنت قدها',
   'You have got this. I believe in you.': 'أنت قدها. أنا أؤمن بك.',
   'You have ideas waiting in the wishlist. Reserve your favorite choice to start tracking its cost.': 'لديك أفكار تنتظر في قائمة الأمنيات. احجز اختيارك المفضل لتبدأ بمتابعة تكلفته.',
-  'You leave our space. Your partner keeps it.': 'تغادر مساحتنا. يحتفظ بها شريكك.',
+  'You leave our space. Your partner keeps it.':
+      'تغادر مساحتنا. يحتفظ بها شريكك.',
   'You made me smile': 'رسمت الابتسامة على وجهي',
   'You will be signed out now. In 7 days your private items and settings are deleted for good and you leave our space. Shared items stay for your partner.': 'سيتم تسجيل خروجك الآن. بعد 7 أيام تُحذف عناصرك الخاصة وإعداداتك نهائيًا وتغادر مساحتنا. تبقى العناصر المشتركة لشريكك.',
   'You\'re all caught up.': 'لا شيء بانتظارك.',
@@ -2173,36 +2546,53 @@ const Map<String, String> arPhrases = {
   'Your changes are visible to both of you.': 'تغييراتك ظاهرة لكليكما.',
   'Your check-in was sent.': 'تم إرسال تواصلك.',
   'Your checklist': 'قائمتك',
-  'Your choice will be visible in a shared reminder.': 'سيظهر اختيارك في تذكير مشترك.',
+  'Your choice will be visible in a shared reminder.':
+      'سيظهر اختيارك في تذكير مشترك.',
   'Your daily schedule': 'جدولك اليومي',
   'Your data and account': 'بياناتك وحسابك',
   'Founder Member': 'عضو مؤسس',
-  'Your display name must be 1–80 characters.': 'يجب أن يكون اسم العرض من 1 إلى 80 حرفًا.',
-  'Your drafts are visible only to you. Sent letters are private to your shared space.': 'مسوداتك ظاهرة لك وحدك. الرسائل المرسلة خاصة بمساحتكما المشتركة.',
-  'Your effort never goes unnoticed. Proud of you.': 'مجهودك لا يمر دون ملاحظة. فخور بك.',
+  'Your display name must be 1–80 characters.':
+      'يجب أن يكون اسم العرض من 1 إلى 80 حرفًا.',
+  'Your drafts are visible only to you. Sent letters are private to your shared space.':
+      'مسوداتك ظاهرة لك وحدك. الرسائل المرسلة خاصة بمساحتكما المشتركة.',
+  'Your effort never goes unnoticed. Proud of you.':
+      'مجهودك لا يمر دون ملاحظة. فخور بك.',
   'Your last little love was yesterday': 'آخر لمسة حب كانت أمس',
   'Your letter': 'رسالتك',
   'Your message *': 'رسالتك *',
-  'Your message must be under 16,000 characters.': 'يجب أن تكون رسالتك أقل من 16,000 حرف.',
+  'Your message must be under 16,000 characters.':
+      'يجب أن تكون رسالتك أقل من 16,000 حرف.',
   'Your partner': 'شريكك',
   'Your partner can accept or decline.': 'يمكن لشريكك القبول أو الرفض.',
-  'Your partner can choose different preferences.': 'يمكن لشريكك اختيار تفضيلات مختلفة.',
-  'Your partner changed this experience. Refreshed the latest version.': 'غيّر شريكك هذه التجربة. تم تحديث أحدث نسخة.',
+  'Your partner can choose different preferences.':
+      'يمكن لشريكك اختيار تفضيلات مختلفة.',
+  'Your partner changed this experience. Refreshed the latest version.':
+      'غيّر شريكك هذه التجربة. تم تحديث أحدث نسخة.',
   'Your partner invited you to this scrapbook!': 'دعاك شريكك إلى هذا الألبوم!',
-  'Your partner updated this page. Refresh before saving again.': 'حدّث شريكك هذه الصفحة. حدّث قبل الحفظ مجددًا.',
-  'Your partner wants to know how you are doing.': 'شريكك يريد أن يعرف كيف حالك.',
-  'Your partner will no longer see it. You can restore it later.': 'لن يراه شريكك بعد الآن. يمكنك استعادته لاحقًا.',
+  'Your partner updated this page. Refresh before saving again.':
+      'حدّث شريكك هذه الصفحة. حدّث قبل الحفظ مجددًا.',
+  'Your partner wants to know how you are doing.':
+      'شريكك يريد أن يعرف كيف حالك.',
+  'Your partner will no longer see it. You can restore it later.':
+      'لن يراه شريكك بعد الآن. يمكنك استعادته لاحقًا.',
   'Your partner: ': 'شريكك: ',
-  'Your phone has no working speech voice. Check its text-to-speech settings.': 'لا يوجد صوت نطق يعمل على هاتفك. تحقق من إعدادات تحويل النص إلى كلام.',
-  'Your phone\'s GPS is not used. You choose the city to monitor and share with your partner.': 'لا نستخدم GPS هاتفك. أنت تختار المدينة التي تتابعها وتشاركها مع شريكك.',
-  'Your private items, photos, devices and settings are deleted.': 'تُحذف عناصرك الخاصة وصورك وأجهزتك وإعداداتك.',
-  'Your private reminders stay private, even when the occasion is shared.': 'تذكيراتك الخاصة تبقى خاصة، حتى عند مشاركة المناسبة.',
-  'Your private tasks and shared tasks both live in your space. Private tasks are visible only to you.': 'مهامك الخاصة والمشتركة كلها في مساحتك. المهام الخاصة ظاهرة لك وحدك.',
+  'Your phone has no working speech voice. Check its text-to-speech settings.':
+      'لا يوجد صوت نطق يعمل على هاتفك. تحقق من إعدادات تحويل النص إلى كلام.',
+  'Your phone\'s GPS is not used. You choose the city to monitor and share with your partner.':
+      'لا نستخدم GPS هاتفك. أنت تختار المدينة التي تتابعها وتشاركها مع شريكك.',
+  'Your private items, photos, devices and settings are deleted.':
+      'تُحذف عناصرك الخاصة وصورك وأجهزتك وإعداداتك.',
+  'Your private reminders stay private, even when the occasion is shared.':
+      'تذكيراتك الخاصة تبقى خاصة، حتى عند مشاركة المناسبة.',
+  'Your private tasks and shared tasks both live in your space. Private tasks are visible only to you.':
+      'مهامك الخاصة والمشتركة كلها في مساحتك. المهام الخاصة ظاهرة لك وحدك.',
   'Your progress stays unchanged. Mark items complete in the checklist when ready.': 'يبقى تقدمك كما هو. ضع علامة إتمام على العناصر في القائمة عندما تكون جاهزًا.',
   'Your saved data has not been deleted.': 'بياناتك المحفوظة لم تُحذف.',
   'Your saved data has not been deleted. Copy the technical details so we can identify and repair the cause.': 'بياناتك المحفوظة لم تُحذف. انسخ التفاصيل التقنية لنتمكن من تحديد السبب وإصلاحه.',
-  'Your session is unavailable. Sign in to open checklists.': 'جلستك غير متاحة. سجّل الدخول لفتح القوائم.',
-  'Your shared space begins with an idea. Create an Activity above.': 'مساحتكما المشتركة تبدأ بفكرة. أنشئ نشاطًا بالأعلى.',
+  'Your session is unavailable. Sign in to open checklists.':
+      'جلستك غير متاحة. سجّل الدخول لفتح القوائم.',
+  'Your shared space begins with an idea. Create an Activity above.':
+      'مساحتكما المشتركة تبدأ بفكرة. أنشئ نشاطًا بالأعلى.',
   'Your story': 'قصتك',
   'Your text is still here. Try again.': 'نصك ما زال هنا. حاول مرة أخرى.',
   'Your time zone': 'منطقتك الزمنية',
@@ -2216,7 +2606,8 @@ const Map<String, String> arPhrases = {
   'more': 'المزيد',
   'of': 'من',
   'options': 'خيارات',
-  'page with this filled in; choose the date and save there.': 'صفحة مملوءة بهذا؛ اختر التاريخ واحفظ هناك.',
+  'page with this filled in; choose the date and save there.':
+      'صفحة مملوءة بهذا؛ اختر التاريخ واحفظ هناك.',
   'regions.': 'مناطق.',
   'set when it was created': 'حُدد عند الإنشاء',
   'stays as it is; only the link is removed.': 'يبقى كما هو؛ يُحذف الرابط فقط.',
@@ -2225,7 +2616,8 @@ const Map<String, String> arPhrases = {
   'New trip': 'رحلة جديدة',
   'How are we traveling?': 'كيف سنسافر؟',
   'Trip type': 'نوع الرحلة',
-  'Dates can wait while you plan. Booking a flight fills them in.': 'يمكن تأجيل التواريخ أثناء التخطيط. حجز الرحلة يملؤها تلقائيًا.',
+  'Dates can wait while you plan. Booking a flight fills them in.':
+      'يمكن تأجيل التواريخ أثناء التخطيط. حجز الرحلة يملؤها تلقائيًا.',
   'Adults': 'البالغون',
   '12 and over': '12 سنة فأكثر',
   'Children': 'الأطفال',
@@ -2250,10 +2642,12 @@ const Map<String, String> arPhrases = {
   'Booked · tap to see the options': 'محجوزة · اضغط لرؤية الخيارات',
   'Search, save and compare': 'ابحث واحفظ وقارن',
   'Hide removed': 'إخفاء المحذوف',
-  'Link (Google Flights, airline or booking site)': 'الرابط (Google Flights أو شركة الطيران أو موقع الحجز)',
+  'Link (Google Flights, airline or booking site)':
+      'الرابط (Google Flights أو شركة الطيران أو موقع الحجز)',
   'Fill from link': 'املأ من الرابط',
   'Option name': 'اسم الخيار',
-  'Leave empty to use the airports and airline': 'اتركه فارغًا لاستخدام المطارات وشركة الطيران',
+  'Leave empty to use the airports and airline':
+      'اتركه فارغًا لاستخدام المطارات وشركة الطيران',
   'Depart': 'المغادرة',
   'Return': 'العودة',
   'Stops': 'التوقفات',
@@ -2268,7 +2662,8 @@ const Map<String, String> arPhrases = {
   'The booked details are copied into the trip. Nothing is bought or checked in.': 'تُنسخ تفاصيل الحجز إلى الرحلة. لا يتم شراء أي شيء أو إتمام إجراءات السفر.',
   'Added to the itinerary.': 'أُضيفت إلى البرنامج.',
   'Could not add it to the itinerary.': 'تعذّرت إضافتها إلى البرنامج.',
-  'Copy a flight link first (in Google Flights: Share › Copy link).': 'انسخ رابط الرحلة أولًا (في Google Flights: مشاركة › نسخ الرابط).',
+  'Copy a flight link first (in Google Flights: Share › Copy link).':
+      'انسخ رابط الرحلة أولًا (في Google Flights: مشاركة › نسخ الرابط).',
   ' · Return ': ' · العودة ',
   'Bags: ': 'الأمتعة: ',
   'Seat ': 'المقعد ',
@@ -2278,30 +2673,38 @@ const Map<String, String> arPhrases = {
   'Found one you like? In Google Flights tap Share › OneSpace (or copy the link and tap Paste a flight).': 'وجدت رحلة تعجبك؟ في Google Flights اضغط مشاركة › OneSpace (أو انسخ الرابط واضغط الصق رحلة).',
   'Comparing ': 'مقارنة ',
   ' flights': ' رحلات',
-  'Prices are what you saw when saving, not live prices.': 'الأسعار كما رأيتها عند الحفظ، وليست أسعارًا مباشرة.',
-  'Nothing could be read from this link. Fill the details by hand.': 'تعذّرت قراءة أي شيء من هذا الرابط. املأ التفاصيل يدويًا.',
+  'Prices are what you saw when saving, not live prices.':
+      'الأسعار كما رأيتها عند الحفظ، وليست أسعارًا مباشرة.',
+  'Nothing could be read from this link. Fill the details by hand.':
+      'تعذّرت قراءة أي شيء من هذا الرابط. املأ التفاصيل يدويًا.',
   'Add a flight option': 'أضف خيار رحلة',
   'Nonstop': 'مباشرة',
   '1 stop': 'توقف واحد',
   '2+ stops': 'توقفان أو أكثر',
   'Check the price.': 'تحقق من السعر.',
-  'Use a 3-letter currency, for example SAR or USD.': 'استخدم رمز عملة من 3 أحرف، مثل SAR أو USD.',
+  'Use a 3-letter currency, for example SAR or USD.':
+      'استخدم رمز عملة من 3 أحرف، مثل SAR أو USD.',
   'Check the link.': 'تحقق من الرابط.',
-  'The return cannot be before the departure.': 'لا يمكن أن تكون العودة قبل المغادرة.',
+  'The return cannot be before the departure.':
+      'لا يمكن أن تكون العودة قبل المغادرة.',
   'Flight option': 'خيار رحلة',
   'Boarding passes, tickets, visas and bookings. Only people who can see this trip can open them.': 'بطاقات الصعود والتذاكر والتأشيرات والحجوزات. لا يفتحها إلا من يرى هذه الرحلة.',
-  'No travel documents yet. Attach a PDF or a photo.': 'لا توجد مستندات سفر بعد. أرفق ملف PDF أو صورة.',
+  'No travel documents yet. Attach a PDF or a photo.':
+      'لا توجد مستندات سفر بعد. أرفق ملف PDF أو صورة.',
   'Already added': 'أُضيفت من قبل',
   'Travel checklists': 'قوائم السفر',
   'In To-do lists': 'في قوائم المهام',
   'Choose an airport': 'اختر مطارًا',
   'City, airport or code (RUH)': 'مدينة أو مطار أو رمز (RUH)',
-  'Type a city, an airport or its 3-letter code.': 'اكتب مدينة أو مطارًا أو رمزه المكوّن من 3 أحرف.',
+  'Type a city, an airport or its 3-letter code.':
+      'اكتب مدينة أو مطارًا أو رمزه المكوّن من 3 أحرف.',
   'No airport found.': 'لم يُعثر على مطار.',
   'Less': 'أقل',
-  'There is no upcoming trip yet. Choose "Trip" to start one with this flight.': 'لا توجد رحلة قادمة بعد. اختر «رحلة» لبدء واحدة بهذه الرحلة الجوية.',
+  'There is no upcoming trip yet. Choose "Trip" to start one with this flight.':
+      'لا توجد رحلة قادمة بعد. اختر «رحلة» لبدء واحدة بهذه الرحلة الجوية.',
   'OneSpace reads the airports, dates, airline and price it can find; check them before saving.': 'يقرأ OneSpace المطارات والتواريخ وشركة الطيران والسعر إن وُجدت؛ راجعها قبل الحفظ.',
-  'Choose a trip first, or save it as a new Trip.': 'اختر رحلة أولًا، أو احفظها كرحلة جديدة.',
+  'Choose a trip first, or save it as a new Trip.':
+      'اختر رحلة أولًا، أو احفظها كرحلة جديدة.',
   'Flight option for a trip': 'خيار رحلة جوية لرحلة',
   'adult': 'بالغ',
   // R68 Occasions, gifts, note formatting
@@ -2324,17 +2727,23 @@ const Map<String, String> arPhrases = {
   'Linked to a special date in the calendar': 'مرتبطة بتاريخ مميز في التقويم',
   'Tip: keep surprises Only me.': 'نصيحة: اجعل المفاجآت «لي فقط».',
   'This occasion has passed': 'انتهت هذه المناسبة',
-  'Left after reserved and bought gifts': 'المتبقي بعد الهدايا المحجوزة والمشتراة',
-  '. Review the reserved gifts or the budget.': '. راجع الهدايا المحجوزة أو الميزانية.',
+  'Left after reserved and bought gifts':
+      'المتبقي بعد الهدايا المحجوزة والمشتراة',
+  '. Review the reserved gifts or the budget.':
+      '. راجع الهدايا المحجوزة أو الميزانية.',
   ' · Without a price: ': ' · بدون سعر: ',
   '. Exchange rates are never guessed.': '. لا نخمّن أسعار الصرف.',
   'Add a gift option': 'أضف خيار هدية',
   'Gifts': 'الهدايا',
   'Compare and save gift lists': 'قارن واحفظ قوائم الهدايا',
-  'Could not load the gifts. Reopen the occasion to retry.': 'تعذّر تحميل الهدايا. أعد فتح المناسبة للمحاولة مجددًا.',
-  'Add gift options, compare them, then reserve and buy within the budget.': 'أضف خيارات الهدايا وقارن بينها، ثم احجز واشترِ ضمن الميزانية.',
-  'Gifts reserved. Use ⋮ › Mark as purchased on each when you order it.': 'حُجزت الهدايا. استخدم ⋮ › تم الشراء لكل هدية عند طلبها.',
-  'Could not use this list. Try again.': 'تعذّر استخدام هذه القائمة. حاول مجددًا.',
+  'Could not load the gifts. Reopen the occasion to retry.':
+      'تعذّر تحميل الهدايا. أعد فتح المناسبة للمحاولة مجددًا.',
+  'Add gift options, compare them, then reserve and buy within the budget.':
+      'أضف خيارات الهدايا وقارن بينها، ثم احجز واشترِ ضمن الميزانية.',
+  'Gifts reserved. Use ⋮ › Mark as purchased on each when you order it.':
+      'حُجزت الهدايا. استخدم ⋮ › تم الشراء لكل هدية عند طلبها.',
+  'Could not use this list. Try again.':
+      'تعذّر استخدام هذه القائمة. حاول مجددًا.',
   'Saved gift lists': 'قوائم الهدايا المحفوظة',
   'Excluded': 'مستبعدة',
   'Mark as purchased': 'تم الشراء',
@@ -2347,26 +2756,35 @@ const Map<String, String> arPhrases = {
   'Edit gift': 'تعديل الهدية',
   'An online shop or a store': 'متجر إلكتروني أو محل',
   'Useful when you compare similar gifts.': 'مفيد عند مقارنة هدايا متشابهة.',
-  'The cost moves from Reserved to Spent.': 'تنتقل التكلفة من المحجوز إلى المصروف.',
+  'The cost moves from Reserved to Spent.':
+      'تنتقل التكلفة من المحجوز إلى المصروف.',
   'Change it if you got a discount.': 'غيّره إن حصلت على خصم.',
   'Name the gift (up to 200 characters).': 'سمِّ الهدية (حتى 200 حرف).',
   'Use a valid price or leave it empty.': 'أدخل سعرًا صحيحًا أو اتركه فارغًا.',
-  'Enter a valid product link (http/https).': 'أدخل رابط منتج صحيحًا (http/https).',
+  'Enter a valid product link (http/https).':
+      'أدخل رابط منتج صحيحًا (http/https).',
   'Could not save this gift. Try again.': 'تعذّر حفظ هذه الهدية. حاول مجددًا.',
-  'Reserved · use ⋮ › Mark as purchased when you order it.': 'محجوزة · استخدم ⋮ › تم الشراء عند طلبها.',
-  'Purchased · order details are in ⋮ › Order and delivery.': 'تم شراؤها · تفاصيل الطلب في ⋮ › الطلب والتوصيل.',
+  'Reserved · use ⋮ › Mark as purchased when you order it.':
+      'محجوزة · استخدم ⋮ › تم الشراء عند طلبها.',
+  'Purchased · order details are in ⋮ › Order and delivery.':
+      'تم شراؤها · تفاصيل الطلب في ⋮ › الطلب والتوصيل.',
   'Enter what you paid, or leave it empty.': 'أدخل ما دفعته أو اتركه فارغًا.',
-  'Enter a valid tracking link or leave it empty.': 'أدخل رابط تتبّع صحيحًا أو اتركه فارغًا.',
+  'Enter a valid tracking link or leave it empty.':
+      'أدخل رابط تتبّع صحيحًا أو اتركه فارغًا.',
   'Could not save. Try again.': 'تعذّر الحفظ. حاول مجددًا.',
   'What are we planning for?': 'لأي مناسبة نخطط؟',
-  'Pick a special date or a holiday, or close this to type your own.': 'اختر تاريخًا مميزًا أو عطلة، أو أغلق هذا لتكتب مناسبتك.',
+  'Pick a special date or a holiday, or close this to type your own.':
+      'اختر تاريخًا مميزًا أو عطلة، أو أغلق هذا لتكتب مناسبتك.',
   'Special dates': 'تواريخ مميزة',
   'Holidays': 'العطلات',
   'No special dates or holidays yet. Add yearly events to the calendar, or type the occasion.': 'لا توجد تواريخ مميزة أو عطلات بعد. أضف مواعيد سنوية إلى التقويم، أو اكتب المناسبة.',
   'Special dates could not load.': 'تعذّر تحميل التواريخ المميزة.',
-  'Choose regional holidays in Settings to see them here.': 'اختر العطلات الإقليمية من الإعدادات لتظهر هنا.',
-  'Holidays could not load. You can still type the occasion.': 'تعذّر تحميل العطلات. يمكنك كتابة المناسبة بنفسك.',
-  'Start with a gift idea or two. Compare them, then reserve your favorites.': 'ابدأ بفكرة هدية أو اثنتين. قارن بينها ثم احجز المفضلة.',
+  'Choose regional holidays in Settings to see them here.':
+      'اختر العطلات الإقليمية من الإعدادات لتظهر هنا.',
+  'Holidays could not load. You can still type the occasion.':
+      'تعذّر تحميل العطلات. يمكنك كتابة المناسبة بنفسك.',
+  'Start with a gift idea or two. Compare them, then reserve your favorites.':
+      'ابدأ بفكرة هدية أو اثنتين. قارن بينها ثم احجز المفضلة.',
   'None': 'بلا',
   'Add a link': 'أضف رابطًا',
   'Web address': 'عنوان الموقع',
@@ -2393,9 +2811,11 @@ const Map<String, String> arPhrases = {
   'With the year, OneSpace can say "turns 40" or "5 years". Without it, only the day and month are kept.': 'مع السنة يمكن لـ OneSpace أن يقول «يُتم 40» أو «5 سنوات». بدونها يُحفظ اليوم والشهر فقط.',
   'Day and month only': 'اليوم والشهر فقط',
   'Keep the year': 'احتفظ بالسنة',
-  'First date, adoption day, moving-in day…': 'أول موعد، يوم التبنّي، يوم الانتقال…',
+  'First date, adoption day, moving-in day…':
+      'أول موعد، يوم التبنّي، يوم الانتقال…',
   'next:': 'القادم:',
-  'Birthdays, anniversary & special dates': 'أعياد الميلاد والذكرى السنوية والتواريخ المميزة',
+  'Birthdays, anniversary & special dates':
+      'أعياد الميلاد والذكرى السنوية والتواريخ المميزة',
   'Fill these once. They show in the calendar every year, and you can start planning an occasion from any of them.': 'املأها مرة واحدة. ستظهر في التقويم كل عام، ويمكنك بدء التخطيط لمناسبة من أي منها.',
   'Birthdays': 'أعياد الميلاد',
   'Us': 'نحن',
@@ -2421,10 +2841,13 @@ const Map<String, String> arPhrases = {
   'November': 'نوفمبر',
   'December': 'ديسمبر',
   'Could not create the PDF.': 'تعذّر إنشاء ملف PDF.',
-  'Could not create the PDF. Check your connection and try again.': 'تعذّر إنشاء ملف PDF. تحقق من الاتصال وحاول مجددًا.',
-  'A daily selfie is made together: each of you adds your own photo to the same day.': 'السيلفي اليومي نصنعه معًا: كل منكما يضيف صورته إلى اليوم نفسه.',
+  'Could not create the PDF. Check your connection and try again.':
+      'تعذّر إنشاء ملف PDF. تحقق من الاتصال وحاول مجددًا.',
+  'A daily selfie is made together: each of you adds your own photo to the same day.':
+      'السيلفي اليومي نصنعه معًا: كل منكما يضيف صورته إلى اليوم نفسه.',
   'PDF or email': 'PDF أو بريد إلكتروني',
-  'Nothing here yet. Tap Edit to add the story and photos.': 'لا شيء هنا بعد. اضغط تعديل لإضافة القصة والصور.',
+  'Nothing here yet. Tap Edit to add the story and photos.':
+      'لا شيء هنا بعد. اضغط تعديل لإضافة القصة والصور.',
   'Could not open this memory.': 'تعذّر فتح هذه الذكرى.',
   'Waiting…': 'بانتظار…',
   'Add your selfie': 'أضف صورتك',
@@ -2437,25 +2860,35 @@ const Map<String, String> arPhrases = {
   'Our scrapbook': 'دفتر ذكرياتنا',
   'My scrapbook': 'دفتر ذكرياتي',
   'This is your own email. You can’t invite yourself. Enter your partner’s email address.': 'هذا بريدك الإلكتروني. لا يمكنك دعوة نفسك. أدخل البريد الإلكتروني لشريكك.',
-  'Enter a valid email address, like name@example.com.': 'أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com.',
+  'Enter a valid email address, like name@example.com.':
+      'أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com.',
   'Remove this page?': 'إزالة هذه الصفحة؟',
-  'Its words and photo choices are removed. The photos stay in the scrapbook library.': 'تُزال كلماتها واختيارات الصور. تبقى الصور في مكتبة الدفتر.',
+  'Its words and photo choices are removed. The photos stay in the scrapbook library.':
+      'تُزال كلماتها واختيارات الصور. تبقى الصور في مكتبة الدفتر.',
   'Remove page': 'إزالة الصفحة',
-  'Words and photos stay when you change the design.': 'تبقى الكلمات والصور عند تغيير التصميم.',
+  'Words and photos stay when you change the design.':
+      'تبقى الكلمات والصور عند تغيير التصميم.',
   ' photos': ' صور',
   'Use a photo already in this scrapbook': 'استخدم صورة موجودة في هذا الدفتر',
   'Empty this spot': 'إفراغ هذا المكان',
   'Scrapbook saved.': 'حُفظ الدفتر.',
   'Save your changes?': 'حفظ التغييرات؟',
-  'You changed this scrapbook. Save before leaving?': 'غيّرت هذا الدفتر. هل تحفظ قبل المغادرة؟',
-  'Pick a design to start. You can name it and fill it right on the page.': 'اختر تصميمًا للبدء. يمكنك تسميته وتعبئته على الصفحة مباشرة.',
-  'Tap the title on the page to name your scrapbook.': 'اضغط على العنوان في الصفحة لتسمية دفترك.',
-  'Tap any photo spot or text to fill it. Then tap Save.': 'اضغط على أي مكان صورة أو نص لتعبئته، ثم اضغط حفظ.',
+  'You changed this scrapbook. Save before leaving?':
+      'غيّرت هذا الدفتر. هل تحفظ قبل المغادرة؟',
+  'Pick a design to start. You can name it and fill it right on the page.':
+      'اختر تصميمًا للبدء. يمكنك تسميته وتعبئته على الصفحة مباشرة.',
+  'Tap the title on the page to name your scrapbook.':
+      'اضغط على العنوان في الصفحة لتسمية دفترك.',
+  'Tap any photo spot or text to fill it. Then tap Save.':
+      'اضغط على أي مكان صورة أو نص لتعبئته، ثم اضغط حفظ.',
   'Page options': 'خيارات الصفحة',
-  'A scrapbook keeps at least one page.': 'يبقى في الدفتر صفحة واحدة على الأقل.',
+  'A scrapbook keeps at least one page.':
+      'يبقى في الدفتر صفحة واحدة على الأقل.',
   'Favourite quote': 'اقتباس مفضّل',
-  'Your partner changed a page meanwhile. Their version is shown; your other changes were saved.': 'غيّر شريكك صفحة في الأثناء. تظهر نسخته الآن، وحُفظت تغييراتك الأخرى.',
-  'Ask your partner to add photos and words.': 'اطلب من شريكك إضافة صور وكلمات.',
+  'Your partner changed a page meanwhile. Their version is shown; your other changes were saved.':
+      'غيّر شريكك صفحة في الأثناء. تظهر نسخته الآن، وحُفظت تغييراتك الأخرى.',
+  'Ask your partner to add photos and words.':
+      'اطلب من شريكك إضافة صور وكلمات.',
   'New scrapbook': 'دفتر ذكريات جديد',
   'HERE': 'هنا',
   'THERE': 'هناك',
@@ -2466,30 +2899,36 @@ const Map<String, String> arPhrases = {
   'Tap to write a few words about this day': 'اضغط لكتابة كلمات عن هذا اليوم',
   'Love': 'الحب',
   'Our First Date': 'أول موعد لنا',
-  'Where it all began: the place, the outfit, the nerves': 'حيث بدأ كل شيء: المكان والملابس والتوتر',
+  'Where it all began: the place, the outfit, the nerves':
+      'حيث بدأ كل شيء: المكان والملابس والتوتر',
   'Date Night': 'سهرة معًا',
   'Candlelight colours for an evening out': 'ألوان الشموع لسهرة خارجية',
   'Love Note': 'رسالة حب',
-  'One photo and a big quote from the heart': 'صورة واحدة واقتباس كبير من القلب',
+  'One photo and a big quote from the heart':
+      'صورة واحدة واقتباس كبير من القلب',
   'Black and gold for the years together': 'أسود وذهبي لسنواتنا معًا',
   'Wedding Day': 'يوم الزفاف',
   'Ivory and sage for the biggest yes': 'عاجي وأخضر هادئ لأجمل «نعم»',
   'Miles Apart': 'رغم المسافات',
-  'You there, me here: two photos with the distance between': 'أنت هناك وأنا هنا: صورتان وبينهما المسافة',
+  'You there, me here: two photos with the distance between':
+      'أنت هناك وأنا هنا: صورتان وبينهما المسافة',
   'Travel & life': 'السفر والحياة',
   'Postcard From…': 'بطاقة من…',
   'One wide photo, a stamp and a few lines': 'صورة عريضة وطابع وبضعة أسطر',
   'Our Home': 'بيتنا',
   'Keys, boxes and the first night in': 'المفاتيح والصناديق وأول ليلة',
   'Cooked Together': 'طبخناها معًا',
-  'A dish we made, with the recipe in the story': 'طبق صنعناه، والوصفة في القصة',
+  'A dish we made, with the recipe in the story':
+      'طبق صنعناه، والوصفة في القصة',
   'Film Strip': 'شريط فيلم',
-  'Four frames in a row, like an old photo booth': 'أربع لقطات متتالية كصندوق التصوير القديم',
+  'Four frames in a row, like an old photo booth':
+      'أربع لقطات متتالية كصندوق التصوير القديم',
   'Family': 'العائلة',
   'Family Day': 'يوم العائلة',
   'Sunny colours for a day with everyone': 'ألوان مشمسة ليوم مع الجميع',
   'Little One\'s Firsts': 'أوائل صغيرنا',
-  'First steps, first words, first everything': 'أول خطوة، أول كلمة، أول كل شيء',
+  'First steps, first words, first everything':
+      'أول خطوة، أول كلمة، أول كل شيء',
   'Graduation': 'التخرّج',
   'Caps in the air: proud and pictured': 'القبعات في الهواء: فخر وصور',
   'Celebrations': 'الاحتفالات',
@@ -2498,12 +2937,14 @@ const Map<String, String> arPhrases = {
   'Eid Joy': 'فرحة العيد',
   'Green and gold for Eid mornings': 'أخضر وذهبي لصباحات العيد',
   'Ramadan Nights': 'ليالي رمضان',
-  'Lanterns and a crescent moon for iftar memories': 'فوانيس وهلال لذكريات الإفطار',
+  'Lanterns and a crescent moon for iftar memories':
+      'فوانيس وهلال لذكريات الإفطار',
   'Looking back': 'نظرة إلى الوراء',
   'Our Year': 'عامنا',
   'Four photos for the year that was': 'أربع صور للعام الذي مضى',
   'Four Seasons': 'الفصول الأربعة',
-  'Winter, spring, summer, autumn: one photo each': 'شتاء وربيع وصيف وخريف: صورة لكل فصل',
+  'Winter, spring, summer, autumn: one photo each':
+      'شتاء وربيع وصيف وخريف: صورة لكل فصل',
   'Previous': 'السابق',
   'Swipe to see the next photo': 'اسحب لرؤية الصورة التالية',
   'Stack (swipe)': 'مكدّسة (اسحب)',
@@ -2513,7 +2954,8 @@ const Map<String, String> arPhrases = {
   'Scattered': 'متناثرة',
   'Timeline': 'خط زمني',
   'Save or share as PDF': 'حفظ أو مشاركة كملف PDF',
-  'Saved in Downloads › OneSpace, then share it anywhere': 'يُحفظ في التنزيلات › OneSpace ثم شاركه أينما شئت',
+  'Saved in Downloads › OneSpace, then share it anywhere':
+      'يُحفظ في التنزيلات › OneSpace ثم شاركه أينما شئت',
   'Send by email': 'إرسال بالبريد الإلكتروني',
   'Opens your email with the PDF attached': 'يفتح بريدك مع ملف PDF مرفقًا',
   'Add yours to today’s selfie': 'أضف صورتك إلى سيلفي اليوم',
@@ -2535,10 +2977,12 @@ const Map<String, String> arPhrases = {
   'Turkish lira (TRY)': 'ليرة تركية (TRY)',
   'Indian rupee (INR)': 'روبية هندية (INR)',
   'Preferred currency': 'العملة المفضلة',
-  'Budgets, prices and costs start with this currency.': 'تبدأ الميزانيات والأسعار والتكاليف بهذه العملة.',
+  'Budgets, prices and costs start with this currency.':
+      'تبدأ الميزانيات والأسعار والتكاليف بهذه العملة.',
   'Language and currency': 'اللغة والعملة',
   'Islamic dates follow the Umm al-Qura calendar and can move by a day after the moon sighting. Your own birthdays and special dates are in Settings › Birthdays, anniversary & special dates.': 'التواريخ الهجرية حسب تقويم أم القرى وقد تتغير يومًا بعد رؤية الهلال. أعياد ميلادكما وتواريخكما المميزة في الإعدادات › أعياد الميلاد والذكرى السنوية والتواريخ المميزة.',
-  'Built in: national days, Ramadan and the Eids (expected dates)': 'مدمجة: الأيام الوطنية ورمضان والأعياد (تواريخ متوقعة)',
+  'Built in: national days, Ramadan and the Eids (expected dates)':
+      'مدمجة: الأيام الوطنية ورمضان والأعياد (تواريخ متوقعة)',
   'United Arab Emirates': 'الإمارات العربية المتحدة',
   'United Kingdom': 'المملكة المتحدة',
   'Canada': 'كندا',
@@ -2560,7 +3004,8 @@ const Map<String, String> arPhrases = {
   'UAE National Day': 'اليوم الوطني الإماراتي',
   'New Year\'s Day': 'رأس السنة الميلادية',
   'Tip: save birthdays and your anniversary in Settings › Birthdays, anniversary & special dates, and they appear here.': 'نصيحة: احفظ أعياد الميلاد وذكرى زواجكما في الإعدادات › أعياد الميلاد والذكرى السنوية والتواريخ المميزة لتظهر هنا.',
-  'Your birthday, your partner\'s, your anniversary and your own dates': 'عيد ميلادك وميلاد شريكك وذكرى زواجكما وتواريخكما الخاصة',
+  'Your birthday, your partner\'s, your anniversary and your own dates':
+      'عيد ميلادك وميلاد شريكك وذكرى زواجكما وتواريخكما الخاصة',
   'Special date': 'تاريخ مميز',
   // R71
   'Movie': 'فيلم',
@@ -2571,7 +3016,8 @@ const Map<String, String> arPhrases = {
   'Paper book': 'كتاب ورقي',
   'Work (company, job title)': 'العمل (الشركة، المسمى الوظيفي)',
   'Until (for several days)': 'حتى (لعدة أيام)',
-  'Optional: a vacation or a long weekend': 'اختياري: إجازة أو عطلة نهاية أسبوع طويلة',
+  'Optional: a vacation or a long weekend':
+      'اختياري: إجازة أو عطلة نهاية أسبوع طويلة',
   'Daily feeling': 'شعور اليوم',
   'Text message': 'رسالة نصية',
   'WhatsApp': 'واتساب',
@@ -2581,8 +3027,10 @@ const Map<String, String> arPhrases = {
   'It opens on ': 'تُفتح في ',
   'Opens on ': 'تُفتح في ',
   'Open on a special day (optional)': 'تُفتح في يوم مميز (اختياري)',
-  'Your partner sees a sealed envelope until that day.': 'يرى شريكك ظرفًا مغلقًا حتى ذلك اليوم.',
-  'Until then your partner sees only a sealed envelope with the date.': 'حتى ذلك الحين يرى شريكك ظرفًا مغلقًا مع التاريخ فقط.',
+  'Your partner sees a sealed envelope until that day.':
+      'يرى شريكك ظرفًا مغلقًا حتى ذلك اليوم.',
+  'Until then your partner sees only a sealed envelope with the date.':
+      'حتى ذلك الحين يرى شريكك ظرفًا مغلقًا مع التاريخ فقط.',
   'Send for that day': 'أرسلها لذلك اليوم',
   'Where did it happen? (optional)': 'أين حدث ذلك؟ (اختياري)',
   'A café, a city, home…': 'مقهى، مدينة، البيت…',
@@ -2590,42 +3038,52 @@ const Map<String, String> arPhrases = {
   'Add a screenshot': 'أضف لقطة شاشة',
   'Screenshot attached': 'لقطة الشاشة مرفقة',
   'Only you and the support team can see it.': 'لا يراها إلا أنت وفريق الدعم.',
-  'That picture is too large (6 MB at most).': 'الصورة كبيرة جدًا (6 ميغابايت كحد أقصى).',
-  'Or let your partner scan this in OneSpace › Join your partner:': 'أو دع شريكك يمسح هذا الرمز في OneSpace › انضم إلى شريكك:',
-  'Point the camera at the QR code on your partner’s phone.': 'وجّه الكاميرا إلى رمز QR على هاتف شريكك.',
+  'That picture is too large (6 MB at most).':
+      'الصورة كبيرة جدًا (6 ميغابايت كحد أقصى).',
+  'Or let your partner scan this in OneSpace › Join your partner:':
+      'أو دع شريكك يمسح هذا الرمز في OneSpace › انضم إلى شريكك:',
+  'Point the camera at the QR code on your partner’s phone.':
+      'وجّه الكاميرا إلى رمز QR على هاتف شريكك.',
   'Scan the invitation': 'امسح الدعوة',
   'Scan your partner’s QR code': 'امسح رمز QR لدى شريكك',
   'Removed · only you see it': 'محذوفة · تراها أنت فقط',
   'Hide my removed messages': 'إخفاء رسائلي المحذوفة',
   'Show my removed messages': 'إظهار رسائلي المحذوفة',
-  'Start talking here. Every message stays with this experience.': 'ابدآ الحديث هنا. تبقى كل رسالة مع هذه التجربة.',
+  'Start talking here. Every message stays with this experience.':
+      'ابدآ الحديث هنا. تبقى كل رسالة مع هذه التجربة.',
   'Tap your choice again to clear it.': 'اضغط على اختيارك مرة أخرى لإلغائه.',
   'Built-in · editable': 'مدمجة · قابلة للتعديل',
   'Clocks and weather are hidden on Today. Your meaningful dates and counters remain visible until you clear them.': 'الساعات والطقس مخفية في «اليوم». تبقى تواريخكما المهمة والعدادات ظاهرة حتى تمسحاها.',
   'Each partner sees their clock and selected city weather. The phones automatically handle time zones and daylight saving.': 'يرى كل شريك ساعته وطقس المدينة المختارة. يتعامل الهاتف تلقائيًا مع المناطق الزمنية والتوقيت الصيفي.',
   'Flights, places to stay, plans, booking details and shared travel notes': 'الرحلات الجوية وأماكن الإقامة والخطط وتفاصيل الحجز وملاحظات السفر المشتركة',
-  'Movies, shows, music, books and games to enjoy together': 'أفلام ومسلسلات وموسيقى وكتب وألعاب تستمتعان بها معًا',
+  'Movies, shows, music, books and games to enjoy together':
+      'أفلام ومسلسلات وموسيقى وكتب وألعاب تستمتعان بها معًا',
   'Trips & journeys': 'الرحلات والأسفار',
   'English · العربية · SAR, USD…': 'English · العربية · ريال، دولار…',
   'For 3 days': 'لمدة 3 أيام',
   'Hide this Activity from active lists while keeping its comments, evidence, decisions, and audit trail.': 'إخفاء هذا النشاط من القوائم النشطة مع الاحتفاظ بتعليقاته وأدلته وقراراته وسجل التدقيق.',
-  'It will disappear from the active Activity. Its contents and change history are preserved.': 'سيختفي من النشاط الحالي. يُحتفظ بمحتواه وسجل تغييراته.',
+  'It will disappear from the active Activity. Its contents and change history are preserved.':
+      'سيختفي من النشاط الحالي. يُحتفظ بمحتواه وسجل تغييراته.',
   'If that email address has an account, follow the recovery link. Open the link on this Android device to return to OneSpace.': 'إذا كان لهذا البريد حساب، فاتبع رابط الاستعادة. افتح الرابط على هذا الجهاز للعودة إلى OneSpace.',
   'Leave-for-airport reminder': 'تذكير بالتوجه إلى المطار',
   'Linked to a special date': 'مرتبط بتاريخ مميز',
   'Nothing to sort. Share a link, a note or a product from any app and choose "Save to Items to sort".': 'لا شيء للفرز. شارك رابطًا أو ملاحظة أو منتجًا من أي تطبيق واختر «احفظ في عناصر للفرز».',
-  'Removed. Restore it from the filter panel.': 'أُزيل. استعده من لوحة التصفية.',
+  'Removed. Restore it from the filter panel.':
+      'أُزيل. استعده من لوحة التصفية.',
   'People, place & tags': 'الأشخاص والمكان والوسوم',
   'Place, address, or coordinates': 'المكان أو العنوان أو الإحداثيات',
   'Recording… tap Stop to finish': 'جارٍ التسجيل… اضغط إيقاف للإنهاء',
   'This contact is recoverable. The original data and edit history are kept; standalone contacts are eligible for retention review 30 days after removal.': 'يمكن استعادة جهة الاتصال هذه. تُحفظ البيانات الأصلية وسجل التعديل؛ وتخضع جهات الاتصال المستقلة لمراجعة الاحتفاظ بعد 30 يومًا من إزالتها.',
-  'Unable to save this city or load its weather. Please retry.': 'تعذّر حفظ هذه المدينة أو تحميل طقسها. حاول مرة أخرى.',
-  'Unable to save this letter. Your text is still here. Try again.': 'تعذّر حفظ هذه الرسالة. نصك ما زال هنا. حاول مرة أخرى.',
+  'Unable to save this city or load its weather. Please retry.':
+      'تعذّر حفظ هذه المدينة أو تحميل طقسها. حاول مرة أخرى.',
+  'Unable to save this letter. Your text is still here. Try again.':
+      'تعذّر حفظ هذه الرسالة. نصك ما زال هنا. حاول مرة أخرى.',
   'Urgent · no due date': 'عاجل · بلا موعد',
   'Tomorrow!': 'غدًا!',
   'Until': 'حتى',
   'Sign in with your password first. After sign-in, you can unlock a saved session with your fingerprint or phone PIN.': 'سجّل الدخول بكلمة المرور أولًا. بعد ذلك يمكنك فتح الجلسة المحفوظة ببصمتك أو رمز هاتفك.',
-  'Device verification was cancelled or did not succeed. You can use the password instead.': 'أُلغي التحقق من الجهاز أو لم ينجح. يمكنك استخدام كلمة المرور بدلًا منه.',
+  'Device verification was cancelled or did not succeed. You can use the password instead.':
+      'أُلغي التحقق من الجهاز أو لم ينجح. يمكنك استخدام كلمة المرور بدلًا منه.',
   'Everyday': 'كل يوم',
   'You can say': 'يمكنك أن تقول',
   'Tap to stop': 'اضغط للإيقاف',
@@ -2664,9 +3122,12 @@ const Map<String, String> arPhrases = {
   'Sign up with Apple': 'التسجيل باستخدام Apple',
   'Sign up with Google': 'التسجيل باستخدام Google',
   'or': 'أو',
-  'Could not open the sign-in page. Try again.': 'تعذّر فتح صفحة الدخول. حاول مرة أخرى.',
-  'Could not reach the phone calendar. Try again.': 'تعذّر الوصول إلى تقويم الهاتف. حاول مرة أخرى.',
-  'Done — {} items are in the OneSpace calendar on this phone.': 'تم — {} عنصرًا في تقويم OneSpace على هذا الهاتف.',
+  'Could not open the sign-in page. Try again.':
+      'تعذّر فتح صفحة الدخول. حاول مرة أخرى.',
+  'Could not reach the phone calendar. Try again.':
+      'تعذّر الوصول إلى تقويم الهاتف. حاول مرة أخرى.',
+  'Done — {} items are in the OneSpace calendar on this phone.':
+      'تم — {} عنصرًا في تقويم OneSpace على هذا الهاتف.',
   'Enter your email so we can reply.': 'أدخل بريدك لنتمكن من الرد.',
   'Events, trips and special dates in Google, Samsung or iPhone calendar': 'المواعيد والرحلات والتواريخ المميزة في تقويم Google أو Samsung أو iPhone',
   'Help': 'مساعدة',
@@ -2677,15 +3138,21 @@ const Map<String, String> arPhrases = {
   ', and I am 18 or older.': '، وعمري 18 عامًا أو أكثر.',
   'I cannot sign in': 'لا أستطيع تسجيل الدخول',
   'One way only: OneSpace never reads your other calendars. Change things in OneSpace — edits made in the phone calendar are replaced on the next update.': 'في اتجاه واحد فقط: لا يقرأ OneSpace تقاويمك الأخرى. عدّل في OneSpace — التعديلات في تقويم الهاتف تُستبدل عند التحديث التالي.',
-  'OneSpace needs calendar permission. You can allow it in your phone settings.': 'يحتاج OneSpace إذن التقويم. يمكنك السماح به من إعدادات هاتفك.',
-  'Please accept the terms of use to create an account.': 'يرجى الموافقة على شروط الاستخدام لإنشاء حساب.',
-  'Please read and accept the terms of use. They are short and written in plain language.': 'يرجى قراءة شروط الاستخدام والموافقة عليها. إنها قصيرة وبلغة بسيطة.',
+  'OneSpace needs calendar permission. You can allow it in your phone settings.':
+      'يحتاج OneSpace إذن التقويم. يمكنك السماح به من إعدادات هاتفك.',
+  'Please accept the terms of use to create an account.':
+      'يرجى الموافقة على شروط الاستخدام لإنشاء حساب.',
+  'Please read and accept the terms of use. They are short and written in plain language.':
+      'يرجى قراءة شروط الاستخدام والموافقة عليها. إنها قصيرة وبلغة بسيطة.',
   'Report a problem': 'الإبلاغ عن مشكلة',
   'Show in my phone calendar': 'عرض في تقويم هاتفي',
   'Sign out': 'تسجيل الخروج',
-  'The OneSpace calendar was removed from this phone.': 'أُزيل تقويم OneSpace من هذا الهاتف.',
-  'This phone only. Your partner chooses on theirs.': 'هذا الهاتف فقط. ويختار شريكك على هاتفه.',
-  'Too many messages. Please try again later.': 'رسائل كثيرة جدًا. حاول لاحقًا.',
+  'The OneSpace calendar was removed from this phone.':
+      'أُزيل تقويم OneSpace من هذا الهاتف.',
+  'This phone only. Your partner chooses on theirs.':
+      'هذا الهاتف فقط. ويختار شريكك على هاتفه.',
+  'Too many messages. Please try again later.':
+      'رسائل كثيرة جدًا. حاول لاحقًا.',
   'Update now': 'حدّث الآن',
   'Version {}': 'الإصدار {}',
   'We will reply to {} as soon as we can.': 'سنرد على {} في أقرب وقت.',
@@ -2716,7 +3183,8 @@ const Map<String, String> arPhrases = {
   'Add photos and the story': 'أضف الصور والقصة',
   'Add someone else': 'أضف شخصًا آخر',
   'Add the places you have been together — the café of your first date, cities, beaches — with photos and stories.': 'أضيفا الأماكن التي زرتماها معًا — مقهى موعدكما الأول، المدن، الشواطئ — مع الصور والقصص.',
-  'Add the times you came here, with photos and a story.': 'أضيفا المرات التي جئتما فيها إلى هنا، مع الصور والقصة.',
+  'Add the times you came here, with photos and a story.':
+      'أضيفا المرات التي جئتما فيها إلى هنا، مع الصور والقصة.',
   'Add to favourites': 'أضف إلى المفضلة',
   'Add with photos': 'أضف مع صور',
   'Address or map link': 'العنوان أو رابط الخريطة',
@@ -2727,11 +3195,13 @@ const Map<String, String> arPhrases = {
   'City': 'المدينة',
   'Could not load counters.': 'تعذّر تحميل العدّادات.',
   'Count down to the next time it comes round': 'عدّ تنازلي حتى المرة القادمة',
-  'Count the days since your first date, until the wedding, or to anything you are looking forward to.': 'عدّا الأيام منذ موعدكما الأول، أو حتى الزفاف، أو حتى أي شيء تنتظرانه.',
+  'Count the days since your first date, until the wedding, or to anything you are looking forward to.':
+      'عدّا الأيام منذ موعدكما الأول، أو حتى الزفاف، أو حتى أي شيء تنتظرانه.',
   'Counter': 'عدّاد',
   'Counters': 'العدّادات',
   'Country': 'الدولة',
-  'Days since and days until the moments that matter': 'الأيام منذ اللحظات المهمة وحتى القادمة منها',
+  'Days since and days until the moments that matter':
+      'الأيام منذ اللحظات المهمة وحتى القادمة منها',
   'Description': 'الوصف',
   'Edit counter': 'تعديل العدّاد',
   'Edit place': 'تعديل المكان',
@@ -2761,7 +3231,8 @@ const Map<String, String> arPhrases = {
   'One of our places': 'أحد أماكننا',
   'Open the photos and story': 'افتح الصور والقصة',
   'A café, a beach, a city…': 'مقهى، شاطئ، مدينة…',
-  'Our first date, the wedding, moving in…': 'موعدنا الأول، الزفاف، السكن معًا…',
+  'Our first date, the wedding, moving in…':
+      'موعدنا الأول، الزفاف، السكن معًا…',
   'Our place': 'مكاننا',
   'Our places': 'أماكننا',
   'Our rating': 'تقييمنا',
@@ -2785,9 +3256,11 @@ const Map<String, String> arPhrases = {
   'Stay': 'إقامة',
   'Study': 'الدراسة',
   'The same day': 'في اليوم نفسه',
-  'Tick more places, then tap Plan a trip.': 'اختر أماكن أخرى ثم اضغط «خطط لرحلة».',
+  'Tick more places, then tap Plan a trip.':
+      'اختر أماكن أخرى ثم اضغط «خطط لرحلة».',
   'Time between two points': 'المدة بين نقطتين',
-  'Tip: tick places to plan a trip with them.': 'نصيحة: اختر أماكن لتخطط لرحلة إليها.',
+  'Tip: tick places to plan a trip with them.':
+      'نصيحة: اختر أماكن لتخطط لرحلة إليها.',
   'Travel': 'السفر',
   'Unpin': 'إلغاء التثبيت',
   'Until we meet again': 'حتى نلتقي مجددًا',
@@ -2797,8 +3270,10 @@ const Map<String, String> arPhrases = {
   'What happened or is coming': 'ماذا حدث أو ما القادم',
   'What makes it special': 'ما الذي يجعله مميزًا',
   'When were you there? (optional)': 'متى كنتما هناك؟ (اختياري)',
-  'Where do you dream of going together? Add places, then plan a trip with them.': 'إلى أين تحلمان بالذهاب معًا؟ أضيفا الأماكن ثم خططا لرحلة إليها.',
-  'Where we have been together, and our bucket list': 'الأماكن التي زرناها معًا وقائمة أحلامنا',
+  'Where do you dream of going together? Add places, then plan a trip with them.':
+      'إلى أين تحلمان بالذهاب معًا؟ أضيفا الأماكن ثم خططا لرحلة إليها.',
+  'Where we have been together, and our bucket list':
+      'الأماكن التي زرناها معًا وقائمة أحلامنا',
   'Who was there': 'من كان هناك',
   'Why we want to go': 'لماذا نريد الذهاب',
   'every year': 'كل سنة',
@@ -2808,15 +3283,19 @@ const Map<String, String> arPhrases = {
   '{} after {}': '{} بعد {}',
   '{} before {}': '{} قبل {}',
   // R78
-  '1 place is not on the map yet — open it, tap Edit and Find.': 'مكان واحد ليس على الخريطة بعد — افتحه واضغط «تعديل» ثم «ابحث».',
-  '{} places are not on the map yet — open them, tap Edit and Find.': '{} أماكن ليست على الخريطة بعد — افتحها واضغط «تعديل» ثم «ابحث».',
+  '1 place is not on the map yet — open it, tap Edit and Find.':
+      'مكان واحد ليس على الخريطة بعد — افتحه واضغط «تعديل» ثم «ابحث».',
+  '{} places are not on the map yet — open them, tap Edit and Find.':
+      '{} أماكن ليست على الخريطة بعد — افتحها واضغط «تعديل» ثم «ابحث».',
   'Add places to see them here.': 'أضيفا أماكن لتظهر هنا.',
   'Bucket list place': 'مكان في قائمة الأحلام',
   'Place we have been': 'مكان زرناه',
-  'Could not find it. Paste a Google Maps link, or add the city and country.': 'لم نجده. الصق رابط خرائط Google أو أضف المدينة والدولة.',
+  'Could not find it. Paste a Google Maps link, or add the city and country.':
+      'لم نجده. الصق رابط خرائط Google أو أضف المدينة والدولة.',
   'Find': 'ابحث',
   'Google Maps link (optional)': 'رابط خرائط Google (اختياري)',
-  'In Google Maps: Share › OneSpace, or copy the link here': 'في خرائط Google: مشاركة ← OneSpace، أو الصق الرابط هنا',
+  'In Google Maps: Share › OneSpace, or copy the link here':
+      'في خرائط Google: مشاركة ← OneSpace، أو الصق الرابط هنا',
   'Next anniversary': 'الذكرى القادمة',
   'Not on the map yet': 'ليس على الخريطة بعد',
   'On our map': 'على خريطتنا',
@@ -2827,26 +3306,33 @@ const Map<String, String> arPhrases = {
   'the day itself': 'اليوم نفسه',
   'The day we became us': 'اليوم الذي أصبحنا فيه «نحن»',
   'The day {} was born': 'يوم ولادة {}',
-  'We look it up when you save, or tap Find.': 'نبحث عنه عند الحفظ، أو اضغط «ابحث».',
+  'We look it up when you save, or tap Find.':
+      'نبحث عنه عند الحفظ، أو اضغط «ابحث».',
   'first on {}': 'أول مرة في {}',
   '{}% of the wait is behind us': 'مضى {}% من الانتظار',
   'turns {}': 'يتم {} عامًا',
   // Closed tester feedback: account, pairing, diagnostics and deletion workflows.
-  "Unable to load the invitation. Try again.": "تعذّر تحميل الدعوة. حاول مرة أخرى.",
+  "Unable to load the invitation. Try again.":
+      "تعذّر تحميل الدعوة. حاول مرة أخرى.",
   "Replace the current invitation?": "هل تريد استبدال الدعوة الحالية؟",
   "The previous invitation code will stop working immediately, even if the email has already been sent.": "سيتوقف رمز الدعوة السابق عن العمل فورًا، حتى إذا أُرسلت الرسالة الإلكترونية بالفعل.",
   "Keep invitation": "الاحتفاظ بالدعوة",
   "Generate new code": "إنشاء رمز جديد",
-  "The invitation is saved, but the email could not be sent. ": "تم حفظ الدعوة، لكن تعذّر إرسال البريد الإلكتروني. ",
-  "Use Resend email without generating a new code.": "استخدم إعادة إرسال البريد دون إنشاء رمز جديد.",
+  "The invitation is saved, but the email could not be sent. ":
+      "تم حفظ الدعوة، لكن تعذّر إرسال البريد الإلكتروني. ",
+  "Use Resend email without generating a new code.":
+      "استخدم إعادة إرسال البريد دون إنشاء رمز جديد.",
   "Could not create the invitation.": "تعذّر إنشاء الدعوة.",
   "Resend the invitation?": "هل تريد إعادة إرسال الدعوة؟",
   "Send another OneSpace invitation to": "إرسال دعوة OneSpace أخرى إلى",
-  "The code and expiry date will stay the same.": "سيظل الرمز وتاريخ انتهاء الصلاحية كما هما.",
+  "The code and expiry date will stay the same.":
+      "سيظل الرمز وتاريخ انتهاء الصلاحية كما هما.",
   "Resend email": "إعادة إرسال البريد الإلكتروني",
-  "Unable to resend now. The same code is still valid.": "تعذّرت إعادة الإرسال الآن. لا يزال الرمز نفسه صالحًا.",
+  "Unable to resend now. The same code is still valid.":
+      "تعذّرت إعادة الإرسال الآن. لا يزال الرمز نفسه صالحًا.",
   "Revoke invitation?": "هل تريد إلغاء الدعوة؟",
-  "Your partner will no longer be able to use this code.": "لن يتمكن شريكك من استخدام هذا الرمز بعد الآن.",
+  "Your partner will no longer be able to use this code.":
+      "لن يتمكن شريكك من استخدام هذا الرمز بعد الآن.",
   "Revoke": "إلغاء",
   "Could not open the sharing app.": "تعذّر فتح تطبيق المشاركة.",
   "Invite my partner": "دعوة شريكي",
@@ -2861,17 +3347,22 @@ const Map<String, String> arPhrases = {
   "Revoke invitation": "إلغاء الدعوة",
   "Your invitation is ready": "دعوتك جاهزة",
   "Start your shared space": "ابدأ مساحتك المشتركة",
-  "Email submitted to delivery provider": "تم إرسال البريد إلى مزوّد خدمة الإرسال",
+  "Email submitted to delivery provider":
+      "تم إرسال البريد إلى مزوّد خدمة الإرسال",
   "Confirm replacement": "تأكيد الاستبدال",
   "Generate a replacement code": "إنشاء رمز بديل",
   "Enter your current password and a different new password of at least 8 characters, then confirm it.": "أدخل كلمة مرورك الحالية وكلمة مرور جديدة مختلفة لا تقل عن 8 أحرف، ثم أكّدها.",
-  "Unable to change password. Try again.": "تعذّر تغيير كلمة المرور. حاول مرة أخرى.",
-  "Sign in to request a password reset.": "سجّل الدخول لطلب إعادة تعيين كلمة المرور.",
-  "Unable to send the reset email.": "تعذّر إرسال رسالة إعادة تعيين كلمة المرور.",
+  "Unable to change password. Try again.":
+      "تعذّر تغيير كلمة المرور. حاول مرة أخرى.",
+  "Sign in to request a password reset.":
+      "سجّل الدخول لطلب إعادة تعيين كلمة المرور.",
+  "Unable to send the reset email.":
+      "تعذّر إرسال رسالة إعادة تعيين كلمة المرور.",
   "Send a reset email": "إرسال رسالة إعادة التعيين",
   "Delete your account?": "هل تريد حذف حسابك؟",
   "You have 7 days to cancel this request. After the deadline, your account and ALL your private data and files will be permanently deleted. Your current couple’s shared space and all shared data and files will also be deleted. Your partner will become unpaired and keep only their own private content. Nothing is transferred to a new partner.": "لديك 7 أيام لإلغاء هذا الطلب. بعد انتهاء المهلة، سيُحذف حسابك وجميع بياناتك وملفاتك الخاصة نهائيًا. كما ستُحذف مساحتك المشتركة الحالية وجميع بياناتها وملفاتها. سيصبح شريكك غير مرتبط بمساحة مشتركة وسيحتفظ بمحتواه الخاص فقط. لن يُنقل أي محتوى إلى شريك جديد.",
-  "No automatic archive or recovery is created.": "لا يتم إنشاء أرشيف تلقائي أو نسخة قابلة للاستعادة.",
+  "No automatic archive or recovery is created.":
+      "لا يتم إنشاء أرشيف تلقائي أو نسخة قابلة للاستعادة.",
   "Type DELETE to confirm:": "اكتب DELETE للتأكيد:",
   "Schedule deletion in 7 days": "جدولة الحذف بعد 7 أيام",
   "Confirmation": "التأكيد",
@@ -2883,15 +3374,20 @@ const Map<String, String> arPhrases = {
   "To confirm, enter the exact phrase:": "للتأكيد، اكتب العبارة كما هي:",
   "Confirmation phrase": "عبارة التأكيد",
   "Delete shared content permanently": "حذف المحتوى المشترك نهائيًا",
-  "Unable to load your space. No changes were made.": "تعذّر تحميل مساحتك. لم تُجرَ أي تغييرات.",
+  "Unable to load your space. No changes were made.":
+      "تعذّر تحميل مساحتك. لم تُجرَ أي تغييرات.",
   "Cancel previous preparation request?": "هل تريد إلغاء طلب التحضير السابق؟",
   "This request was created under the old non-destructive archive policy. No partner has been removed and no shared content has been deleted.": "تم إنشاء هذا الطلب وفق سياسة الأرشفة السابقة التي لا تحذف المحتوى. لم تتم إزالة أي شريك أو حذف أي محتوى مشترك.",
   "Keep request": "الاحتفاظ بالطلب",
   "Cancel old request": "إلغاء الطلب السابق",
-  "Old preparation request cancelled. Your space is unchanged.": "تم إلغاء طلب التحضير السابق. لم تتغير مساحتك.",
-  "This request cannot be cancelled at its current stage.": "لا يمكن إلغاء هذا الطلب في مرحلته الحالية.",
-  "Could not cancel the old request. No shared content was deleted.": "تعذّر إلغاء الطلب السابق. لم يُحذف أي محتوى مشترك.",
-  "The shared space was removed. Your private content is unchanged.": "تمت إزالة المساحة المشتركة. لم يتغير محتواك الخاص.",
+  "Old preparation request cancelled. Your space is unchanged.":
+      "تم إلغاء طلب التحضير السابق. لم تتغير مساحتك.",
+  "This request cannot be cancelled at its current stage.":
+      "لا يمكن إلغاء هذا الطلب في مرحلته الحالية.",
+  "Could not cancel the old request. No shared content was deleted.":
+      "تعذّر إلغاء الطلب السابق. لم يُحذف أي محتوى مشترك.",
+  "The shared space was removed. Your private content is unchanged.":
+      "تمت إزالة المساحة المشتركة. لم يتغير محتواك الخاص.",
   "Shared relationship deletion could not be verified. Please contact support; do not retry before checking status.": "تعذّر التحقق من حذف المساحة المشتركة. تواصل مع الدعم ولا تعاود المحاولة قبل التحقق من الحالة.",
   "My Space": "مساحتي",
   "Refresh status": "تحديث الحالة",
@@ -2906,22 +3402,28 @@ const Map<String, String> arPhrases = {
   "Your partner and space membership": "شريكك وعضوية المساحة",
   "Confirm your email address": "أكّد بريدك الإلكتروني",
   "We sent a confirmation link to:": "أرسلنا رابط تأكيد إلى:",
-  "Open that email and confirm your account. Then return here and sign in.": "افتح الرسالة وأكّد حسابك، ثم عد إلى هنا وسجّل الدخول.",
+  "Open that email and confirm your account. Then return here and sign in.":
+      "افتح الرسالة وأكّد حسابك، ثم عد إلى هنا وسجّل الدخول.",
   "Your partner’s invitation is safely kept on this phone. After email confirmation and sign-in, OneSpace will finish joining the invited space. Do not create a separate space.": "دعوة شريكك محفوظة على هذا الهاتف. بعد تأكيد البريد وتسجيل الدخول، سيُكمل OneSpace انضمامك إلى المساحة المدعو إليها. لا تنشئ مساحة منفصلة.",
   "I confirmed my email — Sign in": "أكّدت بريدي الإلكتروني — تسجيل الدخول",
   "Resend confirmation email": "إعادة إرسال رسالة التأكيد",
   "Use a different email address": "استخدام بريد إلكتروني آخر",
-  "Invitation accepted. Welcome to your shared space!": "تم قبول الدعوة. أهلًا بكما في مساحتكما المشتركة!",
-  "Unable to join right now. Your invitation is saved. Try again.": "تعذّر الانضمام الآن. دعوتك محفوظة، حاول مرة أخرى.",
+  "Invitation accepted. Welcome to your shared space!":
+      "تم قبول الدعوة. أهلًا بكما في مساحتكما المشتركة!",
+  "Unable to join right now. Your invitation is saved. Try again.":
+      "تعذّر الانضمام الآن. دعوتك محفوظة، حاول مرة أخرى.",
   "Invitation declined.": "تم رفض الدعوة.",
-  "Could not decline right now. Try again.": "تعذّر رفض الدعوة الآن. حاول مرة أخرى.",
+  "Could not decline right now. Try again.":
+      "تعذّر رفض الدعوة الآن. حاول مرة أخرى.",
   "Verifying your invitation…": "جارٍ التحقق من دعوتك…",
   "Sign in with the invited email": "سجّل الدخول بالبريد المدعو",
-  "Use another invitation or start a new space": "استخدام دعوة أخرى أو بدء مساحة جديدة",
+  "Use another invitation or start a new space":
+      "استخدام دعوة أخرى أو بدء مساحة جديدة",
   "Checking for your partner’s invitation": "التحقق من دعوة شريكك",
   "Your confirmed email may already have an invitation, even if the browser did not pass its link to OneSpace.": "قد توجد دعوة مرتبطة ببريدك الإلكتروني المؤكّد، حتى إذا لم يرسل المتصفح رابطها إلى OneSpace.",
   "Checking your invitations…": "جارٍ التحقق من دعواتك…",
-  "Could not verify your invitation right now. Retry without creating another space.": "تعذّر التحقق من دعوتك الآن. أعد المحاولة دون إنشاء مساحة أخرى.",
+  "Could not verify your invitation right now. Retry without creating another space.":
+      "تعذّر التحقق من دعوتك الآن. أعد المحاولة دون إنشاء مساحة أخرى.",
   "Retry invitation lookup": "إعادة البحث عن الدعوة",
   "Continue without an invitation": "المتابعة دون دعوة",
   "Your personal OneSpace is ready": "مساحتك الشخصية في OneSpace جاهزة",
@@ -2942,7 +3444,8 @@ const Map<String, String> arPhrases = {
   "Leave your shared space?": "هل تريد مغادرة مساحتكما المشتركة؟",
   "Delete your shared space?": "هل تريد حذف مساحتكما المشتركة؟",
   "Your invitation is tied to the email address below. Only that verified account can join.": "دعوتك مرتبطة بالبريد الإلكتروني أدناه. لا يمكن الانضمام إلا من الحساب المؤكّد المرتبط به.",
-  "Enter your partner’s email to send a private OneSpace invitation.": "أدخل بريد شريكك الإلكتروني لإرسال دعوة OneSpace خاصة.",
+  "Enter your partner’s email to send a private OneSpace invitation.":
+      "أدخل بريد شريكك الإلكتروني لإرسال دعوة OneSpace خاصة.",
   "Email not sent": "لم يُرسل البريد الإلكتروني",
   "Invitation saved": "تم حفظ الدعوة",
   "Not currently paired": "غير مرتبط بمساحة مشتركة حاليًا",
@@ -2953,37 +3456,45 @@ const Map<String, String> arPhrases = {
   "These times are in": "هذه الأوقات حسب توقيت",
   "My time": "توقيتي",
   "Your partner got a nudge.": "وصل تذكير إلى شريكك.",
-  "Could not send the nudge. Please try again.": "تعذّر إرسال التذكير. حاول مرة أخرى.",
+  "Could not send the nudge. Please try again.":
+      "تعذّر إرسال التذكير. حاول مرة أخرى.",
   "You already took today’s selfie": "لقد التقطت صورة اليوم بالفعل",
   "Daily selfies": "الصور الشخصية اليومية",
   "Nudge partner": "تذكير الشريك",
   "Previous month": "الشهر السابق",
   "Next month": "الشهر التالي",
   "Days with a selfie this month: ": "عدد أيام التقاط الصور هذا الشهر: ",
-  "Tap a day to open that selfie. A small photo in the corner is your partner’s.": "اضغط على أي يوم لفتح صورته. الصورة الصغيرة في الزاوية هي صورة شريكك.",
+  "Tap a day to open that selfie. A small photo in the corner is your partner’s.":
+      "اضغط على أي يوم لفتح صورته. الصورة الصغيرة في الزاوية هي صورة شريكك.",
   "Shared scrapbook": "ألبوم الذكريات المشترك",
   "Both of you can edit every page. Use Nudge partner in the memory menu to ask for their part.": "يمكن لكليكما تعديل كل صفحة. استخدم «تذكير الشريك» في قائمة الذكرى لدعوته إلى المشاركة.",
   "Only you can see this trip, so it is planned for you. Choose Both of us to plan a trip for your partner.": "أنت وحدك من يرى هذه الرحلة، لذا فهي مخططة لك. اختر «كلانا» للتخطيط لرحلة تشمل شريكك.",
   "Search the map": "البحث في الخريطة",
   "A place, street or city": "مكان أو شارع أو مدينة",
-  "Nothing found. Try adding the city or country.": "لم نجد نتائج. جرّب إضافة المدينة أو الدولة.",
+  "Nothing found. Try adding the city or country.":
+      "لم نجد نتائج. جرّب إضافة المدينة أو الدولة.",
   "Point north": "توجيه الخريطة نحو الشمال",
   "Show my location": "عرض موقعي",
-  "Choose the countries whose holidays you see": "اختر الدول التي تريد عرض عطلاتها الرسمية",
+  "Choose the countries whose holidays you see":
+      "اختر الدول التي تريد عرض عطلاتها الرسمية",
   "Share this day off with my partner": "مشاركة يوم الإجازة هذا مع شريكي",
   "Show my birthday to my partner": "عرض يوم ميلادي لشريكي",
   "Also show my birth year": "عرض سنة ميلادي أيضًا",
-  "Without the year, your partner sees the day only, not your age.": "بدون السنة، يرى شريكك يوم ميلادك فقط دون عمرك.",
-  "Living arrangement and meeting dates can be set once your partner joins.": "يمكن تحديد ترتيب المعيشة ومواعيد اللقاءات بعد انضمام شريكك.",
+  "Without the year, your partner sees the day only, not your age.":
+      "بدون السنة، يرى شريكك يوم ميلادك فقط دون عمرك.",
+  "Living arrangement and meeting dates can be set once your partner joins.":
+      "يمكن تحديد ترتيب المعيشة ومواعيد اللقاءات بعد انضمام شريكك.",
   "Only me (private)": "أنا فقط (خاص)",
   "Search for a country": "ابحث عن دولة",
   "No country matches.": "لا توجد دولة مطابقة.",
   "Your partner's countries": "دول شريكك",
-  "Islamic dates follow the Umm al-Qura calendar and can move by a day after the moon sighting.": "تتبع التواريخ الهجرية تقويم أم القرى، وقد تختلف بيوم بحسب رؤية الهلال.",
+  "Islamic dates follow the Umm al-Qura calendar and can move by a day after the moon sighting.":
+      "تتبع التواريخ الهجرية تقويم أم القرى، وقد تختلف بيوم بحسب رؤية الهلال.",
   "First app frame": "عرض أول إطار للتطبيق",
   "Supabase session initialization": "تهيئة جلسة الاتصال بالخادم",
   "Tasks first data": "تحميل أول بيانات المهام",
-  "Home countdowns optional network": "اتصال إضافي لتحميل العدّادات في الصفحة الرئيسية",
+  "Home countdowns optional network":
+      "اتصال إضافي لتحميل العدّادات في الصفحة الرئيسية",
   "Today saved copy shown": "عرض النسخة المحفوظة من اليوم",
   "Memories setup": "تهيئة الذكريات",
   "Calendar first data": "تحميل أول بيانات التقويم",
@@ -2991,7 +3502,8 @@ const Map<String, String> arPhrases = {
   "ms": "مللي ثانية",
   "Your private reminder is saved independently. Removing this event will not automatically cancel it.": "يُحفظ تذكيرك الخاص بشكل مستقل. لن يؤدي حذف هذا الموعد إلى إلغاء التذكير تلقائيًا.",
   "This checklist stays private. You can share new checklists when you connect with a partner.": "تبقى قائمة التحقق هذه خاصة بك. يمكنك مشاركة قوائم تحقق جديدة عند الارتباط بشريك.",
-  "A copy was sent to your current partner. Your personal draft stays in your account.": "أُرسلت نسخة إلى شريكك الحالي. تبقى مسودتك الشخصية في حسابك.",
+  "A copy was sent to your current partner. Your personal draft stays in your account.":
+      "أُرسلت نسخة إلى شريكك الحالي. تبقى مسودتك الشخصية في حسابك.",
   "Connect with a partner to exchange daily check-ins. Your personal feelings journal is available anytime.": "ارتبط بشريك لتبادل التواصل اليومي. يمكنك استخدام يوميات مشاعرك الشخصية في أي وقت.",
   "One daily selfie a day keeps the story honest. You can take the next one tomorrow. Open today’s selfie to see it or share it.": "صورة شخصية واحدة كل يوم تحافظ على صدق الحكاية. يمكنك التقاط الصورة التالية غدًا. افتح صورة اليوم لعرضها أو مشاركتها.",
   "Enter your personal occasion date manually. Linking special dates will be available after the private calendar integration.": "أدخل تاريخ مناسبتك الخاصة يدويًا. سيتاح ربط التواريخ المميزة بعد دمج التقويم الخاص.",
@@ -3000,55 +3512,73 @@ const Map<String, String> arPhrases = {
   // 26 Nov 2026: Arabic for every remaining user-facing text (errors, invitations, private/shared scopes).
   'Verifying your app installation…': 'جارٍ التحقق من تثبيت التطبيق…',
   'Opening your secure session…': 'جارٍ فتح جلستك الآمنة…',
-  'Close and reopen OneSpace, then retry.': 'أغلق OneSpace وافتحه من جديد، ثم أعد المحاولة.',
-  'Please check the device and network, then retry.': 'تحقّق من الجهاز والشبكة، ثم أعد المحاولة.',
+  'Close and reopen OneSpace, then retry.':
+      'أغلق OneSpace وافتحه من جديد، ثم أعد المحاولة.',
+  'Please check the device and network, then retry.':
+      'تحقّق من الجهاز والشبكة، ثم أعد المحاولة.',
   'No current weather returned.': 'لم تصل حالة الطقس الحالية.',
   'Invalid weather readings.': 'قراءات الطقس غير صالحة.',
   'It lives on this phone only, so it does not appear in Google Calendar on the web or on other devices.': 'يوجد على هذا الهاتف فقط، لذلك لا يظهر في تقويم Google على الويب أو على أجهزة أخرى.',
   'Private checklist created.': 'أُنشئت قائمة تحقق خاصة.',
   'Sign in to load your personal space.': 'سجّل الدخول لتحميل مساحتك الخاصة.',
   'Personal scope unavailable.': 'المساحة الخاصة غير متاحة.',
-  'Your personal scope is not ready. Please retry.': 'مساحتك الخاصة ليست جاهزة. أعد المحاولة.',
+  'Your personal scope is not ready. Please retry.':
+      'مساحتك الخاصة ليست جاهزة. أعد المحاولة.',
   'Personal space unavailable.': 'المساحة الخاصة غير متاحة.',
   'Space unavailable.': 'المساحة غير متاحة.',
   'Personal scope unavailable': 'المساحة الخاصة غير متاحة',
-  'Connect with a partner to share a checklist.': 'تواصل مع شريك لمشاركة قائمة تحقق.',
-  'Task is no longer available for editing.': 'لم تعد هذه المهمة متاحة للتعديل.',
-  'Turn on location on your phone to see where you are.': 'شغّل الموقع في هاتفك لترى مكانك.',
-  'Allow location for OneSpace in your phone settings to see where you are.': 'اسمح لـ OneSpace بالوصول إلى الموقع من إعدادات هاتفك لترى مكانك.',
-  'Your location could not be found. Try again outside or near a window.': 'تعذّر تحديد موقعك. حاول مرة أخرى في الخارج أو قرب نافذة.',
+  'Connect with a partner to share a checklist.':
+      'تواصل مع شريك لمشاركة قائمة تحقق.',
+  'Task is no longer available for editing.':
+      'لم تعد هذه المهمة متاحة للتعديل.',
+  'Turn on location on your phone to see where you are.':
+      'شغّل الموقع في هاتفك لترى مكانك.',
+  'Allow location for OneSpace in your phone settings to see where you are.':
+      'اسمح لـ OneSpace بالوصول إلى الموقع من إعدادات هاتفك لترى مكانك.',
+  'Your location could not be found. Try again outside or near a window.':
+      'تعذّر تحديد موقعك. حاول مرة أخرى في الخارج أو قرب نافذة.',
   'Personal Places scope unavailable': 'أماكنك الخاصة غير متاحة',
   'My place': 'مكاني',
   'Personal reminders scope unavailable': 'تذكيراتك الخاصة غير متاحة',
-  'Linking items to personal reminders is not available yet.': 'ربط العناصر بالتذكيرات الخاصة غير متاح بعد.',
-  'Temporary OneSpace auth event error.': 'خطأ مؤقت في تسجيل الدخول إلى OneSpace.',
+  'Linking items to personal reminders is not available yet.':
+      'ربط العناصر بالتذكيرات الخاصة غير متاح بعد.',
+  'Temporary OneSpace auth event error.':
+      'خطأ مؤقت في تسجيل الدخول إلى OneSpace.',
   'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to join automatically.': 'دعوة شريكك محفوظة. أنشئ حسابك وأكّد بريدك ثم سجّل الدخول لتنضم تلقائيًا.',
   'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to accept or decline it.': 'دعوة شريكك محفوظة. أنشئ حسابك وأكّد بريدك ثم سجّل الدخول لقبولها أو رفضها.',
-  'Your partner’s invitation is saved. Sign in with the invited email to join automatically.': 'دعوة شريكك محفوظة. سجّل الدخول بالبريد المدعو لتنضم تلقائيًا.',
+  'Your partner’s invitation is saved. Sign in with the invited email to join automatically.':
+      'دعوة شريكك محفوظة. سجّل الدخول بالبريد المدعو لتنضم تلقائيًا.',
   'Your partner’s invitation is saved for your next sign-in. Sign in with the invited email to accept or decline it.': 'دعوة شريكك محفوظة لتسجيل دخولك القادم. سجّل الدخول بالبريد المدعو لقبولها أو رفضها.',
   'Personal feelings scope unavailable': 'مذكرات مشاعرك الخاصة غير متاحة',
-  'Your personal feelings journal is available anytime.': 'مذكرات مشاعرك الخاصة متاحة في أي وقت.',
-  'This invitation has already been answered or expired.': 'تمت الإجابة عن هذه الدعوة أو انتهت صلاحيتها.',
+  'Your personal feelings journal is available anytime.':
+      'مذكرات مشاعرك الخاصة متاحة في أي وقت.',
+  'This invitation has already been answered or expired.':
+      'تمت الإجابة عن هذه الدعوة أو انتهت صلاحيتها.',
   'This request was already answered.': 'تمت الإجابة عن هذا الطلب من قبل.',
   'Travel plan': 'خطة سفر',
   'Hide passwords': 'إخفاء كلمات المرور',
   'Show passwords': 'إظهار كلمات المرور',
-  'Unable to read this document. Choose another file.': 'تعذّرت قراءة هذا المستند. اختر ملفًا آخر.',
+  'Unable to read this document. Choose another file.':
+      'تعذّرت قراءة هذا المستند. اختر ملفًا آخر.',
   'Sign in to add a document.': 'سجّل الدخول لإضافة مستند.',
   'Travel document scope is unavailable.': 'تخزين مستندات السفر غير متاح.',
-  'Personal trip documents belong only to the owner.': 'مستندات الرحلة الخاصة لصاحبها فقط.',
-  'Shared travel documents require a current paired space.': 'مستندات السفر المشتركة تتطلب مساحة مشتركة حالية مع شريك.',
+  'Personal trip documents belong only to the owner.':
+      'مستندات الرحلة الخاصة لصاحبها فقط.',
+  'Shared travel documents require a current paired space.':
+      'مستندات السفر المشتركة تتطلب مساحة مشتركة حالية مع شريك.',
   'Unable to open PDF': 'تعذّر فتح ملف PDF',
   'Show travel documents': 'إظهار مستندات السفر',
   'Hide travel documents': 'إخفاء مستندات السفر',
   'Unsupported document type': 'نوع مستند غير مدعوم',
-  'Choose a PDF, JPEG, PNG or WebP document.': 'اختر مستند PDF أو JPEG أو PNG أو WebP.',
+  'Choose a PDF, JPEG, PNG or WebP document.':
+      'اختر مستند PDF أو JPEG أو PNG أو WebP.',
   'Invalid document destination.': 'وجهة المستند غير صالحة.',
   'My trip notes': 'ملاحظاتي عن الرحلة',
   'Keep personal notes about this trip.': 'احتفظ بملاحظات خاصة عن هذه الرحلة.',
   'Add my note': 'أضف ملاحظتي',
   'Sign in to save personal photos.': 'سجّل الدخول لحفظ صورك الخاصة.',
-  'This personal note belongs to a different account.': 'هذه الملاحظة الخاصة تخص حسابًا آخر.',
+  'This personal note belongs to a different account.':
+      'هذه الملاحظة الخاصة تخص حسابًا آخر.',
   'Photo storage scope is not available.': 'تخزين الصور غير متاح.',
   'Sign in first.': 'سجّل الدخول أولًا.',
   'Personal Experiences scope unavailable': 'تجاربك الخاصة غير متاحة',
@@ -3058,45 +3588,70 @@ const Map<String, String> arPhrases = {
   'Connect with a partner to send': 'تواصل مع شريك لترسل',
   'Send a copy (keep my draft)': 'أرسل نسخة (واحتفظ بمسودتي)',
   'Connect your shared space first': 'اربط مساحتك المشتركة أولًا',
-  'Your birthday sharing could not be saved. Try again.': 'تعذّر حفظ مشاركة عيد ميلادك. حاول مرة أخرى.',
-  'Your anniversary and shared special dates can be added once your partner joins.': 'يمكن إضافة ذكرى زواجكما والتواريخ المشتركة عندما ينضم شريكك.',
-  'Both are off by default, and switch off again whenever a partner joins or your space changes.': 'كلاهما مطفأ افتراضيًا، ويُطفآن مجددًا كلما انضم شريك أو تغيّرت مساحتك.',
-  'You can choose these once a partner joins your space.': 'يمكنك اختيارها عندما ينضم شريك إلى مساحتك.',
+  'Your birthday sharing could not be saved. Try again.':
+      'تعذّر حفظ مشاركة عيد ميلادك. حاول مرة أخرى.',
+  'Your anniversary and shared special dates can be added once your partner joins.':
+      'يمكن إضافة ذكرى زواجكما والتواريخ المشتركة عندما ينضم شريكك.',
+  'Both are off by default, and switch off again whenever a partner joins or your space changes.':
+      'كلاهما مطفأ افتراضيًا، ويُطفآن مجددًا كلما انضم شريك أو تغيّرت مساحتك.',
+  'You can choose these once a partner joins your space.':
+      'يمكنك اختيارها عندما ينضم شريك إلى مساحتك.',
   'Personal days-off storage unavailable': 'تخزين أيام الإجازة الخاصة غير متاح',
   'Please connect your shared space.': 'اربط مساحتك المشتركة من فضلك.',
-  'Your normal sleep and notification schedule remains in Settings.': 'يبقى جدول نومك وإشعاراتك المعتاد في الإعدادات.',
-  'Turn off to keep this date only in your account.': 'أطفئه لتُبقي هذا التاريخ في حسابك فقط.',
-  'This date belongs to your account and stays private.': 'هذا التاريخ يخص حسابك ويبقى خاصًا.',
-  'Account deletion could not be scheduled. No data was deleted.': 'تعذّر جدولة حذف الحساب. لم يُحذف أي شيء.',
+  'Your normal sleep and notification schedule remains in Settings.':
+      'يبقى جدول نومك وإشعاراتك المعتاد في الإعدادات.',
+  'Turn off to keep this date only in your account.':
+      'أطفئه لتُبقي هذا التاريخ في حسابك فقط.',
+  'This date belongs to your account and stays private.':
+      'هذا التاريخ يخص حسابك ويبقى خاصًا.',
+  'Account deletion could not be scheduled. No data was deleted.':
+      'تعذّر جدولة حذف الحساب. لم يُحذف أي شيء.',
   'Deleted content cannot be restored.': 'لا يمكن استعادة المحتوى المحذوف.',
   'You can always save it privately.': 'يمكنك دائمًا حفظه بشكل خاص.',
-  'No current relationship available for shared files': 'لا توجد علاقة حالية للملفات المشتركة',
+  'No current relationship available for shared files':
+      'لا توجد علاقة حالية للملفات المشتركة',
   'Shared files go into your current couple space. They are erased when that relationship ends.': 'تذهب الملفات المشتركة إلى مساحتكما الحالية، وتُمحى عند انتهاء هذه العلاقة.',
-  'Private photos and PDFs stay with your account, even when you are not paired.': 'تبقى الصور وملفات PDF الخاصة في حسابك، حتى عندما لا يكون لديك شريك.',
+  'Private photos and PDFs stay with your account, even when you are not paired.':
+      'تبقى الصور وملفات PDF الخاصة في حسابك، حتى عندما لا يكون لديك شريك.',
   'Personal inbox scope unavailable': 'صندوقك الخاص غير متاح',
   'Personal Share-in scope unavailable': 'المشاركة الخاصة غير متاحة',
-  'Your personal inbox, Notes, Activities, To-do and Places are available.': 'صندوقك الخاص والملاحظات والأنشطة والمهام والأماكن متاحة.',
+  'Your personal inbox, Notes, Activities, To-do and Places are available.':
+      'صندوقك الخاص والملاحظات والأنشطة والمهام والأماكن متاحة.',
   'Join or create a space first': 'انضم إلى مساحة أو أنشئ مساحة أولًا',
   'You are not in a space right now. Join your partner’s space, invite a partner, or create your own space to start adding things again.': 'أنت لست في مساحة الآن. انضم إلى مساحة شريكك، أو ادعُ شريكًا، أو أنشئ مساحتك الخاصة لتبدأ الإضافة من جديد.',
   'Get a space': 'احصل على مساحة',
-  'If the app is not installed, use the instructions on that page.': 'إذا لم يكن التطبيق مثبتًا، فاتبع التعليمات في تلك الصفحة.',
+  'If the app is not installed, use the instructions on that page.':
+      'إذا لم يكن التطبيق مثبتًا، فاتبع التعليمات في تلك الصفحة.',
   'Your private content is unchanged.': 'محتواك الخاص لم يتغيّر.',
-  'Neither person can recover it in OneSpace.': 'لا يمكن لأي منكما استعادته في OneSpace.',
-  'Once completed, this decision cannot be reversed.': 'بعد إتمامه، لا يمكن التراجع عن هذا القرار.',
-  'To join someone else, leave or delete your current space first.': 'للانضمام إلى شخص آخر، غادر مساحتك الحالية أو احذفها أولًا.',
-  'That invitation was for another email address, so it was removed from this phone.': 'كانت تلك الدعوة لبريد إلكتروني آخر، لذلك أُزيلت من هذا الهاتف.',
-  'That invitation has expired. Ask your partner to send a new one.': 'انتهت صلاحية تلك الدعوة. اطلب من شريكك إرسال دعوة جديدة.',
-  'That invitation was replaced by a newer one. Ask your partner for the latest link.': 'استُبدلت تلك الدعوة بأخرى أحدث. اطلب من شريكك أحدث رابط.',
+  'Neither person can recover it in OneSpace.':
+      'لا يمكن لأي منكما استعادته في OneSpace.',
+  'Once completed, this decision cannot be reversed.':
+      'بعد إتمامه، لا يمكن التراجع عن هذا القرار.',
+  'To join someone else, leave or delete your current space first.':
+      'للانضمام إلى شخص آخر، غادر مساحتك الحالية أو احذفها أولًا.',
+  'That invitation was for another email address, so it was removed from this phone.':
+      'كانت تلك الدعوة لبريد إلكتروني آخر، لذلك أُزيلت من هذا الهاتف.',
+  'That invitation has expired. Ask your partner to send a new one.':
+      'انتهت صلاحية تلك الدعوة. اطلب من شريكك إرسال دعوة جديدة.',
+  'That invitation was replaced by a newer one. Ask your partner for the latest link.':
+      'استُبدلت تلك الدعوة بأخرى أحدث. اطلب من شريكك أحدث رابط.',
   'That invitation was already used.': 'استُخدمت تلك الدعوة من قبل.',
-  'You already belong to a space, so this invitation can’t be used.': 'أنت بالفعل في مساحة، لذلك لا يمكن استخدام هذه الدعوة.',
+  'You already belong to a space, so this invitation can’t be used.':
+      'أنت بالفعل في مساحة، لذلك لا يمكن استخدام هذه الدعوة.',
   'That space already has two people.': 'تلك المساحة فيها شخصان بالفعل.',
-  'That invitation can’t be used any more.': 'لم يعد بالإمكان استخدام تلك الدعوة.',
-  'Invitation validation could not complete. Try again.': 'تعذّر إكمال التحقق من الدعوة. حاول مرة أخرى.',
+  'That invitation can’t be used any more.':
+      'لم يعد بالإمكان استخدام تلك الدعوة.',
+  'Invitation validation could not complete. Try again.':
+      'تعذّر إكمال التحقق من الدعوة. حاول مرة أخرى.',
   'This invitation belongs to another email address. Sign out and sign in with the invited email.': 'هذه الدعوة تخص بريدًا إلكترونيًا آخر. سجّل الخروج ثم سجّل الدخول بالبريد المدعو.',
-  'Your account already belongs to a space. You cannot join a second space.': 'حسابك ينتمي بالفعل إلى مساحة. لا يمكنك الانضمام إلى مساحة ثانية.',
-  'This invitation has expired. Ask your partner to send a new one.': 'انتهت صلاحية هذه الدعوة. اطلب من شريكك إرسال دعوة جديدة.',
-  'This invitation was replaced. Ask your partner for their latest invitation link.': 'استُبدلت هذه الدعوة. اطلب من شريكك أحدث رابط دعوة.',
-  'This invitation has already been accepted. Ask for a new invitation if needed.': 'قُبلت هذه الدعوة من قبل. اطلب دعوة جديدة إذا لزم الأمر.',
+  'Your account already belongs to a space. You cannot join a second space.':
+      'حسابك ينتمي بالفعل إلى مساحة. لا يمكنك الانضمام إلى مساحة ثانية.',
+  'This invitation has expired. Ask your partner to send a new one.':
+      'انتهت صلاحية هذه الدعوة. اطلب من شريكك إرسال دعوة جديدة.',
+  'This invitation was replaced. Ask your partner for their latest invitation link.':
+      'استُبدلت هذه الدعوة. اطلب من شريكك أحدث رابط دعوة.',
+  'This invitation has already been accepted. Ask for a new invitation if needed.':
+      'قُبلت هذه الدعوة من قبل. اطلب دعوة جديدة إذا لزم الأمر.',
   'This space already has two members.': 'هذه المساحة فيها عضوان بالفعل.',
   'This invitation could not be found in OneSpace QA. Check that you opened the QA invitation in the QA app.': 'تعذّر العثور على هذه الدعوة في OneSpace QA. تأكّد أنك فتحت دعوة QA في تطبيق QA.',
   'My OneSpace': 'OneSpace الخاص بي',
@@ -3106,23 +3661,33 @@ const Map<String, String> arPhrases = {
   'Someone invited you to share their OneSpace. Accept to join their space, or decline.': 'دعاك أحدهم لمشاركة OneSpace الخاص به. اقبل للانضمام إلى مساحته، أو ارفض.',
   'Join your partner’s space': 'انضم إلى مساحة شريكك',
   'Retry joining your partner': 'أعد محاولة الانضمام إلى شريكك',
-  'Enter an invitation to connect to a shared space.': 'أدخل دعوة للاتصال بمساحة مشتركة.',
+  'Enter an invitation to connect to a shared space.':
+      'أدخل دعوة للاتصال بمساحة مشتركة.',
   'Manage invitation': 'إدارة الدعوة',
   'Email send not confirmed': 'لم يتأكد إرسال البريد',
   'Enter your partner’s email address.': 'أدخل البريد الإلكتروني لشريكك.',
   'Email not accepted by provider': 'لم يقبل مزوّد البريد الرسالة',
   'Email not accepted': 'لم يُقبل البريد',
-  'Only that verified account can join.': 'لا يمكن الانضمام إلا لذلك الحساب المؤكَّد.',
-  'Could not load your selfies. Pull to try again.': 'تعذّر تحميل صور السيلفي. اسحب للأسفل لتحاول مجددًا.',
-  'This personal memory belongs to another account.': 'هذه الذكرى الخاصة تخص حسابًا آخر.',
-  'Sign in to add a scrapbook photo.': 'سجّل الدخول لإضافة صورة إلى ألبوم الذكريات.',
-  'Unrecognized memory photo storage scope.': 'مكان تخزين صورة الذكرى غير معروف.',
+  'Only that verified account can join.':
+      'لا يمكن الانضمام إلا لذلك الحساب المؤكَّد.',
+  'Could not load your selfies. Pull to try again.':
+      'تعذّر تحميل صور السيلفي. اسحب للأسفل لتحاول مجددًا.',
+  'This personal memory belongs to another account.':
+      'هذه الذكرى الخاصة تخص حسابًا آخر.',
+  'Sign in to add a scrapbook photo.':
+      'سجّل الدخول لإضافة صورة إلى ألبوم الذكريات.',
+  'Unrecognized memory photo storage scope.':
+      'مكان تخزين صورة الذكرى غير معروف.',
   'No pages': 'لا توجد صفحات',
-  'You can take the next one tomorrow. Open today’s selfie to see it or share it.': 'يمكنك التقاط الصورة التالية غدًا. افتح سيلفي اليوم لتراه أو تشاركه.',
-  'Your partner edited this Activity. Review their changes first.': 'عدّل شريكك هذا النشاط. راجع تعديلاته أولًا.',
-  'Activity changed on another device. Please review.': 'تغيّر النشاط على جهاز آخر. راجعه من فضلك.',
+  'You can take the next one tomorrow. Open today’s selfie to see it or share it.':
+      'يمكنك التقاط الصورة التالية غدًا. افتح سيلفي اليوم لتراه أو تشاركه.',
+  'Your partner edited this Activity. Review their changes first.':
+      'عدّل شريكك هذا النشاط. راجع تعديلاته أولًا.',
+  'Activity changed on another device. Please review.':
+      'تغيّر النشاط على جهاز آخر. راجعه من فضلك.',
   'Photo / screenshot': 'صورة / لقطة شاشة',
-  'This component was edited by your partner. Please reopen it.': 'عدّل شريكك هذا العنصر. أعد فتحه من فضلك.',
+  'This component was edited by your partner. Please reopen it.':
+      'عدّل شريكك هذا العنصر. أعد فتحه من فضلك.',
   'Step was edited on another device.': 'عُدّلت هذه الخطوة على جهاز آخر.',
   'This reminder changed on another device.': 'تغيّر هذا التذكير على جهاز آخر.',
   'Component changed. Please retry.': 'تغيّر العنصر. أعد المحاولة.',
@@ -3131,18 +3696,25 @@ const Map<String, String> arPhrases = {
   'Please choose a JPEG, PNG or WebP photo.': 'اختر صورة JPEG أو PNG أو WebP.',
   'Invalid private media path.': 'مسار الوسائط الخاصة غير صالح.',
   'Notes / best time to reach them': 'ملاحظات / أفضل وقت للتواصل',
-  'Activity has no active content scope.': 'لا توجد مساحة محتوى نشطة لهذا النشاط.',
-  'Private Activity media belongs to another account.': 'وسائط النشاط الخاصة تخص حسابًا آخر.',
+  'Activity has no active content scope.':
+      'لا توجد مساحة محتوى نشطة لهذا النشاط.',
+  'Private Activity media belongs to another account.':
+      'وسائط النشاط الخاصة تخص حسابًا آخر.',
   'Invalid Activity media path.': 'مسار وسائط النشاط غير صالح.',
   'Please sign in first.': 'سجّل الدخول أولًا من فضلك.',
   'Event is no longer editable': 'لم يعد هذا الموعد قابلًا للتعديل',
-  'Saved in your time. Your partner sees it in their local time.': 'محفوظ بتوقيتك. يراه شريكك بتوقيته المحلي.',
+  'Saved in your time. Your partner sees it in their local time.':
+      'محفوظ بتوقيتك. يراه شريكك بتوقيته المحلي.',
   'Remind me before': 'ذكّرني قبل',
-  'Removing this event will not automatically cancel it.': 'إزالة هذا الموعد لا تلغيه تلقائيًا.',
+  'Removing this event will not automatically cancel it.':
+      'إزالة هذا الموعد لا تلغيه تلقائيًا.',
   'Personal calendar scope unavailable': 'تقويمك الخاص غير متاح',
-  'Could not load your holiday countries.': 'تعذّر تحميل دول العطلات الخاصة بك.',
-  'Could not update your holiday countries.': 'تعذّر تحديث دول العطلات الخاصة بك.',
-  'Your partner chooses their own, and while you are paired the calendar shows both.': 'يختار شريكك دوله بنفسه، وعندما تكونان معًا يعرض التقويم الاثنين.',
+  'Could not load your holiday countries.':
+      'تعذّر تحميل دول العطلات الخاصة بك.',
+  'Could not update your holiday countries.':
+      'تعذّر تحديث دول العطلات الخاصة بك.',
+  'Your partner chooses their own, and while you are paired the calendar shows both.':
+      'يختار شريكك دوله بنفسه، وعندما تكونان معًا يعرض التقويم الاثنين.',
   'You have not chosen any country yet.': 'لم تختر أي دولة بعد.',
   'Your countries': 'دولك',
   'Working day': 'يوم عمل',
@@ -3155,42 +3727,56 @@ const Map<String, String> arPhrases = {
   // 26 Nov 2026: connected counters timeline.
   'Connected timeline': 'خط زمني مترابط',
   '{} counters': '{} عدّادات',
-  'Connect this counter with others to see the time between them.': 'اربط هذا العدّاد بعدّادات أخرى لترى المدة بينها.',
+  'Connect this counter with others to see the time between them.':
+      'اربط هذا العدّاد بعدّادات أخرى لترى المدة بينها.',
   'Connect to another counter': 'اربط بعدّاد آخر',
-  'All your counters are already on this timeline.': 'كل عدّاداتك موجودة بالفعل على هذا الخط الزمني.',
+  'All your counters are already on this timeline.':
+      'كل عدّاداتك موجودة بالفعل على هذا الخط الزمني.',
   'Add a counter to this timeline': 'أضف عدّادًا إلى هذا الخط الزمني',
   'Remove from this timeline?': 'إزالته من هذا الخط الزمني؟',
   'The counter stays; only its connection to this timeline is removed. The other counters stay connected.': 'يبقى العدّاد؛ تُزال فقط صلته بهذا الخط الزمني. وتبقى العدّادات الأخرى مترابطة.',
   'Remove from this timeline': 'إزالة من هذا الخط الزمني',
   'Connect a counter': 'اربط عدّادًا',
   'From {} to {}': 'من {} إلى {}',
-  'Connect counters to see the time between each of them on one timeline.': 'اربط العدّادات لترى المدة بين كل منها على خط زمني واحد.',
+  'Connect counters to see the time between each of them on one timeline.':
+      'اربط العدّادات لترى المدة بين كل منها على خط زمني واحد.',
   // 26 Nov 2026: named counter timelines (D100).
   'Timelines': 'الخطوط الزمنية',
-  'See the time between this and other counters on a named timeline.': 'شاهد المدة بين هذا العدّاد وعدّادات أخرى على خط زمني له اسم.',
+  'See the time between this and other counters on a named timeline.':
+      'شاهد المدة بين هذا العدّاد وعدّادات أخرى على خط زمني له اسم.',
   'Add to a timeline': 'أضف إلى خط زمني',
   'For example: Our story, Travels': 'مثلًا: حكايتنا، رحلاتنا',
   'New timeline…': 'خط زمني جديد…',
-  'Both of you see it; it holds shared counters.': 'يراه كلاكما، ويضم العدّادات المشتركة.',
-  'Only you see it; it holds your private counters.': 'تراه أنت فقط، ويضم عدّاداتك الخاصة.',
+  'Both of you see it; it holds shared counters.':
+      'يراه كلاكما، ويضم العدّادات المشتركة.',
+  'Only you see it; it holds your private counters.':
+      'تراه أنت فقط، ويضم عدّاداتك الخاصة.',
   'New timeline': 'خط زمني جديد',
-  'No timelines yet. Create one and add counters to see the time between them.': 'لا توجد خطوط زمنية بعد. أنشئ واحدًا وأضف إليه عدّادات لترى المدة بينها.',
+  'No timelines yet. Create one and add counters to see the time between them.':
+      'لا توجد خطوط زمنية بعد. أنشئ واحدًا وأضف إليه عدّادات لترى المدة بينها.',
   'Delete this timeline?': 'حذف هذا الخط الزمني؟',
-  'The counters stay; only this timeline and its name are deleted.': 'تبقى العدّادات، ويُحذف هذا الخط الزمني واسمه فقط.',
+  'The counters stay; only this timeline and its name are deleted.':
+      'تبقى العدّادات، ويُحذف هذا الخط الزمني واسمه فقط.',
   'Rename timeline': 'إعادة تسمية الخط الزمني',
   // UAT 26 Nov 2026: texts the earlier coverage check could not see.
   'Choose the countries whose public holidays you want to see. Your partner chooses their own, and while you are paired the calendar shows both.': 'اختر الدول التي تريد رؤية عطلاتها الرسمية. يختار شريكك دوله بنفسه، وأثناء الارتباط يعرض التقويم عطلات الطرفين.',
-  'National public holidays · from Nager.Date, when available': 'العطلات الرسمية الوطنية · من Nager.Date عند توفرها',
-  'Choose a start before 23:59 so the event can end after it.': 'اختر وقت بداية قبل 23:59 حتى ينتهي الحدث بعده.',
-  'The end time must be after the start time.': 'يجب أن يكون وقت النهاية بعد وقت البداية.',
-  'Connect with a partner before sharing an event.': 'اربط حسابك بشريك قبل مشاركة حدث.',
+  'National public holidays · from Nager.Date, when available':
+      'العطلات الرسمية الوطنية · من Nager.Date عند توفرها',
+  'Choose a start before 23:59 so the event can end after it.':
+      'اختر وقت بداية قبل 23:59 حتى ينتهي الحدث بعده.',
+  'The end time must be after the start time.':
+      'يجب أن يكون وقت النهاية بعد وقت البداية.',
+  'Connect with a partner before sharing an event.':
+      'اربط حسابك بشريك قبل مشاركة حدث.',
   'Sleep': 'النوم',
   'Sent · not marked read yet': 'مُرسلة · لم تُقرأ بعد',
-  'Open A little love and choose a message from the ': 'افتح «لمسة حب» واختر رسالة من ',
+  'Open A little love and choose a message from the ':
+      'افتح «لمسة حب» واختر رسالة من ',
   'Goodnight, my love. Rest well.': 'تصبح على خير يا حبيبي. نومًا هنيئًا.',
   'Discussing: ': 'قيد النقاش: ',
   'Create': 'إنشاء',
-  'Timelines could not be loaded. Check your connection and try again.': 'تعذّر تحميل الخطوط الزمنية. تحقق من الاتصال وحاول مرة أخرى.',
+  'Timelines could not be loaded. Check your connection and try again.':
+      'تعذّر تحميل الخطوط الزمنية. تحقق من الاتصال وحاول مرة أخرى.',
   'Give the timeline a name.': 'أعطِ الخط الزمني اسمًا.',
   'Keep the name under 80 characters.': 'اجعل الاسم أقل من 80 حرفًا.',
   'Rain —': 'مطر —',
@@ -3206,20 +3792,28 @@ const Map<String, String> arPhrases = {
   'People: ': 'الأشخاص: ',
   'Tags: ': 'الوسوم: ',
   'Mention ': 'إشارة إلى ',
-  'Connect with a partner before sharing a note.': 'اربط حسابك بشريك قبل مشاركة ملاحظة.',
+  'Connect with a partner before sharing a note.':
+      'اربط حسابك بشريك قبل مشاركة ملاحظة.',
   'In {} days': 'بعد {} يوم',
   'In ': 'بعد ',
   'My visits': 'زياراتي',
   'Schedule & days off': 'الجدول وأيام الإجازة',
-  'Connect with a partner before sharing a reminder.': 'اربط حسابك بشريك قبل مشاركة تذكير.',
+  'Connect with a partner before sharing a reminder.':
+      'اربط حسابك بشريك قبل مشاركة تذكير.',
   'Tag': 'وسم',
-  'Deletion requested. You can cancel within 7 days.': 'تم طلب الحذف. يمكنك الإلغاء خلال 7 أيام.',
-  'Join a partner before sharing days off.': 'انضم إلى شريك قبل مشاركة أيام الإجازة.',
-  'Connect with a partner before saving shared notes.': 'اربط حسابك بشريك قبل حفظ ملاحظات مشتركة.',
-  'To share a file, connect with a partner first. You can always save it privately.': 'لمشاركة ملف اربط حسابك بشريك أولًا. يمكنك دائمًا حفظه بشكل خاص.',
-  'A little space for us — OneSpace invitation': 'مساحة صغيرة لنا — دعوة OneSpace',
+  'Deletion requested. You can cancel within 7 days.':
+      'تم طلب الحذف. يمكنك الإلغاء خلال 7 أيام.',
+  'Join a partner before sharing days off.':
+      'انضم إلى شريك قبل مشاركة أيام الإجازة.',
+  'Connect with a partner before saving shared notes.':
+      'اربط حسابك بشريك قبل حفظ ملاحظات مشتركة.',
+  'To share a file, connect with a partner first. You can always save it privately.':
+      'لمشاركة ملف اربط حسابك بشريك أولًا. يمكنك دائمًا حفظه بشكل خاص.',
+  'A little space for us — OneSpace invitation':
+      'مساحة صغيرة لنا — دعوة OneSpace',
   'You already belong to a space, so this invitation can’t be used. To join someone else, leave or delete your current space first.': 'أنت عضو في مساحة بالفعل، لذا لا يمكن استخدام هذه الدعوة. للانضمام إلى شخص آخر غادر مساحتك الحالية أو احذفها أولًا.',
-  'Confirm your account email before accepting this invitation.': 'أكّد بريد حسابك قبل قبول هذه الدعوة.',
+  'Confirm your account email before accepting this invitation.':
+      'أكّد بريد حسابك قبل قبول هذه الدعوة.',
   'Too many': 'محاولات كثيرة',
   'What OneSpace is': 'ما هو OneSpace',
   'Your own private space for everyday life, on your own or as a couple. It gathers what you save in different apps in one place. If you invite a partner, what you mark "Shared" is visible to both of you.': 'مساحتك الخاصة للحياة اليومية، بمفردك أو كزوجين. يجمع ما تحفظه في تطبيقات مختلفة في مكان واحد. إذا دعوت شريكًا، يرى كلاكما ما تحدده «مشترك».',
@@ -3235,7 +3829,8 @@ const Map<String, String> arPhrases = {
   'Your choices': 'خياراتك',
   'Messages you send from Contact us or Report a technical issue are kept so we can answer you. Technical details are only attached when you allow it. If the app hits an error, the error message (never your content) is sent to us automatically so we can fix it.': 'تُحفظ الرسائل التي ترسلها من «تواصل معنا» أو «الإبلاغ عن مشكلة تقنية» حتى نتمكن من الرد عليك. لا تُرفق التفاصيل التقنية إلا إذا سمحت بذلك. إذا واجه التطبيق خطأ تُرسل إلينا رسالة الخطأ تلقائيًا (وليس محتواك أبدًا) لنتمكن من إصلاحه.',
   'attached item': 'عنصر مرفق',
-  'Replies from OneSpace support appear here. Pull down to refresh.': 'تظهر هنا ردود فريق دعم OneSpace. اسحب للأسفل للتحديث.',
+  'Replies from OneSpace support appear here. Pull down to refresh.':
+      'تظهر هنا ردود فريق دعم OneSpace. اسحب للأسفل للتحديث.',
   'Technical issue': 'مشكلة تقنية',
   'Sign-in help': 'مساعدة في تسجيل الدخول',
   'Solved': 'تم الحل',
@@ -3272,23 +3867,27 @@ const Map<String, String> arPhrases = {
   'Your partner asked how you are feeling': 'شريكك يسأل عن شعورك',
   'Your partner mentioned you': 'شريكك أشار إليك',
   '1 update you have already seen': 'تحديث واحد اطّلعت عليه بالفعل',
-  'Only 1 day until the occasion, and nothing is reserved or purchased yet.': 'بقي يوم واحد على المناسبة، ولم يُحجز أو يُشترَ شيء بعد.',
+  'Only 1 day until the occasion, and nothing is reserved or purchased yet.':
+      'بقي يوم واحد على المناسبة، ولم يُحجز أو يُشترَ شيء بعد.',
   'You deleted your shared space': 'حذفت مساحتكما المشتركة',
   'Your space is still here, ready for a new partner. Shared items were removed. Private items are safe.': 'مساحتك ما زالت هنا وجاهزة لشريك جديد. أُزيلت العناصر المشتركة، والعناصر الخاصة في أمان.',
   'Their shared space was closed. You can join a partner, invite one, or create your own space. Shared items were removed. Private items are safe.': 'أُغلقت المساحة المشتركة. يمكنك الانضمام إلى شريك أو دعوة شريك أو إنشاء مساحتك. أُزيلت العناصر المشتركة، والعناصر الخاصة في أمان.',
   'You can join a partner, invite one, or create your own space. Shared items were removed. Private items are safe.': 'يمكنك الانضمام إلى شريك أو دعوة شريك أو إنشاء مساحتك. أُزيلت العناصر المشتركة، والعناصر الخاصة في أمان.',
   'You can invite a partner, join one, or create a new space. Shared items were removed. Private items are safe.': 'يمكنك دعوة شريك أو الانضمام إلى شريك أو إنشاء مساحة جديدة. أُزيلت العناصر المشتركة، والعناصر الخاصة في أمان.',
-  'You can invite them again or invite someone else from My Space.': 'يمكنك دعوته مرة أخرى أو دعوة شخص آخر من «مساحتي».',
+  'You can invite them again or invite someone else from My Space.':
+      'يمكنك دعوته مرة أخرى أو دعوة شخص آخر من «مساحتي».',
   'Your invitee': 'المدعو',
   'Done or received': 'تم أو استُلم',
   'Booked or signed up': 'تم الحجز أو التسجيل',
   'Booking details (optional)': 'تفاصيل الحجز (اختياري)',
   'Details (optional)': 'التفاصيل (اختياري)',
   'the occasion': 'المناسبة',
-  'Check your budget and set aside what you need.': 'راجع ميزانيتك وادخر ما تحتاجه.',
+  'Check your budget and set aside what you need.':
+      'راجع ميزانيتك وادخر ما تحتاجه.',
   'Step-by-step tutorial': 'الشرح خطوة بخطوة',
   // D143 review fixes (29 Nov 2026)
   'Memory photo': 'صورة ذكرى',
   'Open photo': 'فتح الصورة',
-  'This reminder can no longer be restored.': 'لم يعد من الممكن استعادة هذا التذكير.',
+  'This reminder can no longer be restored.':
+      'لم يعد من الممكن استعادة هذا التذكير.',
 };

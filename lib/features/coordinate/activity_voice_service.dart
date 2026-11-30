@@ -28,7 +28,9 @@ class ActivityVoiceService {
   }) async {
     ActivityVoiceRules.validate(bytes, seconds);
     final userId = client.auth.currentUser?.id;
-    if (userId == null) throw StateError('Please sign in to send a voice note.');
+    if (userId == null) {
+      throw StateError('Please sign in to send a voice note.');
+    }
     final path = ActivityVoiceRules.objectPath(
       activityId: activityId,
       userId: userId,
@@ -39,10 +41,7 @@ class ActivityVoiceService {
     await storage.uploadBinary(
       path,
       bytes,
-      fileOptions: const FileOptions(
-        contentType: 'audio/mp4',
-        upsert: false,
-      ),
+      fileOptions: const FileOptions(contentType: 'audio/mp4', upsert: false),
     );
     try {
       if (destination == VoiceDestination.component) {

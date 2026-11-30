@@ -7,8 +7,8 @@ class CalendarRules {
 
   /// Convert timed events to the viewer's local clock.
   /// All-day dates deliberately stay independent from time zones.
-  static DateTime? eventLocalStart(Object? timestamp){
-    if(timestamp==null)return null;
+  static DateTime? eventLocalStart(Object? timestamp) {
+    if (timestamp == null) return null;
     return DateTime.tryParse(timestamp.toString())?.toLocal();
   }
 
@@ -62,15 +62,27 @@ class CalendarRules {
       case 'daily':
         return elapsed % n == 0;
       case 'weekly':
-        final days = [for (final x in (rule['weekdays'] as List? ?? const [])) if (x is num) x.toInt()];
-        if (!(days.isEmpty ? [start.weekday] : days).contains(d.weekday)) return false;
-        final weeks = calendarDaysUntil(start.subtract(Duration(days: start.weekday - 1)),
-            d.subtract(Duration(days: d.weekday - 1))) ~/ 7;
+        final days = [
+          for (final x in (rule['weekdays'] as List? ?? const []))
+            if (x is num) x.toInt(),
+        ];
+        if (!(days.isEmpty ? [start.weekday] : days).contains(d.weekday)) {
+          return false;
+        }
+        final weeks =
+            calendarDaysUntil(
+              start.subtract(Duration(days: start.weekday - 1)),
+              d.subtract(Duration(days: d.weekday - 1)),
+            ) ~/
+            7;
         return weeks % n == 0;
       case 'monthly':
-        return d.day == start.day && ((d.year - start.year) * 12 + d.month - start.month) % n == 0;
+        return d.day == start.day &&
+            ((d.year - start.year) * 12 + d.month - start.month) % n == 0;
       case 'yearly':
-        return d.day == start.day && d.month == start.month && (d.year - start.year) % n == 0;
+        return d.day == start.day &&
+            d.month == start.month &&
+            (d.year - start.year) % n == 0;
       default:
         return d == start;
     }
@@ -93,10 +105,11 @@ class CalendarRules {
         original.day == selected.day;
   }
 
-  static int calendarDaysUntil(DateTime a, DateTime b) =>
-      DateTime.utc(b.year, b.month, b.day)
-          .difference(DateTime.utc(a.year, a.month, a.day))
-          .inDays;
+  static int calendarDaysUntil(DateTime a, DateTime b) => DateTime.utc(
+    b.year,
+    b.month,
+    b.day,
+  ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
 
   static String sqlDate(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'

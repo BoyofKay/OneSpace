@@ -53,10 +53,15 @@ class ActivityComparisonMatrix {
     List<Map<String, dynamic>> reactions = const [],
     String? currentUserId,
   }) {
-    final optionRecords = components.where((c) =>
-      c['kind'] == 'option' && c['archived_at'] == null &&
-      c['id'] is String &&
-      (c['parent_component_id'] == null)).toList();
+    final optionRecords = components
+        .where(
+          (c) =>
+              c['kind'] == 'option' &&
+              c['archived_at'] == null &&
+              c['id'] is String &&
+              (c['parent_component_id'] == null),
+        )
+        .toList();
 
     final rows = <String, String>{};
     final values = <String, Map<String, String>>{};
@@ -83,8 +88,13 @@ class ActivityComparisonMatrix {
       final fields = <String, String>{};
       final basePrice = _string(payload['price']);
       final currency = _string(payload['currency']);
-      add(fields, 'Price', basePrice.isEmpty ? '' :
-          [currency, basePrice].where((s) => s.isNotEmpty).join(' '));
+      add(
+        fields,
+        'Price',
+        basePrice.isEmpty
+            ? ''
+            : [currency, basePrice].where((s) => s.isNotEmpty).join(' '),
+      );
       add(fields, 'Specifications', _string(payload['specs']));
       add(fields, 'Details', _string(payload['value']));
       add(fields, 'Notes', _string(payload['note']));
@@ -96,8 +106,16 @@ class ActivityComparisonMatrix {
           continue;
         }
         final kind = _string(item['kind']);
-        if (!{'spec', 'price', 'note', 'date', 'location', 'link', 'tag', 'contact'}
-            .contains(kind)) {
+        if (!{
+          'spec',
+          'price',
+          'note',
+          'date',
+          'location',
+          'link',
+          'tag',
+          'contact',
+        }.contains(kind)) {
           continue;
         }
         final childPayload = _payload(item);
@@ -105,7 +123,8 @@ class ActivityComparisonMatrix {
         final value = _string(childPayload['value']);
         if (kind == 'price') {
           final money = [
-            _string(childPayload['currency']), value,
+            _string(childPayload['currency']),
+            value,
           ].where((s) => s.isNotEmpty).join(' ');
           add(fields, 'Price', money, override: true);
         } else if (kind == 'contact') {
@@ -136,23 +155,29 @@ class ActivityComparisonMatrix {
       }
 
       values[optionId] = fields;
-      columns.add(ActivityComparisonColumn(
-        id: optionId,
-        title: _string(option['label']),
-        sourceUrl: _string(payload['url']),
-        values: Map.unmodifiable(fields),
-        myOpinion: myOpinion,
-        partnerOpinion: partnerOpinion,
-      ));
+      columns.add(
+        ActivityComparisonColumn(
+          id: optionId,
+          title: _string(option['label']),
+          sourceUrl: _string(payload['url']),
+          values: Map.unmodifiable(fields),
+          myOpinion: myOpinion,
+          partnerOpinion: partnerOpinion,
+        ),
+      );
     }
 
     final ordered = <String>[];
     for (final key in ['price', 'specifications', 'details']) {
       if (rows.containsKey(key)) ordered.add(key);
     }
-    final other = rows.keys.where((key) =>
-        !ordered.contains(key) && key != 'notes').toList()
-      ..sort((a, b) => rows[a]!.toLowerCase().compareTo(rows[b]!.toLowerCase()));
+    final other =
+        rows.keys
+            .where((key) => !ordered.contains(key) && key != 'notes')
+            .toList()
+          ..sort(
+            (a, b) => rows[a]!.toLowerCase().compareTo(rows[b]!.toLowerCase()),
+          );
     ordered.addAll(other);
     if (rows.containsKey('notes')) ordered.add('notes');
 

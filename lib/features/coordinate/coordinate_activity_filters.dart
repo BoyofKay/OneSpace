@@ -21,14 +21,16 @@ class CoordinateActivityFilters {
     return dueDay.difference(todayDay).inDays <= 7;
   }
 
-  static bool matches(Map<String, dynamic> item,
-      CoordinateActivityView view, DateTime now) =>
-      switch (view) {
-        CoordinateActivityView.active => !archived(item) && !finished(item),
-        CoordinateActivityView.attention => needsAttention(item, now),
-        CoordinateActivityView.finished => !archived(item) && finished(item),
-        CoordinateActivityView.all => true,
-      };
+  static bool matches(
+    Map<String, dynamic> item,
+    CoordinateActivityView view,
+    DateTime now,
+  ) => switch (view) {
+    CoordinateActivityView.active => !archived(item) && !finished(item),
+    CoordinateActivityView.attention => needsAttention(item, now),
+    CoordinateActivityView.finished => !archived(item) && finished(item),
+    CoordinateActivityView.all => true,
+  };
 
   static List<Map<String, dynamic>> visible(
     List<Map<String, dynamic>> items,
@@ -42,12 +44,15 @@ class CoordinateActivityFilters {
         if (matches(item, view, now) &&
             (query.isEmpty ||
                 '${item['title'] ?? ''} ${item['body'] ?? ''}'
-                    .toLowerCase().contains(query)))
+                    .toLowerCase()
+                    .contains(query)))
           item,
     ];
   }
 
-  static int count(List<Map<String, dynamic>> items,
-      CoordinateActivityView view, DateTime now) =>
-      items.where((item) => matches(item, view, now)).length;
+  static int count(
+    List<Map<String, dynamic>> items,
+    CoordinateActivityView view,
+    DateTime now,
+  ) => items.where((item) => matches(item, view, now)).length;
 }

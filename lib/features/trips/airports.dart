@@ -2,7 +2,13 @@ import 'package:flutter/services.dart' show rootBundle;
 
 /// R67: one airport, by its IATA code (the same 3 letters Google Flights uses).
 class Airport {
-  const Airport(this.code, this.city, this.name, this.country, {this.large = false});
+  const Airport(
+    this.code,
+    this.city,
+    this.name,
+    this.country, {
+    this.large = false,
+  });
   final String code, city, name, country;
   final bool large;
 
@@ -37,16 +43,20 @@ class Airports {
       if (line.isEmpty || line.startsWith('#')) continue;
       final p = line.split('|');
       if (p.length < 4 || !RegExp(r'^[A-Z]{3}$').hasMatch(p[0])) continue;
-      out.add(Airport(p[0], p[1], p[2], p[3], large: p.length > 4 && p[4] == 'l'));
+      out.add(
+        Airport(p[0], p[1], p[2], p[3], large: p.length > 4 && p[4] == 'l'),
+      );
     }
     return out;
   }
 
   /// The airport for a code, once [load] has run.
-  static Airport? byCode(String? code) => code == null ? null : _byCode[code.trim().toUpperCase()];
+  static Airport? byCode(String? code) =>
+      code == null ? null : _byCode[code.trim().toUpperCase()];
 
   /// True for a 3-letter code (what we store for flight trips).
-  static bool isCode(String? value) => value != null && RegExp(r'^[A-Z]{3}$').hasMatch(value.trim());
+  static bool isCode(String? value) =>
+      value != null && RegExp(r'^[A-Z]{3}$').hasMatch(value.trim());
 
   /// "RUH · Riyadh" when known, otherwise the text as typed.
   static String label(String? value) {
@@ -55,11 +65,17 @@ class Airports {
   }
 
   /// Best matches for what was typed: exact code first, then city, then name.
-  static List<Airport> search(List<Airport> all, String query, {int limit = 12}) {
+  static List<Airport> search(
+    List<Airport> all,
+    String query, {
+    int limit = 12,
+  }) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return const [];
     int rank(Airport a) {
-      final code = a.code.toLowerCase(), city = a.city.toLowerCase(), name = a.name.toLowerCase();
+      final code = a.code.toLowerCase(),
+          city = a.city.toLowerCase(),
+          name = a.name.toLowerCase();
       if (code == q) return 0;
       if (city == q) return a.large ? 1 : 2;
       if (city.startsWith(q)) return a.large ? 3 : 4;
@@ -68,12 +84,16 @@ class Airports {
       if (city.contains(q)) return 8;
       return 99;
     }
+
     final hits = <(int, Airport)>[];
     for (final a in all) {
       final r = rank(a);
       if (r < 99) hits.add((r, a));
     }
-    hits.sort((x, y) => x.$1 != y.$1 ? x.$1.compareTo(y.$1) : x.$2.code.compareTo(y.$2.code));
+    hits.sort(
+      (x, y) =>
+          x.$1 != y.$1 ? x.$1.compareTo(y.$1) : x.$2.code.compareTo(y.$2.code),
+    );
     return [for (final h in hits.take(limit)) h.$2];
   }
 }

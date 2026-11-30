@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:onespace/l10n/phrases.dart';
+
 import '../features/calendar/calendar_rules.dart';
 import '../features/settings/special_dates.dart';
 import 'current_space_cache.dart';
@@ -15,8 +16,16 @@ import 'form_kit.dart';
 /// One item for the phone's calendar. All-day items use [date] (+ [days]);
 /// timed items use [start] and [end] in local time.
 class PhoneCalendarItem {
-  const PhoneCalendarItem({required this.key, required this.title, this.notes = '',
-    this.location = '', this.date, this.days = 1, this.start, this.end});
+  const PhoneCalendarItem({
+    required this.key,
+    required this.title,
+    this.notes = '',
+    this.location = '',
+    this.date,
+    this.days = 1,
+    this.start,
+    this.end,
+  });
   final String key, title, notes, location;
   final DateTime? date, start, end;
   final int days;
@@ -24,11 +33,20 @@ class PhoneCalendarItem {
   bool get allDay => start == null;
 
   Map<String, Object?> toChannel() => {
-    'key': key, 'title': title, 'notes': notes, 'location': location, 'allDay': allDay,
+    'key': key,
+    'title': title,
+    'notes': notes,
+    'location': location,
+    'allDay': allDay,
     if (allDay) 'startDate': CalendarRules.sqlDate(date!),
-    if (allDay) 'endDate': CalendarRules.sqlDate(DateTime(date!.year, date!.month, date!.day + days)),
+    if (allDay)
+      'endDate': CalendarRules.sqlDate(
+        DateTime(date!.year, date!.month, date!.day + days),
+      ),
     if (!allDay) 'startMs': start!.millisecondsSinceEpoch,
-    if (!allDay) 'endMs': (end ?? start!.add(const Duration(hours: 1))).millisecondsSinceEpoch,
+    if (!allDay)
+      'endMs':
+          (end ?? start!.add(const Duration(hours: 1))).millisecondsSinceEpoch,
   };
 }
 
@@ -57,8 +75,9 @@ class PhoneCalendarRules {
       if (title.isEmpty) continue;
       final start = CalendarRules.eventLocalStart(e['starts_at']);
       final end = CalendarRules.eventLocalStart(e['ends_at']);
-      final original = start != null ? CalendarRules.day(start)
-        : DateTime.tryParse((e['event_date'] ?? '').toString());
+      final original = start != null
+          ? CalendarRules.day(start)
+          : DateTime.tryParse((e['event_date'] ?? '').toString());
       if (original == null) continue;
       final rule = e['repeat_rule'];
       final recurrence = (e['recurrence'] ?? 'none').toString();
@@ -67,21 +86,49 @@ class PhoneCalendarRules {
       if (!repeats) {
         if (inWindow(original)) dates.add(original);
       } else {
-        for (var d = original.isAfter(from) ? original : from; !d.isAfter(to); d = DateTime(d.year, d.month, d.day + 1)) {
-          if (CalendarRules.occursOn(original: original, recurrence: recurrence, selected: d, rule: rule)) dates.add(d);
+        for (
+          var d = original.isAfter(from) ? original : from;
+          !d.isAfter(to);
+          d = DateTime(d.year, d.month, d.day + 1)
+        ) {
+          if (CalendarRules.occursOn(
+            original: original,
+            recurrence: recurrence,
+            selected: d,
+            rule: rule,
+          )) {
+            dates.add(d);
+          }
           if (dates.length >= 400) break;
         }
       }
       for (final d in dates) {
         final key = 'event:${e['id']}:${CalendarRules.sqlDate(d)}';
         if (start == null) {
-          out.add(PhoneCalendarItem(key: key, title: title, notes: (e['details'] ?? '').toString(),
-            location: (e['location'] ?? '').toString(), date: d));
+          out.add(
+            PhoneCalendarItem(
+              key: key,
+              title: title,
+              notes: (e['details'] ?? '').toString(),
+              location: (e['location'] ?? '').toString(),
+              date: d,
+            ),
+          );
         } else {
           final s = DateTime(d.year, d.month, d.day, start.hour, start.minute);
-          final length = end != null && end.isAfter(start) ? end.difference(start) : const Duration(hours: 1);
-          out.add(PhoneCalendarItem(key: key, title: title, notes: (e['details'] ?? '').toString(),
-            location: (e['location'] ?? '').toString(), start: s, end: s.add(length)));
+          final length = end != null && end.isAfter(start)
+              ? end.difference(start)
+              : const Duration(hours: 1);
+          out.add(
+            PhoneCalendarItem(
+              key: key,
+              title: title,
+              notes: (e['details'] ?? '').toString(),
+              location: (e['location'] ?? '').toString(),
+              start: s,
+              end: s.add(length),
+            ),
+          );
         }
       }
     }
@@ -91,11 +138,20 @@ class PhoneCalendarRules {
       if (start == null) continue;
       final end = DateTime.tryParse((t['end_on'] ?? '').toString()) ?? start;
       final days = CalendarRules.calendarDaysUntil(start, end) + 1;
-      if (end.isBefore(from) || start.isAfter(to) || days < 1 || days > 120) continue;
+      if (end.isBefore(from) || start.isAfter(to) || days < 1 || days > 120) {
+        continue;
+      }
       final where = (t['destination'] ?? '').toString();
-      out.add(PhoneCalendarItem(key: 'trip:${t['id']}',
-        title: '✈ ${(t['title'] ?? '').toString().trim().isEmpty ? where : t['title']}',
-        location: where, date: start, days: days));
+      out.add(
+        PhoneCalendarItem(
+          key: 'trip:${t['id']}',
+          title:
+              '✈ ${(t['title'] ?? '').toString().trim().isEmpty ? where : t['title']}',
+          location: where,
+          date: start,
+          days: days,
+        ),
+      );
     }
 
     for (final o in occasions) {
@@ -105,7 +161,13 @@ class PhoneCalendarRules {
       for (var y = from.year; y <= to.year; y++) {
         final d = annual ? DateTime(y, on.month, on.day) : on;
         if (inWindow(d)) {
-          out.add(PhoneCalendarItem(key: 'occasion:${o['id']}:${d.year}', title: '🎁 ${o['title']}', date: d));
+          out.add(
+            PhoneCalendarItem(
+              key: 'occasion:${o['id']}:${d.year}',
+              title: '🎁 ${o['title']}',
+              date: d,
+            ),
+          );
         }
         if (!annual) break;
       }
@@ -118,13 +180,21 @@ class PhoneCalendarRules {
         if (!inWindow(d)) continue;
         final label = tt(SpecialDateRules.label(s, nameOf));
         final turns = SpecialDateRules.milestone(s, d);
-        out.add(PhoneCalendarItem(key: 'special:${s.id}:$y',
-          title: '❤ ${turns == null ? label : '$label · ${tt(turns)}'}', date: d));
+        out.add(
+          PhoneCalendarItem(
+            key: 'special:${s.id}:$y',
+            title: '❤ ${turns == null ? label : '$label · ${tt(turns)}'}',
+            date: d,
+          ),
+        );
       }
     }
     // Occasions started from a special date would appear twice: keep one.
     final seen = <String>{};
-    return [for (final i in out) if (seen.add('${i.title}|${i.date ?? i.start}')) i];
+    return [
+      for (final i in out)
+        if (seen.add('${i.title}|${i.date ?? i.start}')) i,
+    ];
   }
 }
 
@@ -134,25 +204,35 @@ class PhoneCalendarSync {
   static const _key = 'phone_calendar_sync_v1';
   static DateTime? _lastSync;
   static Future<int?>? _running;
+
   /// Why the last sync did not write anything (shown in Settings, never content).
   static String? lastProblem;
 
   static Future<bool> isOn() async {
-    try { return await SharedPreferencesAsync().getBool(_key) ?? false; } catch (_) { return false; }
+    try {
+      return await SharedPreferencesAsync().getBool(_key) ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Asks the phone for calendar permission, then fills the OneSpace calendar.
   /// Returns the number of items written, or null when permission was refused.
   static Future<int?> turnOn() async {
     final granted = await _channel.invokeMethod<bool>('requestAccess') ?? false;
-    if (!granted) { lastProblem = 'permission'; return null; }
+    if (!granted) {
+      lastProblem = 'permission';
+      return null;
+    }
     await SharedPreferencesAsync().setBool(_key, true);
     return syncNow(force: true);
   }
 
   static Future<void> turnOff() async {
     await SharedPreferencesAsync().setBool(_key, false);
-    try { await _channel.invokeMethod<void>('removeCalendar'); } catch (_) {}
+    try {
+      await _channel.invokeMethod<void>('removeCalendar');
+    } catch (_) {}
   }
 
   /// Called when the app opens or comes back; at most every 10 minutes.
@@ -169,18 +249,37 @@ class PhoneCalendarSync {
     try {
       if (!await isOn()) return null;
       final last = _lastSync;
-      if (!force && last != null && DateTime.now().difference(last) < const Duration(minutes: 10)) return null;
+      if (!force &&
+          last != null &&
+          DateTime.now().difference(last) < const Duration(minutes: 10)) {
+        return null;
+      }
       final db = Supabase.instance.client;
       final me = db.auth.currentUser?.id;
       final space = await CurrentSpaceCache.instance.get();
-      if (me == null || space == null) { lastProblem = 'no space'; return null; }
+      if (me == null || space == null) {
+        lastProblem = 'no space';
+        return null;
+      }
       final results = await Future.wait([
-        db.from('space_events').select('id,title,details,event_date,starts_at,ends_at,location,recurrence,repeat_rule')
-          .eq('space_id', space).isFilter('archived_at', null),
-        db.from('shared_trips').select('id,title,destination,start_on,end_on,status')
-          .eq('space_id', space).isFilter('archived_at', null).neq('status', 'cancelled'),
-        db.from('occasion_plans').select('id,title,occasion_on,annual,source_kind')
-          .eq('space_id', space).isFilter('archived_at', null),
+        db
+            .from('space_events')
+            .select(
+              'id,title,details,event_date,starts_at,ends_at,location,recurrence,repeat_rule',
+            )
+            .eq('space_id', space)
+            .isFilter('archived_at', null),
+        db
+            .from('shared_trips')
+            .select('id,title,destination,start_on,end_on,status')
+            .eq('space_id', space)
+            .isFilter('archived_at', null)
+            .neq('status', 'cancelled'),
+        db
+            .from('occasion_plans')
+            .select('id,title,occasion_on,annual,source_kind')
+            .eq('space_id', space)
+            .isFilter('archived_at', null),
       ]);
       final people = await SpacePeople.load();
       final specials = await loadSpecialDates(space);
@@ -188,12 +287,20 @@ class PhoneCalendarSync {
         events: List<Map<String, dynamic>>.from(results[0]),
         trips: List<Map<String, dynamic>>.from(results[1]),
         // Occasions that came from a special date are already written as that date.
-        occasions: [for (final o in results[2]) if (o['source_kind'] != 'special') Map<String, dynamic>.from(o)],
+        occasions: [
+          for (final o in results[2])
+            if (o['source_kind'] != 'special') Map<String, dynamic>.from(o),
+        ],
         specials: specials,
-        nameOf: (id) => id == null || id == me ? '' : (id == people?.partnerId ? people!.partnerName : ''),
-        today: DateTime.now());
+        nameOf: (id) => id == null || id == me
+            ? ''
+            : (id == people?.partnerId ? people!.partnerName : ''),
+        today: DateTime.now(),
+      );
       final written = await _channel.invokeMethod<int>('replaceAll', {
-        'name': 'OneSpace', 'items': [for (final i in items) i.toChannel()]});
+        'name': 'OneSpace',
+        'items': [for (final i in items) i.toChannel()],
+      });
       _lastSync = DateTime.now();
       return written;
     } on PlatformException catch (e, st) {
@@ -202,12 +309,20 @@ class PhoneCalendarSync {
         await SharedPreferencesAsync().setBool(_key, false);
       } else {
         lastProblem = 'write';
-        ErrorReporter.report('Phone calendar sync failed: ${e.code} ${e.message ?? ''}', st, context: 'phone calendar');
+        ErrorReporter.report(
+          'Phone calendar sync failed: ${e.code} ${e.message ?? ''}',
+          st,
+          context: 'phone calendar',
+        );
       }
       return null;
     } catch (e, st) {
       lastProblem = 'write';
-      ErrorReporter.report('Phone calendar sync failed: $e', st, context: 'phone calendar');
+      ErrorReporter.report(
+        'Phone calendar sync failed: $e',
+        st,
+        context: 'phone calendar',
+      );
       return null;
     }
   }
@@ -217,10 +332,12 @@ class PhoneCalendarSync {
 class PhoneCalendarSettingsScreen extends StatefulWidget {
   const PhoneCalendarSettingsScreen({super.key});
   @override
-  State<PhoneCalendarSettingsScreen> createState() => _PhoneCalendarSettingsScreenState();
+  State<PhoneCalendarSettingsScreen> createState() =>
+      _PhoneCalendarSettingsScreenState();
 }
 
-class _PhoneCalendarSettingsScreenState extends State<PhoneCalendarSettingsScreen> {
+class _PhoneCalendarSettingsScreenState
+    extends State<PhoneCalendarSettingsScreen> {
   bool? on;
   bool busy = false;
   String? note;
@@ -228,28 +345,51 @@ class _PhoneCalendarSettingsScreenState extends State<PhoneCalendarSettingsScree
   @override
   void initState() {
     super.initState();
-    PhoneCalendarSync.isOn().then((v) { if (mounted) setState(() => on = v); });
+    PhoneCalendarSync.isOn().then((v) {
+      if (mounted) setState(() => on = v);
+    });
   }
 
   Future<void> _set(bool value) async {
-    setState(() { busy = true; note = null; });
+    setState(() {
+      busy = true;
+      note = null;
+    });
     try {
       if (value) {
         final n = await PhoneCalendarSync.turnOn();
         if (!mounted) return;
-        final refused = n == null && PhoneCalendarSync.lastProblem == 'permission';
+        final refused =
+            n == null && PhoneCalendarSync.lastProblem == 'permission';
         setState(() {
           on = !refused;
-          note = n != null ? tt('Done — {} items are in the OneSpace calendar on this phone.').replaceFirst('{}', '$n')
-            : refused ? tt('OneSpace needs calendar permission. You can allow it in your phone settings.')
-            : tt('Could not write to the phone calendar. We were sent the error details — try "Update now" again later.');
+          note = n != null
+              ? tt(
+                  'Done — {} items are in the OneSpace calendar on this phone.',
+                ).replaceFirst('{}', '$n')
+              : refused
+              ? tt(
+                  'OneSpace needs calendar permission. You can allow it in your phone settings.',
+                )
+              : tt(
+                  'Could not write to the phone calendar. We were sent the error details — try "Update now" again later.',
+                );
         });
       } else {
         await PhoneCalendarSync.turnOff();
-        if (mounted) setState(() { on = false; note = tt('The OneSpace calendar was removed from this phone.'); });
+        if (mounted) {
+          setState(() {
+            on = false;
+            note = tt('The OneSpace calendar was removed from this phone.');
+          });
+        }
       }
     } catch (_) {
-      if (mounted) setState(() => note = tt('Could not reach the phone calendar. Try again.'));
+      if (mounted) {
+        setState(
+          () => note = tt('Could not reach the phone calendar. Try again.'),
+        );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -260,39 +400,85 @@ class _PhoneCalendarSettingsScreenState extends State<PhoneCalendarSettingsScree
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(tt('Show in my phone calendar'))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Text(tt('Your shared events, trips, occasions and special dates appear in a separate "OneSpace" calendar '
-          'in your phone\'s calendar app (Google, Samsung or iPhone). It updates when you open OneSpace.'),
-          style: theme.textTheme.bodyMedium),
-        const SizedBox(height: 8),
-        Text(tt('One way only: OneSpace never reads your other calendars. Change things in OneSpace — edits made in '
-          'the phone calendar are replaced on the next update.'), style: theme.textTheme.bodySmall),
-        const SizedBox(height: 16),
-        Card(elevation: 0, child: SwitchListTile(
-          secondary: const Icon(Icons.event_available_outlined),
-          title: Text(tt('Show in my phone calendar')),
-          subtitle: Text(tt('This phone only. Your partner chooses on theirs.')),
-          value: on ?? false,
-          onChanged: on == null || busy ? null : _set)),
-        if (on == true) TextButton.icon(
-          icon: const Icon(Icons.sync), label: Text(tt('Update now')),
-          onPressed: busy ? null : () async {
-            setState(() => busy = true);
-            final n = await PhoneCalendarSync.syncNow(force: true);
-            if (mounted) {
-              setState(() { busy = false; note = n == null ? tt('Could not reach the phone calendar. Try again.')
-                : tt('Done — {} items are in the OneSpace calendar on this phone.').replaceFirst('{}', '$n'); });
-            }
-          }),
-        if (on == true) Card(elevation: 0, color: theme.colorScheme.surfaceContainerHighest, child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(tt('Where to find it: Google Calendar → ☰ menu → scroll down → tick "OneSpace". '
-            'Samsung Calendar → ☰ → Manage calendars → turn on "OneSpace". '
-            'It lives on this phone only, so it does not appear in Google Calendar on the web or on other devices.'),
-            style: theme.textTheme.bodySmall))),
-        if (busy) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
-        if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note!)),
-      ]),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            tt(
+              'Your shared events, trips, occasions and special dates appear in a separate "OneSpace" calendar '
+              'in your phone\'s calendar app (Google, Samsung or iPhone). It updates when you open OneSpace.',
+            ),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            tt(
+              'One way only: OneSpace never reads your other calendars. Change things in OneSpace — edits made in '
+              'the phone calendar are replaced on the next update.',
+            ),
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 16),
+          Card(
+            elevation: 0,
+            child: SwitchListTile(
+              secondary: const Icon(Icons.event_available_outlined),
+              title: Text(tt('Show in my phone calendar')),
+              subtitle: Text(
+                tt('This phone only. Your partner chooses on theirs.'),
+              ),
+              value: on ?? false,
+              onChanged: on == null || busy ? null : _set,
+            ),
+          ),
+          if (on == true)
+            TextButton.icon(
+              icon: const Icon(Icons.sync),
+              label: Text(tt('Update now')),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      setState(() => busy = true);
+                      final n = await PhoneCalendarSync.syncNow(force: true);
+                      if (mounted) {
+                        setState(() {
+                          busy = false;
+                          note = n == null
+                              ? tt(
+                                  'Could not reach the phone calendar. Try again.',
+                                )
+                              : tt(
+                                  'Done — {} items are in the OneSpace calendar on this phone.',
+                                ).replaceFirst('{}', '$n');
+                        });
+                      }
+                    },
+            ),
+          if (on == true)
+            Card(
+              elevation: 0,
+              color: theme.colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  tt(
+                    'Where to find it: Google Calendar → ☰ menu → scroll down → tick "OneSpace". '
+                    'Samsung Calendar → ☰ → Manage calendars → turn on "OneSpace". '
+                    'It lives on this phone only, so it does not appear in Google Calendar on the web or on other devices.',
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ),
+          if (busy)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: LinearProgressIndicator(),
+            ),
+          if (note != null)
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text(note!)),
+        ],
+      ),
     );
   }
 }

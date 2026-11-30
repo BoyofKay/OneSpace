@@ -28,16 +28,29 @@ class StorageScopesCache {
       clear();
       _user = me;
     }
-    if (!refresh && _value != null && _at != null && DateTime.now().difference(_at!) < maxAge) {
+    if (!refresh &&
+        _value != null &&
+        _at != null &&
+        DateTime.now().difference(_at!) < maxAge) {
       return Future.value(_value);
     }
     if (!refresh && _pending != null) return _pending!;
-    final request = db.rpc('my_storage_scopes').then<Object?>((v) {
-      if (db.auth.currentUser?.id == me) { _value = v; _at = DateTime.now(); }
-      return v;
-    }).whenComplete(() => _pending = null);
+    final request = db
+        .rpc('my_storage_scopes')
+        .then<Object?>((v) {
+          if (db.auth.currentUser?.id == me) {
+            _value = v;
+            _at = DateTime.now();
+          }
+          return v;
+        })
+        .whenComplete(() => _pending = null);
     return _pending = request;
   }
 
-  static void clear() { _value = null; _at = null; _pending = null; }
+  static void clear() {
+    _value = null;
+    _at = null;
+    _pending = null;
+  }
 }

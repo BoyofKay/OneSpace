@@ -1,4 +1,5 @@
 import 'remembered_accounts.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,6 +8,7 @@ import '../../l10n/onespace_strings.dart';
 import 'auth_language_switcher.dart';
 import 'device_unlock.dart';
 import '../../core/first_name.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// One restored Supabase session: the user's password OR OS verification can
@@ -32,29 +34,42 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
   bool _obscure = true;
   String? _error;
   String? _firstName;
-  @override void initState(){super.initState();_loadGreeting();}
+  @override
+  void initState() {
+    super.initState();
+    _loadGreeting();
+  }
+
   Future<void> _loadGreeting() async {
-   // Show the matching device-local greeting immediately, even when offline.
-   // Never reuse a first name if the saved account email has changed.
-   try {
-    final greeting=await RememberedAccounts.greeting();
-    final cachedEmail=greeting.email;
-    final name=greeting.firstName;
-    if(mounted&&cachedEmail==widget.email.trim().toLowerCase()&&
-       name!=null&&name.trim().isNotEmpty){
-     setState(()=>_firstName=FirstName.of(name,fallback:''));
-    }
-   }catch(_){}
-   // Best-effort profile refresh should never delay an unlock.
-   try{
-    final db=Supabase.instance.client;
-    final id=db.auth.currentUser?.id;
-    if(id==null)return;
-    final r=await db.from('profiles').select('display_name').eq('id',id).single();
-    if(mounted&&db.auth.currentUser?.id==id){
-     setState(()=>_firstName=FirstName.of(r['display_name'],fallback:''));
-    }
-   }catch(_){}
+    // Show the matching device-local greeting immediately, even when offline.
+    // Never reuse a first name if the saved account email has changed.
+    try {
+      final greeting = await RememberedAccounts.greeting();
+      final cachedEmail = greeting.email;
+      final name = greeting.firstName;
+      if (mounted &&
+          cachedEmail == widget.email.trim().toLowerCase() &&
+          name != null &&
+          name.trim().isNotEmpty) {
+        setState(() => _firstName = FirstName.of(name, fallback: ''));
+      }
+    } catch (_) {}
+    // Best-effort profile refresh should never delay an unlock.
+    try {
+      final db = Supabase.instance.client;
+      final id = db.auth.currentUser?.id;
+      if (id == null) return;
+      final r = await db
+          .from('profiles')
+          .select('display_name')
+          .eq('id', id)
+          .single();
+      if (mounted && db.auth.currentUser?.id == id) {
+        setState(
+          () => _firstName = FirstName.of(r['display_name'], fallback: ''),
+        );
+      }
+    } catch (_) {}
   }
 
   @override
@@ -65,7 +80,10 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
 
   Future<void> _unlockWithDevice() async {
     if (_busy) return;
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     final available = await DeviceUnlock.isAvailable();
     if (!mounted) return;
     if (!available) {
@@ -90,7 +108,10 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
       setState(() => _error = tr(context, 'passwordRequired'));
       return;
     }
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       final result = await Supabase.instance.client.auth.signInWithPassword(
         email: widget.email,
@@ -121,70 +142,94 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
             children: [
               const AuthLanguageSwitcher(),
               const SizedBox(height: 18),
-              const Icon(Icons.favorite_rounded,
-                  color: Color(0xFF167E81), size: 54),
+              const Icon(
+                Icons.favorite_rounded,
+                color: Color(0xFF167E81),
+                size: 54,
+              ),
               const SizedBox(height: 10),
-              Text(tt('OneSpace'), textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+              Text(
+                tt('OneSpace'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 5),
-              Text(tr(context,'tagline'),textAlign:TextAlign.center),
+              Text(tr(context, 'tagline'), textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              Text(tt(_firstName==null||_firstName!.isEmpty?tr(context,'welcome'):'Welcome back, $_firstName'), style: const TextStyle(
-                  fontSize: 23, fontWeight: FontWeight.w700)),
+              Text(
+                tt(
+                  _firstName == null || _firstName!.isEmpty
+                      ? tr(context, 'welcome')
+                      : 'Welcome back, $_firstName',
+                ),
+                style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text(tr(context, 'savedSessionHelp'),
-                style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                tr(context, 'savedSessionHelp'),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               const SizedBox(height: 12),
               AutofillGroup(
                 child: Column(
                   children: [
                     TextFormField(
-                initialValue: widget.email,
-                readOnly: true,
-                autofillHints: const [AutofillHints.username, AutofillHints.email],
-                decoration: InputDecoration(
-                  labelText: tr(context, 'email'),
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      autofillHints: const [AutofillHints.password],
+                      initialValue: widget.email,
+                      readOnly: true,
+                      autofillHints: const [
+                        AutofillHints.username,
+                        AutofillHints.email,
+                      ],
                       decoration: InputDecoration(
-                        labelText: tr(context, 'password'),
+                        labelText: tr(context, 'email'),
                         border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(_obscure
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined),
-                        ),
                       ),
-                      onSubmitted: (_) => _unlockWithPassword(),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 56, height: 56,
-                    child: OutlinedButton(
-                      key: const Key('savedSessionFingerprint'),
-                      onPressed: _busy ? null : _unlockWithDevice,
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _password,
+                            obscureText: _obscure,
+                            autofillHints: const [AutofillHints.password],
+                            decoration: InputDecoration(
+                              labelText: tr(context, 'password'),
+                              border: const OutlineInputBorder(),
+                              suffixIcon: IconButton(
+                                onPressed: () =>
+                                    setState(() => _obscure = !_obscure),
+                                icon: Icon(
+                                  _obscure
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                            ),
+                            onSubmitted: (_) => _unlockWithPassword(),
+                          ),
                         ),
-                      ),
-                      child: const Icon(Icons.fingerprint, size: 30),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: OutlinedButton(
+                            key: const Key('savedSessionFingerprint'),
+                            onPressed: _busy ? null : _unlockWithDevice,
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Icon(Icons.fingerprint, size: 30),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
                   ],
                 ),
               ),
@@ -193,18 +238,22 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                 Text(tt(_error!), style: const TextStyle(color: Colors.red)),
               ],
               const SizedBox(height: 8),
-              Text(tr(context, 'pinOrBiometric'),
+              Text(
+                tr(context, 'pinOrBiometric'),
                 textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.bodySmall),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               const SizedBox(height: 14),
               FilledButton(
                 key: const Key('savedSessionSignIn'),
                 onPressed: _busy ? null : _unlockWithPassword,
                 child: Text(tr(context, 'savedSessionPasswordAction')),
               ),
-              Text(tr(context, 'phoneUnlockNotSetupHint'),
+              Text(
+                tr(context, 'phoneUnlockNotSetupHint'),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),

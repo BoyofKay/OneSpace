@@ -12,6 +12,7 @@ import '../contacts/contact_cards_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../places/places_screen.dart';
 import '../counters/counters_screen.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// The Remember section keeps daily reference information visible in one place.
@@ -68,10 +69,12 @@ class _RememberScreenState extends State<RememberScreen> {
         });
         return;
       }
-      final raw = await _client.rpc(
-        'get_remember_overview',
-        params: {'p_today': CalendarRules.sqlDate(DateTime.now())},
-      ).timeout(const Duration(seconds: 15));
+      final raw = await _client
+          .rpc(
+            'get_remember_overview',
+            params: {'p_today': CalendarRules.sqlDate(DateTime.now())},
+          )
+          .timeout(const Duration(seconds: 15));
       if (!mounted || request != _request) return;
       setState(() {
         _hasSpace = true;
@@ -96,14 +99,12 @@ class _RememberScreenState extends State<RememberScreen> {
   }
 
   Future<void> _open(Widget screen) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
     if (mounted) await _load();
   }
 
-  int _count(String key) =>
-      (_overview?[key] as num?)?.toInt() ?? 0;
+  int _count(String key) => (_overview?[key] as num?)?.toInt() ?? 0;
 
   Widget _destination({
     required IconData icon,
@@ -114,15 +115,25 @@ class _RememberScreenState extends State<RememberScreen> {
   }) => Card(
     elevation: 0,
     child: ListTile(
-      leading: Icon(icon,color:Theme.of(context).colorScheme.primary,size:27),
-      title: Text(tt(title), style: const TextStyle(fontWeight: FontWeight.w600)),
+      leading: Icon(
+        icon,
+        color: Theme.of(context).colorScheme.primary,
+        size: 27,
+      ),
+      title: Text(
+        tt(title),
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       subtitle: Text(tt(subtitle)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if(count!=null)...[
-            Text(tt(count.toString()),style:Theme.of(context).textTheme.titleMedium),
-            const SizedBox(width:6),
+          if (count != null) ...[
+            Text(
+              tt(count.toString()),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(width: 6),
           ],
           const Icon(Icons.chevron_right),
         ],
@@ -139,14 +150,18 @@ class _RememberScreenState extends State<RememberScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(18),
         children: [
-          Text(tr(context, 'rememberTitle'),
-              style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            tr(context, 'rememberTitle'),
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           const SizedBox(height: 5),
           Text(tr(context, 'rememberIntro')),
           const SizedBox(height: 15),
           if (_error != null) ...[
-            Text(tt(_error!), style: TextStyle(
-                color: Theme.of(context).colorScheme.error)),
+            Text(
+              tt(_error!),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
             TextButton.icon(
               onPressed: _load,
               icon: const Icon(Icons.refresh),
@@ -178,7 +193,9 @@ class _RememberScreenState extends State<RememberScreen> {
             _destination(
               icon: Icons.alarm_outlined,
               title: tt('Reminders'),
-              subtitle: tt('Personal and shared alerts, snoozes and follow-up notes'),
+              subtitle: tt(
+                'Personal and shared alerts, snoozes and follow-up notes',
+              ),
               destination: const RemindersScreen(),
             ),
             _destination(
@@ -190,33 +207,34 @@ class _RememberScreenState extends State<RememberScreen> {
             ),
             // R77: our places and our counters.
             _destination(
-              icon:Icons.place_outlined,
-              title:tt('Our places'),
-              subtitle:tt('Where we have been together, and our bucket list'),
-              destination:const PlacesScreen(),
+              icon: Icons.place_outlined,
+              title: tt('Our places'),
+              subtitle: tt('Where we have been together, and our bucket list'),
+              destination: const PlacesScreen(),
             ),
             _destination(
-              icon:Icons.hourglass_bottom_rounded,
-              title:tt('Counters'),
-              subtitle:tt('Days since and days until the moments that matter'),
-              destination:const CountersScreen(),
+              icon: Icons.hourglass_bottom_rounded,
+              title: tt('Counters'),
+              subtitle: tt('Days since and days until the moments that matter'),
+              destination: const CountersScreen(),
             ),
             _destination(
-              icon:Icons.card_giftcard_outlined,
-              title:tt('Occasions'),
-              subtitle:tt('Gifts, holidays, budgets and early preparation'),
-              destination:const OccasionsScreen(),
+              icon: Icons.card_giftcard_outlined,
+              title: tt('Occasions'),
+              subtitle: tt('Gifts, holidays, budgets and early preparation'),
+              destination: const OccasionsScreen(),
             ),
             _destination(
-              icon:Icons.contacts_outlined,
-              title:tt('Contact cards'),
-              subtitle:tt('Family, friends, useful contacts and shared context'),
-              destination:const ContactCardsScreen(),
+              icon: Icons.contacts_outlined,
+              title: tt('Contact cards'),
+              subtitle: tt(
+                'Family, friends, useful contacts and shared context',
+              ),
+              destination: const ContactCardsScreen(),
             ),
           ],
         ],
       ),
     );
   }
-
 }

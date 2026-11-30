@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 /// Founder waitlist backend (website forms, Production only). Moved here from
@@ -7,13 +8,25 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('Turnstile spam check fails closed and is bound to onespace.live', () {
     final src = File('supabase/founders/functions/_lib.ts').readAsStringSync();
-    expect(src, contains("return ok === true ? 'ok' : 'blocked'"),
-        reason: 'Turnstile must fail closed');
-    expect(src, contains("j.hostname === 'onespace.live'"),
-        reason: 'Turnstile hostname binding absent');
-    expect(src, isNot(contains('turnstile_unavailable === true')),
-        reason: 'unverified token bypass');
-    expect(src, isNot(contains('const fast =')),
-        reason: 'client timing should not bypass checks');
+    expect(
+      src,
+      contains("return ok === true ? 'ok' : 'blocked'"),
+      reason: 'Turnstile must fail closed',
+    );
+    expect(
+      src,
+      contains("j.hostname === 'onespace.live'"),
+      reason: 'Turnstile hostname binding absent',
+    );
+    expect(
+      src,
+      isNot(contains('turnstile_unavailable === true')),
+      reason: 'unverified token bypass',
+    );
+    expect(
+      src,
+      isNot(contains('const fast =')),
+      reason: 'client timing should not bypass checks',
+    );
   });
 }

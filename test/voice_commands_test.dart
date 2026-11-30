@@ -26,7 +26,10 @@ void main() {
   });
 
   test('weekday and tonight', () {
-    expect(p('remind me to pay rent on friday').when, DateTime(2026, 11, 20, 9));
+    expect(
+      p('remind me to pay rent on friday').when,
+      DateTime(2026, 11, 20, 9),
+    );
     expect(p('remind me to pay rent on friday').timeGiven, isFalse);
     expect(p('remind me to call mom tonight').when, DateTime(2026, 11, 15, 20));
   });

@@ -15,7 +15,10 @@ class SpaceMembersCache {
   static String? _user;
   static bool _watching = false;
 
-  static Future<List<Map<String, dynamic>>> of(SupabaseClient db, String spaceId) async {
+  static Future<List<Map<String, dynamic>>> of(
+    SupabaseClient db,
+    String spaceId,
+  ) async {
     if (!_watching) {
       _watching = true;
       CurrentSpaceCache.paired.addListener(clear);
@@ -26,9 +29,12 @@ class SpaceMembersCache {
       _user = me;
     }
     final hit = _rows[spaceId];
-    if (hit != null && DateTime.now().difference(hit.$1) < maxAge) return hit.$2;
+    if (hit != null && DateTime.now().difference(hit.$1) < maxAge) {
+      return hit.$2;
+    }
     final rows = List<Map<String, dynamic>>.from(
-        await db.from('space_members').select('user_id').eq('space_id', spaceId));
+      await db.from('space_members').select('user_id').eq('space_id', spaceId),
+    );
     _rows[spaceId] = (DateTime.now(), rows);
     return rows;
   }

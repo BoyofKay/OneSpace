@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'activity_comparison_matrix.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// Structured comparison of the same questions across different candidates.
@@ -31,24 +32,29 @@ class ActivityComparisonSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tt(option.title),
-            maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-          Row(children: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                onChoose(option.id);
-              },
-              child: Text(tt('Choose')),
-            ),
-            if (option.sourceUrl.isNotEmpty)
-              IconButton(
-                tooltip: tt('Open source'),
-                icon: const Icon(Icons.open_in_new, size: 18),
-                onPressed: () => onOpenSource(option.sourceUrl),
+          Text(
+            tt(option.title),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          Row(
+            children: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  onChoose(option.id);
+                },
+                child: Text(tt('Choose')),
               ),
-          ]),
+              if (option.sourceUrl.isNotEmpty)
+                IconButton(
+                  tooltip: tt('Open source'),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  onPressed: () => onOpenSource(option.sourceUrl),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -68,12 +74,18 @@ class ActivityComparisonSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${tt('Compare')} ${matrix.columns.length} ${tt('options')}',
-                    style: theme.textTheme.titleLarge),
+                  Text(
+                    '${tt('Compare')} ${matrix.columns.length} ${tt('options')}',
+                    style: theme.textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 3),
-                  Text(tt('Swipe sideways to see every candidate. '
-                    'Prices are manually recorded, not live.'),
-                    style: theme.textTheme.bodySmall),
+                  Text(
+                    tt(
+                      'Swipe sideways to see every candidate. '
+                      'Prices are manually recorded, not live.',
+                    ),
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -90,36 +102,68 @@ class ActivityComparisonSheet extends StatelessWidget {
                     dataRowMinHeight: 48,
                     dataRowMaxHeight: 144,
                     columns: [
-                      DataColumn(label: SizedBox(
-                        width: 98,
-                        child: Text(tt('Compare by'),
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                      )),
+                      DataColumn(
+                        label: SizedBox(
+                          width: 98,
+                          child: Text(
+                            tt('Compare by'),
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
                       for (final option in matrix.columns)
                         DataColumn(label: _optionHeader(context, option)),
                     ],
                     rows: [
-                      DataRow(cells: [
-                        DataCell(Text(tt('Opinions'))),
-                        for (final option in matrix.columns)
-                          DataCell(SizedBox(width: 180, child: Text(
-                            tt('You ${_opinion(option.myOpinion)}  '
-                            'Partner ${_opinion(option.partnerOpinion)}'),
-                            style: theme.textTheme.bodyMedium))),
-                      ]),
-                      for (final row in matrix.rows)
-                        DataRow(cells: [
-                          DataCell(SizedBox(width: 98, child: Text(
-                            tt(row.key == 'price' ? 'Price (observed)' : row.label),
-                            style: theme.textTheme.labelMedium,
-                            softWrap: true))),
+                      DataRow(
+                        cells: [
+                          DataCell(Text(tt('Opinions'))),
                           for (final option in matrix.columns)
-                            DataCell(SizedBox(width: 180, child: Text(
-                              tt(matrix.value(row.key, option)),
-                              maxLines: 6,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium))),
-                        ]),
+                            DataCell(
+                              SizedBox(
+                                width: 180,
+                                child: Text(
+                                  tt(
+                                    'You ${_opinion(option.myOpinion)}  '
+                                    'Partner ${_opinion(option.partnerOpinion)}',
+                                  ),
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      for (final row in matrix.rows)
+                        DataRow(
+                          cells: [
+                            DataCell(
+                              SizedBox(
+                                width: 98,
+                                child: Text(
+                                  tt(
+                                    row.key == 'price'
+                                        ? 'Price (observed)'
+                                        : row.label,
+                                  ),
+                                  style: theme.textTheme.labelMedium,
+                                  softWrap: true,
+                                ),
+                              ),
+                            ),
+                            for (final option in matrix.columns)
+                              DataCell(
+                                SizedBox(
+                                  width: 180,
+                                  child: Text(
+                                    tt(matrix.value(row.key, option)),
+                                    maxLines: 6,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
                   ),
                 ),

@@ -13,9 +13,14 @@ class ActivityImageRules {
     if (bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff) {
       return 'image/jpeg';
     }
-    if (bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4e &&
-        bytes[3] == 0x47 && bytes[4] == 0x0d && bytes[5] == 0x0a &&
-        bytes[6] == 0x1a && bytes[7] == 0x0a) {
+    if (bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4e &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0d &&
+        bytes[5] == 0x0a &&
+        bytes[6] == 0x1a &&
+        bytes[7] == 0x0a) {
       return 'image/png';
     }
     if (String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
@@ -50,7 +55,8 @@ class ActivityImageRules {
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
       r'[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
     );
-    if (!uuid.hasMatch(activityId) || !uuid.hasMatch(userId) ||
+    if (!uuid.hasMatch(activityId) ||
+        !uuid.hasMatch(userId) ||
         !RegExp(r'^[0-9a-zA-Z-]+\.(jpg|png|webp)$').hasMatch(filename)) {
       throw const FormatException('Invalid private media path.');
     }

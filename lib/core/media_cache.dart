@@ -49,7 +49,8 @@ class MediaCache {
     unawaited(_trimDisk());
     _auth ??= Supabase.instance.client.auth.onAuthStateChange.listen((s) {
       final id = s.session?.user.id;
-      if (s.event == AuthChangeEvent.signedOut || (id != null && _account != null && id != _account)) {
+      if (s.event == AuthChangeEvent.signedOut ||
+          (id != null && _account != null && id != _account)) {
         unawaited(clear());
       }
       _account = id;
@@ -71,7 +72,11 @@ class MediaCache {
   }
 
   /// The bytes of [bucket]/[path]; [signedUrl] is only called on a miss.
-  Future<Uint8List> bytes(String bucket, String path, Future<String> Function() signedUrl) {
+  Future<Uint8List> bytes(
+    String bucket,
+    String path,
+    Future<String> Function() signedUrl,
+  ) {
     final key = keyFor(bucket, path);
     final hit = _memory.remove(key);
     if (hit != null) {
@@ -87,7 +92,10 @@ class MediaCache {
     return _inFlight[key] = load;
   }
 
-  Future<Uint8List> _load(String key, Future<String> Function() signedUrl) async {
+  Future<Uint8List> _load(
+    String key,
+    Future<String> Function() signedUrl,
+  ) async {
     final generation = _generation;
     File? file;
     try {
@@ -102,7 +110,9 @@ class MediaCache {
       file = null; // no disk cache on this device: fall back to the network
     }
     final url = await signedUrl();
-    final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
+    final response = await http
+        .get(Uri.parse(url))
+        .timeout(const Duration(seconds: 30));
     if (response.statusCode != 200) {
       throw HttpException('Could not load the file (${response.statusCode}).');
     }
@@ -142,7 +152,9 @@ class MediaCache {
     if (_trimming) return;
     _trimming = true;
     try {
-      final files = (await (await _folder()).list().toList()).whereType<File>().toList();
+      final files = (await (await _folder()).list().toList())
+          .whereType<File>()
+          .toList();
       final stats = <(File, FileStat)>[];
       final now = DateTime.now();
       for (final f in files) {
@@ -193,7 +205,11 @@ class MediaCache {
     final dir = _dir;
     _dir = null;
     try {
-      final target = dir ?? Directory('${(await getApplicationCacheDirectory()).path}/onespace_media');
+      final target =
+          dir ??
+          Directory(
+            '${(await getApplicationCacheDirectory()).path}/onespace_media',
+          );
       if (await target.exists()) await target.delete(recursive: true);
     } catch (_) {}
   }

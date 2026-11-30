@@ -1,11 +1,15 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('Android share integration stays available without a redundant in-app action', () {
     final app = File('lib/main.dart').readAsStringSync();
-    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-    final activity = File('android/app/src/main/kotlin/com/onespace/onespace/MainActivity.kt').readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    final activity = File(
+      'android/app/src/main/kotlin/com/onespace/onespace/MainActivity.kt',
+    ).readAsStringSync();
 
     expect(app.contains("Save a link or idea"), isFalse);
     expect(app.contains("ShareIntakeScreen(shared:data)"), isTrue);

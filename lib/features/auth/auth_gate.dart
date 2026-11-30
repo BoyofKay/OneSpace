@@ -19,7 +19,9 @@ import 'device_unlock.dart';
 import '../../core/first_name.dart';
 import 'session_lock_rules.dart';
 import '../notifications/push_registration_gate.dart';
+
 import 'package:onespace/l10n/phrases.dart';
+
 import '../../core/phone_calendar_sync.dart';
 import '../support/support_screens.dart';
 import 'social_sign_in.dart';
@@ -67,10 +69,15 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           // Verified Supabase recovery callback: remove Profile and other
           // routes so that ResetPasswordScreen is immediately visible.
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || !_recovery ||
-                Supabase.instance.client.auth.currentSession == null) return;
-            Navigator.of(context, rootNavigator: true)
-                .popUntil((route) => route.isFirst);
+            if (!mounted ||
+                !_recovery ||
+                Supabase.instance.client.auth.currentSession == null) {
+              return;
+            }
+            Navigator.of(
+              context,
+              rootNavigator: true,
+            ).popUntil((route) => route.isFirst);
           });
         } else if (state.event == AuthChangeEvent.signedOut) {
           // Never reuse an earlier account's partner identity or space ID.
@@ -88,7 +95,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           // A refresh/restore must never bypass the locked saved-session UI.
           // Only the actual OS/password verification callback unlocks it.
           unawaited(_loadAccountLocale());
-          if (!_locked){
+          if (!_locked) {
             _startIdleTimer();
             unawaited(_refreshPersonalMoment());
             setState(() {});
@@ -112,9 +119,14 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       await auth.getUser();
     } on AuthException catch (e) {
       final status = int.tryParse(e.statusCode ?? '');
-      final gone = status == 401 || status == 403 || status == 404 ||
-          e.code == 'user_not_found' || e.code == 'session_not_found' ||
-          e.code == 'refresh_token_not_found' || e.code == 'bad_jwt';
+      final gone =
+          status == 401 ||
+          status == 403 ||
+          status == 404 ||
+          e.code == 'user_not_found' ||
+          e.code == 'session_not_found' ||
+          e.code == 'refresh_token_not_found' ||
+          e.code == 'bad_jwt';
       if (gone) await signOutThisPhone();
     } catch (_) {
       // Offline or server busy: keep the saved session.
@@ -125,24 +137,30 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) return;
     try {
-      final profile = await Supabase.instance.client.from('profiles')
-          .select('locale,display_name').eq('id', userId).single();
+      final profile = await Supabase.instance.client
+          .from('profiles')
+          .select('locale,display_name')
+          .eq('id', userId)
+          .single();
       if (mounted && Supabase.instance.client.auth.currentUser?.id == userId) {
         final controller = OneSpaceLocaleController.instance;
         final chosen = controller.chosenOnSignIn;
         controller.chosenOnSignIn = null;
         if (chosen != null && chosen != profile['locale']) {
           // The language picked on the sign-in screen wins and is saved.
-          await Supabase.instance.client.from('profiles')
-              .update({'locale': chosen}).eq('id', userId);
+          await Supabase.instance.client
+              .from('profiles')
+              .update({'locale': chosen})
+              .eq('id', userId);
           controller.selectLanguage(chosen);
         } else {
           controller.selectLanguage(profile['locale'] as String?);
         }
-        final name=FirstName.of(profile['display_name'],fallback:'');
-        final email=Supabase.instance.client.auth.currentUser?.email?.toLowerCase();
-        if(name.isNotEmpty&&email!=null){
-          await RememberedAccounts.saveGreeting(email,name);
+        final name = FirstName.of(profile['display_name'], fallback: '');
+        final email = Supabase.instance.client.auth.currentUser?.email
+            ?.toLowerCase();
+        if (name.isNotEmpty && email != null) {
+          await RememberedAccounts.saveGreeting(email, name);
         }
       }
     } catch (_) {
@@ -152,23 +170,29 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
 
   /// A private/specific annual celebration changes only THIS phone's theme.
   /// Supabase RLS filters the user's allowed occasions before resolution.
-  Future<void> _refreshPersonalMoment()async{
-    if(_locked)return;
-    final client=Supabase.instance.client;
-    final user=client.auth.currentUser?.id;
-    if(user==null)return;
-    try{
-     final space=await CurrentSpaceCache.instance.get();
-     if(space==null||client.auth.currentUser?.id!=user)return;
-     final rows=await client.from('occasion_plans')
-      .select('kind,occasion_on,annual,status,archived_at')
-      .eq('space_id',space).isFilter('archived_at',null).limit(300);
-     if(!mounted||_locked||client.auth.currentUser?.id!=user)return;
-     OneSpaceAppearance.instance.setPersonalSeason(
-      OccasionThemeResolver.forDate(
-       List<Map<String,dynamic>>.from(rows),DateTime.now()));
-    }catch(_){
-     // Theme/biometric unlock must never depend on the network.
+  Future<void> _refreshPersonalMoment() async {
+    if (_locked) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser?.id;
+    if (user == null) return;
+    try {
+      final space = await CurrentSpaceCache.instance.get();
+      if (space == null || client.auth.currentUser?.id != user) return;
+      final rows = await client
+          .from('occasion_plans')
+          .select('kind,occasion_on,annual,status,archived_at')
+          .eq('space_id', space)
+          .isFilter('archived_at', null)
+          .limit(300);
+      if (!mounted || _locked || client.auth.currentUser?.id != user) return;
+      OneSpaceAppearance.instance.setPersonalSeason(
+        OccasionThemeResolver.forDate(
+          List<Map<String, dynamic>>.from(rows),
+          DateTime.now(),
+        ),
+      );
+    } catch (_) {
+      // Theme/biometric unlock must never depend on the network.
     }
   }
 
@@ -187,7 +211,9 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     _idleTimer?.cancel();
     _lastInteraction = DateTime.now();
     _idleTimer = Timer(SessionLockRules.idleTimeout, () {
-      if (!mounted || Supabase.instance.client.auth.currentSession == null) return;
+      if (!mounted || Supabase.instance.client.auth.currentSession == null) {
+        return;
+      }
       // Never let an active session's UI remain exposed after inactivity.
       setState(() => _locked = true);
     });
@@ -213,7 +239,8 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.resumed) {
       final now = DateTime.now();
       final since = _backgroundedAt;
-      final lockOnReturn = since != null &&
+      final lockOnReturn =
+          since != null &&
           (SessionLockRules.backgroundExpired(since, now) ||
               SessionLockRules.idleExpired(_lastInteraction, now));
       _backgroundedAt = null;
@@ -221,7 +248,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         _coveredForBackground = false;
         if (lockOnReturn) _locked = true;
       });
-      if (!_locked){
+      if (!_locked) {
         _startIdleTimer();
         unawaited(_refreshPersonalMoment());
         unawaited(PhoneCalendarSync.syncNow());
@@ -251,15 +278,15 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     final Widget content;
     if (_locked) {
       content = SignInScreen(
-        activeSessionEmail:auth.currentUser?.email ?? '',
-        onSessionUnlocked:_unlockCurrentAccount,
+        activeSessionEmail: auth.currentUser?.email ?? '',
+        onSessionUnlocked: _unlockCurrentAccount,
       );
     } else {
       content = Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _registerInteraction(),
         onPointerSignal: (_) => _registerInteraction(),
-        child: PushRegistrationGate(child:TermsGate(child:widget.signedIn)),
+        child: PushRegistrationGate(child: TermsGate(child: widget.signedIn)),
       );
     }
     return Stack(
@@ -268,10 +295,8 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         if (_coveredForBackground)
           Positioned.fill(
             child: ColoredBox(
-              color:Theme.of(context).colorScheme.surface,
-              child: Center(
-                child: Icon(Icons.lock_outline, size: 48),
-              ),
+              color: Theme.of(context).colorScheme.surface,
+              child: Center(child: Icon(Icons.lock_outline, size: 48)),
             ),
           ),
       ],
@@ -281,15 +306,23 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
 
 /// Signs out on this phone only, the same way as Me > Sign out.
 Future<void> signOutThisPhone() async {
-  try { await UsageEvents.instance.flushBeforeSignOut(); } catch (_) {}
-  try { await disableCurrentPushDevice(); } catch (_) {}
+  try {
+    await UsageEvents.instance.flushBeforeSignOut();
+  } catch (_) {}
+  try {
+    await disableCurrentPushDevice();
+  } catch (_) {}
   try {
     await Supabase.instance.client.auth.signOut(scope: SignOutScope.local);
   } catch (_) {}
 }
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key,this.activeSessionEmail,this.onSessionUnlocked});
+  const SignInScreen({
+    super.key,
+    this.activeSessionEmail,
+    this.onSessionUnlocked,
+  });
 
   /// The same sign-in page also unlocks an existing saved session.
   /// A signed-out device cannot use biometrics as substitute server credentials.
@@ -320,8 +353,8 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    if(widget.activeSessionEmail!=null){
-      emailController.text=widget.activeSessionEmail!;
+    if (widget.activeSessionEmail != null) {
+      emailController.text = widget.activeSessionEmail!;
     }
     _prefillLastEmail();
     InvitationLinkInbox.instance.addListener(_invitationChanged);
@@ -332,22 +365,26 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _prefillLastEmail() async {
-    try{
-      final email=widget.activeSessionEmail?.trim().toLowerCase()??
-        await RememberedAccounts.lastUsedEmail();
-      if(mounted&&email!=null&&emailController.text.isEmpty){
-        emailController.text=email;
-        final greeting=await RememberedAccounts.greeting();
-        final matching=greeting.email;
-        final name=greeting.firstName;
-        if(mounted&&matching==email&&name!=null&&name.trim().isNotEmpty){
-         setState((){
-          _rememberedEmail=email;
-          _rememberedFirstName=FirstName.of(name,fallback:'');
-         });
+    try {
+      final email =
+          widget.activeSessionEmail?.trim().toLowerCase() ??
+          await RememberedAccounts.lastUsedEmail();
+      if (mounted && email != null && emailController.text.isEmpty) {
+        emailController.text = email;
+        final greeting = await RememberedAccounts.greeting();
+        final matching = greeting.email;
+        final name = greeting.firstName;
+        if (mounted &&
+            matching == email &&
+            name != null &&
+            name.trim().isNotEmpty) {
+          setState(() {
+            _rememberedEmail = email;
+            _rememberedFirstName = FirstName.of(name, fallback: '');
+          });
         }
       }
-    }catch(_){}
+    } catch (_) {}
   }
 
   @override
@@ -362,10 +399,16 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _submit() async {
     if (loading || !(formKey.currentState?.validate() ?? false)) return;
     if (registering && !agreedTerms) {
-      setState(() => error = 'Please accept the terms of use to create an account.');
+      setState(
+        () => error = 'Please accept the terms of use to create an account.',
+      );
       return;
     }
-    setState(() { loading = true; error = null; info = null; });
+    setState(() {
+      loading = true;
+      error = null;
+      info = null;
+    });
     final email = emailController.text.trim().toLowerCase();
     try {
       final auth = Supabase.instance.client.auth;
@@ -376,7 +419,8 @@ class _SignInScreenState extends State<SignInScreen> {
           data: {
             'display_name': nameController.text.trim(),
             'locale': Localizations.localeOf(context).languageCode == 'ar'
-                ? 'ar' : 'en',
+                ? 'ar'
+                : 'en',
             // R74: agreed on this form; recorded on the profile at first sign-in.
             'terms_version': termsVersion,
           },
@@ -392,13 +436,17 @@ class _SignInScreenState extends State<SignInScreen> {
         }
       } else {
         await auth.signInWithPassword(
-          email: email, password: passwordController.text,
+          email: email,
+          password: passwordController.text,
         );
         TextInput.finishAutofillContext(shouldSave: true);
         // Last successful account is always shown first on the next sign-in.
         await RememberedAccounts.remember(email);
-        if(mounted&&widget.onSessionUnlocked!=null&&
-          auth.currentSession!=null){widget.onSessionUnlocked!();}
+        if (mounted &&
+            widget.onSessionUnlocked != null &&
+            auth.currentSession != null) {
+          widget.onSessionUnlocked!();
+        }
       }
     } on AuthException catch (e) {
       if (mounted) setState(() => error = e.message);
@@ -409,31 +457,49 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
-  Future<void> _deviceUnlock()async{
-    if(loading)return;
-    if(widget.onSessionUnlocked==null ||
-       Supabase.instance.client.auth.currentSession==null){
-      setState(()=>info=tt('Sign in with your password first. After sign-in, '
-       'you can unlock a saved session with your fingerprint or phone PIN.'));
+  Future<void> _deviceUnlock() async {
+    if (loading) return;
+    if (widget.onSessionUnlocked == null ||
+        Supabase.instance.client.auth.currentSession == null) {
+      setState(
+        () => info = tt(
+          'Sign in with your password first. After sign-in, '
+          'you can unlock a saved session with your fingerprint or phone PIN.',
+        ),
+      );
       return;
     }
-    setState((){loading=true;info=null;error=null;});
-    try{
-      if(!await DeviceUnlock.isAvailable()){
-        if(mounted)setState(()=>error=tr(context,'phoneUnlockUnavailable'));
+    setState(() {
+      loading = true;
+      info = null;
+      error = null;
+    });
+    try {
+      if (!await DeviceUnlock.isAvailable()) {
+        if (mounted) {
+          setState(() => error = tr(context, 'phoneUnlockUnavailable'));
+        }
         return;
       }
-      final granted=await DeviceUnlock.authenticate();
-      if(!mounted)return;
-      if(granted){
+      final granted = await DeviceUnlock.authenticate();
+      if (!mounted) return;
+      if (granted) {
         widget.onSessionUnlocked!();
-      }else{
-        setState(()=>info=tt('Device verification was cancelled or did not succeed. '
-         'You can use the password instead.'));
+      } else {
+        setState(
+          () => info = tt(
+            'Device verification was cancelled or did not succeed. '
+            'You can use the password instead.',
+          ),
+        );
       }
-    }catch(_){
-      if(mounted)setState(()=>error='Device unlock unavailable. Use your password.');
-    }finally{if(mounted)setState(()=>loading=false);}
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = 'Device unlock unavailable. Use your password.');
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
   }
 
   Future<void> _resendConfirmation() async {
@@ -442,10 +508,15 @@ class _SignInScreenState extends State<SignInScreen> {
       setState(() => error = tr(context, 'emailRequired'));
       return;
     }
-    setState(() { loading = true; error = null; info = null; });
+    setState(() {
+      loading = true;
+      error = null;
+      info = null;
+    });
     try {
       await Supabase.instance.client.auth.resend(
-        type: OtpType.signup, email: email,
+        type: OtpType.signup,
+        email: email,
         emailRedirectTo: oneSpaceAuthRedirectTo,
       );
       if (mounted) setState(() => info = tr(context, 'confirmationResent'));
@@ -503,39 +574,71 @@ class _SignInScreenState extends State<SignInScreen> {
               children: [
                 AuthLanguageSwitcher(disabled: loading),
                 const SizedBox(height: 12),
-                Icon(Icons.favorite_rounded,
-                    size:54,color:Theme.of(context).colorScheme.primary),
+                Icon(
+                  Icons.favorite_rounded,
+                  size: 54,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(height: 8),
-                Text(tt('OneSpace'),
+                Text(
+                  tt('OneSpace'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 5),
                 Text(tr(context, 'tagline'), textAlign: TextAlign.center),
                 if (InvitationLinkInbox.instance.pendingCode != null) ...[
                   const SizedBox(height: 16),
-                  Card(child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(children: [
-                      const Icon(Icons.mark_email_read_outlined),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(tt(registering
-                        ? (OneSpaceEnv.usesLegacyBackend ? 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to join automatically.'
-                          : 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to accept or decline it.')
-                        : (OneSpaceEnv.usesLegacyBackend ? 'Your partner’s invitation is saved. Sign in with the invited email to join automatically.'
-                          : 'Your partner’s invitation is saved for your next sign-in. Sign in with the invited email to accept or decline it.')))),
-                    ]),
-                  )),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.mark_email_read_outlined),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              tt(
+                                registering
+                                    ? (OneSpaceEnv.usesLegacyBackend
+                                          ? 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to join automatically.'
+                                          : 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to accept or decline it.')
+                                    : (OneSpaceEnv.usesLegacyBackend
+                                          ? 'Your partner’s invitation is saved. Sign in with the invited email to join automatically.'
+                                          : 'Your partner’s invitation is saved for your next sign-in. Sign in with the invited email to accept or decline it.'),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 23),
-                Text(tt(registering ? tr(context, 'createAccount')
-                    : (_rememberedFirstName!=null&&
-                       emailController.text.trim().toLowerCase()==_rememberedEmail
-                       ?'Welcome back, $_rememberedFirstName':tr(context,'welcome'))),
-                    style: const TextStyle(
-                        fontSize: 23, fontWeight: FontWeight.w700)),
-                if(widget.onSessionUnlocked!=null)Padding(
-                 padding:EdgeInsets.only(top:5,bottom:12),
-                 child:Text(tt('Session locked. Use your phone PIN, fingerprint or password.'))),
+                Text(
+                  tt(
+                    registering
+                        ? tr(context, 'createAccount')
+                        : (_rememberedFirstName != null &&
+                                  emailController.text.trim().toLowerCase() ==
+                                      _rememberedEmail
+                              ? 'Welcome back, $_rememberedFirstName'
+                              : tr(context, 'welcome')),
+                  ),
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (widget.onSessionUnlocked != null)
+                  Padding(
+                    padding: EdgeInsets.only(top: 5, bottom: 12),
+                    child: Text(
+                      tt(
+                        'Session locked. Use your phone PIN, fingerprint or password.',
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 18),
                 AutofillGroup(
                   child: Form(
@@ -550,28 +653,31 @@ class _SignInScreenState extends State<SignInScreen> {
                               labelText: tr(context, 'yourName'),
                               border: const OutlineInputBorder(),
                             ),
-                            validator: (value) => value == null ||
-                                value.trim().isEmpty
-                                ? tr(context, 'nameRequired') : null,
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                ? tr(context, 'nameRequired')
+                                : null,
                           ),
                           const SizedBox(height: 12),
                         ],
                         TextFormField(
                           key: const Key('loginEmail'),
-                  onChanged:(_)=>setState((){}),
+                          onChanged: (_) => setState(() {}),
                           controller: emailController,
-                          readOnly:widget.activeSessionEmail!=null,
+                          readOnly: widget.activeSessionEmail != null,
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [
-                            AutofillHints.username, AutofillHints.email,
+                            AutofillHints.username,
+                            AutofillHints.email,
                           ],
                           decoration: InputDecoration(
                             labelText: tr(context, 'email'),
                             border: const OutlineInputBorder(),
                           ),
-                          validator: (value) => value == null ||
-                                  !value.trim().contains('@')
-                              ? tr(context, 'emailRequired') : null,
+                          validator: (value) =>
+                              value == null || !value.trim().contains('@')
+                              ? tr(context, 'emailRequired')
+                              : null,
                         ),
                         const SizedBox(height: 12),
                         Row(
@@ -591,32 +697,46 @@ class _SignInScreenState extends State<SignInScreen> {
                                   border: const OutlineInputBorder(),
                                   suffixIcon: IconButton(
                                     tooltip: hidePassword
-                                        ? 'Show password' : 'Hide password',
-                                    icon: Icon(hidePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined),
+                                        ? 'Show password'
+                                        : 'Hide password',
+                                    icon: Icon(
+                                      hidePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                    ),
                                     onPressed: () => setState(
-                                        () => hidePassword = !hidePassword),
+                                      () => hidePassword = !hidePassword,
+                                    ),
                                   ),
                                 ),
-                                validator: (value) => value == null ||
-                                    value.isEmpty
+                                validator: (value) =>
+                                    value == null || value.isEmpty
                                     ? tr(context, 'passwordRequired')
                                     : registering && value.length < 8
-                                        ? tr(context, 'passwordTooShort') : null,
+                                    ? tr(context, 'passwordTooShort')
+                                    : null,
                               ),
                             ),
-                            if(!registering)...[
-                              const SizedBox(width:10),
-                              SizedBox(width:56,height:56,child:OutlinedButton(
-                                key:const Key('loginFingerprint'),
-                                style:OutlinedButton.styleFrom(
-                                 padding:EdgeInsets.zero,
-                                 shape:RoundedRectangleBorder(
-                                  borderRadius:BorderRadius.circular(12))),
-                                onPressed:loading?null:_deviceUnlock,
-                                child:const Icon(Icons.fingerprint,size:30),
-                              )),
+                            if (!registering) ...[
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 56,
+                                height: 56,
+                                child: OutlinedButton(
+                                  key: const Key('loginFingerprint'),
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  onPressed: loading ? null : _deviceUnlock,
+                                  child: const Icon(
+                                    Icons.fingerprint,
+                                    size: 30,
+                                  ),
+                                ),
+                              ),
                             ],
                           ],
                         ),
@@ -625,23 +745,43 @@ class _SignInScreenState extends State<SignInScreen> {
                             contentPadding: EdgeInsets.zero,
                             value: rememberAtSignup,
                             title: Text(tr(context, 'rememberEmail')),
-                            onChanged: loading ? null : (value) =>
-                                setState(() => rememberAtSignup = value ?? false),
+                            onChanged: loading
+                                ? null
+                                : (value) => setState(
+                                    () => rememberAtSignup = value ?? false,
+                                  ),
                           ),
                         if (registering)
-                          TermsAgreement(value: agreedTerms, onChanged: loading ? null
-                            : (v) => setState(() { agreedTerms = v; error = null; })),
+                          TermsAgreement(
+                            value: agreedTerms,
+                            onChanged: loading
+                                ? null
+                                : (v) => setState(() {
+                                    agreedTerms = v;
+                                    error = null;
+                                  }),
+                          ),
                       ],
                     ),
                   ),
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 10),
-                  Text(tt(error!),style:TextStyle(color:Theme.of(context).colorScheme.error)),
+                  Text(
+                    tt(error!),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ],
                 if (info != null) ...[
                   const SizedBox(height: 10),
-                  Text(tt(info!),style:TextStyle(color:Theme.of(context).colorScheme.primary)),
+                  Text(
+                    tt(info!),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 18),
                 FilledButton(
@@ -649,53 +789,98 @@ class _SignInScreenState extends State<SignInScreen> {
                   onPressed: loading ? null : _submit,
                   child: Padding(
                     padding: const EdgeInsets.all(10),
-                    child: Text(tt(loading ? tr(context, 'pleaseWait')
-                        : tr(context, registering ? 'register' : 'signIn'))),
+                    child: Text(
+                      tt(
+                        loading
+                            ? tr(context, 'pleaseWait')
+                            : tr(context, registering ? 'register' : 'signIn'),
+                      ),
+                    ),
                   ),
                 ),
                 if (widget.onSessionUnlocked == null)
-                  SocialSignInButtons(registering: registering, termsAccepted: agreedTerms, disabled: loading,
-                    onNeedTerms: () => setState(() => error = 'Please accept the terms of use to create an account.')),
+                  SocialSignInButtons(
+                    registering: registering,
+                    termsAccepted: agreedTerms,
+                    disabled: loading,
+                    onNeedTerms: () => setState(
+                      () => error = 'Please accept the terms of use to create an account.',
+                    ),
+                  ),
                 if (!registering) ...[
                   TextButton(
-                    onPressed: loading ? null : () =>
-                        setState(() => showingRecovery = true),
+                    onPressed: loading
+                        ? null
+                        : () => setState(() => showingRecovery = true),
                     child: Text(tr(context, 'forgotPassword')),
                   ),
                 ],
-                if(widget.onSessionUnlocked!=null)TextButton(
-                  key: const Key('lockedUseAnotherAccount'),
-                  onPressed: loading ? null : () async {
-                    setState(() => loading = true);
-                    await signOutThisPhone();
-                    if (mounted) setState(() => loading = false);
-                  },
-                  child: Text(tt('Sign out and use another account')),
-                ),
-                if(widget.onSessionUnlocked==null)TextButton(
-                  onPressed: loading ? null : () => setState(() {
-                    registering = !registering;
-                    awaitingConfirmation = false;
-                    error = null;
-                    info = null;
-                  }),
-                  child: Text(tr(context, registering
-                      ? 'alreadyRegistered' : 'needAccount')),
-                ),
+                if (widget.onSessionUnlocked != null)
+                  TextButton(
+                    key: const Key('lockedUseAnotherAccount'),
+                    onPressed: loading
+                        ? null
+                        : () async {
+                            setState(() => loading = true);
+                            await signOutThisPhone();
+                            if (mounted) setState(() => loading = false);
+                          },
+                    child: Text(tt('Sign out and use another account')),
+                  ),
+                if (widget.onSessionUnlocked == null)
+                  TextButton(
+                    onPressed: loading
+                        ? null
+                        : () => setState(() {
+                            registering = !registering;
+                            awaitingConfirmation = false;
+                            error = null;
+                            info = null;
+                          }),
+                    child: Text(
+                      tr(
+                        context,
+                        registering ? 'alreadyRegistered' : 'needAccount',
+                      ),
+                    ),
+                  ),
                 // R74: help even when you cannot sign in.
                 const SizedBox(height: 12),
                 const Divider(),
-                Wrap(alignment: WrapAlignment.center, children: [
-                  TextButton.icon(icon: const Icon(Icons.help_outline, size: 18), label: Text(tt('Help')),
-                    onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => const FaqScreen()))),
-                  TextButton.icon(icon: const Icon(Icons.mail_outline, size: 18), label: Text(tt('Contact us')),
-                    onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => const SupportFormScreen(kind: 'contact')))),
-                  TextButton.icon(icon: const Icon(Icons.bug_report_outlined, size: 18), label: Text(tt('Report a problem')),
-                    onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-                      builder: (_) => const SupportFormScreen(kind: 'issue')))),
-                ]),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.help_outline, size: 18),
+                      label: Text(tt('Help')),
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const FaqScreen(),
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.mail_outline, size: 18),
+                      label: Text(tt('Contact us')),
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const SupportFormScreen(kind: 'contact'),
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.bug_report_outlined, size: 18),
+                      label: Text(tt('Report a problem')),
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const SupportFormScreen(kind: 'issue'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -730,61 +915,88 @@ class ConfirmEmailStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
-      child: ListView(shrinkWrap: true,
-        padding: const EdgeInsets.all(24),
-        children: [
-          const Icon(Icons.mark_email_read_outlined, size: 62),
-          const SizedBox(height: 20),
-          Text(tt('Confirm your email address'),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 14),
-          Text(tt('We sent a confirmation link to:'),
-            textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          SelectableText(email,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 16),
-          Text(tt('Open that email and confirm your account. Then return here and sign in.'),
-            textAlign: TextAlign.center),
-          if (pendingInvitation) ...[
-            const SizedBox(height: 16),
-            Card(child: Padding(padding: const EdgeInsets.all(14),
-              child: Text(tt('Your partner’s invitation is safely kept on this phone. After email confirmation and sign-in, OneSpace will finish joining the invited space. Do not create a separate space.')))),
-          ],
-          if (message != null) ...[
-            const SizedBox(height: 12),
-            Text(tt(message!), textAlign: TextAlign.center),
-          ],
-          if (error != null) ...[
-            const SizedBox(height: 12),
-            Text(tt(error!), textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            key: const Key('confirmationContinueToSignIn'),
-            onPressed: loading ? null : onSignIn,
-            icon: const Icon(Icons.login),
-            label: Text(tt('I confirmed my email — Sign in')),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(24),
+            children: [
+              const Icon(Icons.mark_email_read_outlined, size: 62),
+              const SizedBox(height: 20),
+              Text(
+                tt('Confirm your email address'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                tt('We sent a confirmation link to:'),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              SelectableText(
+                email,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                tt(
+                  'Open that email and confirm your account. Then return here and sign in.',
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (pendingInvitation) ...[
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Text(
+                      tt(
+                        'Your partner’s invitation is safely kept on this phone. After email confirmation and sign-in, OneSpace will finish joining the invited space. Do not create a separate space.',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (message != null) ...[
+                const SizedBox(height: 12),
+                Text(tt(message!), textAlign: TextAlign.center),
+              ],
+              if (error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  tt(error!),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                key: const Key('confirmationContinueToSignIn'),
+                onPressed: loading ? null : onSignIn,
+                icon: const Icon(Icons.login),
+                label: Text(tt('I confirmed my email — Sign in')),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('confirmationResend'),
+                onPressed: loading ? null : onResend,
+                icon: const Icon(Icons.refresh),
+                label: Text(tt('Resend confirmation email')),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: loading ? null : onDifferentEmail,
+                child: Text(tt('Use a different email address')),
+              ),
+              if (loading) const LinearProgressIndicator(),
+            ],
           ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            key: const Key('confirmationResend'),
-            onPressed: loading ? null : onResend,
-            icon: const Icon(Icons.refresh),
-            label: Text(tt('Resend confirmation email')),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: loading ? null : onDifferentEmail,
-            child: Text(tt('Use a different email address')),
-          ),
-          if (loading) const LinearProgressIndicator(),
-        ]),
-    ))),
+        ),
+      ),
+    ),
   );
 }

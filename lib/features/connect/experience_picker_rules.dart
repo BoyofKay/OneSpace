@@ -25,7 +25,9 @@ class ExperiencePickerRules {
       }
 
       final leftDate = DateTime.tryParse((left['planned_on'] ?? '').toString());
-      final rightDate = DateTime.tryParse((right['planned_on'] ?? '').toString());
+      final rightDate = DateTime.tryParse(
+        (right['planned_on'] ?? '').toString(),
+      );
       if (leftDate != null && rightDate != null) {
         final comparison = leftDate.compareTo(rightDate);
         if (comparison != 0) return comparison;
@@ -56,8 +58,12 @@ class ExperiencePickerRules {
   }) {
     if (candidates.isEmpty) return null;
     final current = (now ?? DateTime.now()).toUtc();
-    final day = DateTime.utc(current.year, current.month, current.day)
-            .millisecondsSinceEpoch ~/
+    final day =
+        DateTime.utc(
+          current.year,
+          current.month,
+          current.day,
+        ).millisecondsSinceEpoch ~/
         Duration.millisecondsPerDay;
     final position = (day + offset) % candidates.length;
     return candidates[position];
@@ -86,10 +92,10 @@ class ExperiencePickerRules {
       '${value.month.toString().padLeft(2, '0')}-'
       '${value.day.toString().padLeft(2, '0')}';
 
-  static int count(
-    Iterable<Map<String, dynamic>> experiences,
-    String status,
-  ) => experiences
-      .where((item) => item['archived_at'] == null && item['status'] == status)
-      .length;
+  static int count(Iterable<Map<String, dynamic>> experiences, String status) =>
+      experiences
+          .where(
+            (item) => item['archived_at'] == null && item['status'] == status,
+          )
+          .length;
 }

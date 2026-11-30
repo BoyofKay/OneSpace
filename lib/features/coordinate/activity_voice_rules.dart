@@ -34,7 +34,8 @@ class ActivityVoiceRules {
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
       r'[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
     );
-    if (!uuid.hasMatch(activityId) || !uuid.hasMatch(userId) ||
+    if (!uuid.hasMatch(activityId) ||
+        !uuid.hasMatch(userId) ||
         !uuid.hasMatch(fileId)) {
       throw const FormatException('Invalid voice storage location.');
     }

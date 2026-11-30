@@ -46,14 +46,30 @@ void main() {
     test('questions and stop', () {
       expect(p('how many days until our anniversary').target, 'anniversary');
       expect(p("when's our next trip").action, VoiceAction.nextTrip);
-      expect(p('when do we see each other again').action, VoiceAction.nextReunion);
+      expect(
+        p('when do we see each other again').action,
+        VoiceAction.nextReunion,
+      );
       expect(p("no thanks").action, VoiceAction.stop);
       expect(p("that's all").action, VoiceAction.stop);
     });
     test('matching', () {
-      expect(VoiceCommandRules.matchScore('Groceries for the week', 'groceries'), greaterThanOrEqualTo(50));
-      expect(VoiceCommandRules.best(['Packing', 'Groceries'], (x) => x, 'grocery list'), isNull);
-      expect(VoiceCommandRules.best(['Packing', 'Groceries'], (x) => x, 'groceries'), 'Groceries');
+      expect(
+        VoiceCommandRules.matchScore('Groceries for the week', 'groceries'),
+        greaterThanOrEqualTo(50),
+      );
+      expect(
+        VoiceCommandRules.best(
+          ['Packing', 'Groceries'],
+          (x) => x,
+          'grocery list',
+        ),
+        isNull,
+      );
+      expect(
+        VoiceCommandRules.best(['Packing', 'Groceries'], (x) => x, 'groceries'),
+        'Groceries',
+      );
     });
   });
 
@@ -88,7 +104,10 @@ void main() {
       expect(p('اعمل قائمة جديدة باسم السفر').title, 'السفر');
     });
     test('note, event, open, search', () {
-      expect(p('اكتب ملاحظة كلمة سر الواي فاي على الراوتر').title, 'كلمة سر الواي فاي على الراوتر');
+      expect(
+        p('اكتب ملاحظة كلمة سر الواي فاي على الراوتر').title,
+        'كلمة سر الواي فاي على الراوتر',
+      );
       final e = p('أضف موعد طبيب الأسنان يوم الخميس الساعة 4 العصر');
       expect(e.action, VoiceAction.event);
       expect(e.title, 'طبيب الأسنان');

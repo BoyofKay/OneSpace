@@ -3,33 +3,51 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/features/plans/task_editor_sheet.dart';
 
 void main() {
-  testWidgets('Creating a list on its page saves its items and closes',
-      (tester) async {
+  testWidgets('Creating a list on its page saves its items and closes', (
+    tester,
+  ) async {
     TaskDraft? saved;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: Builder(builder: (context) => FilledButton(
-          onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-            builder: (_) => TaskEditorSheet(
-              members: const {'my-user': 'Me', 'partner-user': 'Partner'},
-              currentUserId: 'my-user',
-              onSave: (draft) async { saved = draft; },
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => TaskEditorSheet(
+                    members: const {'my-user': 'Me', 'partner-user': 'Partner'},
+                    currentUserId: 'my-user',
+                    onSave: (draft) async {
+                      saved = draft;
+                    },
+                  ),
+                ),
+              ),
+              child: const Text('Open task editor'),
             ),
-          )),
-          child: const Text('Open task editor'),
-        )),
+          ),
+        ),
       ),
-    ));
+    );
     await tester.tap(find.text('Open task editor'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('taskTitleInput')), findsOneWidget);
     // Save stays off until the required name is filled.
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull);
-    await tester.enterText(find.byKey(const Key('taskTitleInput')),
-        'Book weekend travel');
-    await tester.enterText(find.widgetWithText(TextField, "What's on the list?"),
-        'Passports\nTickets\n\n');
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+          .onPressed,
+      isNull,
+    );
+    await tester.enterText(
+      find.byKey(const Key('taskTitleInput')),
+      'Book weekend travel',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, "What's on the list?"),
+      'Passports\nTickets\n\n',
+    );
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
@@ -41,8 +59,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Editing with a missing previous assignee does not crash',
-      (tester) async {
+  testWidgets('Editing with a missing previous assignee does not crash', (
+    tester,
+  ) async {
     TaskDraft? saved;
     const task = SharedTask(
       id: 'task-123',
@@ -54,25 +73,37 @@ void main() {
       assignedTo: 'former-member',
     );
 
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: Builder(builder: (context) => FilledButton(
-        onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
-          builder: (_) => TaskEditorSheet(
-            existing: task,
-            members: const {'my-user': 'Me', 'partner-user': 'Partner'},
-            currentUserId: 'my-user',
-            onSave: (draft) async { saved = draft; },
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => TaskEditorSheet(
+                    existing: task,
+                    members: const {'my-user': 'Me', 'partner-user': 'Partner'},
+                    currentUserId: 'my-user',
+                    onSave: (draft) async {
+                      saved = draft;
+                    },
+                  ),
+                ),
+              ),
+              child: const Text('Edit task'),
+            ),
           ),
-        )),
-        child: const Text('Edit task'),
-      ))),
-    ));
+        ),
+      ),
+    );
     await tester.tap(find.text('Edit task'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('taskTitleInput')), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('taskTitleInput')),
-        'Updated task');
+    await tester.enterText(
+      find.byKey(const Key('taskTitleInput')),
+      'Updated task',
+    );
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();

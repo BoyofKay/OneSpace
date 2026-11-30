@@ -17,7 +17,8 @@ Stream<List<Map<String, dynamic>>> scopedTableStream(
   bool ascending = false,
   int? limit,
 }) {
-  SupabaseStreamFilterBuilder base() => db.from(table).stream(primaryKey: ['id']);
+  SupabaseStreamFilterBuilder base() =>
+      db.from(table).stream(primaryKey: ['id']);
   final parts = <Stream<List<Map<String, dynamic>>>>[
     if (memberSpaceId != null)
       _limited(

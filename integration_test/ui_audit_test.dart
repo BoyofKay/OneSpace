@@ -55,17 +55,22 @@ class _Shape {
 }
 
 const _shapes = [
-  _Shape('phone', 393, 852),            // Pixel 8 / most phones
-  _Shape('small-phone', 360, 640),      // older small phones
+  _Shape('phone', 393, 852), // Pixel 8 / most phones
+  _Shape('small-phone', 360, 640), // older small phones
   _Shape('phone-landscape', 852, 393),
-  _Shape('foldable-open', 690, 841),    // Pixel Fold / Galaxy Z Fold inner screen
-  _Shape('tablet', 800, 1280),          // 10" tablet upright
+  _Shape('foldable-open', 690, 841), // Pixel Fold / Galaxy Z Fold inner screen
+  _Shape('tablet', 800, 1280), // 10" tablet upright
   _Shape('tablet-landscape', 1280, 800),
 ];
 
 /// Variants: language, theme, text size, keyboard.
 class _Variant {
-  const _Variant(this.name, {this.lang = 'en', this.dark = false, this.text = 1.0});
+  const _Variant(
+    this.name, {
+    this.lang = 'en',
+    this.dark = false,
+    this.text = 1.0,
+  });
   final String name, lang;
   final bool dark;
   final double text;
@@ -84,15 +89,29 @@ List<String>? _envList(String key) {
 }
 
 Future<void> _resetDemoSpace(String password) async {
-  final login = await http.post(Uri.parse('$_url/auth/v1/token?grant_type=password'),
-      headers: {'apikey': _key, 'Content-Type': 'application/json'},
-      body: jsonEncode({'email': _email, 'password': password}));
-  if (login.statusCode != 200) throw StateError('Demo login failed: ${login.statusCode}');
-  final token = (jsonDecode(login.body) as Map<String, dynamic>)['access_token'] as String;
-  final reset = await http.post(Uri.parse('$_url/rest/v1/rpc/demo_reset_space'),
-      headers: {'apikey': _key, 'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-      body: jsonEncode({'p_mode': 'apart_different_tz', 'p_lang': 'en'}));
-  if (reset.statusCode >= 300) throw StateError('Demo reset failed: ${reset.statusCode} ${reset.body}');
+  final login = await http.post(
+    Uri.parse('$_url/auth/v1/token?grant_type=password'),
+    headers: {'apikey': _key, 'Content-Type': 'application/json'},
+    body: jsonEncode({'email': _email, 'password': password}),
+  );
+  if (login.statusCode != 200) {
+    throw StateError('Demo login failed: ${login.statusCode}');
+  }
+  final token =
+      (jsonDecode(login.body) as Map<String, dynamic>)['access_token']
+          as String;
+  final reset = await http.post(
+    Uri.parse('$_url/rest/v1/rpc/demo_reset_space'),
+    headers: {
+      'apikey': _key,
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    },
+    body: jsonEncode({'p_mode': 'apart_different_tz', 'p_lang': 'en'}),
+  );
+  if (reset.statusCode >= 300) {
+    throw StateError('Demo reset failed: ${reset.statusCode} ${reset.body}');
+  }
 }
 
 void main() {
@@ -100,12 +119,17 @@ void main() {
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   testWidgets('OneSpace UI audit', (tester) async {
-    final out = Directory(Platform.environment['AUDIT_OUT'] ?? '/tmp/ui_audit')..createSync(recursive: true);
+    final out = Directory(Platform.environment['AUDIT_OUT'] ?? '/tmp/ui_audit')
+      ..createSync(recursive: true);
     final password = Platform.environment['DEMO_PASSWORD'] ?? '';
     final shapeFilter = _envList('AUDIT_SHAPES');
     final variantFilter = _envList('AUDIT_VARIANTS');
-    final shapes = _shapes.where((s) => shapeFilter == null || shapeFilter.contains(s.name)).toList();
-    final variants = _variants.where((v) => variantFilter == null || variantFilter.contains(v.name)).toList();
+    final shapes = _shapes
+        .where((s) => shapeFilter == null || shapeFilter.contains(s.name))
+        .toList();
+    final variants = _variants
+        .where((v) => variantFilter == null || variantFilter.contains(v.name))
+        .toList();
     final logFile = File('${out.path}/audit_log.txt')..writeAsStringSync('');
     void note(String line) {
       debugPrint('AUDIT $line');
@@ -126,6 +150,7 @@ void main() {
     void resize(_Shape s) {
       tester.view.physicalSize = Size(s.width * dpr, s.height * dpr);
     }
+
     resize(shapes.first);
 
     final testOnError = FlutterError.onError;
@@ -147,7 +172,10 @@ void main() {
       // The root layer is in physical pixels; save at 1.5x (sharp, not huge).
       final physical = tester.view.physicalSize;
       final bytes = await tester.runAsync(() async {
-        final image = await layer.toImage(Offset.zero & physical, pixelRatio: 1.5 / dpr);
+        final image = await layer.toImage(
+          Offset.zero & physical,
+          pixelRatio: 1.5 / dpr,
+        );
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         image.dispose();
         return data!.buffer.asUint8List();
@@ -165,7 +193,9 @@ void main() {
     // they happened on, and do not stop the robot.
     FlutterError.onError = (details) {
       final text = details.exceptionAsString().split('\n').first;
-      final where = details.stack.toString().split('\n')
+      final where = details.stack
+          .toString()
+          .split('\n')
           .firstWhere((l) => l.contains('package:onespace'), orElse: () => '');
       note('ERROR $prefix: $text ${where.trim()}');
     };
@@ -174,11 +204,19 @@ void main() {
       await wait(6);
       SupabaseClient? db;
       for (var i = 0; i < 60 && db == null; i++) {
-        try { db = Supabase.instance.client; } catch (_) { await wait(1); }
+        try {
+          db = Supabase.instance.client;
+        } catch (_) {
+          await wait(1);
+        }
       }
 
       // Signed-out screens first.
-      if (db == null) throw StateError('The app did not finish starting (Supabase not ready)');
+      if (db == null) {
+        throw StateError(
+          'The app did not finish starting (Supabase not ready)',
+        );
+      }
       // Behave like Android (scrolling, page transitions) from here on. Set only
       // after start-up so the Android-only install check is not attempted.
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
@@ -190,12 +228,16 @@ void main() {
           prefix = '${s.name}__${v.name}__';
           OneSpaceLocaleController.instance.selectLanguage(v.lang);
           tester.platformDispatcher.textScaleFactorTestValue = v.text;
-          await OneSpaceAppearance.instance.setMode(v.dark ? ThemeMode.dark : ThemeMode.light);
+          await OneSpaceAppearance.instance.setMode(
+            v.dark ? ThemeMode.dark : ThemeMode.light,
+          );
           await wait(1.5);
           await shot('00_sign_in');
           if (v.name == 'en') {
             // Keyboard up over the sign-in form (about 45% of the screen).
-            tester.view.viewInsets = FakeViewPadding(bottom: s.height * 0.45 * dpr);
+            tester.view.viewInsets = FakeViewPadding(
+              bottom: s.height * 0.45 * dpr,
+            );
             await wait(1);
             await shot('00_sign_in_keyboard');
             tester.view.resetViewInsets();
@@ -207,32 +249,71 @@ void main() {
         note('SKIPPED signed-in screens: DEMO_PASSWORD not set');
       } else {
         await db.auth.signInWithPassword(email: _email, password: password);
-        for (var i = 0; i < 60 && find.byType(NavigationBar).evaluate().isEmpty
-            && find.byType(NavigationRail).evaluate().isEmpty; i++) { await wait(1); }
+        for (
+          var i = 0;
+          i < 60 &&
+              find.byType(NavigationBar).evaluate().isEmpty &&
+              find.byType(NavigationRail).evaluate().isEmpty;
+          i++
+        ) {
+          await wait(1);
+        }
         await wait(5);
 
-        NavigatorState nav() => tester.state<NavigatorState>(find.byType(Navigator).first);
-        Future<void> popAll() async { while (nav().canPop()) { nav().pop(); await wait(0.6); } }
-        Future<void> open(Widget screen, String name, {double settle = 4}) async {
+        NavigatorState nav() =>
+            tester.state<NavigatorState>(find.byType(Navigator).first);
+        Future<void> popAll() async {
+          while (nav().canPop()) {
+            nav().pop();
+            await wait(0.6);
+          }
+        }
+
+        Future<void> open(
+          Widget screen,
+          String name, {
+          double settle = 4,
+        }) async {
           nav().push(MaterialPageRoute<void>(builder: (_) => screen));
           await wait(settle);
           await shot(name);
           await popAll();
         }
-        Future<void> tab(IconData outlined, IconData filled, String name) async {
-          final f = find.byIcon(outlined).evaluate().isNotEmpty ? find.byIcon(outlined) : find.byIcon(filled);
-          if (f.evaluate().isEmpty) { note('MISSING tab $name'); return; }
+
+        Future<void> tab(
+          IconData outlined,
+          IconData filled,
+          String name,
+        ) async {
+          final f = find.byIcon(outlined).evaluate().isNotEmpty
+              ? find.byIcon(outlined)
+              : find.byIcon(filled);
+          if (f.evaluate().isEmpty) {
+            note('MISSING tab $name');
+            return;
+          }
           await tester.tap(f.first);
           await wait(3);
           await shot(name);
         }
+
         Future<String?> idOf(String table, String column, String value) async {
-          final row = await db!.from(table).select('id').eq(column, value).limit(1).maybeSingle();
+          final row = await db!
+              .from(table)
+              .select('id')
+              .eq(column, value)
+              .limit(1)
+              .maybeSingle();
           return row?['id']?.toString();
         }
+
         final weekend = await idOf('activities', 'title', 'Weekend away');
         final trip = await idOf('shared_trips', 'title', 'Istanbul reunion');
-        final occasion = await idOf('occasion_plans', 'title', "Lina's birthday");
+        final occasion = await idOf(
+          'occasion_plans',
+          'title',
+          "Lina's birthday",
+        );
 
         for (final s in shapes) {
           for (final v in variants) {
@@ -240,7 +321,9 @@ void main() {
             prefix = '${s.name}__${v.name}__';
             OneSpaceLocaleController.instance.selectLanguage(v.lang);
             tester.platformDispatcher.textScaleFactorTestValue = v.text;
-            await OneSpaceAppearance.instance.setMode(v.dark ? ThemeMode.dark : ThemeMode.light);
+            await OneSpaceAppearance.instance.setMode(
+              v.dark ? ThemeMode.dark : ThemeMode.light,
+            );
             await popAll();
             await wait(2);
 
@@ -254,13 +337,21 @@ void main() {
               if (v.lang == 'en') {
                 for (final label in ['Reminder', 'To-do', 'Event', 'Note']) {
                   final target = find.text(label);
-                  if (target.evaluate().isEmpty) { note('MISSING quick add $label'); continue; }
+                  if (target.evaluate().isEmpty) {
+                    note('MISSING quick add $label');
+                    continue;
+                  }
                   await tester.tap(target.last);
                   await wait(3);
-                  final slug = label.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+                  final slug = label.toLowerCase().replaceAll(
+                    RegExp('[^a-z]'),
+                    '',
+                  );
                   await shot('03_add_$slug');
                   if (v.name == 'en') {
-                    tester.view.viewInsets = FakeViewPadding(bottom: s.height * 0.45 * dpr);
+                    tester.view.viewInsets = FakeViewPadding(
+                      bottom: s.height * 0.45 * dpr,
+                    );
                     await wait(1);
                     await shot('03_add_${slug}_keyboard');
                     tester.view.resetViewInsets();
@@ -298,9 +389,13 @@ void main() {
             await open(const PartnerGesturesScreen(), '19_love');
             await open(const CoupleLettersScreen(), '20_letters');
             await open(const AppearanceSettingsScreen(), '21_appearance');
-            if (weekend != null) await open(ActivityScreen(id: weekend), '22_activity');
+            if (weekend != null) {
+              await open(ActivityScreen(id: weekend), '22_activity');
+            }
             if (trip != null) await open(TripDetail(tripId: trip), '23_trip');
-            if (occasion != null) await open(OccasionDetail(id: occasion), '24_occasion');
+            if (occasion != null) {
+              await open(OccasionDetail(id: occasion), '24_occasion');
+            }
           }
         }
       }

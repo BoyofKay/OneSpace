@@ -32,22 +32,30 @@ class InvitationLinkInbox extends ChangeNotifier {
     try {
       _auth = Supabase.instance.client.auth.onAuthStateChange.listen((s) {
         if (s.event == AuthChangeEvent.signedOut) {
-          if (_keepThroughSignOut) { _keepThroughSignOut = false; }
-          else if (_pending != null) { unawaited(clear()); }
+          if (_keepThroughSignOut) {
+            _keepThroughSignOut = false;
+          } else if (_pending != null) {
+            unawaited(clear());
+          }
         }
       });
-    } catch (_) {/* Supabase not ready (tests): nothing to forget. */}
+    } catch (_) {
+      /* Supabase not ready (tests): nothing to forget. */
+    }
   }
 
   Future<void> start() async {
     if (_subscription != null) return;
     final links = AppLinks();
     // Begin listening first: don't lose links delivered while starting.
-    _subscription = links.uriLinkStream.listen((uri) {
-      unawaited(_receive(uri));
-    }, onError: (Object _) {
-      // A malformed external link must never interrupt authentication.
-    });
+    _subscription = links.uriLinkStream.listen(
+      (uri) {
+        unawaited(_receive(uri));
+      },
+      onError: (Object _) {
+        // A malformed external link must never interrupt authentication.
+      },
+    );
 
     try {
       final saved = await _storage.read(key: _pendingKey);
@@ -85,7 +93,9 @@ class InvitationLinkInbox extends ChangeNotifier {
   /// Server verifies the signed-in email before exposing its own invitation.
   Future<void> rememberVerifiedQaAddressedCode(String code) async {
     if (OneSpaceEnv.usesLegacyBackend ||
-        !RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(code)) return;
+        !RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(code)) {
+      return;
+    }
     await _receive(invitationAppLink(code.toLowerCase(), qa: true));
   }
 

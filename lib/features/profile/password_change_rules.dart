@@ -8,7 +8,8 @@ class PasswordChangeRules {
     required String next,
     required String confirmation,
     required bool busy,
-  }) => !busy &&
+  }) =>
+      !busy &&
       current.isNotEmpty &&
       next.length >= 8 &&
       next != current &&

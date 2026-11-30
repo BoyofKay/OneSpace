@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'collection_history_screen.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// One extra action shown in an [ItemMenu] (for example "Mark done").
@@ -62,30 +63,65 @@ class ItemMenu extends StatelessWidget {
     final t = table;
     if (t == null) return;
     if (!removed) {
-      final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(scrollable:true,
-        title: Text(tt('Remove ${title == null || title!.isEmpty ? tt('this item') : '“$title”'}?')),
-        content: Text(tt('It moves to Removed. You can restore it from the filter anytime.')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tt('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tt('Remove'))),
-        ]));
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          scrollable: true,
+          title: Text(
+            tt(
+              'Remove ${title == null || title!.isEmpty ? tt('this item') : '“$title”'}?',
+            ),
+          ),
+          content: Text(
+            tt(
+              'It moves to Removed. You can restore it from the filter anytime.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(tt('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(tt('Remove')),
+            ),
+          ],
+        ),
+      );
       if (ok != true || !context.mounted) return;
     }
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final rows = await Supabase.instance.client.from(t).update({
-        'archived_at': removed ? null : DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', recordId).select('id');
+      final rows = await Supabase.instance.client
+          .from(t)
+          .update({
+            'archived_at': removed
+                ? null
+                : DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', recordId)
+          .select('id');
       if (rows.isEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text(tt('Only the person who added it can change this.'))));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(tt('Only the person who added it can change this.')),
+          ),
+        );
         return;
       }
-      messenger.showSnackBar(SnackBar(content: Text(tt(removed ? tt('Restored.') : tt('Removed.')))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(tt(removed ? tt('Restored.') : tt('Removed.')))),
+      );
       onChanged?.call();
     } on PostgrestException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('${tt('Could not update')}: ${e.message}')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('${tt('Could not update')}: ${e.message}')),
+      );
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(tt('Could not update. Please retry.'))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(tt('Could not update. Please retry.'))),
+      );
     }
   }
 
@@ -93,58 +129,122 @@ class ItemMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = <PopupMenuEntry<String>>[];
     for (var i = 0; i < statusActions.length; i++) {
-      entries.add(PopupMenuItem(value: 's$i', child: ListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          leading: Icon(statusActions[i].icon), title: Text(tt(statusActions[i].label)))));
+      entries.add(
+        PopupMenuItem(
+          value: 's$i',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(statusActions[i].icon),
+            title: Text(tt(statusActions[i].label)),
+          ),
+        ),
+      );
     }
     if (statusActions.isNotEmpty) entries.add(const PopupMenuDivider());
     if (onOpen != null) {
-      entries.add(PopupMenuItem(value: 'open', child: ListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          leading: Icon(openLabel == 'Open' ? Icons.open_in_new : MenuIcons.edit), title: Text(tt(openLabel)))));
+      entries.add(
+        PopupMenuItem(
+          value: 'open',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              openLabel == 'Open' ? Icons.open_in_new : MenuIcons.edit,
+            ),
+            title: Text(tt(openLabel)),
+          ),
+        ),
+      );
     }
     for (var i = 0; i < moreActions.length; i++) {
-      entries.add(PopupMenuItem(value: 'm$i', child: ListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          leading: Icon(moreActions[i].icon), title: Text(tt(moreActions[i].label)))));
+      entries.add(
+        PopupMenuItem(
+          value: 'm$i',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(moreActions[i].icon),
+            title: Text(tt(moreActions[i].label)),
+          ),
+        ),
+      );
     }
     if (table != null || onRemove != null) {
-      entries.add(PopupMenuItem(value: 'remove', child: ListTile(
-          dense: true, contentPadding: EdgeInsets.zero,
-          leading: Icon(removed ? MenuIcons.restore : MenuIcons.remove),
-          title: Text(tt(removed ? tt('Restore') : tt('Remove'))))));
+      entries.add(
+        PopupMenuItem(
+          value: 'remove',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(removed ? MenuIcons.restore : MenuIcons.remove),
+            title: Text(tt(removed ? tt('Restore') : tt('Remove'))),
+          ),
+        ),
+      );
     }
-    entries.add(PopupMenuItem(value: 'log', child: ListTile(
-        dense: true, contentPadding: EdgeInsets.zero,
-        leading: Icon(MenuIcons.changeLog), title: Text(tt('Change log')))));
+    entries.add(
+      PopupMenuItem(
+        value: 'log',
+        child: ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(MenuIcons.changeLog),
+          title: Text(tt('Change log')),
+        ),
+      ),
+    );
     // R58: the position is measured once, when tapped. PopupMenuButton
     // re-measures its anchor on every layout while the menu is open, which
     // crashed ("RenderBox was not laid out") on pages that rebuild live
     // underneath the menu, such as an Activity.
-    return Builder(builder: (anchor) => IconButton(
-      tooltip: tt('More'),
-      icon: const Icon(Icons.more_vert),
-      onPressed: () async {
-        final box = anchor.findRenderObject() as RenderBox?;
-        final overlay = Overlay.of(anchor).context.findRenderObject() as RenderBox?;
-        if (box == null || overlay == null || !box.hasSize) return;
-        final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-        final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
-        final position = RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size);
-        final v = await showMenu<String>(context: anchor, position: position, items: entries);
-        if (v == null) return;
-        if (v.startsWith('m')) {
-          moreActions[int.parse(v.substring(1))].onSelected();
-        } else if (v.startsWith('s')) {
-          statusActions[int.parse(v.substring(1))].onSelected();
-        } else if (v == 'open') {
-          onOpen?.call();
-        } else if (v == 'remove') {
-          if (onRemove != null) { onRemove!(); } else if (anchor.mounted) { _toggleRemoved(anchor); }
-        } else if (v == 'log' && anchor.mounted) {
-          openChangeLog(anchor, kind: kind, recordId: recordId, recordTitle: title);
-        }
-      }));
+    return Builder(
+      builder: (anchor) => IconButton(
+        tooltip: tt('More'),
+        icon: const Icon(Icons.more_vert),
+        onPressed: () async {
+          final box = anchor.findRenderObject() as RenderBox?;
+          final overlay =
+              Overlay.of(anchor).context.findRenderObject() as RenderBox?;
+          if (box == null || overlay == null || !box.hasSize) return;
+          final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
+          final bottomRight = box.localToGlobal(
+            box.size.bottomRight(Offset.zero),
+            ancestor: overlay,
+          );
+          final position = RelativeRect.fromRect(
+            Rect.fromPoints(topLeft, bottomRight),
+            Offset.zero & overlay.size,
+          );
+          final v = await showMenu<String>(
+            context: anchor,
+            position: position,
+            items: entries,
+          );
+          if (v == null) return;
+          if (v.startsWith('m')) {
+            moreActions[int.parse(v.substring(1))].onSelected();
+          } else if (v.startsWith('s')) {
+            statusActions[int.parse(v.substring(1))].onSelected();
+          } else if (v == 'open') {
+            onOpen?.call();
+          } else if (v == 'remove') {
+            if (onRemove != null) {
+              onRemove!();
+            } else if (anchor.mounted) {
+              _toggleRemoved(anchor);
+            }
+          } else if (v == 'log' && anchor.mounted) {
+            openChangeLog(
+              anchor,
+              kind: kind,
+              recordId: recordId,
+              recordTitle: title,
+            );
+          }
+        },
+      ),
+    );
   }
 }
 
@@ -167,38 +267,67 @@ class MenuIcons {
 }
 
 /// A menu row with its icon (for menus that are not [ItemMenu]).
-PopupMenuItem<T> iconMenuItem<T>(T value, IconData icon, String label) => PopupMenuItem<T>(
-  value: value,
-  child: ListTile(dense: true, contentPadding: EdgeInsets.zero,
-    leading: Icon(icon), title: Text(tt(label))));
+PopupMenuItem<T> iconMenuItem<T>(T value, IconData icon, String label) =>
+    PopupMenuItem<T>(
+      value: value,
+      child: ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon),
+        title: Text(tt(label)),
+      ),
+    );
 
 /// Opens a menu at [anchor]'s current position, measured once.
-Future<T?> showAnchoredMenu<T>(BuildContext anchor, List<PopupMenuEntry<T>> items) async {
+Future<T?> showAnchoredMenu<T>(
+  BuildContext anchor,
+  List<PopupMenuEntry<T>> items,
+) async {
   final box = anchor.findRenderObject() as RenderBox?;
   final overlay = Overlay.of(anchor).context.findRenderObject() as RenderBox?;
-  if (box == null || overlay == null || !box.hasSize || items.isEmpty) return null;
+  if (box == null || overlay == null || !box.hasSize || items.isEmpty) {
+    return null;
+  }
   final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-  final bottomRight = box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay);
-  return showMenu<T>(context: anchor, items: items,
-    position: RelativeRect.fromRect(Rect.fromPoints(topLeft, bottomRight), Offset.zero & overlay.size));
+  final bottomRight = box.localToGlobal(
+    box.size.bottomRight(Offset.zero),
+    ancestor: overlay,
+  );
+  return showMenu<T>(
+    context: anchor,
+    items: items,
+    position: RelativeRect.fromRect(
+      Rect.fromPoints(topLeft, bottomRight),
+      Offset.zero & overlay.size,
+    ),
+  );
 }
 
 /// R58: drop-in for PopupMenuButton on pages that rebuild while a menu is
 /// open (it does not re-measure its anchor during the menu's layout).
 class AnchoredMenuButton<T> extends StatelessWidget {
-  const AnchoredMenuButton({super.key, required this.itemBuilder, this.onSelected,
-    this.icon, this.tooltip, this.initialValue});
+  const AnchoredMenuButton({
+    super.key,
+    required this.itemBuilder,
+    this.onSelected,
+    this.icon,
+    this.tooltip,
+    this.initialValue,
+  });
   final PopupMenuItemBuilder<T> itemBuilder;
   final PopupMenuItemSelected<T>? onSelected;
   final Widget? icon;
   final String? tooltip;
   final T? initialValue;
   @override
-  Widget build(BuildContext context) => Builder(builder: (anchor) => IconButton(
-    tooltip: tooltip,
-    icon: icon ?? const Icon(Icons.more_vert),
-    onPressed: () async {
-      final v = await showAnchoredMenu<T>(anchor, itemBuilder(anchor));
-      if (v != null) onSelected?.call(v);
-    }));
+  Widget build(BuildContext context) => Builder(
+    builder: (anchor) => IconButton(
+      tooltip: tooltip,
+      icon: icon ?? const Icon(Icons.more_vert),
+      onPressed: () async {
+        final v = await showAnchoredMenu<T>(anchor, itemBuilder(anchor));
+        if (v != null) onSelected?.call(v);
+      },
+    ),
+  );
 }

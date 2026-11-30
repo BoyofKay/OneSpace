@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'activity_media_scope.dart';
+
 import 'package:onespace/l10n/phrases.dart';
 
 /// Private Activity image preview. Each access obtains a short-lived URL
@@ -52,33 +53,41 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
         context: context,
         builder: (ctx) => Dialog(
           insetPadding: const EdgeInsets.all(12),
-          child: Stack(children: [
-            InteractiveViewer(
-              minScale: 0.8,
-              maxScale: 5,
-              child: Image.network(freshUrl,
-                fit: BoxFit.contain,
-                errorBuilder: (ctx, error, stack) => Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text(tt('Unable to open this private image.')),
-                )),
-            ),
-            Positioned(
-              right: 4,
-              top: 4,
-              child: IconButton(
-                icon: const Icon(Icons.close),
-                tooltip: tt('Close photo'),
-                onPressed: () => Navigator.of(ctx).pop(),
-              )),
-          ]),
+          child: Stack(
+            children: [
+              InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 5,
+                child: Image.network(
+                  freshUrl,
+                  fit: BoxFit.contain,
+                  errorBuilder: (ctx, error, stack) => Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(tt('Unable to open this private image.')),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 4,
+                top: 4,
+                child: IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: tt('Close photo'),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(
-            tt('Unable to open the photo. Check your connection or access.'))),
+        SnackBar(
+          content: Text(
+            tt('Unable to open the photo. Check your connection or access.'),
+          ),
+        ),
       );
     }
   }
@@ -112,7 +121,9 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
             semanticLabel: widget.label,
             errorBuilder: (ctx, error, stack) => SizedBox(
               height: 110,
-              child: Center(child: Text(tt('Photo unavailable. Tap to retry.'))),
+              child: Center(
+                child: Text(tt('Photo unavailable. Tap to retry.')),
+              ),
             ),
           ),
         ),

@@ -9,10 +9,18 @@ void main() {
   Future<MetaValues?> pump(WidgetTester tester, bool? paired) async {
     CurrentSpaceCache.paired.value = paired;
     MetaValues? changed;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: MetaStrip(
-      value: const MetaValues(shared: true),
-      showBelongs: false, showDate: false,
-      onChanged: (v) => changed = v))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MetaStrip(
+            value: const MetaValues(shared: true),
+            showBelongs: false,
+            showDate: false,
+            onChanged: (v) => changed = v,
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     return changed;
   }

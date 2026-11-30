@@ -23,12 +23,15 @@ class ActivityMessageIdentity {
     final value = saved == null || saved.isEmpty
         ? (authorId == currentUserId ? 'You' : 'Partner')
         : saved;
-    final parts = value.split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty).toList();
+    final parts = value
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
     final first = String.fromCharCodes(parts.first.runes.take(1));
     final last = parts.length == 1
-        ? '' : String.fromCharCodes(parts.last.runes.take(1));
+        ? ''
+        : String.fromCharCodes(parts.last.runes.take(1));
     return '$first$last'.toUpperCase();
   }
 }

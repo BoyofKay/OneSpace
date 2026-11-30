@@ -13,8 +13,13 @@ class CoordinateHub extends StatefulWidget {
   State<CoordinateHub> createState() => CoordinateHubState();
 }
 
-class CoordinateHubState extends State<CoordinateHub> with SingleTickerProviderStateMixin {
-  late final TabController tabs = TabController(length: 2, vsync: this, initialIndex: widget.initialTab);
+class CoordinateHubState extends State<CoordinateHub>
+    with SingleTickerProviderStateMixin {
+  late final TabController tabs = TabController(
+    length: 2,
+    vsync: this,
+    initialIndex: widget.initialTab,
+  );
 
   void show(int index) => tabs.animateTo(index);
 
@@ -25,14 +30,24 @@ class CoordinateHubState extends State<CoordinateHub> with SingleTickerProviderS
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-    TabBar(controller: tabs, tabs: [
-      Tab(icon: const Icon(Icons.hub_outlined), text: tt('Activities')),
-      Tab(icon: const Icon(Icons.flight_takeoff_outlined), text: tt('Trips')),
-    ]),
-    Expanded(child: TabBarView(controller: tabs, children: const [
-      CoordinateScreen(),
-      TripsScreen(embedded: true),
-    ])),
-  ]);
+  Widget build(BuildContext context) => Column(
+    children: [
+      TabBar(
+        controller: tabs,
+        tabs: [
+          Tab(icon: const Icon(Icons.hub_outlined), text: tt('Activities')),
+          Tab(
+            icon: const Icon(Icons.flight_takeoff_outlined),
+            text: tt('Trips'),
+          ),
+        ],
+      ),
+      Expanded(
+        child: TabBarView(
+          controller: tabs,
+          children: const [CoordinateScreen(), TripsScreen(embedded: true)],
+        ),
+      ),
+    ],
+  );
 }

@@ -21,7 +21,14 @@ class ReminderRepeat {
   final List<String> extraTimes;
   final DateTime? until;
 
-  static const presets = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'];
+  static const presets = [
+    'none',
+    'daily',
+    'weekdays',
+    'weekly',
+    'monthly',
+    'yearly',
+  ];
   static const presetLabels = {
     'none': 'Does not repeat',
     'daily': 'Every day',
@@ -34,18 +41,23 @@ class ReminderRepeat {
 
   bool get repeats => preset != 'none';
 
-  ReminderRepeat copyWith({String? preset, int? interval, Set<int>? weekdays,
-      List<String>? extraTimes, DateTime? until, bool clearUntil = false}) =>
-    ReminderRepeat(
-      preset: preset ?? this.preset,
-      interval: interval ?? this.interval,
-      weekdays: weekdays ?? this.weekdays,
-      extraTimes: extraTimes ?? this.extraTimes,
-      until: clearUntil ? null : (until ?? this.until),
-    );
+  ReminderRepeat copyWith({
+    String? preset,
+    int? interval,
+    Set<int>? weekdays,
+    List<String>? extraTimes,
+    DateTime? until,
+    bool clearUntil = false,
+  }) => ReminderRepeat(
+    preset: preset ?? this.preset,
+    interval: interval ?? this.interval,
+    weekdays: weekdays ?? this.weekdays,
+    extraTimes: extraTimes ?? this.extraTimes,
+    until: clearUntil ? null : (until ?? this.until),
+  );
 
   static String hhmm(int hour, int minute) =>
-    hour.toString().padLeft(2, '0') + ':' + minute.toString().padLeft(2, '0');
+      hour.toString().padLeft(2, '0') + ':' + minute.toString().padLeft(2, '0');
 
   /// All times of day, main time first then extras, unique and sorted.
   static List<String> allTimes(String mainTime, List<String> extras) {
@@ -55,15 +67,18 @@ class ReminderRepeat {
   }
 
   /// The JSON stored in reminders.repeat_rule, or null for one-time.
-  Map<String, dynamic>? toRule({required DateTime start, required String timeZone}) {
+  Map<String, dynamic>? toRule({
+    required DateTime start,
+    required String timeZone,
+  }) {
     if (!repeats) return null;
     final main = hhmm(start.hour, start.minute);
     final freq = preset == 'weekdays' ? 'weekly' : preset;
     final days = preset == 'weekdays'
         ? <int>{1, 2, 3, 4, 5}
         : preset == 'weekly'
-            ? (weekdays.isEmpty ? {start.weekday} : weekdays)
-            : <int>{};
+        ? (weekdays.isEmpty ? {start.weekday} : weekdays)
+        : <int>{};
     final u = until;
     return {
       'freq': freq,
@@ -90,8 +105,10 @@ class ReminderRepeat {
     ]..removeWhere((t) => t == main);
     final untilText = raw['until']?.toString();
     String preset = freq;
-    if (freq == 'weekly' && interval == 1 &&
-        days.length == 5 && days.containsAll({1, 2, 3, 4, 5})) {
+    if (freq == 'weekly' &&
+        interval == 1 &&
+        days.length == 5 &&
+        days.containsAll({1, 2, 3, 4, 5})) {
       preset = 'weekdays';
     }
     if (!presets.contains(preset)) preset = 'none';
@@ -120,13 +137,19 @@ class ReminderRepeat {
     if (freq == 'daily') {
       head = n == 1 ? 'Every day' : 'Every $n days';
     } else if (freq == 'weekly') {
-      final names = [for (final d in days) if (d >= 1 && d <= 7) dayShort[d - 1]];
+      final names = [
+        for (final d in days)
+          if (d >= 1 && d <= 7) dayShort[d - 1],
+      ];
       if (n == 1 && days.length == 5 && days.every((d) => d <= 5)) {
         head = 'Every weekday';
       } else if (days.length == 7 && n == 1) {
         head = 'Every day';
       } else {
-        head = (n == 1 ? 'Every week' : 'Every $n weeks') + ' on ' + names.join(', ');
+        head =
+            (n == 1 ? 'Every week' : 'Every $n weeks') +
+            ' on ' +
+            names.join(', ');
       }
     } else if (freq == 'monthly') {
       head = n == 1 ? 'Every month' : 'Every $n months';
@@ -137,7 +160,9 @@ class ReminderRepeat {
     }
     final at = times.isEmpty ? '' : ' at ' + _joinAnd(times);
     final until = raw['until']?.toString();
-    return head + at + (until == null || until.isEmpty ? '' : ' · until ' + until);
+    return head +
+        at +
+        (until == null || until.isEmpty ? '' : ' · until ' + until);
   }
 
   static String clock(String hhmmText) {
@@ -155,20 +180,31 @@ class ReminderRepeat {
   }
 
   static String _date(DateTime d) =>
-    d.year.toString().padLeft(4, '0') + '-' +
-    d.month.toString().padLeft(2, '0') + '-' + d.day.toString().padLeft(2, '0');
+      d.year.toString().padLeft(4, '0') +
+      '-' +
+      d.month.toString().padLeft(2, '0') +
+      '-' +
+      d.day.toString().padLeft(2, '0');
 
   /// Plain-language name for system and partner actions in the history.
   static String actionLabel(String action) {
     switch (action) {
-      case 'done': return 'Done';
-      case 'follow_up': return 'Needs follow-up';
-      case 'snooze': return 'Snoozed';
-      case 'reopen': return 'Reopened';
-      case 'missed': return 'Missed';
-      case 'source_closed': return 'Linked item closed';
-      case 'deferred': return 'Held until wake-up';
-      default: return action.replaceAll('_', ' ');
+      case 'done':
+        return 'Done';
+      case 'follow_up':
+        return 'Needs follow-up';
+      case 'snooze':
+        return 'Snoozed';
+      case 'reopen':
+        return 'Reopened';
+      case 'missed':
+        return 'Missed';
+      case 'source_closed':
+        return 'Linked item closed';
+      case 'deferred':
+        return 'Held until wake-up';
+      default:
+        return action.replaceAll('_', ' ');
     }
   }
 }
