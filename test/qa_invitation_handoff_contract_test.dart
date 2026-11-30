@@ -133,13 +133,18 @@ void main() {
       source,
       matches(RegExp(r"client\s*\.rpc\('qa_find_my_addressed_invitation'\)")),
     );
-    expect(source, contains('rememberVerifiedQaAddressedCode(code)'));
+    expect(source, matches(RegExp(r'rememberVerifiedQaAddressedCode\(\s*code,?\s*\)')));
     expect(source, contains('checkingAddressedInvite || inviteLookupFailed'));
     expect(source, contains('Continue without an invitation'));
+    // dart format + braces (30 Nov 2026): the same guarded call, now inside a block.
     expect(
       source,
-      contains(
-        "if (!OneSpaceEnv.usesLegacyBackend) unawaited(_resumeOrDiscoverAddressedInvite());",
+      matches(
+        RegExp(
+          r'if \(!OneSpaceEnv\.usesLegacyBackend\) \{\s*unawaited\(_resumeOrDiscoverAddressedInvite\(\)\);',
+        ),
+      ),
+    );",
       ),
     );
   });
