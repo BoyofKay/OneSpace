@@ -1,3 +1,18 @@
+# OneSpace Production Google Play bundle — 30 Nov 2026
+Signed Android AAB for live.onespace.app and Production Supabase (Frankfurt).
+Owner: "apply to Production and store build and give me aab" (30 Nov 2026).
+
+- Source: main 95f1cb7 = qa-0.1.495 (08c2d7c, installed and checked by the owner:
+  4 tabs, no Finances) + the privacy/terms text for removed items (D153, 13 lines,
+  unit-tested; not yet in a QA APK, owner: QA build "not now, next release").
+- Production database aligned before this build: 0337 + 0338 + 0339 part 1
+  (search_everything, retention, time zones) applied 30 Nov 2026; edge function
+  onespace-retention-file-purge deployed; all 36 functions the app calls exist.
+- Signing: OneSpace Play upload key only. Version code = workflow run number.
+- Owner uploads the AAB to Play Console by hand; nothing is published automatically.
+
+---
+
 # OneSpace Production Google Play bundle — go-live 27 Nov 2026
 Signed Android AAB for live.onespace.app and Production Supabase (Frankfurt).
 
