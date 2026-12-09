@@ -220,6 +220,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D153 | 30 Nov 2026 | **Privacy and terms say how removed items are kept (owner: "update the privacy in the website, apps"):** the app's About and privacy gains "Removed items" (restore for 30 days, either of you for a shared item; then deleted for good with photos, files and change history; older versions kept one year, the latest 5 always kept; a content-free change note up to one year; encrypted backups up to 14 days). Terms "Your content" says the same in one sentence; terms version `2026-11-30` (users accept the new terms once). Website onespace.live: same text in privacy ("How long we keep it") and terms, in all 5 languages; legal revisions bumped automatically (privacy EN/AR 1.3). The 14 days come from the weekly encrypted backup workflow (14 days kept); Supabase's own daily backups are shorter. Follows D144. | **Active** |
 | D154 | 30 Nov 2026 | **The Dart code follows `dart format` (owner: "go for that"):** one formatting pass of the app (358 files, Flutter 3.50.0 as in CI) plus `dart fix` braces (`curly_braces_in_flow_control_structures`); no behaviour change. Analyzer: 0 errors, infos 395 → 218; all 453 tests pass in CI (`verify-iteration.yml` run 46450709719; main 46449145770 also green). Five source-text contract tests now accept the formatted spacing (same checks). From now on a Claude Code hook formats each edited Dart file, `tools/faq/sync_faq.py` formats the generated FAQ, and `.git-blame-ignore-revs` lets `git blame` skip the formatting commit (`git config blame.ignoreRevsFile .git-blame-ignore-revs`). The same was done for Hatly's customer and driver apps with Flutter 3.47.3 (Hatly PR #11). | **Active** |
 
+| D155 | 9 Dec 2026 | **ChatGPT business profile website verification:** owner requested publishing the supplied public verification meta tag on the canonical homepage only; preserve it in the website generator and generated HTML. No app or database change. | **Active** |
+
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
@@ -247,7 +249,9 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ---
 
-## 5. Current state and open items (updated 30 Nov 2026)
+## 5. Current state and open items (updated 9 Dec 2026)
+
+- **Website verification (D155):** verification meta tag committed to website main via PR #50; website quality check 48331148614 passed, generated homepage retains the tag. GitHub Pages deployment 48331226934 was in progress when checked; ChatGPT's actual verification remains to be confirmed.
 
 ### Open decisions and discussion points (owner to decide later)
 - **Claude Code tools (D151, 30 Nov 2026):** the HawkScan plugin asks for a DAST scan after every commit but cannot run here (no running web app, no StackHawk key); the owner can turn it off in claude.ai plugin settings. The tutorial-video branches (`iteration/2026-11-27-tutorial-videos`, website `iteration/2026-11-27-story-tutorials`) still cite "D110" for the tutorials decision, a number now used by Finances — renumber when that iteration closes.
@@ -736,6 +740,9 @@ Every merged pull request in the three repositories, by day, plus QA app release
 
 ### 30 Nov 2026 — dart format (branch `iteration/2026-11-30-dart-format`)
 - D154: app formatted once with `dart format` (Flutter 3.50.0) + `dart fix` braces; 453/453 tests and analyzer green in CI; format-on-edit hook (D151 tooling), FAQ generator formats its output, `.git-blame-ignore-revs`. Open branch `iteration/2026-11-27-tutorial-videos` must be formatted when it is merged. Owner made the repositories public for this check (Actions free); the website stays public.
+
+### 9 Dec 2026 — ChatGPT business profile verification
+- Website PR #50 (`9193f15`), regenerated output `45aba03`: added the requested verification tag to the homepage and build generator. Website quality check passed; no app/database changes.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
