@@ -15,8 +15,10 @@ prepare_device() {
   until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
   adb shell setprop persist.sys.timezone America/Toronto || true  # Omar lives in Toronto
   adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true   # thin gesture bar
-  adb shell wm size 720x1600 || true
-  adb shell wm density 300 || true                                # 384 × 853 dp, a typical phone
+  # Default: 720x1600 at 300 dpi (384 × 853 dp, a typical phone). App Store sets (D158):
+  # SHOT_SIZE=1290x2796 SHOT_DENSITY=480 (iPhone 6.9", 430 × 932 dp) or 2048x2732 / 320 (iPad 13", 1024 × 1366 dp).
+  adb shell wm size "${SHOT_SIZE:-720x1600}" || true
+  adb shell wm density "${SHOT_DENSITY:-300}" || true
   adb shell settings put global window_animation_scale 1 || true
   adb shell settings put global sysui_demo_allowed 1 || true
   adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null || true
@@ -54,7 +56,7 @@ for spec in ${SHOT_SETS//,/ }; do
         [ -f /tmp/stop_rec ] && break
         t=$(adb shell 'echo $EPOCHREALTIME' | tr -d '\r')
         echo "$i $t" >> "build/videos/segments_$lang.txt"
-        adb shell screenrecord --bit-rate 8000000 --size 720x1600 --time-limit 40 "/sdcard/rec_${lang}_$i.mp4" || break
+        adb shell screenrecord --bit-rate 8000000 --size "${SHOT_SIZE:-720x1600}" --time-limit 40 "/sdcard/rec_${lang}_$i.mp4" || break
       done ) &
     rec_pid=$!
     rm -f /tmp/stop_rec
