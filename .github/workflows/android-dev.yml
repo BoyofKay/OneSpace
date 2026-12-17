@@ -191,7 +191,10 @@ jobs:
           name: OneSpace-QA-0.1.${{ github.run_number }}
           path: OneSpace-QA-0.1.${{ github.run_number }}.apk
           if-no-files-found: error
-          retention-days: 30
+          # 17 Dec 2026 (owner): only a hand-over to the publish job; the APK is kept
+          # for good in GitHub Releases. 3 days keeps Actions storage under the limit
+          # (30 days filled it and blocked qa-0.1.496).
+          retention-days: 3
 
   publish:
     needs: build

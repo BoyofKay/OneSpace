@@ -235,6 +235,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D166 | 17 Dec 2026 | **Terms: "Test version" reworded (owner: option B):** the section is now **"Changes to the service"** — "We keep improving OneSpace, so features may change. Please keep your own copy of anything important and tell us about problems." — and "We may end the test or the service" became "We may end the service", in the website (5 languages) and the app (English, Arabic). Wording only: the app's `termsVersion` stays `2026-11-30`, so nobody is asked to accept again (the owner did not ask for re-acceptance; the assistant chose no). The website's own page revision label moved to 17 Dec 2026 automatically. The privacy policy is unchanged. | **Active** |
 | D167 | 17 Dec 2026 | **Founder emails stay for now (owner: "don't retire them, I will handle it later"):** Command Center Founder Outreach is kept as is for the existing members. **Next app release: not now (owner)** — it will carry D164 and D166 and the FAQ changes. | **Active** |
 | D168 | 17 Dec 2026 | **New OneSpace icon and logo — trial in the QA app first (owner: "I want to see it first in the QA"):** source: the owner's new logo (blue–violet tile, two people forming a heart around a house, wordmark and tagline). Owner chose **option B — symbol only** (no wordmark or tagline, full tile; the image as supplied has baked-in rounded corners and a black frame, and its text is unreadable at icon size) with the symbol **a little larger in the round Android icon** (50% of the 108 dp layer), **keeping the yellow QA strip**, and the **new logo inside the app** too (loading screen, top bar, About and privacy, memory PDF) after seeing mock-ups. Built for the QA flavor only (`android/app/src/qa/res`, adaptive + monochrome + legacy; `OneSpaceEnv.brandMark` = `assets/branding/mark_new.png` in QA); Production unchanged until the owner approves. Notes for the owner: the symbol was cut out of the supplied picture — ask the designer for a symbol-only file with a transparent background for the final version; the picture's tagline lacks the final full stop ("Two of Us. One Space.", D83); the new colours (navy, blue, pink) differ from today's coral/teal app and website — decide whether this is an icon change or a new look. | **Active** |
+| D169 | 17 Dec 2026 | **Actions storage full — clean-up and shorter retention (owner: "delete it and change the QA build"):** QA build run 496 (qa-0.1.496, D168) passed analyzer, tests, signing and package checks but could not store its APK ("Artifact storage quota has been hit"), so it was not published. Deleted 37 redundant artifacts in `BoyofKay/OneSpace` (QA APK copies 0.1.460–0.1.494, all also in GitHub Releases; Play bundles 1.0.0-1 to 1.0.0-11 and the two TEST-NOT-FOR-PLAY bundles); kept Play bundles 1.0.0-12 and 1.0.0-13, qa-0.1.495 and the Production upgrade backup and logs (547 MB left). `android-dev.yml` keeps the QA APK artifact 3 days instead of 30 (it is only the hand-over to the publish job). GitHub recounts storage every 6–12 hours; then re-run the failed job of run 496. | **Active** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -269,7 +270,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 - **Both stores live (D159, D161):** Android on Google Play (16 Dec 2026), iPhone on the App Store (17 Dec 2026). Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
 - **Next Production app build must carry (owner decides when):** (1) Android invitation links for Production (D164, app `iteration/2026-12-17-store-launch`); (2) the in-app FAQ with the store and free wording (D161–D163); (3) the reworded terms (D166, app `iteration/2026-12-17-store-badges-terms`). Until then the app's FAQ still says "closed testing" and "TestFlight".
-- **New icon and logo on trial in QA (D168):** QA APK from `main` after `iteration/2026-12-17-new-icon-qa`; owner checks the icon on the home screen (round and square launchers, themed icons) and the logo inside the app, then decides on Production.
+- **New icon and logo on trial in QA (D168):** QA APK `qa-0.1.496` (run 496) built and checked but not yet published — Actions storage was full (D169); re-run its failed job after GitHub recounts storage; owner checks the icon on the home screen (round and square launchers, themed icons) and the logo inside the app, then decides on Production.
 - **Owner decisions (17 Dec 2026):** terms reworded, no re-acceptance (D166); official badges on the website (D165, website PR #56 — merge on owner approval); Founder Outreach kept for now, owner handles it later (D167); real store ratings on the website later (hidden until real ratings exist); next app release not now (D167).
 - **Screenshot content in the owner's Production space (D160):** remove on request (all rows `created_at = 2026-12-16 12:46:58.302675+00`).
 
@@ -787,6 +788,9 @@ Every merged pull request in the three repositories, by day, plus QA app release
 ### 17 Dec 2026 — New icon trial in QA (app `iteration/2026-12-17-new-icon-qa`)
 - D168: QA flavor icon set (5 densities: adaptive foreground with the QA strip, background, monochrome; legacy icon), `assets/branding/mark_new.png`, `OneSpaceEnv.brandMark`, test `qa_new_icon_trial_test.dart`. Previews sent to the owner (real-size icon sheet, in-app mock-ups, Android round sizes). Flutter is not available in the assistant's workspace, so the analyzer and tests run in the QA build.
 
+### 17 Dec 2026 — Actions storage (app `iteration/2026-12-17-qa-artifact-retention`)
+- D169: run 496 (50146519220) failed at "Store verified APK as a workflow artifact" (storage quota). 37 artifacts deleted (0 failures); retention 30 → 3 days. Pending: re-run the failed job after GitHub recounts storage (6–12 h), then confirm `qa-0.1.496` in Releases.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -936,6 +940,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 | `iteration/2026-12-17-store-launch` | 17 Dec 2026 | Merged 17 Dec 2026 (D161–D164) |
 | `iteration/2026-12-17-store-badges-terms` | 17 Dec 2026 | Merged 17 Dec 2026 (D165–D167) |
 | `iteration/2026-12-17-new-icon-qa` | 17 Dec 2026 | Merged 17 Dec 2026 (D168, QA trial) |
+| `iteration/2026-12-17-qa-artifact-retention` | 17 Dec 2026 | Merged 17 Dec 2026 (D169) |
 
 ### Command — BoyofKay/OneSpace-Command
 
