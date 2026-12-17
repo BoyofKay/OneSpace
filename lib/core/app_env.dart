@@ -17,6 +17,12 @@ class OneSpaceEnv {
   );
   static const isProduction = name == 'production';
 
+  /// In-app logo. 17 Dec 2026: the new OneSpace logo is on trial in the QA app
+  /// only; Production keeps the current mark until the owner approves it.
+  static const brandMark = isProduction
+      ? 'assets/branding/mark.png'
+      : 'assets/branding/mark_new.png';
+
   /// Before the November 2026 upgrade, the Production database lacked the
   /// personal/shared space model (schema 0142+), so Production builds took
   /// older code paths. Production now runs the same schema as QA

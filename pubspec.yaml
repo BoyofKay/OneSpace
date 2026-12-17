@@ -93,6 +93,7 @@ flutter:
   # R60: brand mark (launcher icons live in android/app/src/main/res).
   assets:
     - assets/branding/mark.png
+    - assets/branding/mark_new.png
     - assets/airports.txt
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoNaskhArabic-Regular.ttf
