@@ -11,6 +11,9 @@ import '../support/support_screens.dart';
 /// account deletion now match ADR-2026-11-20 and the website terms.
 /// 2026-11-30 (D144/D153): removed items can be restored for 30 days, then
 /// they are deleted for good (privacy summary: Removed items).
+/// 2026-12-17 (D166): "Test version" became "Changes to the service" and
+/// "end the test or the service" became "end the service" (both stores live);
+/// wording only, so the version is NOT bumped and nobody is asked again.
 const termsVersion = '2026-11-30';
 
 const _termsEn = <(String, String)>[
@@ -35,12 +38,12 @@ const _termsEn = <(String, String)>[
     'Do not use OneSpace to harass, threaten or spy on anyone, to store illegal material, or to break into other accounts or the service. We may suspend accounts that do.',
   ),
   (
-    'Test version',
-    'This is an early version shared with a small group of people. Features may change, and something may break. Please keep your own copy of anything important and tell us about problems.',
+    'Changes to the service',
+    'We keep improving OneSpace, so features may change. Please keep your own copy of anything important and tell us about problems.',
   ),
   (
     'Ending',
-    'You can download your data and delete your account at any time (Me → Your data and account). We may end the test or the service with notice by email.',
+    'You can download your data and delete your account at any time (Me → Your data and account). We may end the service with notice by email.',
   ),
   (
     'Liability',
@@ -74,12 +77,12 @@ const _termsAr = <(String, String)>[
     'لا تستخدم OneSpace للمضايقة أو التهديد أو التجسس على أحد، أو لحفظ مواد غير قانونية، أو لاختراق حسابات أخرى أو الخدمة. قد نوقف الحسابات المخالفة.',
   ),
   (
-    'نسخة تجريبية',
-    'هذه نسخة مبكرة لمجموعة صغيرة من الأشخاص. قد تتغير الميزات وقد يتعطل شيء. احتفظ بنسخة من كل ما هو مهم، وأخبرنا بأي مشكلة.',
+    'التغييرات على الخدمة',
+    'نطوّر OneSpace باستمرار، لذا قد تتغير الميزات. احتفظ بنسخة من كل ما هو مهم، وأخبرنا بأي مشكلة.',
   ),
   (
     'الإنهاء',
-    'يمكنك تنزيل بياناتك وحذف حسابك في أي وقت (أنا ← بياناتك وحسابك). قد ننهي التجربة أو الخدمة بإشعار عبر البريد.',
+    'يمكنك تنزيل بياناتك وحذف حسابك في أي وقت (أنا ← بياناتك وحسابك). قد ننهي الخدمة بإشعار عبر البريد.',
   ),
   (
     'المسؤولية',
