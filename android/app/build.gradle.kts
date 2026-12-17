@@ -73,6 +73,8 @@ android {
             versionNameSuffix = "-qa"
             manifestPlaceholders["appLabel"] = "OneSpace QA"
             manifestPlaceholders["authScheme"] = "onespace-preview"
+            // Invitation links that open this app (verified through onespace.live/.well-known/assetlinks.json).
+            manifestPlaceholders["invitePath"] = "/qa-invite"
             // Stable test-only keystore restored by GitHub Actions (tools/dev-signing).
             signingConfig = if (qaStableStore != null)
                 signingConfigs.getByName("qaStable")
@@ -83,6 +85,7 @@ android {
             applicationId = "live.onespace.app"
             manifestPlaceholders["appLabel"] = "OneSpace"
             manifestPlaceholders["authScheme"] = "onespace"
+            manifestPlaceholders["invitePath"] = "/app-invite"
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }

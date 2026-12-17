@@ -1127,11 +1127,11 @@
      "steps",
      [
       {
-       "en": "In any app or website, tap Share and choose OneSpace (Android).",
-       "ar": "في أي تطبيق أو موقع اضغط «مشاركة» واختر OneSpace (أندرويد).",
-       "es": "En cualquier app o web, toca Compartir y elige OneSpace (Android).",
-       "fr": "Dans n’importe quelle application ou site, touchez Partager et choisissez OneSpace (Android).",
-       "de": "Tippe in einer App oder auf einer Website auf Teilen und wähle OneSpace (Android)."
+       "en": "In any app or website, tap Share and choose OneSpace (Android and iPhone).",
+       "ar": "في أي تطبيق أو موقع اضغط «مشاركة» واختر OneSpace (أندرويد وآيفون).",
+       "es": "En cualquier app o web, toca Compartir y elige OneSpace (Android y iPhone).",
+       "fr": "Dans n’importe quelle application ou site, touchez Partager et choisissez OneSpace (Android et iPhone).",
+       "de": "Tippe in einer App oder auf einer Website auf Teilen und wähle OneSpace (Android und iPhone)."
       },
       {
        "en": "OneSpace suggests up to three places for it, based on what you shared: a shop link → gift idea, Activity option or to-do; a movie or song → shared experience; a flight → flight option or trip; a Google Maps place → bucket list or visited place; text with a date → reminder, to-do or event. More… shows every other choice.",
@@ -1152,11 +1152,11 @@
     [
      "p",
      {
-      "en": "Sharing into OneSpace on iPhone comes with the iPhone app.",
-      "ar": "المشاركة إلى OneSpace على الآيفون تأتي مع تطبيق الآيفون.",
-      "es": "Compartir en OneSpace desde iPhone llegará con la app para iPhone.",
-      "fr": "Le partage vers OneSpace sur iPhone arrivera avec l’application iPhone.",
-      "de": "Teilen in OneSpace auf dem iPhone kommt mit der iPhone-App."
+      "en": "On iPhone, if OneSpace is not in the share sheet, tap More and turn it on.",
+      "ar": "على الآيفون، إذا لم يظهر OneSpace في قائمة المشاركة، اضغط «المزيد» وفعّله.",
+      "es": "En iPhone, si OneSpace no aparece al compartir, toca Más y actívalo.",
+      "fr": "Sur iPhone, si OneSpace n’apparaît pas dans le menu de partage, touchez Plus et activez-le.",
+      "de": "Wenn OneSpace auf dem iPhone nicht im Teilen-Menü erscheint, tippe auf Mehr und aktiviere es."
      }
     ]
    ]
