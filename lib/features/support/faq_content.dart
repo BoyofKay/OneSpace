@@ -92,19 +92,19 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'OneSpace is in closed testing on Android through Google Play. Register on onespace.live to receive an invitation.',
+          'OneSpace for Android is available on Google Play. Search for “OneSpace” or use the Google Play button on onespace.live.',
         ],
         [
-          'OneSpace في مرحلة الاختبار المغلق على أندرويد عبر Google Play. سجّل في onespace.live لتصلك دعوة.',
+          'تطبيق OneSpace لأندرويد متاح على Google Play. ابحث عن «OneSpace» أو استخدم زر Google Play في onespace.live.',
         ],
       ),
       FaqBlock(
         'p',
         [
-          'The iPhone version is being prepared and will first be shared through TestFlight. Your account and your space are the same on both phones.',
+          'OneSpace for iPhone is available on the App Store. Search for “OneSpace” or use the App Store button on onespace.live. Your account and your space are the same on both phones.',
         ],
         [
-          'نسخة الآيفون قيد التحضير وستُتاح أولًا عبر TestFlight. حسابك ومساحتك هما نفسهما على الهاتفين.',
+          'تطبيق OneSpace لآيفون متاح على App Store. ابحث عن «OneSpace» أو استخدم زر App Store في onespace.live. حسابك ومساحتك هما نفسهما على الهاتفين.',
         ],
       ),
     ],
@@ -118,10 +118,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Yes, during the early test. If that ever changes, we will tell you clearly and in advance.',
+          'Yes. OneSpace is free to download and use. If we ever introduce paid features, we will tell you clearly and in advance.',
         ],
         [
-          'نعم، خلال الاختبار المبكر. وإذا تغيّر ذلك يومًا فسنخبرك بوضوح ومسبقًا.',
+          'نعم. تنزيل OneSpace واستخدامه مجاني. وإذا أضفنا يومًا مزايا مدفوعة فسنخبرك بوضوح ومسبقًا.',
         ],
       ),
     ],
@@ -295,13 +295,13 @@ const faqEntries = <FaqEntry>[
   FaqEntry(
     'Getting started',
     'البداية',
-    'This is a test version. What should I report?',
-    'هذه نسخة تجريبية، فما الذي أبلغ عنه؟',
+    'Found a problem or have an idea?',
+    'وجدت مشكلة أو لديك فكرة؟',
     [
       FaqBlock(
         'p',
-        ['Anything that breaks, looks wrong, is confusing or is missing.'],
-        ['أي شيء يتعطل أو يبدو خاطئًا أو مربكًا أو ناقصًا.'],
+        ['Tell us about anything that breaks, looks wrong, is confusing or is missing.'],
+        ['أخبرنا بأي شيء يتعطل أو يبدو خاطئًا أو مربكًا أو ناقصًا.'],
       ),
       FaqBlock(
         'bullets',
@@ -939,20 +939,20 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'In any app or website, tap Share and choose OneSpace (Android).',
+          'In any app or website, tap Share and choose OneSpace (Android and iPhone).',
           'OneSpace suggests up to three places for it, based on what you shared: a shop link → gift idea, Activity option or to-do; a movie or song → shared experience; a flight → flight option or trip; a Google Maps place → bucket list or visited place; text with a date → reminder, to-do or event. More… shows every other choice.',
           'Not sure yet? Save it to Items to sort (only you see it) and sort it later; items older than 30 days get a gentle “still want this?” label.',
         ],
         [
-          'في أي تطبيق أو موقع اضغط «مشاركة» واختر OneSpace (أندرويد).',
+          'في أي تطبيق أو موقع اضغط «مشاركة» واختر OneSpace (أندرويد وآيفون).',
           'يقترح OneSpace حتى ثلاثة أماكن لحفظه حسب ما شاركته: رابط متجر ← فكرة هدية أو خيار في نشاط أو مهمة؛ فيلم أو أغنية ← تجربة مشتركة؛ رحلة طيران ← خيار رحلة أو رحلة؛ مكان من Google Maps ← قائمة الأمنيات أو مكان زرتماه؛ نص فيه تاريخ ← تذكير أو مهمة أو موعد. ويعرض «المزيد…» بقية الخيارات.',
           'لم تقرر بعد؟ احفظه في «عناصر للفرز» (لا يراه غيرك) وافرزه لاحقًا؛ وتحصل العناصر الأقدم من 30 يومًا على تذكير لطيف «هل ما زلت تريده؟».',
         ],
       ),
       FaqBlock(
         'p',
-        ['Sharing into OneSpace on iPhone comes with the iPhone app.'],
-        ['المشاركة إلى OneSpace على الآيفون تأتي مع تطبيق الآيفون.'],
+        ['On iPhone, if OneSpace is not in the share sheet, tap More and turn it on.'],
+        ['على الآيفون، إذا لم يظهر OneSpace في قائمة المشاركة، اضغط «المزيد» وفعّله.'],
       ),
     ],
     tutorial: true,

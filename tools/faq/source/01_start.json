@@ -88,21 +88,21 @@
     [
      "p",
      {
-      "en": "OneSpace is in closed testing on Android through Google Play. Register on onespace.live to receive an invitation.",
-      "ar": "OneSpace في مرحلة الاختبار المغلق على أندرويد عبر Google Play. سجّل في onespace.live لتصلك دعوة.",
-      "es": "OneSpace está en pruebas cerradas en Android a través de Google Play. Regístrate en onespace.live para recibir una invitación.",
-      "fr": "OneSpace est en test fermé sur Android via Google Play. Inscrivez-vous sur onespace.live pour recevoir une invitation.",
-      "de": "OneSpace ist auf Android in einem geschlossenen Test über Google Play. Registriere dich auf onespace.live, um eine Einladung zu erhalten."
+      "en": "OneSpace for Android is available on Google Play. Search for “OneSpace” or use the Google Play button on onespace.live.",
+      "ar": "تطبيق OneSpace لأندرويد متاح على Google Play. ابحث عن «OneSpace» أو استخدم زر Google Play في onespace.live.",
+      "es": "OneSpace para Android está disponible en Google Play. Busca «OneSpace» o usa el botón de Google Play en onespace.live.",
+      "fr": "OneSpace pour Android est disponible sur Google Play. Recherchez « OneSpace » ou utilisez le bouton Google Play sur onespace.live.",
+      "de": "OneSpace für Android ist bei Google Play verfügbar. Suche nach „OneSpace“ oder nutze den Google-Play-Button auf onespace.live."
      }
     ],
     [
      "p",
      {
-      "en": "The iPhone version is being prepared and will first be shared through TestFlight. Your account and your space are the same on both phones.",
-      "ar": "نسخة الآيفون قيد التحضير وستُتاح أولًا عبر TestFlight. حسابك ومساحتك هما نفسهما على الهاتفين.",
-      "es": "La versión para iPhone está en preparación y se compartirá primero por TestFlight. Tu cuenta y tu espacio son los mismos en ambos teléfonos.",
-      "fr": "La version iPhone est en préparation et sera d’abord proposée via TestFlight. Votre compte et votre espace sont les mêmes sur les deux téléphones.",
-      "de": "Die iPhone-Version wird vorbereitet und zuerst über TestFlight geteilt. Dein Konto und dein Raum sind auf beiden Telefonen dieselben."
+      "en": "OneSpace for iPhone is available on the App Store. Search for “OneSpace” or use the App Store button on onespace.live. Your account and your space are the same on both phones.",
+      "ar": "تطبيق OneSpace لآيفون متاح على App Store. ابحث عن «OneSpace» أو استخدم زر App Store في onespace.live. حسابك ومساحتك هما نفسهما على الهاتفين.",
+      "es": "OneSpace para iPhone está disponible en el App Store. Busca «OneSpace» o usa el botón del App Store en onespace.live. Tu cuenta y tu espacio son los mismos en ambos teléfonos.",
+      "fr": "OneSpace pour iPhone est disponible sur l’App Store. Recherchez « OneSpace » ou utilisez le bouton App Store sur onespace.live. Votre compte et votre espace sont les mêmes sur les deux téléphones.",
+      "de": "OneSpace für iPhone ist im App Store verfügbar. Suche nach „OneSpace“ oder nutze den App-Store-Button auf onespace.live. Dein Konto und dein Raum sind auf beiden Telefonen dieselben."
      }
     ]
    ]
@@ -121,11 +121,11 @@
     [
      "p",
      {
-      "en": "Yes, during the early test. If that ever changes, we will tell you clearly and in advance.",
-      "ar": "نعم، خلال الاختبار المبكر. وإذا تغيّر ذلك يومًا فسنخبرك بوضوح ومسبقًا.",
-      "es": "Sí, durante la prueba inicial. Si eso cambia, te lo diremos con claridad y antelación.",
-      "fr": "Oui, pendant le test. Si cela change, nous vous le dirons clairement et à l’avance.",
-      "de": "Ja, während des frühen Tests. Sollte sich das ändern, sagen wir es dir klar und rechtzeitig."
+      "en": "Yes. OneSpace is free to download and use. If we ever introduce paid features, we will tell you clearly and in advance.",
+      "ar": "نعم. تنزيل OneSpace واستخدامه مجاني. وإذا أضفنا يومًا مزايا مدفوعة فسنخبرك بوضوح ومسبقًا.",
+      "es": "Sí. Descargar y usar OneSpace es gratis. Si algún día añadimos funciones de pago, te lo diremos con claridad y antelación.",
+      "fr": "Oui. OneSpace est gratuit à télécharger et à utiliser. Si nous ajoutons un jour des fonctions payantes, nous vous le dirons clairement et à l’avance.",
+      "de": "Ja. OneSpace ist kostenlos – zum Herunterladen und zum Nutzen. Sollten wir einmal kostenpflichtige Funktionen einführen, sagen wir es dir klar und rechtzeitig."
      }
     ]
    ]
@@ -407,21 +407,21 @@
    "id": "test",
    "where": "both",
    "q": {
-    "en": "This is a test version. What should I report?",
-    "ar": "هذه نسخة تجريبية، فما الذي أبلغ عنه؟",
-    "es": "Es una versión de prueba. ¿Qué debo comunicar?",
-    "fr": "C’est une version de test. Que dois-je signaler ?",
-    "de": "Das ist eine Testversion. Was soll ich melden?"
+    "en": "Found a problem or have an idea?",
+    "ar": "وجدت مشكلة أو لديك فكرة؟",
+    "es": "¿Has encontrado un problema o tienes una idea?",
+    "fr": "Un problème ou une idée ?",
+    "de": "Ein Problem gefunden oder eine Idee?"
    },
    "a": [
     [
      "p",
      {
-      "en": "Anything that breaks, looks wrong, is confusing or is missing.",
-      "ar": "أي شيء يتعطل أو يبدو خاطئًا أو مربكًا أو ناقصًا.",
-      "es": "Todo lo que falle, se vea mal, confunda o falte.",
-      "fr": "Tout ce qui plante, s’affiche mal, prête à confusion ou manque.",
-      "de": "Alles, was nicht funktioniert, falsch aussieht, verwirrt oder fehlt."
+      "en": "Tell us about anything that breaks, looks wrong, is confusing or is missing.",
+      "ar": "أخبرنا بأي شيء يتعطل أو يبدو خاطئًا أو مربكًا أو ناقصًا.",
+      "es": "Cuéntanos todo lo que falle, se vea mal, confunda o falte.",
+      "fr": "Signalez-nous tout ce qui plante, s’affiche mal, prête à confusion ou manque.",
+      "de": "Sag uns alles, was nicht funktioniert, falsch aussieht, verwirrt oder fehlt."
      }
     ],
     [

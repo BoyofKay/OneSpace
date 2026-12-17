@@ -58,17 +58,18 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="${authScheme}" android:host="invite"/>
             </intent-filter>
-            <!-- Verified Android App Link: invitation from email opens the
-                 installed QA app directly for /qa-invite/. The website's assetlinks.json must
-                 include this flavor's signing certificate. Uninstalled devices
-                 receive the lightweight website/store fallback. -->
+            <!-- Verified Android App Link: an invitation from email opens the
+                 installed app directly. The path depends on the flavor (build.gradle.kts
+                 invitePath): QA /qa-invite, Production /app-invite. The website's
+                 assetlinks.json lists both packages and their signing certificates.
+                 Uninstalled devices receive the website/store fallback. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"
                     android:host="onespace.live"
-                    android:pathPrefix="/qa-invite"/>
+                    android:pathPrefix="${invitePath}"/>
             </intent-filter>
             <!-- Optional user-initiated Share -> OneSpace for browser/shop links. -->
             <intent-filter>
