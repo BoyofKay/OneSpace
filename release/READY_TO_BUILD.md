@@ -1,3 +1,18 @@
+# OneSpace QA — New icon and logo trial (D168) + store launch changes (17 Dec 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main (qa-0.1.495 + D153 privacy/terms text, D154 formatting, D156–D158 iPhone work, D164 invitation link path per app, D161–D163 FAQ, D166 terms wording, D168 new icon in QA). QA database: no change.
+Production untouched by this build.
+
+What to test — everything of qa-0.1.495, plus:
+- Home screen: the QA app shows the NEW icon (heart, two people and a house on a blue–violet tile) with the yellow QA strip. Check a round launcher, a square one if your phone allows, and themed icons (Android 13+: long-press wallpaper → Wallpaper & style → Themed icons).
+- Inside the app: the new logo on the loading screen, in the top bar next to OneSpace, in Me → About and privacy, and in a memory exported as PDF.
+- Me → Help: the FAQ says OneSpace is on Google Play and the App Store, "Is OneSpace free?" and "Found a problem or have an idea?".
+- About and privacy → Terms: "Changes to the service" instead of "Test version"; you are NOT asked to accept the terms again.
+- A QA invitation link (/qa-invite/) still opens the QA app.
+
+---
+
 # OneSpace QA — Finances retired (D152) (30 Nov 2026, one APK)
 Require-Firebase-Config: true
 
