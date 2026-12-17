@@ -263,7 +263,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 17 Dec 2026)
 
-- **Both stores live (D159, D161):** Android on Google Play (16 Dec 2026), iPhone on the App Store (17 Dec 2026). Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55 (owner approval to merge = publish).
+- **Both stores live (D159, D161):** Android on Google Play (16 Dec 2026), iPhone on the App Store (17 Dec 2026). Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
 - **Next Production app build must carry (owner decides when):** (1) Android invitation links for Production (D164, app `iteration/2026-12-17-store-launch`); (2) the in-app FAQ with the store and free wording (D161–D163). Until then the app's FAQ still says "closed testing" and "TestFlight".
 - **Owner decisions open (17 Dec 2026):** (a) privacy policy and terms still have the "Test version" section and "early test" wording (D163) — changing them may need a new terms version for in-app acceptance; (b) Command Center **Founder Outreach** (invite waves, nudges, surveys) — sign-up is closed (D162); retire it or keep it for the existing members; (c) official "Get it on Google Play" / "Download on the App Store" badges for the website (owner downloads the official files); (d) real store ratings on the website later (hidden until real ratings exist).
 - **Screenshot content in the owner's Production space (D160):** remove on request (all rows `created_at = 2026-12-16 12:46:58.302675+00`).
@@ -1034,7 +1034,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 | `claude/project-thread-f1bvya` | 22 Nov 2026 | Merged (PR #49,48) |
 | `fix/closed-tester-feedback-2026-11-26` | 26 Nov 2026 | Merged 26 Nov 2026 |
 | `iteration/2026-12-16-google-play-link` | 16 Dec 2026 | Merged (PR #54, D159) |
-| `iteration/2026-12-17-app-store-live` | 17 Dec 2026 | PR #55 (D161–D164) — merge on owner approval |
+| `iteration/2026-12-17-app-store-live` | 17 Dec 2026 | Merged (PR #55, D161–D164), published 17 Dec 2026 |
 
 ---
 
