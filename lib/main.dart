@@ -295,7 +295,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Image.asset(
-                      'assets/branding/mark.png',
+                      OneSpaceEnv.brandMark,
                       width: 96,
                       height: 96,
                       semanticLabel: 'OneSpace logo',
@@ -729,7 +729,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                'assets/branding/mark.png',
+                OneSpaceEnv.brandMark,
                 width: 30,
                 height: 30,
                 excludeFromSemantics: true,

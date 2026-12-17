@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 /// R70: memories, daily selfies and scrapbooks as a PDF, saved and shared or
@@ -21,7 +22,7 @@ class MemoryExport {
   static Future<pw.MemoryImage?> _mark() async {
     if (_logo != null) return _logo;
     try {
-      final bytes = await rootBundle.load('assets/branding/mark.png');
+      final bytes = await rootBundle.load(OneSpaceEnv.brandMark);
       return _logo = pw.MemoryImage(bytes.buffer.asUint8List());
     } catch (_) {
       return null;

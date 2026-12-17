@@ -955,7 +955,7 @@ class AboutPrivacyScreen extends StatelessWidget {
         children: [
           Center(
             child: Image.asset(
-              'assets/branding/mark.png',
+              OneSpaceEnv.brandMark,
               width: 84,
               height: 84,
             ),
