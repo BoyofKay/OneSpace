@@ -231,6 +231,9 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D162 | 17 Dec 2026 | **Founder programme off the website (owner: "remove it from the website, and all related FAQs and other part, keep it as founding badge from the backend and in the customer app"):** no Join page, sign-up forms, Founder section, Founder buttons or Founder FAQ on onespace.live; `/join/` and `join.html` (all languages) redirect to the store buttons; `/confirm/` and `/unsubscribe/` stay for emails already sent. The badge, the `private.founder_*` data and the app's FAQ item "What is the Founder badge?" (`where: app`) stay. Partly replaces D81 (website sign-up). | **Active** |
 | D163 | 17 Dec 2026 | **"Free" wording until pricing is decided (owner: "it is free till I decide how and when … you choose the wordings"):** public texts say OneSpace is free on Google Play and the App Store; no "early test" or "early access". FAQ: "Is OneSpace free? Yes. OneSpace is free to download and use. If we ever introduce paid features, we will tell you clearly and in advance." and "Found a problem or have an idea?" (was "This is a test version …"). The privacy policy and terms (shown and accepted in the app) are **not** changed: their "Test version" section waits for an owner decision. | **Active** |
 | D164 | 17 Dec 2026 | **Production invitation links open the Android app:** the website's `assetlinks.json` lists `live.onespace.app` with the Play **app-signing** SHA-256 (`1B:37:1C:…:0B:BD:9E`, Play Console → App integrity, supplied by the owner) next to the QA entry; the app's verified link path now comes from the flavor (`invitePath`: QA `/qa-invite`, Production `/app-invite`, test `android_invite_link_flavors_test.dart`). Until a new Production build is installed, Android users open invitations with the landing page's "Open in OneSpace" button. The landing page now links both stores. | **Active** |
+| D165 | 17 Dec 2026 | **Official store badges on the website (owner supplied the files):** Apple "Download on the App Store" (black, SVG, from Apple's marketing archive) and Google "Get it on Google Play" (PNG, Google's badge generator), each in English, Arabic, Spanish, French and German (`assets/badges/`), unmodified, same height (52 px), on the two store cards; every language page shows its own badges. Replaces the text buttons of D159/D161. | **Active** |
+| D166 | 17 Dec 2026 | **Terms: "Test version" reworded (owner: option B):** the section is now **"Changes to the service"** — "We keep improving OneSpace, so features may change. Please keep your own copy of anything important and tell us about problems." — and "We may end the test or the service" became "We may end the service", in the website (5 languages) and the app (English, Arabic). Wording only: the app's `termsVersion` stays `2026-11-30`, so nobody is asked to accept again (the owner did not ask for re-acceptance; the assistant chose no). The website's own page revision label moved to 17 Dec 2026 automatically. The privacy policy is unchanged. | **Active** |
+| D167 | 17 Dec 2026 | **Founder emails stay for now (owner: "don't retire them, I will handle it later"):** Command Center Founder Outreach is kept as is for the existing members. **Next app release: not now (owner)** — it will carry D164 and D166 and the FAQ changes. | **Active** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -264,8 +267,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ## 5. Current state and open items (updated 17 Dec 2026)
 
 - **Both stores live (D159, D161):** Android on Google Play (16 Dec 2026), iPhone on the App Store (17 Dec 2026). Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
-- **Next Production app build must carry (owner decides when):** (1) Android invitation links for Production (D164, app `iteration/2026-12-17-store-launch`); (2) the in-app FAQ with the store and free wording (D161–D163). Until then the app's FAQ still says "closed testing" and "TestFlight".
-- **Owner decisions open (17 Dec 2026):** (a) privacy policy and terms still have the "Test version" section and "early test" wording (D163) — changing them may need a new terms version for in-app acceptance; (b) Command Center **Founder Outreach** (invite waves, nudges, surveys) — sign-up is closed (D162); retire it or keep it for the existing members; (c) official "Get it on Google Play" / "Download on the App Store" badges for the website (owner downloads the official files); (d) real store ratings on the website later (hidden until real ratings exist).
+- **Next Production app build must carry (owner decides when):** (1) Android invitation links for Production (D164, app `iteration/2026-12-17-store-launch`); (2) the in-app FAQ with the store and free wording (D161–D163); (3) the reworded terms (D166, app `iteration/2026-12-17-store-badges-terms`). Until then the app's FAQ still says "closed testing" and "TestFlight".
+- **Owner decisions (17 Dec 2026):** terms reworded, no re-acceptance (D166); official badges on the website (D165, website PR #56 — merge on owner approval); Founder Outreach kept for now, owner handles it later (D167); real store ratings on the website later (hidden until real ratings exist); next app release not now (D167).
 - **Screenshot content in the owner's Production space (D160):** remove on request (all rows `created_at = 2026-12-16 12:46:58.302675+00`).
 
 - **iPhone provider package (D156):** `onespace-ios-source-1.0.0-b1.zip` made from main `6cec4e7` for Team `83YH99T3ND` (scan passed, 296 files). **Owner steps before the provider builds:** (1) Firebase console, **Production** project → add an iOS app `com.onespace.onespace` if it is not there, download its `GoogleService-Info.plist` and give it to the provider separately; (2) at the meeting, take his OneSpace APNs key (.p8, Key ID, Team ID) and upload it in Firebase → Project settings → Cloud Messaging → Apple app configuration; (3) invitation links on iPhone: `apple-app-site-association` added to the website (D157, PR #51); (4) if Apple refuses `com.onespace.onespace` on his account (as happened with Hatly), stop: a new ID needs a new Firebase app, a new package and an owner decision. **Not verified:** the package was not compiled here (this machine has Flutter 3.47, OneSpace needs 3.50); the same code and lockfile build in CI (Play run 13 with 3.50.0). The first real iPhone build is the provider's `build-ios.sh`.
@@ -776,6 +779,9 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - App: FAQ synced from the website FAQ (only the changed sentences patched into the formatted Dart file; checked equal to the generator's output, because the Dart formatter cannot be downloaded in the assistant's workspace); Android invitation path per flavor + test. Not built (no build requested).
 - Command Center: checked — the Website tab does not read the store button names, nothing to change; its Founder funnel stops growing (D162).
 
+### 17 Dec 2026 — Store badges and terms wording (app and website `iteration/2026-12-17-store-badges-terms`)
+- D165: ten official badge files added to the website; screenshots of the store section checked in English, Arabic (right to left) and German on a phone width. D166: terms text in both repositories; website legal revision 17 Dec 2026 (terms only). All 6 offline site checks passed. D167 recorded.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -923,6 +929,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 | `r319-founder-member-production-20261122` | 22 Nov 2026 | Merged 26 Nov 2026 (0319, #145) |
 | `fix/closed-tester-feedback-2026-11-26` | 26 Nov 2026 | Merged 26 Nov 2026 |
 | `iteration/2026-12-17-store-launch` | 17 Dec 2026 | Merged 17 Dec 2026 (D161–D164) |
+| `iteration/2026-12-17-store-badges-terms` | 17 Dec 2026 | Merged 17 Dec 2026 (D165–D167) |
 
 ### Command — BoyofKay/OneSpace-Command
 
@@ -1035,6 +1042,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 | `fix/closed-tester-feedback-2026-11-26` | 26 Nov 2026 | Merged 26 Nov 2026 |
 | `iteration/2026-12-16-google-play-link` | 16 Dec 2026 | Merged (PR #54, D159) |
 | `iteration/2026-12-17-app-store-live` | 17 Dec 2026 | Merged (PR #55, D161–D164), published 17 Dec 2026 |
+| `iteration/2026-12-17-store-badges-terms` | 17 Dec 2026 | PR #56 (D165, D166) — merge on owner approval |
 
 ---
 
