@@ -790,6 +790,7 @@ Every merged pull request in the three repositories, by day, plus QA app release
 
 ### 17 Dec 2026 — Actions storage (app `iteration/2026-12-17-qa-artifact-retention`)
 - D169: run 496 (50146519220) failed at "Store verified APK as a workflow artifact" (storage quota). 37 artifacts deleted (0 failures); retention 30 → 3 days. Pending: re-run the failed job after GitHub recounts storage (6–12 h), then confirm `qa-0.1.496` in Releases.
+- 18 Dec 2026 08:42: re-run (attempt 2) failed at the same step — still over the storage limit (≈ 524 MB across the account's repositories: OneSpace 501 MB, website 23 MB). Six older QA APK copies (0.1.451–0.1.459, ≈ 275 MB, also in Releases) expire on their own on 18–19 Dec 2026. Waiting for the owner: delete them now or let them expire; then re-run once more.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
