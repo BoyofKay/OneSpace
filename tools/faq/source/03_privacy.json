@@ -58,8 +58,8 @@
     [
      "p",
      {
-      "en": "Each item shows Shared or Only me at the bottom of its page.",
-      "ar": "يعرض كل عنصر «مشترك» أو «أنا فقط» أسفل صفحته.",
+      "en": "Before saving, check whether the item is set to Shared or Only me. Filtering a list never changes who can see the item.",
+      "ar": "قبل الحفظ، تحقق من اختيار «مشترك» أو «أنا فقط» للعنصر. لا تغيّر تصفية القائمة من يمكنه رؤية العنصر.",
       "es": "Cada elemento indica Compartido o Solo yo al final de su página.",
       "fr": "Chaque élément indique Partagé ou Moi seul en bas de sa page.",
       "de": "Jeder Eintrag zeigt unten auf seiner Seite Geteilt oder Nur ich."
@@ -81,8 +81,8 @@
     [
      "p",
      {
-      "en": "Yes. Make the occasion, trip, gift idea or note Only me. Your partner sees nothing and gets no notification until you choose to share it.",
-      "ar": "نعم. اجعل المناسبة أو الرحلة أو فكرة الهدية أو الملاحظة «أنا فقط». لن يرى شريكك شيئًا ولن يصله أي إشعار حتى تختار مشاركتها.",
+      "en": "Yes. Choose Only me for the occasion, trip or note. Gift ideas follow the occasion’s privacy setting. Your partner sees nothing and gets no notification until you choose to share it.",
+      "ar": "نعم. اختر «أنا فقط» للمناسبة أو الرحلة أو الملاحظة. تتبع أفكار الهدايا خصوصية المناسبة نفسها. لن يرى شريكك شيئًا ولن يصله إشعار حتى تقرر المشاركة.",
       "es": "Sí. Pon la ocasión, el viaje, la idea de regalo o la nota en Solo yo. Tu pareja no verá nada ni recibirá avisos hasta que lo compartas.",
       "fr": "Oui. Mettez l’occasion, le voyage, l’idée cadeau ou la note en Moi seul. Votre partenaire ne voit rien et ne reçoit aucune notification jusqu’à ce que vous partagiez.",
       "de": "Ja. Stelle Anlass, Reise, Geschenkidee oder Notiz auf Nur ich. Dein Partner sieht nichts und wird nicht benachrichtigt, bis du teilst."

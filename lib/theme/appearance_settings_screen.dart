@@ -132,43 +132,37 @@ class _AppearanceState extends State<AppearanceSettingsScreen> {
               ? t('Use automatic themes', 'تفعيل التبديل التلقائي')
               : t('Use $currentName', 'استخدام $currentName'))
         : t('Done', 'تم');
-    final cover = ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Stack(
-        alignment: AlignmentDirectional.centerStart,
-        children: [
+    final cover = Stack(
+      alignment: AlignmentDirectional.centerStart,
+      children: [
+        if (!MediaQuery.highContrastOf(context))
           Positioned.fill(
-            child: AnimatedSwitcher(
-              duration: duration,
-              layoutBuilder: (current, previous) => Stack(
-                fit: StackFit.expand,
-                children: [...previous, ?current],
-              ),
-              child: _Cover(
-                key: ValueKey((live, dark)),
-                look: live,
-                dark: dark,
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                  stops: const [0, .32, .81],
-                  colors: [
-                    paper.withValues(alpha: .99),
-                    paper.withValues(alpha: .83),
-                    paper.withValues(alpha: 0),
-                  ],
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 398),
+                child: LandscapeWash(
+                  child: AnimatedSwitcher(
+                    duration: duration,
+                    layoutBuilder: (current, previous) => Stack(
+                      fit: StackFit.expand,
+                      children: [...previous, ?current],
+                    ),
+                    child: _Cover(
+                      key: ValueKey((live, dark)),
+                      look: live,
+                      dark: dark,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 12, 17),
+        FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: .64,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(6, 18, 2, 17),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -183,14 +177,18 @@ class _AppearanceState extends State<AppearanceSettingsScreen> {
                   live.label(ar),
                   style: theme.textTheme.headlineMedium?.copyWith(
                     color: colors.onSurface,
-                    fontSize: 29,
+                    fontSize: live.label(ar).length > 11 ? 26 : 29,
                     height: 1.16,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  OneSpaceBrand.tagline,
-                  textDirection: TextDirection.ltr,
+                  selected.id == 'auto'
+                      ? automatic.label(ar)
+                      : OneSpaceBrand.tagline,
+                  textDirection: selected.id == 'auto'
+                      ? null
+                      : TextDirection.ltr,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurface,
                   ),
@@ -219,8 +217,8 @@ class _AppearanceState extends State<AppearanceSettingsScreen> {
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
     Widget selectButton(
       Key key,
@@ -645,124 +643,6 @@ class _Cover extends StatelessWidget {
           child: const SizedBox.expand(),
         ),
       ),
-    );
-  }
-}
-
-class SeasonalThemePreview extends StatelessWidget {
-  const SeasonalThemePreview({super.key, this.compact = false});
-  final bool compact;
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: OneSpaceAppearance.instance,
-      builder: (ctx, _) {
-        final state = OneSpaceAppearance.instance;
-        final effective = OneSpaceAppearance.effectiveSeason(
-          state.season,
-          DateTime.now(),
-          personal: state.personalSeason,
-        );
-        if (effective == SeasonChoice.off && compact) {
-          return const SizedBox.shrink();
-        }
-        final scheme = Theme.of(ctx).colorScheme;
-        final accent =
-            OneSpaceAppearance.seasonAccent(effective) ?? scheme.primary;
-        final (icon, title, subtitle) = switch (effective) {
-          SeasonChoice.valentines => (
-            Icons.favorite_rounded,
-            'A little extra love',
-            "A season for thoughtful gestures",
-          ),
-          SeasonChoice.spring => (
-            Icons.local_florist_outlined,
-            'A fresh chapter',
-            'Small moments, new memories',
-          ),
-          SeasonChoice.halloween => (
-            Icons.nights_stay_outlined,
-            'Spooky season',
-            'Make room for playful memories',
-          ),
-          SeasonChoice.winter => (
-            Icons.ac_unit_rounded,
-            'Warm wishes',
-            'Celebrate your moments together',
-          ),
-          SeasonChoice.birthday => (
-            Icons.cake_outlined,
-            'Happy birthday!',
-            'Make the day feel extraordinary',
-          ),
-          SeasonChoice.anniversary => (
-            Icons.favorite_rounded,
-            'Another chapter together',
-            'Celebrate your story',
-          ),
-          SeasonChoice.thanksgiving => (
-            Icons.local_florist_outlined,
-            'A grateful season',
-            'Celebrate what matters',
-          ),
-          SeasonChoice.christmas => (
-            Icons.auto_awesome_outlined,
-            'Christmas glow',
-            'Warm moments across the miles',
-          ),
-          SeasonChoice.newYear => (
-            Icons.celebration_outlined,
-            'A new chapter',
-            'Dream together, begin together',
-          ),
-          _ => (Icons.palette_outlined, 'Your OneSpace', OneSpaceBrand.tagline),
-        };
-        final reduced = MediaQuery.disableAnimationsOf(ctx);
-        final card = Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: compact ? 12 : 18,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              colors: [
-                Color.alphaBlend(accent.withValues(alpha: .14), scheme.surface),
-                Color.alphaBlend(
-                  accent.withValues(alpha: .035),
-                  scheme.surface,
-                ),
-              ],
-            ),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: compact ? 21 : 25,
-                backgroundColor: accent.withValues(alpha: .17),
-                child: SpaceIcon(icon, color: accent, size: compact ? 23 : 27),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tt(title), style: Theme.of(ctx).textTheme.titleMedium),
-                    Text(
-                      tt(subtitle),
-                      style: Theme.of(ctx).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-        return AnimatedSwitcher(
-          duration: reduced ? Duration.zero : const Duration(milliseconds: 280),
-          child: KeyedSubtree(key: ValueKey(effective), child: card),
-        );
-      },
     );
   }
 }

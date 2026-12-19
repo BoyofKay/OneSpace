@@ -1,10 +1,8 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
 
 import '../plans/plan_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
-import '../../core/editor_scaffold.dart';
 import '../../core/status_look.dart';
 
 import 'dart:async';
@@ -90,19 +88,14 @@ class _PlansScreenState extends State<PlansScreen> {
   final Set<String> _expandedLists = <String>{};
   TaskScope _scope = TaskScope.all;
   String _query = '';
+  Map<String, String> get _statusLabels => {
+    'open': OneSpacePhrases.arabic ? 'مفتوحة' : 'Open',
+    'completed': 'Completed',
+    'cancelled': 'Cancelled',
+    'all': 'All',
+  };
+
   List<FilterGroupSpec> _filterGroups() => [
-    FilterGroupSpec(
-      id: 'status',
-      label: tt('Lists'),
-      options: const {
-        'open': 'Open',
-        'completed': 'Completed',
-        'cancelled': 'Cancelled',
-        'all': 'All',
-      },
-      selected: _filter.name,
-      defaultValue: 'open',
-    ),
     FilterGroupSpec(
       id: 'who',
       label: tt('Who can see'),
@@ -420,57 +413,53 @@ class _PlansScreenState extends State<PlansScreen> {
             allowRemoved: false,
             groups: _filterGroups(),
             onApply: (v) => setState(() {
-              _filter = TaskFilter.values.byName(v['status']!);
               _scope = TaskScope.values.byName(v['who']!);
               _todayOnly = v['due'] == 'today';
+              if (_todayOnly &&
+                  (_filter == TaskFilter.completed ||
+                      _filter == TaskFilter.cancelled)) {
+                _filter = TaskFilter.open;
+              }
             }),
           ),
+          if ((_spaceId != null || _personalScopeReady) && _me.isNotEmpty)
+            PlanAddAction(
+              label: tt('New list'),
+              onPressed: _busy ? null : () => _taskEditor(),
+            ),
         ],
         bottom: filterShowingBar(
           _filterGroups(),
           removed: false,
           onClear: () => setState(() {
-            _filter = TaskFilter.open;
             _scope = TaskScope.all;
             _todayOnly = false;
           }),
         ),
       ),
-      floatingActionButton:
-          (_spaceId == null && !_personalScopeReady) || _me.isEmpty
-          ? null
-          : AddFab(
-              label: tt('New list'),
-              onPressed: _busy ? null : () => _taskEditor(),
-            ),
       body: RefreshIndicator(
         onRefresh: _loadSpace,
         child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 96),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            16,
+            4,
+            16,
+            22 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
-            SceneHeader(
-              mode: SceneMode.plan,
-              icon: Icons.checklist_rounded,
-              title: OneSpacePhrases.arabic ? 'قوائمك' : 'Your lists',
-              detail: [
-                MaterialLocalizations.of(context)
-                    .formatMediumDate(DateTime.now()),
-                tt(_filterGroups()[1].options[_scope.name]!),
-              ].join(' · '),
-              trailing: IconButton.filledTonal(
-                isSelected: _todayOnly,
-                tooltip: tt('Today or overdue'),
-                onPressed: () => setState(() => _todayOnly = !_todayOnly),
-                icon: const SpaceIcon(Icons.today_outlined),
-                selectedIcon: const SpaceIcon(Icons.event_available_rounded),
-              ),
-            ),
-            const SizedBox(height: 12),
             PlanTabs(
-              options: _filterGroups().first.options,
+              options: _statusLabels,
               value: _filter.name,
-              onChanged: (v) =>
-                  setState(() => _filter = TaskFilter.values.byName(v)),
+              onChanged: (v) => setState(() {
+                _filter = TaskFilter.values.byName(v);
+                // A due date only matches open lists. Don't leave a hidden
+                // conflicting constraint when the status changes.
+                if (_filter == TaskFilter.completed ||
+                    _filter == TaskFilter.cancelled) {
+                  _todayOnly = false;
+                }
+              }),
             ),
             PlanSearch(
               key: const ValueKey('plans-query'),
@@ -573,29 +562,9 @@ class _PlansScreenState extends State<PlansScreen> {
                             ),
                           ),
                         ),
-                      if (tiles.isNotEmpty)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Text(
-                              [
-                                tt(
-                                  _filterGroups().first.options[_filter.name]!,
-                                ),
-                                MaterialLocalizations.of(context)
-                                    .formatDecimal(tiles.length),
-                              ].join('  ·  '),
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                          ),
-                        ),
-                      if (tiles.isEmpty)
-                        PlanEmpty(
-                          Icons.checklist_rounded,
-                          tt('No checklists in this view.'),
-                        )
-                      else
+                      if (tiles.isEmpty && viewFailures == 0)
+                        PlanEmpty(Icons.checklist_rounded, _emptyMessage())
+                      else if (tiles.isNotEmpty)
                         ...tiles,
                     ],
                   );
@@ -606,6 +575,37 @@ class _PlansScreenState extends State<PlansScreen> {
         ),
       ),
     );
+  }
+
+  String _emptyMessage() {
+    final ar = OneSpacePhrases.arabic;
+    if (_query.isNotEmpty) {
+      return ar ? 'لا توجد قوائم تطابق بحثك.' : 'No lists match your search.';
+    }
+    if (_todayOnly) {
+      return ar
+          ? 'لا توجد قوائم متأخرة أو مستحقة اليوم.'
+          : 'No lists are due today or overdue.';
+    }
+    if (_scope != TaskScope.all) {
+      return ar
+          ? 'لا توجد قوائم تطابق هذه التصفية.'
+          : 'No lists match these filters.';
+    }
+    return switch (_filter) {
+      TaskFilter.open =>
+        ar
+            ? 'لا توجد قوائم مفتوحة. اضغط على + لبدء قائمة.'
+            : 'No open lists. Tap + to start one.',
+      TaskFilter.completed =>
+        ar ? 'ستظهر قوائمك المكتملة هنا.' : 'Completed lists will appear here.',
+      TaskFilter.cancelled =>
+        ar ? 'لا توجد قوائم ملغاة.' : 'No cancelled lists.',
+      TaskFilter.all =>
+        ar
+            ? 'اضغط على + لإنشاء قائمتك الأولى.'
+            : 'Tap + to create your first list.',
+    };
   }
 
   Widget _emptySpace() => PlanPanel(
@@ -655,13 +655,20 @@ class _PlansScreenState extends State<PlansScreen> {
           userId: _me,
         );
     // R55: only what helps decide what to do next; no "Shared · Normal priority" noise.
+    final due = DateTime.tryParse(task.targetDate ?? '');
     final details = <String>[
       if (task.visibility == TaskVisibility.private) 'Only me',
       if (task.assignedTo != null)
         task.assignedTo == _me
             ? 'For me'
             : 'For ${_displayName(task.assignedTo!)}',
-      if (task.targetDate != null) 'Due ${task.targetDate}',
+      if (task.targetDate != null)
+        tt('Due {}').replaceFirst(
+          '{}',
+          due == null
+              ? task.targetDate!
+              : MaterialLocalizations.of(context).formatShortDate(due),
+        ),
       if (task.recurrence != 'none') 'Repeats',
       if (task.priority == TaskPriority.high) tr(context, task.priority.name),
       if (cancelled) tr(context, 'cancelled'),
@@ -710,7 +717,7 @@ class _PlansScreenState extends State<PlansScreen> {
               style: StatusLook.title(
                 context,
                 task.status.name,
-                Theme.of(context).textTheme.titleMedium
+                Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),

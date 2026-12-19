@@ -10,7 +10,7 @@ import 'account_holiday_countries.dart';
 import 'couple_day_view.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
-import '../../core/editor_scaffold.dart';
+import '../plans/plans_screen.dart';
 import '../../core/linked_items.dart';
 
 import 'dart:async';
@@ -31,7 +31,7 @@ import 'calendar_event_editor.dart';
 import 'calendar_rules.dart';
 import 'holiday_calendar_service.dart';
 import '../occasions/occasions_screen.dart';
-import '../../theme/appearance_settings_screen.dart';
+import '../../theme/calendar_landscape.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
@@ -55,13 +55,21 @@ class CalendarScreen extends StatefulWidget {
   final DateTime? initialDay;
   final bool active;
 
+  // The visible month, the selected day, and the date of a new event must
+  // stay in sync. A shorter month ends on its last valid local date.
+  static DateTime adjacentMonth(DateTime day, int offset) {
+    final first = DateTime(day.year, day.month + offset);
+    final last = DateTime(first.year, first.month + 1, 0).day;
+    return DateTime(first.year, first.month, day.day > last ? last : day.day);
+  }
+
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
   final _client = Supabase.instance.client;
-  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime get _month => DateTime(_selected.year, _selected.month);
   DateTime _selected = CalendarRules.day(DateTime.now());
   String? _spaceId;
   bool _personalReady = false;
@@ -104,7 +112,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.initState();
     if (widget.initialDay != null) {
       _selected = CalendarRules.day(widget.initialDay!);
-      _month = DateTime(_selected.year, _selected.month);
     }
     if (widget.active) _load();
   }
@@ -362,7 +369,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           );
           if (date != null) {
             _selected = CalendarRules.day(date);
-            _month = DateTime(date.year, date.month);
             _view = 'day';
           }
         }
@@ -618,7 +624,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       .where(
         (e) =>
             (_who == 'all' || e['visibility'] == _who) &&
-            (_showArchived || e['archived_at'] == null) &&
+            e['archived_at'] == null &&
             _occurs(e, day),
       )
       .toList();
@@ -640,7 +646,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   List<Map<String, dynamic>> _tasksOn(DateTime day) {
     final date = CalendarRules.sqlDate(day);
-    return _tasks.where((e) => e['target_date'] == date).toList();
+    return _tasks
+        .where(
+          (e) =>
+              e['target_date'] == date &&
+              (_who == 'all' || e['visibility'] == _who),
+        )
+        .toList();
   }
 
   Future<void> _openEditor({Map<String, dynamic>? existing}) async {
@@ -657,70 +669,113 @@ class _CalendarScreenState extends State<CalendarScreen> {
     if (mounted && changed == true) await _load();
   }
 
-  Widget _weekAgenda() {
-    final first = CalendarRules.day(
-      _selected.subtract(Duration(days: _selected.weekday % 7)),
+  void _openTask(Map<String, dynamic> task) {
+    final open = widget.onOpenPlans;
+    if (open != null) {
+      open();
+      return;
+    }
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => PlansScreen(focusTaskId: task['id']?.toString()),
+      ),
     );
-    final days = List<DateTime>.generate(
-      7,
-      (i) => first.add(Duration(days: i)),
+  }
+
+  void _selectDate(DateTime date) {
+    final changed =
+        date.year != _selected.year || date.month != _selected.month;
+    setState(() => _selected = CalendarRules.day(date));
+    if (changed) _refreshExtras();
+  }
+
+  DateTime _offsetDays(int offset) =>
+      DateTime(_selected.year, _selected.month, _selected.day + offset);
+
+  Widget _periodHeading({
+    required String label,
+    required String previous,
+    required String next,
+    required DateTime Function(int delta) move,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    Widget arrow(int delta) => IconButton(
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surface.withValues(alpha: .75),
+        foregroundColor: colors.onSurface,
+      ),
+      tooltip: delta < 0 ? previous : next,
+      onPressed: () => _selectDate(move(delta)),
+      icon: SpaceIcon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
     );
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Stack(
-              alignment: Alignment.center,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: CalendarLandscape(month: _selected.month),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 19),
+            child: Row(
               children: [
-                const Positioned.fill(child: SceneArt(mode: SceneMode.plan)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: tt('Previous week'),
-                        icon: const SpaceIcon(Icons.chevron_left),
-                        onPressed: () {
-                          setState(
-                            () => _selected = _selected.subtract(
-                              const Duration(days: 7),
-                            ),
-                          );
-                          _refreshExtras();
-                        },
+                arrow(-1),
+                Expanded(
+                  flex: 5,
+
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
                       ),
-                      Expanded(
-                        child: Text(
-                          tt(
-                            MaterialLocalizations.of(context)
-                                    .formatMediumDate(days.first) +
-                                ' — ' +
-                                MaterialLocalizations.of(context)
-                                    .formatMediumDate(days.last),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: tt('Next week'),
-                        icon: const SpaceIcon(Icons.chevron_right),
-                        onPressed: () {
-                          setState(
-                            () => _selected = _selected.add(
-                              const Duration(days: 7),
-                            ),
-                          );
-                          _refreshExtras();
-                        },
-                      ),
-                    ],
+                    ),
                   ),
                 ),
+                const Spacer(flex: 2),
+                arrow(1),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  String _daySummary(DateTime date) {
+    final count =
+        _entriesOn(date).length +
+        _tasksOn(date).length +
+        _offOn(date).length +
+        _holidaysOn(date).length +
+        _occasionsOn(date).length;
+    if (count == 0) return tt('Nothing scheduled on this day.');
+    final n = MaterialLocalizations.of(context).formatDecimal(count);
+    if (OneSpacePhrases.arabic) return 'عناصر اليوم · $n';
+    return count == 1 ? '1 item' : '$n items';
+  }
+
+  Widget _weekAgenda() {
+    final days = List<DateTime>.generate(
+      7,
+      (i) => _offsetDays(i - _selected.weekday % 7),
+    );
+    final loc = MaterialLocalizations.of(context);
+    return Column(
+      children: [
+        _periodHeading(
+          label:
+              '${loc.formatShortMonthDay(days.first)} – ${loc.formatShortMonthDay(days.last)}',
+          previous: tt('Previous week'),
+          next: tt('Next week'),
+          move: (delta) => _offsetDays(delta * 7),
         ),
         for (final date in days)
           PlanPanel(
@@ -741,16 +796,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       MaterialLocalizations.of(context).formatMediumDate(date),
                     ),
                   ),
-                  subtitle: Text(
-                    tt(
-                      (_entriesOn(date).length +
-                                  _tasksOn(date).length +
-                                  _holidaysOn(date).length +
-                                  _occasionsOn(date).length)
-                              .toString() +
-                          ' shared calendar items and due dates',
-                    ),
-                  ),
+                  subtitle: Text(_daySummary(date)),
                   trailing: const SpaceIcon(Icons.chevron_right),
                   onTap: () {
                     setState(() {
@@ -771,7 +817,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     leading: const SpaceIcon(Icons.checklist),
                     title: Text(tt(task['title']?.toString() ?? 'To-do')),
                     subtitle: Text(tt('Due date')),
-                    onTap: widget.onOpenPlans,
+                    onTap: () => _openTask(task),
                   ),
               ],
             ),
@@ -909,7 +955,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _monthGrid() {
-    final first = DateTime(_month.year, _month.month);
+    final first = _month;
     final offset = first.weekday % 7; // Sunday is the first day of the week.
     final weekdays = [
       tr(context, 'sun'),
@@ -922,51 +968,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     ];
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Positioned.fill(child: SceneArt(mode: SceneMode.plan)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: tr(context, 'previousMonth'),
-                        onPressed: () => setState(() {
-                          _month = DateTime(_month.year, _month.month - 1);
-                          _refreshExtras();
-                        }),
-                        icon: const SpaceIcon(Icons.chevron_left),
-                      ),
-                      Expanded(
-                        child: Text(
-                          tt(
-                            MaterialLocalizations.of(context)
-                                .formatMonthYear(_month),
-                          ),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: tr(context, 'nextMonth'),
-                        onPressed: () => setState(() {
-                          _month = DateTime(_month.year, _month.month + 1);
-                          _refreshExtras();
-                        }),
-                        icon: const SpaceIcon(Icons.chevron_right),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        _periodHeading(
+          label: MaterialLocalizations.of(context).formatMonthYear(first),
+          previous: tr(context, 'previousMonth'),
+          next: tr(context, 'nextMonth'),
+          move: (delta) => CalendarScreen.adjacentMonth(_selected, delta),
         ),
         Row(
           children: [
@@ -988,7 +994,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: 42,
+          itemCount:
+              ((offset +
+                      DateUtils.getDaysInMonth(first.year, first.month) +
+                      6) ~/
+                  7) *
+              7,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             mainAxisExtent:
@@ -996,17 +1007,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 (_couple.isEmpty ? 24 : 38),
           ),
           itemBuilder: (context, index) {
-            final date = DateTime(
-              _month.year,
-              _month.month,
-              index + 1 - offset,
-            );
+            final date = DateTime(first.year, first.month, index + 1 - offset);
             final selected = CalendarRules.day(date) == _selected;
             final today =
                 CalendarRules.day(date) == CalendarRules.day(DateTime.now());
-            final currentMonth = date.month == _month.month;
+            final currentMonth = date.month == first.month;
             final hasEvent = _events.any(
-              (entry) => entry['archived_at'] == null && _occurs(entry, date),
+              (entry) =>
+                  entry['archived_at'] == null &&
+                  (_who == 'all' || entry['visibility'] == _who) &&
+                  _occurs(entry, date),
             );
             final hasTask = _tasksOn(date).isNotEmpty;
             final hasOff = _offOn(date).isNotEmpty;
@@ -1018,8 +1028,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: InkWell(
                 key: Key('day-${CalendarRules.sqlDate(date)}'),
                 borderRadius: BorderRadius.circular(17),
-                onTap: () =>
-                    setState(() => _selected = CalendarRules.day(date)),
+                onTap: () => _selectDate(date),
                 child: AnimatedContainer(
                   curve: Curves.easeOutCubic,
                   duration: MediaQuery.disableAnimationsOf(context)
@@ -1204,8 +1213,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 [
                   tr(context, event['kind'] as String? ?? 'event'),
                   if (upcoming && countdown.isNotEmpty) countdown,
-                  if (!upcoming && sourceDate != null)
-                    CalendarRules.sqlDate(sourceDate),
+                  // Other rows are already grouped by the occurrence date.
+                  // Showing the original date again can be misleading for
+                  // recurring events as well as redundant for one-offs.
+                  if (_showArchived && sourceDate != null)
+                    MaterialLocalizations.of(context)
+                        .formatShortDate(sourceDate),
                   if (event['repeat_rule'] is Map)
                     ReminderRepeat.describe(event['repeat_rule'])
                   else if (event['recurrence'] == 'yearly')
@@ -1324,11 +1337,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            IconButton.filledTonal(
-              tooltip: tt('Add event'),
-              onPressed: () => _openEditor(),
-              icon: const SpaceIcon(Icons.add_circle_outline),
-            ),
           ],
         ),
         const SizedBox(height: 14),
@@ -1354,7 +1362,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               title: Text(tt(task['title'] as String? ?? '')),
               subtitle: Text(tr(context, 'taskDue')),
               trailing: const SpaceIcon(Icons.chevron_right),
-              onTap: widget.onOpenPlans,
+              onTap: () => _openTask(task),
             ),
           ),
         ),
@@ -1377,58 +1385,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Positioned.fill(child: SceneArt(mode: SceneMode.plan)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: tt('Previous day'),
-                        icon: const SpaceIcon(Icons.chevron_left),
-                        onPressed: () {
-                          setState(
-                            () => _selected = _selected.subtract(
-                              const Duration(days: 1),
-                            ),
-                          );
-                          _refreshExtras();
-                        },
-                      ),
-                      Expanded(
-                        child: Text(
-                          tt(
-                            MaterialLocalizations.of(context)
-                                .formatMediumDate(_selected),
-                          ),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: tt('Next day'),
-                        icon: const SpaceIcon(Icons.chevron_right),
-                        onPressed: () {
-                          setState(
-                            () => _selected = _selected.add(
-                              const Duration(days: 1),
-                            ),
-                          );
-                          _refreshExtras();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        _periodHeading(
+          label: MaterialLocalizations.of(context).formatMediumDate(_selected),
+          previous: tt('Previous day'),
+          next: tt('Next day'),
+          move: _offsetDays,
         ),
         if (allDay.isNotEmpty ||
             tasks.isNotEmpty ||
@@ -1451,7 +1412,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 title: Text(tt(task['title']?.toString() ?? 'To-do')),
                 subtitle: Text(tt('Due date')),
-                onTap: widget.onOpenPlans,
+                onTap: () => _openTask(task),
               ),
             ),
           const SizedBox(height: 12),
@@ -1520,6 +1481,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  // Removed records belong in the recovery list once, independent of the
+  // current display date, rather than being repeated against a live day.
+  Widget _removedEvents() {
+    final removed = _events.where(
+      (e) =>
+          e['archived_at'] != null &&
+          (_who == 'all' || e['visibility'] == _who),
+    );
+    if (removed.isEmpty) {
+      return PlanEmpty(
+        Icons.history_rounded,
+        OneSpacePhrases.arabic
+            ? 'لا توجد أحداث محذوفة في هذا العرض.'
+            : 'No removed events in this view.',
+      );
+    }
+    return Column(children: removed.map((e) => _eventTile(e)).toList());
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -1533,6 +1513,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           groups: _filterGroups(),
           onApply: (v) => setState(() => _who = v['who']!),
         ),
+        if ((_spaceId != null || _personalReady) && !_showArchived)
+          PlanAddAction(label: tt('Add event'), onPressed: () => _openEditor()),
       ],
       bottom: filterShowingBar(
         _filterGroups(),
@@ -1543,16 +1525,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }),
       ),
     ),
-    floatingActionButton: _spaceId == null && !_personalReady
-        ? null
-        : AddFab(label: tt('Add event'), onPressed: () => _openEditor()),
     body: RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 96),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          16,
+          4,
+          16,
+          22 + MediaQuery.paddingOf(context).bottom,
+        ),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const SeasonalThemePreview(compact: true),
           if (_error != null) ...[
             Text(
               tt(_error!),
@@ -1571,8 +1554,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             )
           else if (_spaceId == null && !_personalReady)
             Text(tr(context, 'noSpace'))
+          else if (_showArchived)
+            _removedEvents()
           else ...[
-            const SizedBox(height: 12),
             // Regional holidays are managed in Settings > Preferences.
             if (_holidayError != null)
               Padding(
@@ -1594,42 +1578,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   },
                   value: _view,
                   onChanged: (value) {
-                    setState(() {
-                      _view = value;
-                      if (_view == 'month') {
-                        _month = DateTime(_selected.year, _selected.month);
-                      }
-                    });
+                    setState(() => _view = value);
                     _refreshExtras();
                   },
                 ),
                 TextButton.icon(
                   icon: const SpaceIcon(Icons.today_outlined, size: 18),
                   label: Text(tt('Today')),
-                  onPressed: () {
-                    final current = CalendarRules.day(DateTime.now());
-                    setState(() {
-                      _selected = current;
-                      _month = DateTime(current.year, current.month);
-                    });
-                    _refreshExtras();
-                  },
+                  onPressed: () => _selectDate(DateTime.now()),
                 ),
               ],
             ),
             if (_view == 'month')
               LayoutBuilder(
                 builder: (context, box) {
-                  final grid = PlanPanel(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 12,
-                      ),
-                      child: _monthGrid(),
-                    ),
-                  );
+                  final grid = _monthGrid();
                   if (box.maxWidth >= 680 &&
                       MediaQuery.textScalerOf(context).scale(16) <= 24) {
                     return Row(
@@ -1654,16 +1617,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
             if (_view == 'week') _weekAgenda(),
             if (_view == 'day') _dayTimeline(),
             const SizedBox(height: 24),
-
-            if (_showArchived)
-              ..._events
-                  .where((e) => e['archived_at'] != null)
-                  .map((e) => _eventTile(e)),
-            const SizedBox(height: 12),
-            Text(
-              tr(context, 'calendarScopeInfo'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
           ],
         ],
       ),

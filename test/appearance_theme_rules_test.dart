@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onespace/theme/onespace_appearance.dart';
 
@@ -63,7 +63,7 @@ void main() {
         'Ocean Teal',
         'Sage Garden',
         'Lavender Dusk',
-        'Desert Sand',
+        'Golden meadow',
       ],
     );
   });

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/destination_mark.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 
@@ -184,13 +185,15 @@ class ConnectTile extends StatelessWidget {
                         width: 48,
                         height: 48,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: Color.alphaBlend(
-                            accent.withValues(alpha: .14),
-                            base,
-                          ),
-                        ),
+                        decoration: symbol is DestinationMark
+                            ? null
+                            : BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                color: Color.alphaBlend(
+                                  accent.withValues(alpha: .14),
+                                  base,
+                                ),
+                              ),
                         child: busy
                             ? const SizedBox.square(
                                 dimension: 22,

@@ -189,7 +189,7 @@ void main() {
     'By date restores the unsaved everyday selection after a seasonal preview',
     (tester) async {
       await open(tester);
-      await choose(tester, 'theme-cairo');
+      await choose(tester, 'theme-meadow');
       await choose(tester, 'special');
       await choose(tester, 'theme-winter');
       await choose(tester, 'theme-auto');
@@ -204,7 +204,29 @@ void main() {
         SpaceLook.current.resolved(DateTime(2026, 12, 25)).id,
         'christmas',
       );
-      expect(SpaceLook.current.resolved(DateTime(2026, 12, 28)).id, 'cairo');
+      expect(SpaceLook.current.resolved(DateTime(2026, 12, 28)).id, 'meadow');
+    },
+  );
+  testWidgets(
+    'The legacy warm look opens as Golden meadow without changing preferences',
+    (tester) async {
+      const saved = {
+        'appearance.palette.v1': 'desertSand',
+        'appearance.background.v1': 'pattern',
+        'appearance.season.v1': 'off',
+        'appearance.mode.v1': 'dark',
+      };
+      await open(tester, saved: saved, arabic: true);
+      expect(SpaceLook.current.id, 'meadow');
+      expect(find.byKey(const Key('theme-meadow')), findsOneWidget);
+      expect(find.text('مرج ذهبي'), findsWidgets);
+      expect(find.text('القاهرة القديمة'), findsNothing);
+      expect(find.byKey(const Key('theme-cairo')), findsNothing);
+      await applyAndReload(tester);
+      final disk = await SharedPreferences.getInstance();
+      expect({
+        for (final key in disk.getKeys()) key: disk.getString(key),
+      }, saved);
     },
   );
   testWidgets('Re-selecting phone brightness keeps the next everyday theme', (
@@ -246,6 +268,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final query = find.byKey(const Key('settingsSearch'));
+      expect(find.text('Appearance & themes'), findsNothing);
       await tester.enterText(query, ' sleep ');
       await tester.pumpAndSettle();
       expect(find.text('Working hours & sleep'), findsOneWidget);
@@ -253,7 +276,8 @@ void main() {
       await tester.enterText(query, 'PASSWORD');
       await tester.pumpAndSettle();
       expect(find.text('Change password'), findsOneWidget);
-      await tester.enterText(query, 'Desert Sand');
+      expect(find.text('Appearance & themes'), findsNothing);
+      await tester.enterText(query, 'Golden meadow');
       await tester.pumpAndSettle();
       expect(find.text('Appearance & themes'), findsOneWidget);
       await tester.enterText(query, 'xyzxyz');
@@ -262,6 +286,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
       expect(find.text('Language and currency'), findsOneWidget);
+      expect(find.text('Appearance & themes'), findsNothing);
     },
   );
 }

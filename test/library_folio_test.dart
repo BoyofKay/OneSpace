@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/features/remember/folio.dart';
 import 'package:onespace/features/remember/remember_screen.dart';
-import 'package:onespace/features/quick_add/quick_add_sheet.dart';
+import 'package:onespace/features/share_in/items_to_sort_screen.dart';
 import 'package:onespace/features/notes/notes_screen.dart';
 import 'package:onespace/features/places/places_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -15,7 +15,6 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(970, 1040));
       OneSpacePhrases.lang = 'en';
       Widget? opened;
-      QuickAddKind? add;
       var privacy = 0;
       await tester.pumpWidget(
         MaterialApp(
@@ -38,25 +37,28 @@ void main() {
               onPrivate: () => privacy++,
               onRefresh: () async {},
               onOpen: (page) => opened = page,
-              onAdd: (kind) => add = kind,
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Breakfast'), findsOneWidget);
-      await tester.tap(find.text('The coast'));
+      // A transparent InkWell above the artwork handles the whole entry.
+      // Tap at the visible label to check that the correct record opens.
+      await tester.tapAt(tester.getCenter(find.text('The coast')));
       expect(opened, isA<PlacesScreen>());
       await tester.tap(find.byType(ChoiceChip).at(LibraryView.notes.index));
       await tester.pumpAndSettle();
       expect(find.text('The coast'), findsNothing);
-      await tester.tap(find.text('Breakfast'));
+      await tester.tapAt(tester.getCenter(find.text('Breakfast')));
       expect(opened, isA<NotesScreen>());
       expect((opened as NotesScreen).initialNoteId, 'a');
       await tester.tap(find.byTooltip('Only my private items'));
       expect(privacy, 1);
-      await tester.tap(find.text('Add a story'));
-      expect(add, QuickAddKind.memory);
+      expect(find.text('Add a story'), findsNothing);
+      expect(find.byTooltip('Search our space'), findsNothing);
+      await tester.tap(find.text('Items to sort'));
+      expect(opened, isA<ItemsToSortScreen>());
       for (final label in [
         'Notes',
         'Our places',

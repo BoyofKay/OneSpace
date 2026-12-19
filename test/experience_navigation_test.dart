@@ -6,6 +6,7 @@ import 'package:onespace/core/current_space_cache.dart';
 import 'package:onespace/core/account_content_scope.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onespace/features/checkins/checkins_screen.dart';
+import 'package:onespace/features/connect/couple_letters_screen.dart';
 import 'package:onespace/features/coordinate/coordinate_hub.dart';
 import 'package:onespace/features/hubs/experience.dart';
 import 'package:onespace/features/hubs/section_hubs.dart';
@@ -210,7 +211,6 @@ void main() {
     'Connect opens the exact pending request, solo sees no partner data',
     (tester) async {
       Widget? opened;
-      QuickAddKind? draft;
       CurrentSpaceCache.paired.value = true;
       await tester.pumpWidget(
         MaterialApp(
@@ -218,24 +218,72 @@ void main() {
             body: SectionHub(
               summary: (unread: 2, requestId: 'pending-1'),
               onOpen: (page) => opened = page,
-              onAdd: (kind) => draft = kind,
             ),
           ),
         ),
       );
       expect(find.text('2 unread'), findsOneWidget);
+      expect(find.text('Letters'), findsOneWidget);
+      expect(find.text('Write a letter'), findsNothing);
+      expect(find.text('Log a feeling'), findsNothing);
+      await tester.tap(find.text('Letters'));
+      expect(opened, isA<CoupleLettersScreen>());
       await tester.tap(find.text('Respond'));
       expect((opened as CheckinsScreen).initialRequestId, 'pending-1');
       CurrentSpaceCache.paired.value = false;
       await tester.pump();
       expect(find.text('Respond'), findsNothing);
       expect(find.text('2 unread'), findsNothing);
-      await tester.tap(find.text('Log a feeling'));
-      expect(draft, QuickAddKind.feeling);
-      await tester.tap(find.text('Write a letter'));
-      expect(draft, QuickAddKind.letter);
+      expect(find.text('Private drafts'), findsOneWidget);
+      expect(find.text('Letters'), findsOneWidget);
+      await tester.tap(find.text('Letters'));
+      expect(opened, isA<CoupleLettersScreen>());
+      for (var value = 1; value <= 5; value++) {
+        expect(find.byKey(Key('mood-$value')), findsOneWidget);
+      }
     },
   );
+
+  testWidgets('Central + keeps the feeling, letter and story actions', (
+    tester,
+  ) async {
+    for (final kind in [
+      QuickAddKind.feeling,
+      QuickAddKind.letter,
+      QuickAddKind.memory,
+    ]) {
+      QuickAddKind? selected;
+      final tab = kind == QuickAddKind.memory
+          ? HomeDestination.library
+          : HomeDestination.connect;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  selected = await showModalBottomSheet<QuickAddKind>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (context) => QuickAddSheet(destination: tab),
+                  );
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      final tile = find.byKey(ValueKey(kind));
+      expect(tile, findsOneWidget);
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(selected, kind);
+    }
+  });
 
   testWidgets('Plan and Library tools remain usable without preview data', (
     tester,
@@ -253,12 +301,7 @@ void main() {
     }
 
     await expectRoutes(
-      CoordinateHub(
-        active: false,
-        refreshToken: 0,
-        onOpen: open,
-        onAdd: (_) {},
-      ),
+      CoordinateHub(active: false, refreshToken: 0, onOpen: open),
       {
         'Calendar': 'CalendarScreen',
         'To-do lists': 'PlansScreen',
@@ -269,18 +312,14 @@ void main() {
       },
     );
     await expectRoutes(
-      RememberScreen(
-        active: false,
-        refreshToken: 0,
-        onOpen: open,
-        onAdd: (_) {},
-      ),
+      RememberScreen(active: false, refreshToken: 0, onOpen: open),
       {
         'Notes': 'NotesScreen',
         'Memories': 'MemoriesScreen',
         'Contact cards': 'ContactCardsScreen',
         'Our places': 'PlacesScreen',
         'Counters': 'CountersScreen',
+        'Items to sort': 'ItemsToSortScreen',
       },
     );
   });

@@ -88,13 +88,14 @@ class _SeasonPainter extends CustomPainter {
     plate.corner(false);
     canvas.restore();
 
-    // A blended paper veil protects centered copy. Ratios vary by canvas,
-    // never by screen density or language.
+    // The upper corner sits behind the toolbar. The lower one sits behind
+    // text and the translucent dock, so it needs more paper over the paint.
+    // Keep the small swatches vivid where there is no text over the artwork.
     final outer = preview
         ? .025
         : dark
-        ? .34
-        : .29;
+        ? .56
+        : .50;
     final middle = preview ? .42 : .975;
     canvas.drawRect(
       bounds,
@@ -109,9 +110,9 @@ class _SeasonPainter extends CustomPainter {
             paper.withValues(alpha: preview ? .15 : .53),
             paper.withValues(alpha: middle),
             paper.withValues(alpha: middle),
-            paper.withValues(alpha: preview ? .12 : .35),
-            paper.withValues(alpha: outer),
-            paper.withValues(alpha: outer),
+            paper.withValues(alpha: preview ? .12 : .78),
+            paper.withValues(alpha: preview ? outer : .79),
+            paper.withValues(alpha: preview ? outer : .69),
           ],
         ).createShader(bounds),
     );

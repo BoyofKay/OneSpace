@@ -142,15 +142,14 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
           constraints: const BoxConstraints(maxWidth: 440),
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               const AuthLanguageSwitcher(),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
               AccountCover(
                 title: tt('OneSpace'),
                 detail: tr(context, 'tagline'),
                 brand: true,
-                photograph: 'assets/editorial/coast.jpg',
                 emblem: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: Image.asset(
@@ -161,7 +160,7 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               Text(
                 tt(
                   _firstName == null || _firstName!.isEmpty
@@ -273,6 +272,7 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                 onPressed: _busy ? null : _unlockWithPassword,
                 child: Text(tr(context, 'savedSessionPasswordAction')),
               ),
+              const SizedBox(height: 12),
               Text(
                 tr(context, 'phoneUnlockNotSetupHint'),
                 textAlign: TextAlign.center,

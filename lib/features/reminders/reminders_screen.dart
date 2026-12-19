@@ -1,5 +1,4 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
 
 import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
@@ -867,17 +866,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
     );
   }
 
-  /// R55: this screen's filter groups (drawn by the shared panel).
-  List<FilterGroupSpec> _filterGroups() => [
-    FilterGroupSpec(
-      id: 'show',
-      label: tt('Show'),
-      options: const {'open': 'Open', 'done': 'Completed'},
-      selected: showCompleted ? 'done' : 'open',
-      defaultValue: 'open',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final visible = reminders
@@ -905,14 +893,15 @@ class _RemindersScreenState extends State<RemindersScreen> {
             historyTitle: tt('Reminders'),
             showHistory: showArchived,
             onToggleHistory: () => setState(() => showArchived = !showArchived),
-            groups: _filterGroups(),
-            onApply: (v) => setState(() {
-              showCompleted = v['show'] == 'done';
-            }),
           ),
+          if (space != null || !OneSpaceEnv.usesLegacyBackend)
+            PlanAddAction(
+              label: tt('Add reminder'),
+              onPressed: busy ? null : () => editor(),
+            ),
         ],
         bottom: filterShowingBar(
-          _filterGroups(),
+          const [],
           removed: showArchived,
           onClear: () => setState(() {
             showArchived = false;
@@ -920,46 +909,26 @@ class _RemindersScreenState extends State<RemindersScreen> {
           }),
         ),
       ),
-      floatingActionButton: space == null && OneSpaceEnv.usesLegacyBackend
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'fab-reminders',
-              onPressed: busy ? null : () => editor(),
-              icon: const SpaceIcon(Icons.add),
-              label: Text(tt('Add reminder')),
-            ),
       body: RefreshIndicator(
         onRefresh: load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 95),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            16,
+            4,
+            16,
+            22 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
-            SceneHeader(
-              mode: SceneMode.plan,
-              icon: showArchived
-                  ? Icons.restore_rounded
-                  : showCompleted
-                  ? Icons.task_alt_rounded
-                  : Icons.notifications_active_outlined,
-              title: showArchived
-                  ? tt('Removed')
-                  : showCompleted
-                  ? tt('Completed')
-                  : OneSpacePhrases.arabic
-                  ? 'حتى لا تنسى'
-                  : 'To remember',
-              detail: [
-                MaterialLocalizations.of(context)
-                    .formatMediumDate(DateTime.now()),
-                if (!loading)
-                  '${tt('Reminders')} · ${MaterialLocalizations.of(context).formatDecimal(visible.length)}',
-              ].join('   /   '),
-            ),
-            const SizedBox(height: 12),
             if (!showArchived)
               PlanTabs(
-                options: _filterGroups().first.options,
+                options: const {'open': 'Open', 'done': 'Completed'},
                 value: showCompleted ? 'done' : 'open',
+                counts: {
+                  if (!loading)
+                    (showCompleted ? 'done' : 'open'): visible.length,
+                },
                 onChanged: (v) => setState(() => showCompleted = v == 'done'),
               ),
             PlanSearch(
@@ -1447,6 +1416,9 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
       isNew: !editing,
       isChanged: () => changed,
       isComplete: () => title.text.trim().isNotEmpty,
+      missingHint: OneSpacePhrases.arabic
+          ? 'اكتب ما تريد تذكّره'
+          : 'Add a reminder title',
       listenTo: [title, details],
       saving: saving,
       onSave: save,
@@ -1473,7 +1445,8 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(18),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
           children: [
             PlanTitleField(
               icon: Icons.notifications_active_outlined,
@@ -1526,12 +1499,7 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
                   ],
                 ),
               ),
-            PlanPanel(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 4),
-                child: repeatSection(),
-              ),
-            ),
+            repeatSection(),
             const SizedBox(height: 6),
             if (visibility == 'shared' && audience != 'me')
               Padding(
@@ -1551,7 +1519,6 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
                   ),
                 ),
               ),
-            PlanChapter(Icons.notes_rounded, tt('More details')),
             TextField(
               controller: details,
               maxLength: 4000,
@@ -1559,7 +1526,7 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
               maxLines: 5,
               decoration: InputDecoration(
                 labelText: tt('Details / instructions'),
-                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
               ),
             ),
             if (visibility == 'shared' && widget.spaceId.isNotEmpty)

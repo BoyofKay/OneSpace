@@ -1,3 +1,4 @@
+import 'package:onespace/theme/destination_mark.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/scene.dart';
@@ -54,6 +55,7 @@ class PaletteTile extends StatelessWidget {
     this.tone = 0,
     this.selected,
     this.compact = false,
+    this.art,
   });
   final IconData icon;
   final String label;
@@ -61,6 +63,7 @@ class PaletteTile extends StatelessWidget {
   final int tone;
   final bool? selected;
   final bool compact;
+  final DestinationArt? art;
 
   @override
   Widget build(BuildContext context) {
@@ -72,11 +75,13 @@ class PaletteTile extends StatelessWidget {
     final bg = active
         ? c.primary
         : Color.alphaBlend(accent.withValues(alpha: .08), c.surface);
-    final glyph = SpaceIcon(
-      icon,
-      size: compact ? 21 : 24,
-      color: active ? ink : accent,
-    );
+    final glyph = art != null
+        ? DestinationMark(art!, size: 36)
+        : SpaceIcon(
+            icon,
+            size: compact ? 21 : 24,
+            color: active ? ink : accent,
+          );
     final title = Text(
       label,
       style: theme.textTheme.labelLarge?.copyWith(
@@ -123,7 +128,11 @@ class PaletteTile extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 13,
-                    vertical: compact ? 14 : 13,
+                    vertical: compact
+                        ? 14
+                        : art != null
+                        ? 10
+                        : 13,
                   ),
                   child: compact
                       ? Row(
@@ -151,7 +160,7 @@ class PaletteTile extends StatelessWidget {
                                   ),
                               ],
                             ),
-                            const SizedBox(height: 16),
+                            SizedBox(height: art != null ? 10 : 16),
                             title,
                           ],
                         ),

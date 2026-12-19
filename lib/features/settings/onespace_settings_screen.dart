@@ -116,28 +116,31 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         onTap: onTap,
       ),
     );
+    // Appearance and account controls live on Me. Index them for search
+    // without duplicating those controls or groups in the settings directory.
     group(tt('Personal'), [
-      item(
-        Icons.palette_outlined,
-        tr(context, 'themeSettings'),
-        () => push(const AppearanceSettingsScreen()),
-        hint: SpaceLook.current.label(OneSpacePhrases.arabic),
-        tags: [
-          tt('Colors, background and dark mode'),
-          tt('Seasons'),
-          tr(context, 'themeBrightness'),
-          for (final look in [
-            ...SpaceLook.everyday,
-            ...SpaceLook.special,
-            SpaceLook.automatic(SpaceLook.everyday.first),
-          ])
-            look.label(OneSpacePhrases.arabic),
-          for (final p in OneSpacePalette.values)
-            AppearanceSettingsScreen.paletteLabel(context, p),
-          for (final b in BackgroundStyle.values)
-            tt(OneSpaceAppearance.backgroundName(b)),
-        ].join(' '),
-      ),
+      if (query.isNotEmpty)
+        item(
+          Icons.palette_outlined,
+          tr(context, 'themeSettings'),
+          () => push(const AppearanceSettingsScreen()),
+          hint: SpaceLook.current.label(OneSpacePhrases.arabic),
+          tags: [
+            tt('Colors, background and dark mode'),
+            tt('Seasons'),
+            tr(context, 'themeBrightness'),
+            for (final look in [
+              ...SpaceLook.everyday,
+              ...SpaceLook.special,
+              SpaceLook.automatic(SpaceLook.everyday.first),
+            ])
+              look.label(OneSpacePhrases.arabic),
+            for (final p in OneSpacePalette.values)
+              AppearanceSettingsScreen.paletteLabel(context, p),
+            for (final b in BackgroundStyle.values)
+              tt(OneSpaceAppearance.backgroundName(b)),
+          ].join(' '),
+        ),
       item(
         Icons.language_rounded,
         tt('Language and currency'),
@@ -158,7 +161,7 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
       item(
         Icons.badge_outlined,
         tt('Preferred names & labels'),
-        () => preference('Personalization', 'labels'),
+        () => preference('Preferred names & labels', 'labels'),
         tags: tt('Manage the names used for your partner'),
       ),
       item(
@@ -212,25 +215,27 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         _WeatherUnitsTile(),
       ),
     ]);
-    group(tt('My account'), [
-      item(
-        Icons.people_outline,
-        tt('My Space'),
-        () => push(const MySpaceScreen()),
-        tags: tt('Your partner and space membership'),
-      ),
-      item(
-        Icons.lock_outline,
-        tt('Change password'),
-        () => push(const ChangePasswordScreen()),
-      ),
-      item(
-        Icons.shield_outlined,
-        tt('Your data and account'),
-        () => push(const AccountDataScreen()),
-        tags: tt('Download my data · Delete my account'),
-      ),
-    ]);
+    if (query.isNotEmpty) {
+      group(tt('My account'), [
+        item(
+          Icons.people_outline,
+          tt('My Space'),
+          () => push(const MySpaceScreen()),
+          tags: tt('Your partner and space membership'),
+        ),
+        item(
+          Icons.lock_outline,
+          tt('Change password'),
+          () => push(const ChangePasswordScreen()),
+        ),
+        item(
+          Icons.shield_outlined,
+          tt('Your data and account'),
+          () => push(const AccountDataScreen()),
+          tags: tt('Download my data · Delete my account'),
+        ),
+      ]);
+    }
     group(tt('Privacy'), [
       (
         tt('Share usage statistics'),
@@ -263,44 +268,24 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 36),
               children: [
-                AccountOrbit(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      15,
-                      5,
-                      15,
-                      15,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AccountSectionTitle(
-                          OneSpacePhrases.arabic
-                              ? 'تفضيلاتك'
-                              : 'Your preferences',
-                        ),
-                        TextField(
-                          key: const Key('settingsSearch'),
-                          controller: search,
-                          onChanged: (_) => setState(() {
-                            _focusGroup = null;
-                          }),
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText: tt('Search settings'),
-                            prefixIcon: const SpaceIcon(Icons.search_rounded),
-                            suffixIcon: search.text.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: MaterialLocalizations.of(context)
-                                        .clearButtonTooltip,
-                                    onPressed: () => setState(search.clear),
-                                    icon: const SpaceIcon(Icons.close_rounded),
-                                  ),
+                TextField(
+                  key: const Key('settingsSearch'),
+                  controller: search,
+                  onChanged: (_) => setState(() {
+                    _focusGroup = null;
+                  }),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: tt('Search settings'),
+                    prefixIcon: const SpaceIcon(Icons.search_rounded),
+                    suffixIcon: search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: MaterialLocalizations.of(context)
+                                .clearButtonTooltip,
+                            onPressed: () => setState(search.clear),
+                            icon: const SpaceIcon(Icons.close_rounded),
                           ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
                 const SizedBox(height: 10),

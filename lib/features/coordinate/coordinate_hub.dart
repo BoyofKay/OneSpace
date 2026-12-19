@@ -1,5 +1,7 @@
+import 'package:onespace/theme/destination_mark.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
+import 'package:onespace/theme/calendar_landscape.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 
 import 'dart:async';
@@ -14,7 +16,6 @@ import '../calendar/calendar_screen.dart';
 import '../hubs/experience.dart';
 import '../occasions/occasions_screen.dart';
 import '../plans/plans_screen.dart';
-import '../quick_add/quick_add_sheet.dart';
 import '../reminders/reminders_screen.dart';
 import '../trips/trips_screen.dart';
 import 'activity_image_preview.dart';
@@ -40,12 +41,10 @@ class CoordinateHub extends StatefulWidget {
     required this.active,
     required this.refreshToken,
     required this.onOpen,
-    required this.onAdd,
   });
   final bool active;
   final int refreshToken;
   final ValueChanged<Widget> onOpen;
-  final ValueChanged<QuickAddKind> onAdd;
   @override
   State<CoordinateHub> createState() => CoordinateHubState();
 }
@@ -190,202 +189,219 @@ class CoordinateHubState extends State<CoordinateHub>
         ? view.overdue(today)
         : const <_Row>[];
     String heading(DateTime d) {
-      final name = OneSpacePhrases.arabic
-          ? [
-              'الأحد',
-              'الاثنين',
-              'الثلاثاء',
-              'الأربعاء',
-              'الخميس',
-              'الجمعة',
-              'السبت',
-            ][d.weekday % 7]
-          : [
-              'Sunday',
-              'Monday',
-              'Tuesday',
-              'Wednesday',
-              'Thursday',
-              'Friday',
-              'Saturday',
-            ][d.weekday % 7];
+      final name = OneSpacePhrases.weekdaysLong[d.weekday - 1];
       return '$name${OneSpacePhrases.arabic ? '،' : ','} ${loc.formatDecimal(d.day)}';
     }
 
     final lead = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SceneHeader(
-          title: tt('Plan'),
-          icon: Icons.auto_stories_outlined,
-          mode: SceneMode.plan,
-          detail: loc.formatFullDate(selected),
-          trailing: Wrap(
-            children: [
-              IconButton.outlined(
-                tooltip: _copy('Open calendar', 'فتح التقويم'),
-                icon: const SpaceIcon(Icons.calendar_today_outlined, size: 21),
-                onPressed: () =>
-                    widget.onOpen(CalendarScreen(initialDay: selected)),
-              ),
-              const SizedBox(width: 10),
-              PopupMenuButton<_View>(
-                tooltip: tt('Filter'),
-                initialValue: _view,
-                onSelected: (v) => setState(() => _view = v),
-                itemBuilder: (_) => [
-                  for (final mode in _View.values)
-                    CheckedPopupMenuItem(
-                      value: mode,
-                      checked: _view == mode,
-                      child: Text(_label(mode)),
-                    ),
-                ],
-                child: Container(
-                  height: 44,
-                  width: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-
-                    color: _view == _View.all
-                        ? colors.primary.withValues(alpha: .09)
-                        : colors.primaryContainer,
-                  ),
-                  child: const SpaceIcon(Icons.tune_rounded, size: 23),
+        Stack(
+          children: [
+            Positioned.fill(
+              bottom: 30,
+              child: ExcludeSemantics(
+                child: IgnorePointer(
+                  child: CalendarLandscape(month: selected.month),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        SceneSurface(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
                     Expanded(
-                      child: InkWell(
-                        onTap: _chooseDate,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            loc.formatMonthYear(selected),
-                            style: _display(context, 25),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          tt('Plan'),
+                          style: theme.textTheme.headlineLarge?.copyWith(
+                            fontSize: 42,
+                            fontFamily: OneSpacePhrases.arabic
+                                ? null
+                                : 'Editorial',
+                            fontWeight: FontWeight.w600,
+                            height: 1.08,
+                            letterSpacing: OneSpacePhrases.arabic ? 0 : -1.4,
                           ),
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: _copy('Previous week', 'الأسبوع السابق'),
-                      onPressed: selected.isAfter(DateTime(2001, 1, 7))
-                          ? () => _select(_move(selected, -7))
-                          : null,
-                      icon: const SpaceIcon(Icons.chevron_left),
-                    ),
-                    IconButton(
-                      tooltip: _copy('Next week', 'الأسبوع المقبل'),
-                      onPressed: selected.isBefore(DateTime(2100, 12, 25))
-                          ? () => _select(_move(selected, 7))
-                          : null,
-                      icon: const SpaceIcon(Icons.chevron_right),
+                    PopupMenuButton<_View>(
+                      tooltip: tt('Filter'),
+                      initialValue: _view,
+                      onSelected: (v) => setState(() => _view = v),
+                      itemBuilder: (_) => [
+                        for (final mode in _View.values)
+                          CheckedPopupMenuItem(
+                            value: mode,
+                            checked: _view == mode,
+                            child: Text(_label(mode)),
+                          ),
+                      ],
+                      child: Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _view == _View.all
+                              ? colors.surface.withValues(alpha: .88)
+                              : colors.primaryContainer,
+                        ),
+                        child: SpaceIcon(
+                          Icons.tune_rounded,
+                          color: _view == _View.all
+                              ? colors.onSurface
+                              : colors.onPrimaryContainer,
+                          size: 23,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 22),
                 Row(
                   children: [
-                    for (var i = 0; i < 7; i++)
-                      Expanded(
-                        child: Builder(
-                          builder: (context) {
-                            final d = _move(weekStart, i);
-                            final chosen = d == selected;
-                            final has = view
-                                .forDay(
-                                  d,
-                                  events: _view != _View.due,
-                                  dues: _view != _View.events,
-                                )
-                                .isNotEmpty;
-                            return Semantics(
-                              label: loc.formatFullDate(d),
-                              button: true,
-                              selected: chosen,
-                              child: InkWell(
-                                onTap: () => _select(d),
-                                borderRadius: BorderRadius.circular(23),
-                                child: ExcludeSemantics(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        loc.narrowWeekdays[i],
-                                        style: theme.textTheme.labelMedium,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      AnimatedContainer(
-                                        duration:
-                                            MediaQuery.disableAnimationsOf(
-                                              context,
-                                            )
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 180),
-                                        alignment: Alignment.center,
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: chosen ? colors.primary : null,
-                                          border: d == today && !chosen
-                                              ? Border.all(
-                                                  color: colors.primary,
-                                                )
-                                              : null,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(4),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              loc.formatDecimal(d.day),
-                                              style: TextStyle(
-                                                fontSize: 17,
-                                                color: chosen
-                                                    ? colors.onPrimary
-                                                    : colors.onSurface,
-                                                fontWeight: chosen
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w400,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Container(
-                                        width: 4,
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: has
-                                              ? colors.primary
-                                              : Colors.transparent,
-                                        ),
-                                      ),
-                                    ],
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        child: InkWell(
+                          key: const Key('plan-choose-date'),
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _chooseDate,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    loc.formatMonthYear(selected),
+                                    style: _display(context, 23),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                                const SizedBox(width: 4),
+                                const SpaceIcon(
+                                  Icons.expand_more_rounded,
+                                  size: 18,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    for (final delta in [-7, 7])
+                      IconButton(
+                        tooltip: delta < 0
+                            ? tt('Previous week')
+                            : tt('Next week'),
+                        style: IconButton.styleFrom(
+                          backgroundColor: colors.surface.withValues(
+                            alpha: .88,
+                          ),
+                          foregroundColor: colors.onSurface,
+                        ),
+                        onPressed:
+                            _move(selected, delta).year < 2001 ||
+                                _move(selected, delta).year > 2100
+                            ? null
+                            : () => _select(_move(selected, delta)),
+                        icon: SpaceIcon(
+                          delta < 0 ? Icons.chevron_left : Icons.chevron_right,
                         ),
                       ),
                   ],
                 ),
               ],
             ),
-          ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    final d = _move(weekStart, i);
+                    final chosen = d == selected;
+                    final has = view
+                        .forDay(
+                          d,
+                          events: _view != _View.due,
+                          dues: _view != _View.events,
+                        )
+                        .isNotEmpty;
+                    return Semantics(
+                      label: loc.formatFullDate(d),
+                      button: true,
+                      selected: chosen,
+                      child: InkWell(
+                        onTap: () => _select(d),
+                        borderRadius: BorderRadius.circular(23),
+                        child: ExcludeSemantics(
+                          child: Column(
+                            children: [
+                              Text(
+                                loc.narrowWeekdays[i],
+                                style: theme.textTheme.labelMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              AnimatedContainer(
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 180),
+                                alignment: Alignment.center,
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: chosen ? colors.primary : null,
+                                  border: d == today && !chosen
+                                      ? Border.all(color: colors.primary)
+                                      : null,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      loc.formatDecimal(d.day),
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        color: chosen
+                                            ? colors.onPrimary
+                                            : colors.onSurface,
+                                        fontWeight: chosen
+                                            ? FontWeight.w700
+                                            : FontWeight.w400,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Container(
+                                width: 4,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: has
+                                      ? colors.primary
+                                      : Colors.transparent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: 18),
         Wrap(
@@ -427,80 +443,50 @@ class CoordinateHubState extends State<CoordinateHub>
             onTap: _reset,
           )
         else if (_data == null && widget.active)
-          const LinearProgressIndicator()
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          )
         else ...[
           if (rows.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Material(
-                clipBehavior: Clip.antiAlias,
-                borderRadius: BorderRadius.circular(22),
-                child: Ink(
-                  decoration: const BoxDecoration(
-                    color: Color(0xff492437),
-                    image: DecorationImage(
-                      image: AssetImage('assets/editorial/coffee.jpg'),
-                      fit: BoxFit.cover,
-                      colorFilter: ColorFilter.mode(
-                        Color(0x880e0409),
-                        BlendMode.srcOver,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  SpaceIcon(
+                    Icons.event_available_outlined,
+                    color: colors.primary,
+                    size: 21,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _view == _View.all
+                          ? _copy(
+                              'No events or due dates this day.',
+                              'لا توجد أحداث أو استحقاقات لهذا اليوم.',
+                            )
+                          : _view == _View.due
+                          ? _copy(
+                              'Nothing due this day.',
+                              'لا توجد استحقاقات لهذا اليوم.',
+                            )
+                          : _copy(
+                              'No events this day.',
+                              'لا توجد أحداث لهذا اليوم.',
+                            ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  child: InkWell(
-                    onTap: () =>
-                        widget.onOpen(CalendarScreen(initialDay: selected)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 20),
-                          Text(
-                            _view == _View.all
-                                ? _copy(
-                                    'A little room to breathe',
-                                    'وقت للراحة',
-                                  )
-                                : _copy(
-                                    'Nothing in this view',
-                                    'لا توجد عناصر في هذا العرض',
-                                  ),
-                            style: _display(
-                              context,
-                              24,
-                            ).copyWith(color: Colors.white),
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              const SpaceIcon(
-                                Icons.calendar_today_outlined,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _copy('View in calendar', 'عرض في التقويم'),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              const SpaceIcon(
-                                Icons.arrow_forward,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                ],
               ),
             ),
           if (rows.isNotEmpty)
@@ -563,28 +549,24 @@ class CoordinateHubState extends State<CoordinateHub>
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 116),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 106),
         children: [HomePanes(lead: lead, support: _tools(context))],
       ),
     );
   }
 
   Widget _tools(BuildContext context) {
-    final list = <(IconData, String, Widget Function())>[
+    final list = <(DestinationArt, String, Widget Function())>[
       (
-        Icons.calendar_month_outlined,
+        DestinationArt.calendar,
         'Calendar',
         () => CalendarScreen(initialDay: selected),
       ),
-      (Icons.checklist_rounded, 'To-do lists', () => const PlansScreen()),
-      (Icons.alarm_outlined, 'Reminders', () => const RemindersScreen()),
-      (Icons.hub_outlined, 'Activities', () => const CoordinateScreen()),
-      (Icons.flight_takeoff_outlined, 'Trips', () => const TripsScreen()),
-      (
-        Icons.card_giftcard_outlined,
-        'Occasions',
-        () => const OccasionsScreen(),
-      ),
+      (DestinationArt.lists, 'To-do lists', () => const PlansScreen()),
+      (DestinationArt.reminders, 'Reminders', () => const RemindersScreen()),
+      (DestinationArt.activities, 'Activities', () => const CoordinateScreen()),
+      (DestinationArt.trips, 'Trips', () => const TripsScreen()),
+      (DestinationArt.occasions, 'Occasions', () => const OccasionsScreen()),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -596,28 +578,12 @@ class CoordinateHubState extends State<CoordinateHub>
           children: [
             for (final (index, tool) in list.indexed)
               PaletteTile(
-                icon: tool.$1,
+                icon: tool.$1.symbol,
+                art: tool.$1,
                 label: tt(tool.$2),
                 tone: index,
                 onTap: () => widget.onOpen(tool.$3()),
               ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 6,
-          children: [
-            FilledButton.tonalIcon(
-              icon: const SpaceIcon(Icons.add),
-              label: Text(tt('New event')),
-              onPressed: () => widget.onAdd(QuickAddKind.event),
-            ),
-            FilledButton.tonalIcon(
-              icon: const SpaceIcon(Icons.add),
-              label: Text(tt('New to-do')),
-              onPressed: () => widget.onAdd(QuickAddKind.todo),
-            ),
           ],
         ),
       ],

@@ -7,6 +7,83 @@ import 'package:onespace/features/spaces/today_attention_section.dart';
 import 'package:onespace/features/spaces/today_attention_rules.dart';
 
 void main() {
+  testWidgets(
+    'A trip and its same-day flight share a row but other trips and dates stay separate',
+    (tester) async {
+      final day = DateUtils.dateOnly(DateTime.now());
+      final next = DateUtils.addDaysToDate(day, 1);
+      String? opened;
+      TodayCalendarEntry event(
+        String id,
+        String label,
+        String kind,
+        DateTime when,
+      ) => TodayCalendarEntry(
+        title: label,
+        tripId: id,
+        source: kind,
+        kind: kind,
+        date: when,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TodayCalendarSection(
+              entries: [
+                event('a', 'PHL → LAX', 'trip_item', day),
+                event('a', 'Weekend getaway', 'trip', day),
+                event('b', 'Other trip', 'trip_item', day),
+                event('a', 'Train', 'trip_item', next),
+              ],
+              onOpen: () {},
+              onOpenTrip: (id) => opened = id,
+            ),
+          ),
+        ),
+      );
+      final main = find.ancestor(
+        of: find.text('Weekend getaway'),
+        matching: find.byType(InkWell),
+      );
+      expect(main, findsOneWidget);
+      expect(
+        find.descendant(of: main, matching: find.text('PHL → LAX')),
+        findsOneWidget,
+      );
+      expect(find.text('Train'), findsNothing);
+      expect(
+        tester.widget<Text>(find.text('PHL → LAX')).textDirection,
+        TextDirection.ltr,
+      );
+      await tester.tap(find.text('PHL → LAX'));
+      expect(opened, 'a');
+      await tester.tap(find.text('Other trip'));
+      expect(opened, 'b');
+      await tester.tap(find.textContaining('Show all'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: main, matching: find.text('Train')),
+        findsNothing,
+      );
+      await tester.tap(find.text('Train'));
+      expect(opened, 'a');
+    },
+  );
+
+  testWidgets('Empty Up next only offers one calendar link', (tester) async {
+    int taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayCalendarSection(entries: const [], onOpen: () => taps++),
+        ),
+      ),
+    );
+    expect(find.byTooltip('Open shared calendar'), findsNothing);
+    await tester.tap(find.textContaining('Open calendar'));
+    expect(taps, 1);
+  });
+
   testWidgets('Today routes events and tasks and isolates calendar times', (
     tester,
   ) async {

@@ -285,22 +285,6 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
     if (mounted) await load();
   }
 
-  /// R55: this screen's filter groups (drawn by the shared panel).
-  List<FilterGroupSpec> _filterGroups() => [
-    FilterGroupSpec(
-      id: 'show',
-      label: tt('Show'),
-      options: const {
-        'upcoming': 'Upcoming',
-        'private': 'Only me',
-        'shared': 'Both of us',
-        'all': 'All',
-      },
-      selected: filter,
-      defaultValue: 'upcoming',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
@@ -347,16 +331,14 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
               historyTitle: tt('Occasions'),
               showHistory: archived,
               onToggleHistory: () => setState(() => archived = !archived),
-              groups: _filterGroups(),
-              onApply: (v) => setState(() {
-                filter = v['show']!;
-              }),
             ),
+          if (!openingGift && (space != null || personalReady))
+            PlanAddAction(label: tt('Add occasion'), onPressed: () => edit()),
         ],
         bottom: picking
             ? null
             : filterShowingBar(
-                _filterGroups(),
+                const [],
                 removed: archived,
                 onClear: () => setState(() {
                   archived = false;
@@ -364,21 +346,19 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                 }),
               ),
       ),
-      floatingActionButton: openingGift || (space == null && !personalReady)
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'fab-occasions',
-              onPressed: () => edit(),
-              icon: const SpaceIcon(Icons.add),
-              label: Text(tt('Add occasion')),
-            ),
       body: RefreshIndicator(
         onRefresh: load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 90),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            16,
+            4,
+            16,
+            22 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
-            if (picking)
+            if (picking) ...[
               SceneHeader(
                 mode: SceneMode.connect,
                 icon: Icons.card_giftcard_outlined,
@@ -388,31 +368,19 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                 detail: OneSpacePhrases.arabic
                     ? 'تتبع الهدية خصوصية المناسبة. اختر «أنا فقط» لإبقائها مفاجأة.'
                     : 'Gifts follow the occasion’s privacy. Choose Only me for a surprise.',
-              )
-            else
-              SceneHeader(
-                mode: SceneMode.plan,
-                icon: archived
-                    ? Icons.restore_rounded
-                    : Icons.celebration_outlined,
-                title: archived
-                    ? tt('Removed')
-                    : OneSpacePhrases.arabic
-                    ? 'لحظات تستحق الاحتفال'
-                    : 'Days to celebrate',
-                detail: loading
-                    ? null
-                    : [
-                        if (!archived)
-                          tt(_filterGroups().first.options[filter]!),
-                        '${tt('Occasions')} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
-                      ].join('   /   '),
               ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
             if (!archived && !picking)
               PlanTabs(
-                options: _filterGroups().first.options,
+                options: const {
+                  'upcoming': 'Upcoming',
+                  'private': 'Only me',
+                  'shared': 'Both of us',
+                  'all': 'All',
+                },
                 value: filter,
+                counts: {if (!loading) filter: shown.length},
                 onChanged: (v) => setState(() => filter = v),
               ),
             PlanSearch(
@@ -889,6 +857,7 @@ class _OccasionEditorState extends State<OccasionEditor>
       isNew: !editing,
       isChanged: () => changed,
       isComplete: () => title.text.trim().isNotEmpty && date != null,
+      missingHint: date == null ? 'Choose a date' : 'Add a title.',
       listenTo: [title, notes, budget, currency, honoree],
       saving: busy,
       onSave: save,
@@ -907,48 +876,41 @@ class _OccasionEditorState extends State<OccasionEditor>
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(18),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
         children: [
-          PlanPanel(
-            color: theme.colorScheme.secondaryContainer.withValues(alpha: .5),
-            child: ListTile(
-              leading: SpaceIcon(
-                sourceKind == null
-                    ? Icons.event_available_outlined
-                    : Icons.link,
-                color: theme.colorScheme.secondary,
-              ),
-              title: Text(
-                tt(
-                  sourceKind == null
-                      ? 'Pick a special date or holiday'
-                      : sourceLabel ?? 'Linked',
-                ),
-              ),
+          if (sourceKind != null)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const SpaceIcon(Icons.link),
+              title: Text(sourceLabel ?? tt('Linked')),
               subtitle: Text(
                 tt(
-                  sourceKind == null
-                      ? 'Or type your own below.'
-                      : sourceKind == 'holiday'
+                  sourceKind == 'holiday'
                       ? 'Linked to a holiday'
                       : 'Linked to a special date',
                 ),
               ),
-              trailing: sourceKind == null
-                  ? const SpaceIcon(Icons.chevron_right)
-                  : IconButton(
-                      tooltip: tt('Unlink'),
-                      icon: const SpaceIcon(Icons.close),
-                      onPressed: () => setState(() {
-                        sourceKind = null;
-                        sourceRef = null;
-                        sourceLabel = null;
-                      }),
-                    ),
+              trailing: IconButton(
+                tooltip: tt('Unlink'),
+                icon: const SpaceIcon(Icons.close),
+                onPressed: () => setState(() {
+                  sourceKind = null;
+                  sourceRef = null;
+                  sourceLabel = null;
+                }),
+              ),
               onTap: pickSource,
+            )
+          else if (OneSpaceEnv.usesLegacyBackend || widget.spaceId.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const SpaceIcon(Icons.event_available_outlined),
+                label: Text(tt('Pick a special date or holiday')),
+                onPressed: pickSource,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
           PlanTitleField(
             icon: Icons.celebration_outlined,
             child: TextField(
@@ -1046,7 +1008,7 @@ class _OccasionEditorState extends State<OccasionEditor>
             tt('A reminder is set for that day.'),
             style: theme.textTheme.bodySmall,
           ),
-          PlanChapter(Icons.account_balance_wallet_outlined, tt('Budget')),
+          const SizedBox(height: 20),
           PlanFields(
             children: [
               TextField(
@@ -1070,7 +1032,7 @@ class _OccasionEditorState extends State<OccasionEditor>
               ),
             ],
           ),
-          PlanChapter(Icons.lightbulb_outline, tt('First ideas')),
+          const SizedBox(height: 16),
           TextField(
             controller: notes,
             maxLength: 5000,

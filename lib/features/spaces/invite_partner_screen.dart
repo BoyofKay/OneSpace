@@ -335,9 +335,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   AccountCover(
-                    photograph: _hasActive
-                        ? null
-                        : 'assets/editorial/coffee.jpg',
+                    illustrated: !_hasActive,
                     emblem: AccountGlyph(
                       _hasActive
                           ? Icons.mark_email_read_outlined

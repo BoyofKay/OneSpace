@@ -24,16 +24,16 @@ This is the **one** document for the whole OneSpace project: how we work, what e
 
 ### The app's features — each one is separate (27 Nov 2026)
 
-Four tabs. Each feature below is its own screen, its own data and its own FAQ/tutorial entry. **Do not merge features** in documents, FAQs or tutorials. **Me opens from the person button in the top bar (D110/A1).** Finances was a fifth tab from 28 to 30 Nov 2026 and is retired (D152).
+Four tabs. Each feature below is its own screen, its own data and its own FAQ/tutorial entry. **Do not merge features** in documents, FAQs or tutorials. **In the QA design, tapping OneSpace on Today opens Me (D179).** Finances was a fifth tab from 28 to 30 Nov 2026 and is retired (D152).
 
 | Tab | Features |
 |---|---|
-| **Today** | Start page: clocks & weather (apart), good time to talk, Needs attention, Coming up, Since you were away, Quick add, shortcuts, how-we-live icon |
-| **Remember** | Calendar · To-do & checklists · Reminders · Notes · Counters & timelines · Occasions · **Our places** (map, visited/bucket list) · **Contact cards** |
-| **Coordinate** | Activities (plans and decisions) · Trips |
-| **Connect** | Letters · A little love (gestures) · Daily check-ins (feelings journal) · Shared experiences · Memories (scrapbooks, daily selfies) |
-| **Me** (top bar, person button — no longer a tab, D110) | Profile, Settings (Our relationship, schedules, themes, language & currency, phone calendar, special dates), help, your messages, data & account |
-| Across the app | Share into OneSpace → Items to sort · Create from this · links between items · Voice commands (**hidden, coming soon**) |
+| **Today** | Scope, how we live, clocks and weather when apart, good time to talk, Up next, Needs your attention, Since you were away |
+| **Plan** | Calendar · To-do lists and checklists · Reminders · Activities (plans and decisions) · Trips · Occasions |
+| **Connect** | Letters · A little love (gestures) · Daily check-ins (feelings journal) · Shared experiences · Scrapbooks · Selfie calendar |
+| **Library** | Memories · Notes · Our places (map, visited and bucket list) · Contact cards · Counters and timelines · Items to sort |
+| **Me** | Profile · Appearance & themes · Settings (relationship, schedules, language and currency, phone calendar, special dates) · Help · Your messages · Data and account |
+| Across the app | Central + (Quick add) · Share into OneSpace → Items to sort · Create from this · links between items · Voice commands (**hidden, coming soon**) |
 
 **Our places and Contact cards are two different features.** Older documents (A32 `WORLD_CONTACTS_INDEX`, "World People & Contacts", "Remember/World") come from the retired "World" tab, which held trips, people and contacts together; contact cards used to live in the code folder `lib/features/world/` for that historical reason, while places are in `lib/features/places/`. That history is why agents grouped places with contacts. **Fixed 27 Nov 2026:** the `world` folder no longer exists — trips are in `lib/features/trips/`, contact cards in `lib/features/contacts/` (`ContactCardsScreen`, `ContactCardEntry`). Treat them separately.
 
@@ -169,7 +169,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D99 | 26 Nov 2026 | **Support inbox:** Open (new, in progress) and Closed (answered, closed) tabs; 10 per page for the inbox and the access log. Command Center version 1.5.0. | **Active** |
 | D100 | 26 Nov 2026 | **Named counter timelines:** every timeline has a name (rename/delete); one counter can be on several timelines; private timelines hold private counters, shared ones shared counters. Database 0321 (tables counter_timelines, counter_timeline_members); old one-to-one links were moved onto timelines; `linked_counter_id` is no longer written. Counters page → Timelines; each counter shows its timelines and "Add to a timeline". | **Active** |
 | D101 | 26 Nov 2026 | **Support tickets are closed with an outcome** from the Command Center: status (New, In progress, Answered, Closed), outcome (Solved, Not a bug, Feature request, Duplicate, No reply, Other; required to close) and an internal note, saved with time and admin email and logged. The Command Center's only database change, through one key-protected function (0322; Supabase stores only the key's SHA-256). | **Active** |
-| D102 | 26 Nov 2026 | **Arabesque background and Desert Sand theme stay** (owner). | **Active** |
+| D102 | 26 Nov 2026 | **Arabesque background and Desert Sand theme stay** (owner). | **OVERRIDDEN by D179 (20 Dec 2026)** |
 | D103 | 26 Nov 2026 | **0322 (ticket outcomes) applied to Production now**, at the owner's request, ahead of go-live: it only adds fields, a log table and the key-protected function, and the app does not depend on it. Checked: recorded as a migration, 4 existing tickets untouched, signed-in users cannot call the function. 0320 and 0321 still wait for go-live with the new app. | **Active** |
 | D104 | 26 Nov 2026 | **Arabic everywhere, checked by tests (UAT):** the language picked on the sign-in screen (EN \| AR) becomes the account's language at sign-in; notifications follow a language change (0324 re-writes that person's last 90 days of notification texts, no new pushes); required-field labels ("Name *"), server reasons ("Overdue to-do"), account notices ("You removed …") and multi-line texts are translated. The Arabic test now also checks texts split across lines and both sides of `condition ? A : B`. | **Active** |
 | D105 | 26 Nov 2026 | **The person sees how their ticket ended (UAT, extends D101):** Me → Your messages shows status, outcome and a **reply written for them** by support (new field, app tickets only, up to 2,000 characters). The **internal note** and the admin who changed it stay private: people can no longer read those columns (0323). Website tickets have no app view and are answered by email. | **Active** |
@@ -246,12 +246,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D175 | 19 Dec 2026 | **Release the redesigned Android QA app for owner testing.** One signed QA APK from PR #147. Owner will test on his phone and report feedback. The previous requirement to complete device review before the QA build is OVERRIDDEN by D175 (19 Dec 2026). Full signed-in device validation and acceptance remain open. | **QA release authorized. Production unchanged.** Applies to QA 498 only. Further builds on hold under D176. |
 | D176 | 19 Dec 2026 | **Whole-app design review.** The owner rejected the 0.1.498 experience on device and delegated a redesign across OneSpace. Review entire journeys, including features beyond the examples given. Preserve business rules, membership, personal and shared content, visibility and production separation. Deliver a portable interactive HTML prototype and review the new design before another QA build. | **Owner feedback received. Appearance controls OVERRIDDEN by D177 (19 Dec 2026). Build hold OVERRIDDEN by D178 (19 Dec 2026).** |
 | D177 | 19 Dec 2026 | **Simpler appearance controls.** Owner liked the rest of the D176 prototype, found the appearance controls complicated and inconsistent, and authorized rethinking how they work. Proposed design for review pairs each theme with its artwork and colors. Phone, Light and Dark stay independent. Keep existing combinations, device storage, opt-in date rules and privacy intact. | **Approved. QA hold OVERRIDDEN by D178 (19 Dec 2026).** |
-| D178 | 19 Dec 2026 | **Approved HTML redesign for Android QA.** Owner approved the D177 preview and requested one QA version matching the screens, forms and components. Use the approved coordinated looks, keep existing content, access rules and preferences, and verify the signed QA package. | **One QA APK authorized. Owner phone acceptance pending. No production release.** |
+| D178 | 19 Dec 2026 | **Approved HTML redesign for Android QA.** Owner approved the D177 preview and requested one QA version matching the screens, forms and components. Use the approved coordinated looks, keep existing content, access rules and preferences, and verify the signed QA package. | **Released as Android QA 0.1.499. Owner device feedback led to D179. No production release.** |
+| D179 | 20 Dec 2026 | **QA consistency review after 0.1.499.** The owner requested a broader review of header integration, refresh lines, Plan, theme and month artwork, duplicate actions, Trips, appearance and sorting. Exclude Egypt- and Saudi Arabia-related themes. This supersedes D102. Retain saved settings compatibility, Arabic, geographic data and regional calendar functions. | **QA iteration in review. No APK or production release.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D102 theme artwork | 26 Nov | D179 | 20 Dec | Retire regional artwork and labels. Keep stored selections compatible. |
 | D176–177 QA build hold | 19 Dec | D178 | 19 Dec | Owner approved the revised HTML for one QA release. |
 | D176 appearance controls | 19 Dec | D177 | 19 Dec | Owner requested a simpler way to control appearance. The D176 build hold continues. |
 | D173–174 visual direction | 19 Dec | D176 | 19 Dec | Owner requested a new visual direction across all journeys and an HTML review before QA. |
@@ -286,9 +288,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ---
 
-## 5. Current state and open items (updated 19 Dec 2026)
+## 5. Current state and open items (updated 20 Dec 2026)
 
-**D178 Android QA release.** PR #148 merged at `0fbc991`. Verified the merged tree against `f4af386`. One QA build requested. Verify the job, signature, package, release asset and FAQ after publishing. Owner device UAT is open. No production deployment, iOS release or database change. The D176 and D177 build holds below are superseded.
+**D179 QA review.** Android QA 0.1.499 remains the installed-build reference (tag qa-0.1.499, 6dc22ea, successful run 50533396108). The owner supplied ten on-device screenshots. Work is on `iteration/2026-12-20-onespace-consistency`. The offline review file OneSpace-Consistency.html contains the revised Flutter renders and a proposed English/Arabic help update. Review the screens and help edits before a subsequent release. D109 shared publication and other website languages remain open. No build, release marker, production, website, backend or data changes in D179.
+
+**D178 Android QA release.** PR #148 merged at `0fbc991`. Verified the merged tree against `f4af386`. Android QA 0.1.499 shipped. Owner device feedback is recorded in D179. No production deployment, iOS release or database change. The D176 and D177 build holds below are superseded.
 
 **D177 Appearance revision.** The owner liked the D176 direction except for the competing appearance controls. A new HTML preview opens directly on Appearance. One selection updates the design. Brightness remains independent and By date restores the everyday look. Owner approved this variation in D178. No deployment, release marker, data migration or production change.
 
@@ -858,6 +862,16 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - Phone checks remain for keyboards, different sizes, motion, pairing, private and shared edits, delivery, gifts, and saved looks after upgrade. Calendar's floating action may cover part of a title at the scroll edge as in the reference.
 - Release marker for Android QA only. No changes to backend, signing, workflows, stores or production.
 
+### 20 Dec 2026 — Android QA consistency review (D179)
+
+- Reviewed ten owner screenshots from QA 0.1.499. Started a new iteration from main at 6dc22ea. The release marker and main branch remain unchanged.
+- Sign-in, locked sessions and Today use blended, theme-specific artwork. Corrected a separate fractional illustration edge at a width of 390, including during subpixel scrolling. Twenty distinct local photo selections follow the active theme. Restored a quieter reading area under seasonal artwork. Golden meadow and wild grasses replace regional art. Legacy storage keys remain readable.
+- Plan and Calendar use the selected month for twelve different illustrations. Removed redundant creation prompts and the obsolete Calendar notice about timed meetings. Moved planning creation actions into toolbars, kept the central +, and checked selected days at month boundaries. Added ten destination illustrations for Plan and Connect with high contrast alternatives.
+- Trips combines status, dates, title, codes, cities and actions. Up next groups the trip and its same-day itinerary by visible trip ID and local date. Later stops retain their own dates. No underlying records or access rules changed.
+- Me has the permanent appearance control. Library has Items to sort, with contextual access for pending work, incoming shares and search. Simplified Settings, shared forms, the reminder and occasion editors, and keyboard handling. Drafted corrections in 28 in-app FAQ entries in English and Arabic. Shared website content remains pending approval under D109.
+- Local Flutter suite passed all 527 tests. Dart analysis reported 218 informational findings and no errors or warnings. Reviewed offline Flutter captures including English 390 × 844, Arabic dark 360 × 800, compact 320 × 640 and landscape 844 × 390. Exercised 15 navigation paths. Tested fractional header edges, month transitions, trip links, saved sessions, RTL, editor layout and keyboard clearance.
+- Offline sample accounts only. OneSpace-Consistency.html contains 27 English and 27 Arabic views, 22 prior QA comparisons, 20 Today themes and 12 Calendar months. All 108 lossless pictures match their source pixels. Confirm real hardware refresh, keyboard behavior, saved settings after upgrade and live partner interactions during the next device test.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -865,6 +879,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Open for QA review (D179) |
 | `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Merged (PR #148, D178) |
 | `r46-baseline-hygiene` | 15 Nov 2026 | Merged (PR #2) |
 | `r47-reminders-for-real-life` | 15 Nov 2026 | Merged (PR #3) |

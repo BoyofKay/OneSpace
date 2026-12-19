@@ -36,10 +36,11 @@ class _AirportFieldState extends State<AirportField> {
     final code = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (_) => _AirportSheet(all: all, title: widget.label),
     );
-    if (code != null) widget.onChanged(code);
+    if (mounted && code != null) widget.onChanged(code);
   }
 
   @override
@@ -69,7 +70,7 @@ class _AirportFieldState extends State<AirportField> {
                   style: TextStyle(color: Theme.of(context).hintColor),
                 )
               : Text(
-                  known == null ? v : '${known.code} · ${tt(known.city)}',
+                  known?.short ?? v,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
         ),
@@ -91,57 +92,59 @@ class _AirportSheetState extends State<_AirportSheet> {
   @override
   Widget build(BuildContext context) {
     final hits = Airports.search(widget.all, query, limit: 30);
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height * .75,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: TextField(
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * .75,
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              TextField(
                 autofocus: true,
+                textInputAction: TextInputAction.search,
                 onChanged: (v) => setState(() => query = v),
                 decoration: InputDecoration(
                   labelText: widget.title,
                   prefixIcon: const SpaceIcon(Icons.search),
-                  hintText: tt('City, airport or code (RUH)'),
+                  hintText: OneSpacePhrases.arabic
+                      ? 'المدينة أو المطار أو الرمز'
+                      : 'City, airport or code',
                 ),
               ),
-            ),
-            Expanded(
-              child: query.trim().isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        tt('Type a city, an airport or its 3-letter code.'),
+              const SizedBox(height: 12),
+              if (query.trim().isEmpty)
+                Text(tt('Type a city, an airport or its 3-letter code.'))
+              else if (hits.isEmpty)
+                Text(tt('No airport found.'))
+              else
+                for (final a in hits)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Text(
+                      a.code,
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w700,
                       ),
-                    )
-                  : hits.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(tt('No airport found.')),
-                    )
-                  : ListView(
-                      children: [
-                        for (final a in hits)
-                          ListTile(
-                            leading: CircleAvatar(
-                              child: Text(
-                                a.code,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                            title: Text(tt(a.city.isEmpty ? a.name : a.city)),
-                            subtitle: Text('${a.name} · ${a.country}'),
-                            onTap: () => Navigator.pop(context, a.code),
-                          ),
-                      ],
                     ),
-            ),
-          ],
+                    title: Text(a.city.isEmpty ? a.name : a.city),
+                    subtitle: Text(
+                      [
+                        if (a.city.isNotEmpty && a.name != a.city) a.name,
+                        a.country,
+                      ].join(' · '),
+                    ),
+                    onTap: () => Navigator.pop(context, a.code),
+                  ),
+            ],
+          ),
         ),
       ),
     );

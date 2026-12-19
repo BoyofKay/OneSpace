@@ -45,7 +45,6 @@ import 'package:flutter_quill/flutter_quill.dart'
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'features/auth/auth_gate.dart';
-import 'theme/appearance_settings_screen.dart';
 import 'theme/onespace_appearance.dart';
 import 'theme/space_look.dart';
 import 'theme/onespace_canvas.dart';
@@ -53,7 +52,6 @@ import 'core/weather_unit_preference.dart';
 import 'core/back_exit_policy.dart';
 import 'features/search/global_search_screen.dart';
 import 'features/share_in/share_intake_screen.dart';
-import 'features/share_in/items_to_sort_screen.dart';
 import 'features/share_in/share_intake_rules.dart';
 import 'features/contacts/phone_contact_bridge.dart';
 import 'features/contacts/saved_contact_editor.dart';
@@ -73,7 +71,6 @@ import 'features/notes/notes_screen.dart';
 import 'features/memories/memories_screen.dart';
 import 'features/checkins/checkins_screen.dart';
 import 'features/plans/plans_screen.dart';
-import 'features/profile/profile_settings_screen.dart';
 import 'features/spaces/shared_space_screen.dart';
 import 'l10n/onespace_locale_controller.dart';
 import 'l10n/onespace_strings.dart';
@@ -432,7 +429,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   ConnectionSummary? _connection;
   bool _adding = false;
   int refreshToken = 0;
-  bool showProfile = false;
 
   /// 28 Nov 2026 (A1): Me is opened from the top bar, no longer a tab.
   bool showMe = false;
@@ -601,10 +597,9 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   }
 
   void _handleAndroidBack() {
-    if (showProfile || showMe) {
+    if (showMe) {
       _exitPolicy.reset();
       setState(() {
-        showProfile = false;
         showMe = false;
         refreshToken++;
       });
@@ -630,23 +625,22 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
 
   void navigate(HomeDestination next) {
     _exitPolicy.reset();
-    if (next != destination || showProfile || showMe) {
+    if (next != destination || showMe) {
       UsageEvents.instance.log('tab/${next.event}');
     }
     setState(() {
       if (next == HomeDestination.today && next != destination) refreshToken++;
       destination = next;
-      showProfile = false;
       showMe = false;
       visited.add(next.slot);
     });
   }
 
-  Future<void> _add([QuickAddKind? kind]) async {
-    if (_adding || showProfile || showMe) return;
+  Future<void> _add() async {
+    if (_adding || showMe) return;
     _adding = true;
     try {
-      await showQuickAdd(context, destination: destination, direct: kind);
+      await showQuickAdd(context, destination: destination);
     } finally {
       _adding = false;
       if (mounted) setState(() => refreshToken++);
@@ -660,14 +654,13 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         : const SizedBox.shrink(),
   );
 
-  /// A1: Me (profile, settings, help, data) opens from the person button in the top bar.
+  /// The Today wordmark opens Me. Keep the same destination on return.
   void openMe() {
     _exitPolicy.reset();
     UsageEvents.instance.log('tab/me');
     setState(() {
       showMe = true;
-      showProfile = false;
-      visited.add(6);
+      visited.add(4);
     });
   }
 
@@ -683,12 +676,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
 
   @override
   Widget build(BuildContext context) {
-    final visible = showProfile
-        ? 5
-        : showMe
-        ? 6
-        : destination.slot;
-    final overlay = showProfile || showMe;
+    final visible = showMe ? 4 : destination.slot;
+    final overlay = showMe;
     final media = MediaQuery.of(context);
     final hinge = HomeFold.verticalHinge(media);
     final screen = media.size;
@@ -734,7 +723,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
               setState(() => _connection = summary);
             }
           },
-          onOpenProfile: openMe,
         ),
         if (visited.contains(1))
           NoSpaceGate(
@@ -743,7 +731,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
               active: visible == HomeDestination.library.slot,
               refreshToken: refreshToken,
               onOpen: open,
-              onAdd: _add,
             ),
           )
         else
@@ -756,7 +743,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
               active: visible == HomeDestination.plan.slot,
               refreshToken: refreshToken,
               onOpen: open,
-              onAdd: _add,
             ),
           )
         else
@@ -764,18 +750,11 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         if (visited.contains(3))
           NoSpaceGate(
             onGetSpace: () => navigate(HomeDestination.today),
-            child: SectionHub(summary: _connection, onOpen: open, onAdd: _add),
+            child: SectionHub(summary: _connection, onOpen: open),
           )
         else
           const SizedBox.shrink(),
-        // Slot 4 was Finances (retired 30 Nov 2026, D152); kept empty so the
-        // profile (5) and Me (6) pages keep their places in this stack.
-        const SizedBox.shrink(),
-        if (showProfile)
-          const ProfileSettingsScreen()
-        else
-          const SizedBox.shrink(),
-        if (visited.contains(6)) const MeScreen() else const SizedBox.shrink(),
+        if (visited.contains(4)) const MeScreen() else const SizedBox.shrink(),
       ],
     );
     return PopScope<Object?>(
@@ -794,7 +773,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                     ? IconButton(
                         icon: const SpaceIcon(Icons.arrow_back),
                         onPressed: () => setState(() {
-                          showProfile = false;
                           showMe = false;
                           refreshToken++;
                         }),
@@ -803,7 +781,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                     : null,
                 titleSpacing: 0,
                 title: overlay
-                    ? wordmark
+                    ? Text(tr(context, 'meTab'))
                     : Tooltip(
                         message: tr(context, 'meTab'),
                         child: InkWell(
@@ -828,59 +806,35 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                                   ),
                                 ),
                                 Flexible(child: wordmark),
+                                const SizedBox(width: 4),
+                                const SpaceIcon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 18,
+                                ),
                               ],
                             ),
                           ),
                         ),
                       ),
                 actions: [
-                  if (!showProfile) const NotificationBell(),
-                  IconButton(
-                    key: const Key('globalSearch'),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.surface,
+                  if (!overlay) ...[
+                    const NotificationBell(),
+                    IconButton(
+                      key: const Key('globalSearch'),
+                      tooltip: tt('Search our space'),
+                      icon: const SpaceIcon(Icons.search_rounded),
+                      onPressed: () => open(const GlobalSearchScreen()),
                     ),
-                    tooltip: tt('Search our space'),
-                    icon: const SpaceIcon(Icons.search_rounded),
-                    onPressed: () => open(const GlobalSearchScreen()),
-                  ),
-                  PopupMenuButton<String>(
-                    icon: const SpaceIcon(Icons.more_horiz_rounded),
-                    onSelected: (v) {
-                      if (v == 'voice') {
-                        VoiceAssistant.start(
+                    if (Voice.enabled)
+                      IconButton(
+                        tooltip: tt('Voice command'),
+                        icon: const SpaceIcon(Icons.mic_none_rounded),
+                        onPressed: () => VoiceAssistant.start(
                           context,
                           goToday: () => navigate(HomeDestination.today),
-                        );
-                      }
-                      if (v == 'sort') open(const ItemsToSortScreen());
-                      if (v == 'me') openMe();
-                      if (v == 'appearance') {
-                        open(const AppearanceSettingsScreen());
-                      }
-                    },
-                    itemBuilder: (ctx) => [
-                      if (!overlay)
-                        PopupMenuItem(
-                          value: 'me',
-                          child: Text(tr(context, 'meTab')),
                         ),
-                      if (!overlay)
-                        PopupMenuItem(
-                          value: 'appearance',
-                          child: Text(tr(context, 'themeSettings')),
-                        ),
-                      PopupMenuItem(
-                        value: 'sort',
-                        child: Text(tt('Items to sort')),
                       ),
-                      if (Voice.enabled)
-                        PopupMenuItem(
-                          value: 'voice',
-                          child: Text(tt('Voice command')),
-                        ),
-                    ],
-                  ),
+                  ],
                 ],
               ),
         body: SafeArea(

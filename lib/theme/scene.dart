@@ -1,3 +1,5 @@
+import 'header_art.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 
 import 'dart:math' as math;
@@ -32,58 +34,62 @@ class SceneHeader extends StatelessWidget {
         final compact =
             box.maxWidth < 310 ||
             MediaQuery.textScalerOf(context).scale(16) > 21;
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: Stack(
-            alignment: AlignmentDirectional.centerStart,
-            children: [
-              Positioned.fill(child: SceneArt(mode: mode)),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 118),
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    18,
-                    14,
-                    compact ? 14 : math.min(box.maxWidth * .345, 202),
-                    17,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          SpaceIcon(icon, color: colors.primary, size: 22),
-                          if (trailing != null) ...[
-                            const SizedBox(width: 8),
-                            Flexible(child: trailing!),
-                          ],
+        return Stack(
+          clipBehavior: Clip.none,
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            PositionedDirectional(
+              start: -12,
+              end: -12,
+              top: -8,
+              bottom: -8,
+              child: HeaderFade(
+                quiet: compact,
+                child: SceneArt(mode: mode),
+              ),
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 100),
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  2,
+                  10,
+                  compact ? 14 : math.min(box.maxWidth * .345, 202),
+                  17,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        SpaceIcon(icon, color: colors.primary, size: 22),
+                        if (trailing != null) ...[
+                          const SizedBox(width: 8),
+                          Flexible(child: trailing!),
                         ],
-                      ),
-                      const SizedBox(height: 7),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                      ),
-                      if (detail?.isNotEmpty == true) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          detail!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurface,
-                          ),
-                        ),
                       ],
+                    ),
+                    const SizedBox(height: 7),
+                    Semantics(
+                      header: true,
+                      child: Text(title, style: theme.textTheme.headlineSmall),
+                    ),
+                    if (detail?.isNotEmpty == true) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        detail!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurface,
+                        ),
+                      ),
                     ],
-                  ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
@@ -165,9 +171,9 @@ class _Miniature extends CustomPainter {
     final mono = c.primary.r == c.primary.g && c.primary.g == c.primary.b;
     Color pigment(int value, double amount) =>
         Color.lerp(Color(value), c.primary, mono ? 1 : amount)!;
-    final horizon = pigment(sky, .15),
-        rock = pigment(far, .20),
-        ink = pigment(near, dark ? .18 : .14);
+    final horizon = pigment(sky, .35),
+        rock = pigment(far, .42),
+        ink = pigment(near, dark ? .52 : .46);
     final paper = Color.alphaBlend(
       horizon.withValues(alpha: dark ? .13 : .21),
       c.surface,
