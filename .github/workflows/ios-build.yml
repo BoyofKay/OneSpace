@@ -79,4 +79,4 @@ jobs:
           name: OneSpace-iOS-${{ matrix.environment }}-unsigned-${{ github.run_number }}
           path: build/ios/iphoneos/OneSpace-${{ matrix.environment }}-unsigned.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7

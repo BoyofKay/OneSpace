@@ -338,4 +338,4 @@ jobs:
         with:
           name: ios-${{ inputs.environment }}-attestation-${{ github.run_number }}
           path: ios-release-attestation.json
-          retention-days: 90
+          retention-days: 7

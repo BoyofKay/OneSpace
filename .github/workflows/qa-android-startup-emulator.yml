@@ -1,17 +1,18 @@
 name: QA Android installed-app startup emulator (no release)
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'lib/main.dart'
-      - 'lib/core/android_startup_gate.dart'
-      - 'android/app/src/main/res/**'
-      - 'android/app/src/main/kotlin/com/onespace/onespace/MainActivity.kt'
-      - '.github/workflows/qa-android-startup-emulator.yml'
+  # Manual only (19 Dec 2026): about 40 minutes per run. The unit startup tests
+  # (android_startup_gate_test, android_bootstrap_black_screen_test) already run
+  # in every QA build and in verify-iteration.yml. Run this before a release that
+  # changes app start-up (main.dart, startup gate, MainActivity, launch resources).
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: qa-android-startup-emulator-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android-emulator:

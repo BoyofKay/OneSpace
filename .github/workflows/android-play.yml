@@ -155,4 +155,4 @@ jobs:
           name: ${{ inputs.test_only && 'TEST-NOT-FOR-PLAY-' || '' }}OneSpace-Play-${{ inputs.version_name || '1.0.0' }}-${{ github.run_number }}
           path: ${{ inputs.test_only && 'TEST-NOT-FOR-PLAY-' || '' }}OneSpace-${{ inputs.version_name || '1.0.0' }}-${{ github.run_number }}.aab
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 7
