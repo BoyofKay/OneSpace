@@ -222,12 +222,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               padding: const EdgeInsets.all(24),
               shrinkWrap: true,
               children: [
-                AccountCover(
-                  title: tt('Secure your OneSpace account'),
-                  emblem: const AccountGlyph(
-                    Icons.lock_outline,
-                    inverted: true,
-                  ),
+                Text(
+                  tt('Secure your OneSpace account'),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.primary),
                 ),
                 const SizedBox(height: 10),
                 Text(tt('Choose a new password to finish account recovery.')),
@@ -237,7 +235,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     'Your current password remains valid until the new one is successfully saved.',
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _password,
                   obscureText: true,
