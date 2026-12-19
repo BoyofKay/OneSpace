@@ -73,7 +73,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
             !widget.loading &&
             widget.error == null)
           TodayEmptyHint(tt('Nothing is waiting on you right now.')),
-        for (final item in (showAll ? items : items.take(6)))
+        for (final item in (showAll ? items : items.take(3)))
           ListTile(
             dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -114,7 +114,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
               ],
             ),
           ),
-        if (items.length > 6)
+        if (items.length > 3)
           TextButton(
             onPressed: () => setState(() => showAll = !showAll),
             child: Text(
@@ -218,7 +218,7 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                 ),
               ),
             ),
-          for (final day in days.keys) ...[
+          for (final day in (showWeek ? days.keys : days.keys.take(2))) ...[
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 0),
               child: Text(
@@ -228,12 +228,20 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
             ),
             for (final entry in days[day]!) _row(entry),
           ],
+          if (days.length > 2)
+            TextButton(
+              onPressed: () => setState(() => showWeek = !showWeek),
+              child: Text(
+                showWeek ? tt('Show fewer') : tt('Show the full week'),
+              ),
+            ),
         ],
       ],
     );
   }
 
   bool showAllToday = false;
+  bool showWeek = false;
 
   static String _dayLabel(DateTime day, DateTime today) {
     final names = OneSpacePhrases.weekdaysLong;
@@ -342,9 +350,9 @@ class TodaySectionCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
-      color: theme.colorScheme.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -353,10 +361,13 @@ class TodaySectionCard extends StatelessWidget {
                 Icon(icon, size: 20, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    tt(count == null ? title : '$title ($count)'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      count == null
+                          ? title
+                          : '$title · ${MaterialLocalizations.of(context).formatDecimal(count!)}',
+                      style: theme.textTheme.titleMedium,
                     ),
                   ),
                 ),

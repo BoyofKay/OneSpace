@@ -37,7 +37,7 @@ import '../search/global_search_screen.dart';
 import '../contacts/contact_cards_screen.dart';
 import 'today_talk_window.dart';
 import 'love_nudge_rules.dart';
-import '../quick_add/quick_add_sheet.dart';
+import '../hubs/experience.dart';
 import '../share_in/items_to_sort_screen.dart';
 import '../memories/memories_screen.dart';
 import '../../core/partner_time_zones.dart';
@@ -62,6 +62,7 @@ class SharedSpaceScreen extends StatefulWidget {
     this.onOpenCoordinate,
     this.onOpenWorld,
     this.onOpenProfile,
+    this.onConnectionChanged,
     this.refreshToken = 0,
   });
 
@@ -74,6 +75,7 @@ class SharedSpaceScreen extends StatefulWidget {
   final VoidCallback? onOpenCoordinate;
   final VoidCallback? onOpenWorld;
   final VoidCallback? onOpenProfile;
+  final ValueChanged<ConnectionSummary?>? onConnectionChanged;
 
   final int refreshToken;
 
@@ -396,6 +398,19 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         final seen = DateTime.tryParse(await prefs.getString(_seenKey) ?? '');
         if (!mounted || request != _requestVersion) return;
         _apply(data, seenBefore: seen);
+        // Do not promote a saved snapshot to the Connect inbox. Only
+        // surface links from a live, member-scoped response.
+        widget.onConnectionChanged?.call(
+          memberCount < 2
+              ? null
+              : (
+                  unread: lettersBadge,
+                  requestId: focusItems
+                      .where((item) => item.source == 'checkin')
+                      .firstOrNull
+                      ?.id,
+                ),
+        );
         final now = DateTime.now();
         setState(() {
           lastUpdated = now;
@@ -450,6 +465,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
 
   void _apply(Map<String, dynamic>? data, {required DateTime? seenBefore}) {
     if (data == null) {
+      widget.onConnectionChanged?.call(null);
       setState(() {
         spaceId = null;
         spaceName = null;
@@ -1108,8 +1124,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
       color: Color.alphaBlend(
-        (_together ? colors.tertiary : colors.primary).withValues(alpha: .09),
-        colors.surface,
+        (_together ? colors.tertiary : colors.primary).withValues(alpha: .07),
+        theme.cardTheme.color ?? colors.surface,
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 12),
@@ -1143,12 +1159,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               ],
             ),
             if (_together)
-              Row(
-                children: [
-                  Icon(Icons.favorite_rounded, size: 30, color: colors.primary),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(tt('One home, one shared space.'))),
-                ],
+              HomeAction(
+                icon: Icons.volunteer_activism_outlined,
+                title: tt('A little love'),
+                color: colors.tertiary,
+                onTap: () => _push(const PartnerGesturesScreen()),
               )
             else
               PartnerClockStrip(
@@ -1558,32 +1573,33 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
             ),
           ),
         ),
-        // 26 Nov 2026: tiles keep a phone-like size on wide screens (3 per row on a
-        // phone, more per row on tablets or landscape) instead of growing into big blocks.
         LayoutBuilder(
-          builder: (context, box) => GridView.count(
-            crossAxisCount: shortcutColumns(box.maxWidth),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            childAspectRatio: 1.05,
-            children: [for (final t in tiles) _shortcutTile(t, color)],
-          ),
+          builder: (context, box) {
+            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final count = scale > 1.65
+                ? 1
+                : scale > 1.15 || box.maxWidth < 284
+                ? 2
+                : shortcutColumns(box.maxWidth);
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final tile in tiles)
+                  SizedBox(
+                    width: (box.maxWidth - 8 * (count - 1)) / count,
+                    child: _shortcutTile(tile, color),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          tt('Our space'),
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        // R55: grouped by what you are doing, not by tab, so no group has one tile.
-        group('Plan together', colors.primary, [
+        group('Plan', colors.primary, [
           _Shortcut(
             tt('Calendar'),
             Icons.calendar_month_outlined,
@@ -1608,26 +1624,15 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
           _Shortcut(
             tt('Trips'),
             Icons.flight_takeoff_outlined,
-            () => _push(const TripsScreen()),
+            widget.onOpenWorld ?? () => _push(const TripsScreen()),
           ),
           _Shortcut(
             tt('Occasions'),
             Icons.card_giftcard_outlined,
             () => _push(const OccasionsScreen()),
           ),
-          _Shortcut(
-            tt('Notes'),
-            Icons.sticky_note_2_outlined,
-            widget.onOpenNotes,
-          ),
-          _Shortcut(
-            tt('Contact cards'),
-            Icons.contacts_outlined,
-            () => _push(const ContactCardsScreen()),
-          ),
-          ..._extraTools(),
         ]),
-        group('Stay close', colors.tertiary, [
+        group('Connect', colors.tertiary, [
           _Shortcut(
             tt('Letters'),
             Icons.mark_email_unread_outlined,
@@ -1649,6 +1654,19 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
             Icons.movie_outlined,
             () => _push(const SharedExperiencesScreen()),
           ),
+        ]),
+        group('Library', colors.secondary, [
+          _Shortcut(
+            tt('Notes'),
+            Icons.sticky_note_2_outlined,
+            widget.onOpenNotes,
+          ),
+          _Shortcut(
+            tt('Contact cards'),
+            Icons.contacts_outlined,
+            () => _push(const ContactCardsScreen()),
+          ),
+          ..._extraTools(),
           _Shortcut(
             tt('Memories'),
             Icons.auto_stories_outlined,
@@ -1695,7 +1713,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       child: InkWell(
         onTap: tile.onTap,
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1706,10 +1724,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               ),
               const SizedBox(height: 6),
               Text(
-                tt(tile.label),
+                tile.label,
                 textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
             ],
@@ -1722,396 +1738,415 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: spaceId == null
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'quick-add',
-              onPressed: () async {
-                await showQuickAdd(context, spaceId: spaceId!);
-                if (mounted) await _load();
-              },
-              icon: const Icon(Icons.add),
-              label: Text(tt('Quick add')),
-            ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
-          children: [
-            Text(
-              tt(spaceId == null ? 'My OneSpace' : _greeting()),
-              style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-            ),
-            if (spaceId != null && clockMembers.length > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 2, bottom: 6),
-                child: Text(
-                  tt(_spaceWith()),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              )
-            else
-              const SizedBox(height: 10),
-            if (spaceId != null &&
-                (offline || (lastUpdated != null && summaryLoading)))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    Icon(
-                      offline ? Icons.cloud_off_outlined : Icons.sync,
-                      size: 16,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        tt(
-                          lastUpdated == null
-                              ? 'Showing your saved copy'
-                              : 'Last updated ${PartnerTimeZones.timeLabel(lastUpdated!)}',
-                        ),
-                        style: theme.textTheme.bodySmall,
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 104),
+        children: [
+          HomeHeading(
+            spaceId == null ? tt('My OneSpace') : _greeting(),
+            subtitle: [
+              MaterialLocalizations.of(context).formatFullDate(DateTime.now()),
+              if (spaceId != null && clockMembers.length > 1) tt(_spaceWith()),
+            ].join(' · '),
+          ),
+          if (spaceId != null &&
+              (offline || (lastUpdated != null && summaryLoading)))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    offline ? Icons.cloud_off_outlined : Icons.sync,
+                    size: 16,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      tt(
+                        lastUpdated == null
+                            ? 'Showing your saved copy'
+                            : 'Last updated ${PartnerTimeZones.timeLabel(lastUpdated!)}',
                       ),
+                      style: theme.textTheme.bodySmall,
                     ),
-                    if (offline)
-                      TextButton(onPressed: _load, child: Text(tt('Retry'))),
+                  ),
+                  if (offline)
+                    TextButton(onPressed: _load, child: Text(tt('Retry'))),
+                ],
+              ),
+            ),
+          const AccountNoticeBanner(),
+          const SeasonalThemePreview(compact: true),
+          const SizedBox(height: 8),
+          if (issue != null &&
+              !(spaceId == null &&
+                  InvitationLinkInbox.instance.pendingCode != null)) ...[
+            Text(tt(issue!), style: TextStyle(color: theme.colorScheme.error)),
+            const SizedBox(height: 12),
+          ],
+          if (loading)
+            Padding(
+              padding: const EdgeInsets.all(36),
+              child: Center(
+                child: Column(
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 14),
+                    Text(tr(context, 'openingSpace')),
                   ],
                 ),
               ),
-            const AccountNoticeBanner(),
-            const SeasonalThemePreview(compact: true),
-            const SizedBox(height: 8),
-            if (issue != null &&
-                !(spaceId == null &&
-                    InvitationLinkInbox.instance.pendingCode != null)) ...[
-              Text(
-                tt(issue!),
-                style: TextStyle(color: theme.colorScheme.error),
+            )
+          else if (!membershipResolved && spaceId == null) ...[
+            Text(tr(context, 'loadedError')),
+            TextButton.icon(
+              onPressed: _load,
+              icon: const Icon(Icons.refresh),
+              label: Text(tr(context, 'retry')),
+            ),
+          ] else if (spaceId == null &&
+              (InvitationLinkInbox.instance.pendingCode != null ||
+                  joiningAddressedInvite)) ...[
+            _panel(
+              tt(
+                OneSpaceEnv.usesLegacyBackend
+                    ? 'Joining your partner’s OneSpace'
+                    : 'You have an invitation',
               ),
-              const SizedBox(height: 12),
-            ],
-            if (loading)
-              Padding(
-                padding: const EdgeInsets.all(36),
-                child: Center(
-                  child: Column(
-                    children: [
-                      const CircularProgressIndicator(),
-                      const SizedBox(height: 14),
-                      Text(tr(context, 'openingSpace')),
-                    ],
-                  ),
-                ),
-              )
-            else if (!membershipResolved && spaceId == null) ...[
-              Text(tr(context, 'loadedError')),
-              TextButton.icon(
-                onPressed: _load,
-                icon: const Icon(Icons.refresh),
-                label: Text(tr(context, 'retry')),
+              tt(
+                OneSpaceEnv.usesLegacyBackend
+                    ? 'Your invitation is saved. OneSpace checks your confirmed email and connects you to the existing space. You do not need to create a new one.'
+                    : 'Someone invited you to share their OneSpace. Accept to join their space, or decline.',
               ),
-            ] else if (spaceId == null &&
-                (InvitationLinkInbox.instance.pendingCode != null ||
-                    joiningAddressedInvite)) ...[
-              _panel(
-                tt(
-                  OneSpaceEnv.usesLegacyBackend
-                      ? 'Joining your partner’s OneSpace'
-                      : 'You have an invitation',
-                ),
-                tt(
-                  OneSpaceEnv.usesLegacyBackend
-                      ? 'Your invitation is saved. OneSpace checks your confirmed email and connects you to the existing space. You do not need to create a new one.'
-                      : 'Someone invited you to share their OneSpace. Accept to join their space, or decline.',
-                ),
-                Icons.mark_email_read_outlined,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (working) ...[
-                      const LinearProgressIndicator(),
-                      const SizedBox(height: 12),
-                      Text(tt('Verifying your invitation…')),
-                    ],
-                    if (issue != null) ...[
-                      Text(
-                        tt(issue!),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    Text(
-                      tt(
-                        'Signed in as: ${client.auth.currentUser?.email ?? 'unknown'}',
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+              Icons.mark_email_read_outlined,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (working) ...[
+                    const LinearProgressIndicator(),
                     const SizedBox(height: 12),
-                    FilledButton.icon(
-                      key: const Key('completePendingInvitation'),
-                      onPressed: working
-                          ? null
-                          : () => _autoJoinPending(retry: true),
-                      icon: Icon(
-                        issue == null
-                            ? Icons.people_alt_outlined
-                            : Icons.refresh,
-                      ),
-                      label: Text(
-                        tt(
-                          issue == null
-                              ? (OneSpaceEnv.usesLegacyBackend
-                                    ? 'Join your partner’s space'
-                                    : 'Accept invitation')
-                              : 'Retry joining your partner',
-                        ),
+                    Text(tt('Verifying your invitation…')),
+                  ],
+                  if (issue != null) ...[
+                    Text(
+                      tt(issue!),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
-                    if (!OneSpaceEnv.usesLegacyBackend) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        key: const Key('declinePendingInvitation'),
-                        onPressed: working ? null : _declinePending,
-                        icon: const Icon(Icons.close),
-                        label: Text(tt('Decline')),
+                    const SizedBox(height: 10),
+                  ],
+                  Text(
+                    tt(
+                      'Signed in as: ${client.auth.currentUser?.email ?? 'unknown'}',
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    key: const Key('completePendingInvitation'),
+                    onPressed: working
+                        ? null
+                        : () => _autoJoinPending(retry: true),
+                    icon: Icon(
+                      issue == null ? Icons.people_alt_outlined : Icons.refresh,
+                    ),
+                    label: Text(
+                      tt(
+                        issue == null
+                            ? (OneSpaceEnv.usesLegacyBackend
+                                  ? 'Join your partner’s space'
+                                  : 'Accept invitation')
+                            : 'Retry joining your partner',
                       ),
-                    ],
+                    ),
+                  ),
+                  if (!OneSpaceEnv.usesLegacyBackend) ...[
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: working
-                          ? null
-                          : () async {
-                              // Preserve the invite securely for the right account.
-                              InvitationLinkInbox.instance
-                                  .keepThroughNextSignOut();
-                              await UsageEvents.instance.flushBeforeSignOut();
-                              await disableCurrentPushDevice();
-                              await client.auth.signOut();
-                            },
-                      icon: const Icon(Icons.logout),
-                      label: Text(tt('Sign in with the invited email')),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: working
-                          ? null
-                          : () async {
-                              await InvitationLinkInbox.instance.clear();
-                              if (mounted) {
-                                setState(() {
-                                  invitationController.clear();
-                                  issue = null;
-                                  _lastAutoJoinKey = null;
-                                  dismissedAddressedInvite = true;
-                                });
-                              }
-                            },
-                      child: Text(
-                        tt('Use another invitation or start a new space'),
-                      ),
+                      key: const Key('declinePendingInvitation'),
+                      onPressed: working ? null : _declinePending,
+                      icon: const Icon(Icons.close),
+                      label: Text(tt('Decline')),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: working
+                        ? null
+                        : () async {
+                            // Preserve the invite securely for the right account.
+                            InvitationLinkInbox.instance
+                                .keepThroughNextSignOut();
+                            await UsageEvents.instance.flushBeforeSignOut();
+                            await disableCurrentPushDevice();
+                            await client.auth.signOut();
+                          },
+                    icon: const Icon(Icons.logout),
+                    label: Text(tt('Sign in with the invited email')),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: working
+                        ? null
+                        : () async {
+                            await InvitationLinkInbox.instance.clear();
+                            if (mounted) {
+                              setState(() {
+                                invitationController.clear();
+                                issue = null;
+                                _lastAutoJoinKey = null;
+                                dismissedAddressedInvite = true;
+                              });
+                            }
+                          },
+                    child: Text(
+                      tt('Use another invitation or start a new space'),
+                    ),
+                  ),
+                ],
               ),
-            ] else if (spaceId == null &&
-                (checkingAddressedInvite || inviteLookupFailed)) ...[
-              _panel(
-                tt('Checking for your partner’s invitation'),
-                tt(
-                  'Your confirmed email may already have an invitation, even if the browser did not pass its link to OneSpace.',
-                ),
-                Icons.mark_email_read_outlined,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (checkingAddressedInvite) ...[
-                      const LinearProgressIndicator(),
-                      const SizedBox(height: 12),
-                      Text(tt('Checking your invitations…')),
-                    ],
-                    if (inviteLookupFailed && !checkingAddressedInvite) ...[
-                      Text(
-                        tt(
-                          'Could not verify your invitation right now. Retry without creating another space.',
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      FilledButton.icon(
-                        onPressed: _discoverAddressedInvite,
-                        icon: const Icon(Icons.refresh),
-                        label: Text(tt('Retry invitation lookup')),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          inviteLookupFailed = false;
-                          dismissedAddressedInvite = true;
-                        }),
-                        child: Text(tt('Continue without an invitation')),
-                      ),
-                    ],
+            ),
+          ] else if (spaceId == null &&
+              (checkingAddressedInvite || inviteLookupFailed)) ...[
+            _panel(
+              tt('Checking for your partner’s invitation'),
+              tt(
+                'Your confirmed email may already have an invitation, even if the browser did not pass its link to OneSpace.',
+              ),
+              Icons.mark_email_read_outlined,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (checkingAddressedInvite) ...[
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 12),
+                    Text(tt('Checking your invitations…')),
                   ],
-                ),
-              ),
-            ] else if (spaceId == null) ...[
-              // One account-owned home, one contextual connection panel.
-              // Do not offer three independent setup cards or create a
-              // second personal store when an invitation has no code.
-              _panel(
-                tt('Your personal OneSpace is ready'),
-                tt(
-                  'Your private content stays in your account, whether '
-                  'you are single, paired, or reconnect with someone else. '
-                  'Enter an invitation to connect to a shared space.',
-                ),
-                Icons.lock_person_outlined,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      key: const Key('joinSpaceInvitationCode'),
-                      controller: invitationController,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'invitationCode'),
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          tooltip: tr(context, 'pasteCode'),
-                          icon: const Icon(Icons.content_paste),
-                          onPressed: working
-                              ? null
-                              : () async {
-                                  final clip = await Clipboard.getData(
-                                    'text/plain',
-                                  );
-                                  if (!mounted) return;
-                                  final code = clip?.text;
-                                  if (code != null) {
-                                    invitationController.text = code.trim();
-                                  }
-                                },
-                        ),
+                  if (inviteLookupFailed && !checkingAddressedInvite) ...[
+                    Text(
+                      tt(
+                        'Could not verify your invitation right now. Retry without creating another space.',
                       ),
                     ),
                     const SizedBox(height: 10),
                     FilledButton.icon(
-                      key: const Key('joinSpaceSingleAction'),
-                      onPressed: working ? null : _accept,
-                      icon: const Icon(Icons.people_outline),
-                      label: Text(tt('Join my partner’s space')),
+                      onPressed: _discoverAddressedInvite,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(tt('Retry invitation lookup')),
                     ),
-                    const SizedBox(height: 6),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: Text(tt('Scan invitation QR code')),
-                      onPressed: working
-                          ? null
-                          : () async {
-                              final code = await scanInvitation(context);
-                              if (code == null || !mounted) return;
-                              invitationController.text = code;
-                              await _accept();
-                            },
-                    ),
-                    const Divider(height: 30),
-                    Text(tt('No invitation yet?')),
                     const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: working ? null : _openInvitation,
-                      icon: const Icon(Icons.mail_outline),
-                      label: Text(tt('Invite my partner')),
-                    ),
-                    // The existing direct-create fallback remains available
-                    // without competing as a second onboarding card.
                     TextButton(
-                      onPressed: working ? null : _create,
-                      child: Text(tt('Create a shared space manually')),
+                      onPressed: () => setState(() {
+                        inviteLookupFailed = false;
+                        dismissedAddressedInvite = true;
+                      }),
+                      child: Text(tt('Continue without an invitation')),
                     ),
                   ],
-                ),
+                ],
               ),
-            ] else ...[
-              if (memberCount < 2) ...[
-                _invitePanel(),
-                const SizedBox(height: 12),
-              ],
-              // How we live only makes sense with two people in the space.
-              if (memberCount >= 2) _hero(),
-              _sinceAwaySection(),
-              TodayAttentionSection(
-                items: focusItems,
-                loading: focusLoading,
-                error: focusError,
-                onRetry: () => unawaited(_load()),
-                onOpen: _openAttentionActivity,
-                onOpenPlans: widget.onOpenPlans,
-                onOpenCheckins: widget.onOpenCheckins,
-                onOpenReminder: _openReminder,
-                onSnooze: _snoozeFocus,
-                leading: [
-                  if (_loveNudge() case final String text)
-                    ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      leading: const Icon(Icons.volunteer_activism_outlined),
-                      title: Text(tt(text)),
-                      subtitle: Text(
-                        tt('Send a hug, a thought or a good-night'),
-                      ),
-                      onTap: () => _push(const PartnerGesturesScreen()),
-                      trailing: TextButton(
-                        onPressed: () async {
-                          final now = DateTime.now();
-                          setState(() => loveDismissedOn = now);
-                          try {
-                            await SharedPreferencesAsync().setString(
-                              _loveDismissKey,
-                              now.toIso8601String(),
-                            );
-                          } catch (_) {}
-                        },
-                        child: Text(tt('Not today')),
+            ),
+          ] else if (spaceId == null) ...[
+            // One account-owned home, one contextual connection panel.
+            // Do not offer three independent setup cards or create a
+            // second personal store when an invitation has no code.
+            _panel(
+              tt('Your personal OneSpace is ready'),
+              tt(
+                'Your private content stays in your account, whether '
+                'you are single, paired, or reconnect with someone else. '
+                'Enter an invitation to connect to a shared space.',
+              ),
+              Icons.lock_person_outlined,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    key: const Key('joinSpaceInvitationCode'),
+                    controller: invitationController,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'invitationCode'),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        tooltip: tr(context, 'pasteCode'),
+                        icon: const Icon(Icons.content_paste),
+                        onPressed: working
+                            ? null
+                            : () async {
+                                final clip = await Clipboard.getData(
+                                  'text/plain',
+                                );
+                                if (!mounted) return;
+                                final code = clip?.text;
+                                if (code != null) {
+                                  invitationController.text = code.trim();
+                                }
+                              },
                       ),
                     ),
-                  if (itemsToSort > 0)
-                    ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      leading: const Icon(Icons.inbox_outlined),
-                      title: Text(
-                        '$itemsToSort item${itemsToSort == 1 ? '' : 's'} to sort',
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    key: const Key('joinSpaceSingleAction'),
+                    onPressed: working ? null : _accept,
+                    icon: const Icon(Icons.people_outline),
+                    label: Text(tt('Join my partner’s space')),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: Text(tt('Scan invitation QR code')),
+                    onPressed: working
+                        ? null
+                        : () async {
+                            final code = await scanInvitation(context);
+                            if (code == null || !mounted) return;
+                            invitationController.text = code;
+                            await _accept();
+                          },
+                  ),
+                  const Divider(height: 30),
+                  Text(tt('No invitation yet?')),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: working ? null : _openInvitation,
+                    icon: const Icon(Icons.mail_outline),
+                    label: Text(tt('Invite my partner')),
+                  ),
+                  // The existing direct-create fallback remains available
+                  // without competing as a second onboarding card.
+                  TextButton(
+                    onPressed: working ? null : _create,
+                    child: Text(tt('Create a shared space manually')),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            HomePanes(
+              lead: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (memberCount < 2) ...[
+                    _invitePanel(),
+                    const SizedBox(height: 12),
+                  ],
+                  // How we live only makes sense with two people in the space.
+                  if (memberCount >= 2) _hero(),
+                  TodayAttentionSection(
+                    items: focusItems,
+                    loading: focusLoading,
+                    error: focusError,
+                    onRetry: () => unawaited(_load()),
+                    onOpen: _openAttentionActivity,
+                    onOpenPlans: widget.onOpenPlans,
+                    onOpenCheckins: widget.onOpenCheckins,
+                    onOpenReminder: _openReminder,
+                    onSnooze: _snoozeFocus,
+                    leading: [
+                      if (_loveNudge() case final String text)
+                        ListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                          ),
+                          leading: const Icon(
+                            Icons.volunteer_activism_outlined,
+                          ),
+                          title: Text(tt(text)),
+                          subtitle: Text(
+                            tt('Send a hug, a thought or a good-night'),
+                          ),
+                          onTap: () => _push(const PartnerGesturesScreen()),
+                          trailing: TextButton(
+                            onPressed: () async {
+                              final now = DateTime.now();
+                              setState(() => loveDismissedOn = now);
+                              try {
+                                await SharedPreferencesAsync().setString(
+                                  _loveDismissKey,
+                                  now.toIso8601String(),
+                                );
+                              } catch (_) {}
+                            },
+                            child: Text(tt('Not today')),
+                          ),
+                        ),
+                      if (itemsToSort > 0)
+                        ListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                          ),
+                          leading: const Icon(Icons.inbox_outlined),
+                          title: Text(
+                            '${tt('Items to sort')} · ${MaterialLocalizations.of(context).formatDecimal(itemsToSort)}',
+                          ),
+                          subtitle: Text(tt('Saved from other apps')),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _push(const ItemsToSortScreen()),
+                        ),
+                    ],
+                  ),
+                  if (lettersBadge > 0 && widget.onOpenLetters != null)
+                    HomeAction(
+                      icon: Icons.mark_email_unread_outlined,
+                      title: tt('Letters'),
+                      detail: tt('{} unread').replaceFirst(
+                        '{}',
+                        MaterialLocalizations.of(context)
+                            .formatDecimal(lettersBadge),
                       ),
-                      subtitle: Text(tt('Saved from other apps')),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _push(const ItemsToSortScreen()),
+                      color: theme.colorScheme.tertiary,
+                      onTap: widget.onOpenLetters!,
                     ),
                 ],
               ),
-              TodayCalendarSection(
-                entries: nearEvents,
-                onOpen: widget.onOpenCalendar ?? () {},
-                onOpenPlans: widget.onOpenPlans,
-                onOpenActivity: _openFocusActivity,
-                onOpenExperience: (id) =>
-                    _push(SharedExperiencesScreen(initialExperienceId: id)),
-                onOpenTrip: (id) => _push(TripsScreen(initialTripId: id)),
-                onOpenOccasion: (id) =>
-                    _push(OccasionsScreen(initialPlanId: id)),
-                onOpenReminder: _openReminder,
-                leading: [if (_onThisDayTile() case final Widget tile) tile],
+              support: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TodayCalendarSection(
+                    entries: nearEvents,
+                    onOpen: widget.onOpenCalendar ?? () {},
+                    onOpenPlans: widget.onOpenPlans,
+                    onOpenActivity: _openFocusActivity,
+                    onOpenExperience: (id) =>
+                        _push(SharedExperiencesScreen(initialExperienceId: id)),
+                    onOpenTrip: (id) => _push(TripsScreen(initialTripId: id)),
+                    onOpenOccasion: (id) =>
+                        _push(OccasionsScreen(initialPlanId: id)),
+                    onOpenReminder: _openReminder,
+                    leading: [
+                      if (_onThisDayTile() case final Widget tile) tile,
+                    ],
+                  ),
+                  _sinceAwaySection(),
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: ExpansionTile(
+                      key: const PageStorageKey('todayShortcuts'),
+                      leading: const Icon(Icons.grid_view_rounded),
+                      title: Text(tt('Shortcuts')),
+                      childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        0,
+                        12,
+                        16,
+                      ),
+                      children: [_shortcuts()],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              _shortcuts(),
-              const SizedBox(height: 72),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

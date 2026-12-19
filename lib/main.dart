@@ -16,6 +16,10 @@ import 'core/voice.dart';
 import 'features/support/whats_new.dart';
 import 'core/voice_assistant.dart';
 import 'features/coordinate/coordinate_hub.dart';
+import 'features/coordinate/coordinate_screen.dart';
+import 'features/hubs/experience.dart';
+import 'features/quick_add/quick_add_sheet.dart';
+import 'features/trips/trips_screen.dart';
 import 'features/profile/me_screen.dart';
 
 import 'dart:ui' show PlatformDispatcher;
@@ -384,7 +388,7 @@ class OneSpaceApp extends StatelessWidget {
               return OneSpaceCanvas(
                 season: activeSeason,
                 style: appearance.background,
-                child: TabletFrame(child: child ?? const SizedBox.shrink()),
+                child: child ?? const SizedBox.shrink(),
               );
             },
             themeAnimationDuration:
@@ -413,7 +417,9 @@ class OneSpaceHome extends StatefulWidget {
 
 class _OneSpaceHomeState extends State<OneSpaceHome>
     with WidgetsBindingObserver {
-  int selectedIndex = 0;
+  HomeDestination destination = HomeDestination.today;
+  ConnectionSummary? _connection;
+  bool _adding = false;
   int refreshToken = 0;
   bool showProfile = false;
 
@@ -443,7 +449,10 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
       if (Voice.enabled) {
         Voice.init(() {
           if (mounted) {
-            VoiceAssistant.start(context, goToday: () => navigate(0));
+            VoiceAssistant.start(
+              context,
+              goToday: () => navigate(HomeDestination.today),
+            );
           }
         });
       }
@@ -590,9 +599,9 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
       });
       return;
     }
-    if (selectedIndex != 0) {
+    if (destination != HomeDestination.today) {
       _exitPolicy.reset();
-      navigate(0);
+      navigate(HomeDestination.today);
       return;
     }
     if (_exitPolicy.shouldExit(DateTime.now())) {
@@ -608,22 +617,43 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     }
   }
 
-  static const _tabNames = ['today', 'remember', 'coordinate', 'connect'];
-  void navigate(int index) {
+  void navigate(HomeDestination next) {
     _exitPolicy.reset();
-    if (index >= 0 &&
-        index < _tabNames.length &&
-        (index != selectedIndex || showProfile || showMe)) {
-      UsageEvents.instance.log('tab/${_tabNames[index]}');
+    if (next != destination || showProfile || showMe) {
+      UsageEvents.instance.log('tab/${next.event}');
     }
     setState(() {
-      if ((index == 0 || index == 1) && selectedIndex != index) refreshToken++;
-      selectedIndex = index;
+      if (next == HomeDestination.today && next != destination) refreshToken++;
+      destination = next;
       showProfile = false;
       showMe = false;
-      visited.add(index);
+      visited.add(next.slot);
     });
   }
+
+  Future<void> _add([QuickAddKind? kind]) async {
+    if (_adding || showProfile || showMe) return;
+    _adding = true;
+    try {
+      await showQuickAdd(context, destination: destination, direct: kind);
+    } finally {
+      _adding = false;
+      if (mounted) setState(() => refreshToken++);
+    }
+  }
+
+  Widget _addButton() => ValueListenableBuilder<bool?>(
+    valueListenable: CurrentSpaceCache.hasSpace,
+    builder: (context, hasSpace, _) => hasSpace == true
+        ? FloatingActionButton(
+            key: const Key('globalQuickAdd'),
+            heroTag: 'quick-add',
+            tooltip: tt('Quick add'),
+            onPressed: _add,
+            child: const Icon(Icons.add_rounded, size: 30),
+          )
+        : const SizedBox.shrink(),
+  );
 
   /// A1: Me (profile, settings, help, data) opens from the person button in the top bar.
   void openMe() {
@@ -652,10 +682,24 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         ? 5
         : showMe
         ? 6
-        : selectedIndex;
+        : destination.slot;
     final overlay = showProfile || showMe;
-    final screen = MediaQuery.sizeOf(context);
-    final wide = screen.width >= 900 && screen.height >= 620;
+    final media = MediaQuery.of(context);
+    final hinge = HomeFold.verticalHinge(media);
+    final screen = media.size;
+    final wide =
+        hinge == null &&
+        screen.width - media.padding.horizontal >= 720 &&
+        screen.height - media.padding.vertical >= 600;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final startWidth = hinge == null
+        ? 0.0
+        : rtl
+        ? screen.width - hinge.right - media.padding.right
+        : hinge.left - media.padding.left;
+    final largeText = media.textScaler.scale(16) > 22;
+    final compact = screen.width < 390 || largeText;
+    final selected = destination.index;
     final pages = IndexedStack(
       index: visible,
       children: [
@@ -667,33 +711,44 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
           onOpenMemories: () => open(const MemoriesScreen()),
           onOpenCheckins: () => open(const CheckinsScreen()),
           onOpenLetters: () => open(const CoupleLettersScreen()),
-          onOpenCoordinate: () => navigate(2),
-          onOpenWorld: () {
-            navigate(2);
-            WidgetsBinding.instance.addPostFrameCallback(
-              (_) => _coordinate.currentState?.show(1),
-            );
+          onOpenCoordinate: () => open(const CoordinateScreen()),
+          onOpenWorld: () => open(const TripsScreen()),
+          onConnectionChanged: (summary) {
+            if (mounted && _connection != summary) {
+              setState(() => _connection = summary);
+            }
           },
           onOpenProfile: openMe,
         ),
         if (visited.contains(1))
           NoSpaceGate(
-            onGetSpace: () => navigate(0),
-            child: RememberScreen(refreshToken: refreshToken),
+            onGetSpace: () => navigate(HomeDestination.today),
+            child: RememberScreen(
+              active: visible == HomeDestination.library.slot,
+              refreshToken: refreshToken,
+              onOpen: open,
+              onAdd: _add,
+            ),
           )
         else
           const SizedBox.shrink(),
         if (visited.contains(2))
           NoSpaceGate(
-            onGetSpace: () => navigate(0),
-            child: CoordinateHub(key: _coordinate),
+            onGetSpace: () => navigate(HomeDestination.today),
+            child: CoordinateHub(
+              key: _coordinate,
+              active: visible == HomeDestination.plan.slot,
+              refreshToken: refreshToken,
+              onOpen: open,
+              onAdd: _add,
+            ),
           )
         else
           const SizedBox.shrink(),
         if (visited.contains(3))
           NoSpaceGate(
-            onGetSpace: () => navigate(0),
-            child: const SectionHub(section: 'connect'),
+            onGetSpace: () => navigate(HomeDestination.today),
+            child: SectionHub(summary: _connection, onOpen: open, onAdd: _add),
           )
         else
           const SizedBox.shrink(),
@@ -725,14 +780,16 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                   tooltip: tr(context, 'backHome'),
                 )
               : null,
+          titleSpacing: 12,
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
                 OneSpaceEnv.brandMark,
-                width: 30,
-                height: 30,
-                excludeFromSemantics: true,
+                width: 34,
+                height: 34,
+                semanticLabel: compact ? tr(context, 'tagline') : null,
+                excludeFromSemantics: !compact,
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -740,18 +797,20 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      tt('OneSpace'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      tr(context, 'tagline'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
+                    if (screen.width >= 350 && !largeText)
+                      Text(
+                        tt('OneSpace'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    if (!compact)
+                      Text(
+                        tr(context, 'tagline'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
                   ],
                 ),
               ),
@@ -764,154 +823,100 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                 tooltip: tt('Voice command'),
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.mic_none_rounded),
-                onPressed: () =>
-                    VoiceAssistant.start(context, goToday: () => navigate(0)),
+                onPressed: () => VoiceAssistant.start(
+                  context,
+                  goToday: () => navigate(HomeDestination.today),
+                ),
               ),
+            IconButton(
+              key: const Key('globalSearch'),
+              tooltip: tt('Search our space'),
+              icon: const Icon(Icons.search_rounded),
+              onPressed: () => open(const GlobalSearchScreen()),
+            ),
+            IconButton(
+              tooltip: tt('Items to sort'),
+              icon: const Icon(Icons.inbox_outlined),
+              onPressed: () => open(const ItemsToSortScreen()),
+            ),
             if (!showProfile) const NotificationBell(),
-            // A1 (28 Nov 2026): Me moved from the tabs to the top bar.
             if (!overlay)
               IconButton(
+                key: const Key('openMe'),
                 tooltip: tr(context, 'meTab'),
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.account_circle_outlined),
+                icon: const Icon(Icons.person_outline),
                 onPressed: openMe,
               ),
-            PopupMenuButton<String>(
-              tooltip: tt('More options'),
-              icon: const Icon(Icons.more_vert),
-              onSelected: (choice) {
-                if (choice == 'search') open(const GlobalSearchScreen());
-                if (choice == 'sort') open(const ItemsToSortScreen());
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'search',
-                  child: ListTile(
-                    leading: Icon(Icons.search_outlined),
-                    title: Text(tt('Search our space')),
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'sort',
-                  child: ListTile(
-                    leading: Icon(Icons.inbox_outlined),
-                    title: Text(tt('Items to sort')),
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
+        floatingActionButton: overlay || wide ? null : _addButton(),
         body: SafeArea(
-          child: wide && !overlay
-              ? Row(
-                  children: [
-                    NavigationRail(
-                      selectedIndex: selectedIndex,
-                      onDestinationSelected: navigate,
-                      labelType: NavigationRailLabelType.all,
-                      minWidth: 78,
-                      destinations: [
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.today_outlined),
-                          selectedIcon: const Icon(Icons.today),
-                          label: Text(tr(context, 'todayTab')),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.bookmark_border),
-                          selectedIcon: const Icon(Icons.bookmark),
-                          label: Text(tr(context, 'rememberTab')),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.hub_outlined),
-                          selectedIcon: const Icon(Icons.hub),
-                          label: Text(tr(context, 'coordinateTab')),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.favorite_border),
-                          selectedIcon: const Icon(Icons.favorite),
-                          label: Text(tr(context, 'connectTab')),
-                        ),
-                      ],
-                    ),
-                    VerticalDivider(
-                      width: 1,
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1050),
-                          child: pages,
-                        ),
+          child: Row(
+            children: [
+              if (wide && !overlay) ...[
+                NavigationRail(
+                  scrollable: true,
+                  selectedIndex: selected,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: _addButton(),
+                  ),
+                  onDestinationSelected: (i) =>
+                      navigate(HomeDestination.values[i]),
+                  labelType: NavigationRailLabelType.all,
+                  minWidth: 88,
+                  destinations: [
+                    for (final tab in HomeDestination.values)
+                      NavigationRailDestination(
+                        icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.selectedIcon),
+                        label: Text(tt(tab.title)),
                       ),
-                    ),
                   ],
-                )
-              : pages,
+                ),
+                const VerticalDivider(width: 1),
+              ],
+              Expanded(
+                key: const ValueKey('homePages'),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: hinge != null
+                          ? double.infinity
+                          : overlay
+                          ? 760
+                          : 1240,
+                    ),
+                    child: HomeFold(
+                      startWidth: startWidth,
+                      gap: hinge?.width ?? 0,
+                      child: pages,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         bottomNavigationBar: overlay || wide
             ? null
             : NavigationBar(
-                labelBehavior: screen.width < 380
+                labelBehavior: largeText
                     ? NavigationDestinationLabelBehavior.onlyShowSelected
                     : NavigationDestinationLabelBehavior.alwaysShow,
-                selectedIndex: selectedIndex,
-                onDestinationSelected: navigate,
+                selectedIndex: selected,
+                onDestinationSelected: (i) =>
+                    navigate(HomeDestination.values[i]),
                 destinations: [
-                  NavigationDestination(
-                    icon: const Icon(Icons.today_outlined),
-                    selectedIcon: const Icon(Icons.today),
-                    label: tr(context, 'todayTab'),
-                  ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.bookmark_border),
-                    selectedIcon: const Icon(Icons.bookmark),
-                    label: tr(context, 'rememberTab'),
-                  ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.hub_outlined),
-                    selectedIcon: const Icon(Icons.hub),
-                    label: tr(context, 'coordinateTab'),
-                  ),
-                  NavigationDestination(
-                    icon: const Icon(Icons.favorite_border),
-                    selectedIcon: const Icon(Icons.favorite),
-                    label: tr(context, 'connectTab'),
-                  ),
+                  for (final tab in HomeDestination.values)
+                    NavigationDestination(
+                      key: ValueKey(tab),
+                      icon: Icon(tab.icon),
+                      selectedIcon: Icon(tab.selectedIcon),
+                      label: tt(tab.title),
+                    ),
                 ],
               ),
-      ),
-    );
-  }
-}
-
-/// R74: on tablets and wide windows the app is laid out at phone-like reading
-/// width in the middle of the screen (pages, sheets and dialogs alike), so
-/// forms, chips and lists keep the proportions they were designed for.
-class TabletFrame extends StatelessWidget {
-  const TabletFrame({super.key, required this.child});
-  final Widget child;
-  static const maxWidth = 720.0;
-  @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    if (media.size.width <= maxWidth + 120) return child;
-    final line = Theme.of(context).colorScheme.outlineVariant;
-    return Center(
-      child: SizedBox(
-        width: maxWidth,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.symmetric(vertical: BorderSide(color: line)),
-          ),
-          child: ClipRect(
-            child: MediaQuery(
-              data: media.copyWith(size: Size(maxWidth, media.size.height)),
-              child: child,
-            ),
-          ),
-        ),
       ),
     );
   }

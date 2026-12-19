@@ -898,7 +898,7 @@ class AboutPrivacyScreen extends StatelessWidget {
     ),
     (
       'Removed items',
-      'When you remove something, you can restore it for 30 days; a shared item can be restored by either of you. After 30 days it is deleted for good, with its photos, files and change history. Older versions of an item are kept for one year, and the latest 5 versions of every item are always kept. A short note that an item was changed or removed (never its content) stays in the change log for up to one year. Our hosting provider's daily database backups can still hold a deleted item for up to 7 days; after that it is gone.',
+      'When you remove something, you can restore it for 30 days; a shared item can be restored by either of you. After 30 days it is deleted for good, with its photos, files and change history. Older versions of an item are kept for one year, and the latest 5 versions of every item are always kept. A short note that an item was changed or removed (never its content) stays in the change log for up to one year. Our hosting provider\'s daily database backups can still hold a deleted item for up to 7 days; after that it is gone.',
     ),
     (
       'Your choices',

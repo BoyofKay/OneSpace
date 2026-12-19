@@ -11,7 +11,7 @@ class OneSpaceCanvas extends StatelessWidget {
     super.key,
     required this.child,
     required this.season,
-    this.style = BackgroundStyle.calm,
+    this.style = BackgroundStyle.plain,
   });
   final Widget child;
   final SeasonChoice season;
@@ -23,6 +23,10 @@ class OneSpaceCanvas extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = theme.extension<OneSpaceVisualTokens>();
     if (tokens == null) return child;
+    if (style == BackgroundStyle.plain &&
+        (season == SeasonChoice.off || season == SeasonChoice.automatic)) {
+      return ColoredBox(color: tokens.canvas, child: child);
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -56,7 +60,7 @@ class _AtmospherePainter extends CustomPainter {
     required this.accent,
     required this.season,
     required this.light,
-    this.style = BackgroundStyle.calm,
+    this.style = BackgroundStyle.plain,
   });
   final Color accent;
   final SeasonChoice season;

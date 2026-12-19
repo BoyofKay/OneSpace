@@ -305,7 +305,31 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.transparent,
+    appBar: AppBar(
+      title: Text(tt('Activities')),
+      actions: [
+        RecordListTopActions(
+          historyKinds: const ['activity'],
+          historyTitle: tt('Activities'),
+          showHistory: showArchived,
+          onToggleHistory: () => setState(() => showArchived = !showArchived),
+          groups: [
+            FilterGroupSpec(
+              id: 'view',
+              label: tt('Activities'),
+              options: {
+                for (final v in CoordinateActivityView.values) v.name: label(v),
+              },
+              selected: selected.name,
+              defaultValue: CoordinateActivityView.active.name,
+            ),
+          ],
+          onApply: (v) => setState(
+            () => selected = CoordinateActivityView.values.byName(v['view']!),
+          ),
+        ),
+      ],
+    ),
     floatingActionButton: contentScope?.canCreatePrivate != true
         ? null
         : AddFab(label: tt('Start activity'), onPressed: create),
@@ -315,40 +339,6 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 96),
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tt('Coordinate'),
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
-              RecordListTopActions(
-                historyKinds: const ['activity'],
-                historyTitle: tt('Activities'),
-                showHistory: showArchived,
-                onToggleHistory: () =>
-                    setState(() => showArchived = !showArchived),
-                groups: [
-                  FilterGroupSpec(
-                    id: 'view',
-                    label: tt('Activities'),
-                    options: {
-                      for (final v in CoordinateActivityView.values)
-                        v.name: label(v),
-                    },
-                    selected: selected.name,
-                    defaultValue: CoordinateActivityView.active.name,
-                  ),
-                ],
-                onApply: (v) => setState(
-                  () => selected = CoordinateActivityView.values.byName(
-                    v['view']!,
-                  ),
-                ),
-              ),
-            ],
-          ),
           const SizedBox(height: 3),
           Text(tt('Ideas become plans, comparisons, decisions and memories.')),
           const SizedBox(height: 12),

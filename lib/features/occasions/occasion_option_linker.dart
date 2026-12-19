@@ -141,7 +141,7 @@ class _OccasionOptionLinkerState extends State<OccasionOptionLinker> {
                 const SizedBox(height: 5),
                 Text(
                   tt(
-                    'Bring an option from Coordinate into your shopping plan. The source Activity remains unchanged.',
+                    'Bring an option from Activities into your shopping plan. The source Activity remains unchanged.',
                   ),
                 ),
               ],
@@ -161,7 +161,7 @@ class _OccasionOptionLinkerState extends State<OccasionOptionLinker> {
                 ? Center(
                     child: Text(
                       tt(
-                        'No eligible options. Compare choices in Coordinate first.',
+                        'No eligible options. Compare choices in Activities first.',
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -348,7 +348,7 @@ class _SendOptionToOccasionSheetState extends State<SendOptionToOccasionSheet> {
             child: plans.isEmpty
                 ? Center(
                     child: Text(
-                      tt('No eligible occasions yet. Create one in Remember.'),
+                      tt('No eligible occasions yet. Create one in Plan.'),
                     ),
                   )
                 : ListView(

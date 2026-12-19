@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/account_content_scope.dart';
+import '../../core/current_space_cache.dart';
+import '../hubs/experience.dart';
 
 import '../calendar/calendar_event_editor.dart';
 import '../checkins/checkins_screen.dart';
@@ -35,78 +37,193 @@ enum QuickAddKind {
   final IconData icon;
 }
 
-/// R51: "+ Quick add" from Today. Every choice opens that item's own full
-/// page in draft; closing it without saving creates nothing.
-Future<void> showQuickAdd(
-  BuildContext context, {
-  required String spaceId,
-}) async {
-  final kind = await showModalBottomSheet<QuickAddKind>(
-    context: context,
-    showDragHandle: true,
-    // 26 Nov 2026: scrolls when the screen is short (small phones, large text).
-    isScrollControlled: true,
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.sizeOf(context).height * .85,
-    ),
-    builder: (ctx) => SafeArea(
+/// The same ten draft routes everywhere. Reordering a view must never
+/// change QuickAddKind.values (its order is also used by the share tray).
+List<QuickAddKind> quickAddChoices(HomeDestination destination) {
+  final first = switch (destination) {
+    HomeDestination.today => const [
+      QuickAddKind.reminder,
+      QuickAddKind.todo,
+      QuickAddKind.event,
+      QuickAddKind.note,
+    ],
+    HomeDestination.plan => const [
+      QuickAddKind.event,
+      QuickAddKind.todo,
+      QuickAddKind.reminder,
+      QuickAddKind.research,
+      QuickAddKind.trip,
+      QuickAddKind.gift,
+    ],
+    HomeDestination.connect => const [
+      QuickAddKind.feeling,
+      QuickAddKind.letter,
+    ],
+    HomeDestination.library => const [QuickAddKind.note, QuickAddKind.memory],
+  };
+  return [
+    ...first,
+    ...QuickAddKind.values.where((kind) => !first.contains(kind)),
+  ];
+}
+
+class QuickAddSheet extends StatelessWidget {
+  const QuickAddSheet({super.key, required this.destination});
+  final HomeDestination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = quickAddChoices(destination);
+    final theme = Theme.of(context);
+    return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 16),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 10),
+            Semantics(
+              header: true,
               child: Text(
                 tt('Quick add'),
-                style: Theme.of(ctx).textTheme.titleLarge,
+                style: theme.textTheme.headlineSmall,
               ),
             ),
-            GridView.count(
-              crossAxisCount: MediaQuery.sizeOf(ctx).width >= 600 ? 6 : 4,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: .85,
-              children: [
-                for (final k in QuickAddKind.values)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => Navigator.pop(ctx, k),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircleAvatar(
-                          radius: 22,
-                          backgroundColor: Theme.of(ctx)
-                              .colorScheme
-                              .primaryContainer,
-                          child: Icon(
-                            k.icon,
-                            color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+            const SizedBox(height: 6),
+            Text(tt('Review who can see each item before saving.')),
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, box) {
+                final two =
+                    box.maxWidth >= 340 &&
+                    MediaQuery.textScalerOf(context).scale(16) <= 21;
+                final width = two ? (box.maxWidth - 10) / 2 : box.maxWidth;
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final kind in choices)
+                      SizedBox(
+                        width: width,
+                        child: Material(
+                          color: choices.indexOf(kind) < 2
+                              ? theme.colorScheme.primaryContainer
+                              : theme.colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(16),
+                          clipBehavior: Clip.antiAlias,
+                          child: Semantics(
+                            button: true,
+                            child: InkWell(
+                              key: ValueKey(kind),
+                              onTap: () => Navigator.pop(context, kind),
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      kind.icon,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        tt(kind.label),
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          tt(k.label),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          style: Theme.of(ctx).textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+                      ),
+                  ],
+                );
+              },
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// Resolve membership at the time of the action, not from a saved Today
+/// snapshot. Existing editors still resolve the precise write scope.
+Future<void> showQuickAdd(
+  BuildContext context, {
+  required HomeDestination destination,
+  QuickAddKind? direct,
+}) async {
+  final user = Supabase.instance.client.auth.currentUser?.id;
+  if (user == null || CurrentSpaceCache.hasSpace.value != true) return;
+  final kind =
+      direct ??
+      await showModalBottomSheet<QuickAddKind>(
+        context: context,
+        showDragHandle: true,
+        useSafeArea: true,
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+          maxWidth: 600,
+          maxHeight: MediaQuery.sizeOf(context).height * .85,
+        ),
+        builder: (_) => QuickAddSheet(destination: destination),
+      );
   if (kind == null || !context.mounted) return;
-  await openQuickAdd(context, kind, spaceId: spaceId);
+  try {
+    final spaceId = await CurrentSpaceCache.instance.get();
+    if (!context.mounted ||
+        user != Supabase.instance.client.auth.currentUser?.id) {
+      return;
+    }
+    if (spaceId == null || CurrentSpaceCache.hasSpace.value != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tt('Join or create a space first'))),
+      );
+      return;
+    }
+    // Membership alone includes solo spaces. Match the feature editors:
+    // an empty shared ID means account-only, never a solo membership ID.
+    final scope = await AccountContentScope.load(
+      Supabase.instance.client,
+      legacySpaceId: spaceId,
+    );
+    if (!context.mounted ||
+        user != Supabase.instance.client.auth.currentUser?.id) {
+      return;
+    }
+    if (CurrentSpaceCache.hasSpace.value != true) return;
+    await openQuickAdd(
+      context,
+      kind,
+      spaceId: quickAddEditorSpace(scope, membershipId: spaceId),
+      resolvedScope: scope,
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tt('Could not open the editor. Please try again.')),
+        ),
+      );
+    }
+  }
+}
+
+/// A membership can exist without a shared write scope. Use the same
+/// account-only sentinel as the feature's editor, or reject a stale scope.
+String quickAddEditorSpace(
+  AccountContentScope scope, {
+  required String membershipId,
+}) {
+  if (!scope.canCreatePrivate ||
+      membershipId.isEmpty ||
+      (scope.memberSpaceId != null && scope.memberSpaceId != membershipId) ||
+      (scope.sharedSpaceId != null && scope.sharedSpaceId != membershipId)) {
+    throw StateError('Space changed');
+  }
+  return scope.sharedSpaceId ?? '';
 }
 
 /// Opens the draft page for [kind]. [title] and [details] pre-fill where the
@@ -115,14 +232,16 @@ Future<void> openQuickAdd(
   BuildContext context,
   QuickAddKind kind, {
   required String spaceId,
+  AccountContentScope? resolvedScope,
   String title = '',
   String details = '',
 }) async {
   final scope = kind == QuickAddKind.research
-      ? await AccountContentScope.load(
-          Supabase.instance.client,
-          legacySpaceId: spaceId,
-        )
+      ? resolvedScope ??
+            await AccountContentScope.load(
+              Supabase.instance.client,
+              legacySpaceId: spaceId,
+            )
       : null;
   if (!context.mounted) return;
   final Widget page = switch (kind) {

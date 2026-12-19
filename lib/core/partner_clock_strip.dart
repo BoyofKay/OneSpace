@@ -26,6 +26,7 @@ class PartnerClockStrip extends StatefulWidget {
 
 class _PartnerClockStripState extends State<PartnerClockStrip> {
   Timer? refresh;
+  bool _details = false;
   @override
   void initState() {
     super.initState();
@@ -80,6 +81,20 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
     final stale =
         updated == null ||
         DateTime.now().difference(updated.toLocal()) > const Duration(hours: 2);
+    if (!_details) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          [
+            tt(city),
+            if (temperature is num)
+              WeatherUnitPreference.instance.format(temperature),
+            if (stale) tt('Update pending'),
+          ].join(' · '),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -216,7 +231,9 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
-            if (member != null) _weather(member),
+            if (member != null &&
+                (_details || member['city_weather_shared'] == true))
+              _weather(member),
           ],
         ),
       ),
@@ -257,23 +274,31 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
               ],
             ],
           ),
-          if (attribution)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: InkWell(
-                onTap: () => unawaited(
-                  launchUrl(
-                    Uri.parse('https://open-meteo.com/'),
-                    mode: LaunchMode.externalApplication,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton.icon(
+                onPressed: () => setState(() => _details = !_details),
+                icon: Icon(_details ? Icons.expand_less : Icons.expand_more),
+                label: Text(tt('Weather')),
+              ),
+              if (attribution)
+                TextButton(
+                  onPressed: () => unawaited(
+                    launchUrl(
+                      Uri.parse('https://open-meteo.com/'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
+                  child: Text(
+                    tt('Weather by Open-Meteo'),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(decoration: TextDecoration.underline),
                   ),
                 ),
-                child: Text(
-                  tt('Weather by Open-Meteo'),
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(decoration: TextDecoration.underline),
-                ),
-              ),
-            ),
+            ],
+          ),
         ],
       ),
     );
