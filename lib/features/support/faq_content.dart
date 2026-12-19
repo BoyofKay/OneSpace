@@ -1203,10 +1203,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Open Me → Appearance & themes. Preview colors, brightness, backgrounds and seasons. Tap Apply to save the look on this phone, or Cancel to keep your current look.',
+          'Open Me → Appearance & themes. Choose an everyday theme or a special day. Each theme includes its colors and artwork. Phone, Light and Dark work with every theme. Choose By date for automatic changes, then use the button at the bottom to save. Cancel leaves your theme unchanged.',
         ],
         [
-          'افتح أنا ← المظهر والسمات. جرّب الألوان والسطوع والخلفيات والمواسم. اضغط على «تطبيق» لحفظ المظهر على هذا الهاتف أو «إلغاء» للاحتفاظ بالمظهر الحالي.',
+          'افتح أنا ← المظهر والسمات. اختر مظهرًا يوميًا أو إحدى المناسبات. لكل مظهر ألوانه ورسوماته ويمكنك استخدامه مع إعداد الهاتف أو الوضع الفاتح أو الداكن. اختر «حسب التاريخ» للتبديل التلقائي، ثم اضغط على الزر أسفل الشاشة للحفظ. عند الإلغاء يبقى مظهرك الحالي.',
         ],
       ),
     ],

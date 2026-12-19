@@ -46,6 +46,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'features/auth/auth_gate.dart';
 import 'theme/onespace_appearance.dart';
+import 'theme/space_look.dart';
 import 'theme/onespace_canvas.dart';
 import 'core/weather_unit_preference.dart';
 import 'core/back_exit_policy.dart';
@@ -368,8 +369,7 @@ class OneSpaceApp extends StatelessWidget {
       animation: OneSpaceAppearance.instance,
       builder: (context, _) {
         final appearance = OneSpaceAppearance.instance;
-        final activeSeason = OneSpaceAppearance.effectiveSeason(
-          appearance.season,
+        final look = SpaceLook.current.resolved(
           DateTime.now(),
           personal: appearance.personalSeason,
         );
@@ -382,21 +382,22 @@ class OneSpaceApp extends StatelessWidget {
             localizationsDelegates: localizationDelegates,
             debugShowCheckedModeBanner: false,
             theme: OneSpaceTheme.build(
-              palette: appearance.palette,
+              palette: look.palette,
               brightness: Brightness.light,
-              season: activeSeason,
+              season: look.season,
             ),
             darkTheme: OneSpaceTheme.build(
-              palette: appearance.palette,
+              palette: look.palette,
               brightness: Brightness.dark,
-              season: activeSeason,
+              season: look.season,
             ),
             themeMode: appearance.mode,
             builder: (context, child) {
               OneSpacePhrases.follow(context);
               return OneSpaceCanvas(
-                season: activeSeason,
-                style: appearance.background,
+                season: look.season,
+                style: look.background,
+                landscape: look.id,
                 child: child ?? const SizedBox.shrink(),
               );
             },

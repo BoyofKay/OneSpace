@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'onespace_appearance.dart';
 import 'painted_paper.dart';
+import 'look_landscape.dart';
 import 'petal_canvas.dart';
 import 'season_world.dart';
 
@@ -16,10 +17,12 @@ class OneSpaceCanvas extends StatelessWidget {
     required this.child,
     required this.season,
     this.style = BackgroundStyle.plain,
+    this.landscape,
   });
   final Widget child;
   final SeasonChoice season;
   final BackgroundStyle style;
+  final String? landscape;
 
   @override
   Widget build(BuildContext context) {
@@ -63,8 +66,50 @@ class OneSpaceCanvas extends StatelessWidget {
                   children: [...previous, ?current],
                 ),
                 child: KeyedSubtree(
-                  key: ValueKey((style, season, contrast)),
-                  child: art,
+                  key: ValueKey((style, season, contrast, landscape)),
+                  child:
+                      contrast ||
+                          seasonal ||
+                          landscape == null ||
+                          landscape == 'saved' ||
+                          landscape == 'porcelain' ||
+                          style == BackgroundStyle.plain
+                      ? art
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            art,
+                            Align(
+                              alignment: AlignmentDirectional.topEnd,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 560,
+                                ),
+                                child: AspectRatio(
+                                  aspectRatio: 360 / 170,
+                                  child: ShaderMask(
+                                    blendMode: BlendMode.dstIn,
+                                    shaderCallback: (rect) =>
+                                        const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0x26FFFFFF),
+                                            Color(0x42FFFFFF),
+                                            Color(0x00FFFFFF),
+                                          ],
+                                          stops: [0, .46, 1],
+                                        ).createShader(rect),
+                                    child: LookLandscape(
+                                      id: landscape!,
+                                      dark: theme.brightness == Brightness.dark,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ),
             ),

@@ -5,6 +5,7 @@ import '../profile/change_password_screen.dart';
 import 'account_data_screen.dart';
 import '../spaces/my_space_screen.dart';
 import '../../theme/onespace_appearance.dart';
+import '../../theme/space_look.dart';
 import '../profile/account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,10 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
   void push(Widget screen) {
     FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context)
-        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen))
+        .then((_) {
+          if (mounted && screen is AppearanceSettingsScreen) setState(() {});
+        });
   }
 
   void page(String title, Widget child) => push(
@@ -117,13 +121,17 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         Icons.palette_outlined,
         tr(context, 'themeSettings'),
         () => push(const AppearanceSettingsScreen()),
-        hint: tt(
-          OneSpaceAppearance.paletteName(OneSpaceAppearance.instance.palette),
-        ),
+        hint: SpaceLook.current.label(OneSpacePhrases.arabic),
         tags: [
           tt('Colors, background and dark mode'),
           tt('Seasons'),
           tr(context, 'themeBrightness'),
+          for (final look in [
+            ...SpaceLook.everyday,
+            ...SpaceLook.special,
+            SpaceLook.automatic(SpaceLook.everyday.first),
+          ])
+            look.label(OneSpacePhrases.arabic),
           for (final p in OneSpacePalette.values)
             AppearanceSettingsScreen.paletteLabel(context, p),
           for (final b in BackgroundStyle.values)

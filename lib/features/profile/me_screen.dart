@@ -1,7 +1,7 @@
 import 'package:onespace/theme/space_icon.dart';
 
 import '../../theme/appearance_settings_screen.dart';
-import '../../theme/onespace_appearance.dart';
+import '../../theme/space_look.dart';
 import '../spaces/my_space_screen.dart';
 import 'change_password_screen.dart';
 import 'account_surfaces.dart';
@@ -62,7 +62,10 @@ class _MeScreenState extends State<MeScreen> {
 
   void _open(Widget page) =>
       Navigator.of(context)
-          .push<void>(MaterialPageRoute<void>(builder: (_) => page));
+          .push<void>(MaterialPageRoute<void>(builder: (_) => page))
+          .then((_) {
+            if (mounted && page is AppearanceSettingsScreen) setState(() {});
+          });
 
   Widget _page(String title, Widget body) => Scaffold(
     appBar: AppBar(title: Text(tt(title))),
@@ -129,11 +132,7 @@ class _MeScreenState extends State<MeScreen> {
               AccountShortcut(
                 icon: Icons.palette_outlined,
                 title: tr(context, 'themeSettings'),
-                subtitle: tt(
-                  OneSpaceAppearance.paletteName(
-                    OneSpaceAppearance.instance.palette,
-                  ),
-                ),
+                subtitle: SpaceLook.current.label(OneSpacePhrases.arabic),
                 onTap: () => _open(const AppearanceSettingsScreen()),
               ),
               AccountShortcut(
