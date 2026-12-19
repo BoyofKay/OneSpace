@@ -29,6 +29,27 @@ class ProfileSettingsScreen extends StatefulWidget {
   final bool settingsOnly;
   final String section;
 
+  Map<String, dynamic> profileFields(Map<String, dynamic> values) {
+    final allowed = !settingsOnly
+        ? const ['display_name']
+        : switch (section) {
+            'language' => const ['locale', 'preferred_currency'],
+            'labels' => const ['partner_label', 'partner_labels'],
+            'schedule' => const [
+              'work_start_local',
+              'work_end_local',
+              'sleep_start_local',
+              'sleep_end_local',
+              'work_days',
+            ],
+            _ => const <String>[],
+          };
+    return {
+      for (final key in allowed)
+        if (values.containsKey(key)) key: values[key],
+    };
+  }
+
   @override
   State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
 }
@@ -37,6 +58,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   final _client = Supabase.instance.client;
   final _name = TextEditingController();
   bool _loading = true;
+  bool _loaded = false;
   bool _saving = false;
   String _language = 'en';
   String _currency = 'USD';
@@ -108,6 +130,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         _weatherCode = (profile['weather_code'] as num?)?.toInt();
         _high = profile['weather_high_c'] as num?;
         _low = profile['weather_low_c'] as num?;
+        _loaded = true;
         _rain = profile['weather_rain_pct'] as num?;
       });
       final zone = await DeviceTimeZone.sync(_client, storedZone: _timeZone);
@@ -140,7 +163,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   Future<void> _chooseTime(String kind) async {
     final chosen = await showTimePicker(
       context: context,
-      initialTime: const TimeOfDay(hour: 9, minute: 0),
+      initialTime:
+          switch (kind) {
+            'start' => _workStart,
+            'end' => _workEnd,
+            'bed' => _bedTime,
+            _ => _wakeTime,
+          } ??
+          const TimeOfDay(hour: 9, minute: 0),
     );
     if (chosen == null || !mounted) return;
     setState(() {
@@ -158,8 +188,15 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   Widget _timeRow(String label, String kind, TimeOfDay? value) => ListTile(
     contentPadding: EdgeInsets.zero,
+    leading: AccountGlyph(switch (kind) {
+      'start' => Icons.work_outline,
+      'end' => Icons.home_outlined,
+      'bed' => Icons.bedtime_outlined,
+      _ => Icons.wb_sunny_outlined,
+    }),
     title: Text(tt(label)),
-    trailing: Text(tt(value?.format(context) ?? 'Not set')),
+    subtitle: Text(value?.format(context) ?? tt('Not set')),
+    trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => _chooseTime(kind),
   );
 
@@ -245,25 +282,30 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       _status = null;
     });
     try {
+      // Only save the fields shown here. Other preferences may have changed on a second device.
+      final fields = widget.profileFields({
+        'display_name': name,
+        'locale': _language,
+        'preferred_currency': _currency,
+        'partner_label': _partnerLabel.text.trim().isEmpty
+            ? null
+            : _partnerLabel.text.trim(),
+        'partner_labels': _partnerLabels,
+        'work_start_local': _formatTime(_workStart),
+        'work_end_local': _formatTime(_workEnd),
+        'sleep_start_local': _formatTime(_bedTime),
+        'sleep_end_local': _formatTime(_wakeTime),
+        'work_days': _workDays.toList()..sort(),
+      });
+      if (fields.isEmpty) return;
       await _client
           .from('profiles')
-          .update({
-            if (!widget.settingsOnly) 'display_name': name,
-            'locale': _language,
-            if (widget.section == 'language') 'preferred_currency': _currency,
-            'partner_label': _partnerLabel.text.trim().isEmpty
-                ? null
-                : _partnerLabel.text.trim(),
-            'partner_labels': _partnerLabels,
-            'work_start_local': _formatTime(_workStart),
-            'work_end_local': _formatTime(_workEnd),
-            'sleep_start_local': _formatTime(_bedTime),
-            'sleep_end_local': _formatTime(_wakeTime),
-            'work_days': _workDays.toList()..sort(),
-          })
+          .update(fields)
           .eq('id', _client.auth.currentUser!.id);
-      OneSpaceLocaleController.instance.selectLanguage(_language);
-      if (widget.section == 'language') await PreferredCurrency.save(_currency);
+      if (widget.settingsOnly && widget.section == 'language') {
+        OneSpaceLocaleController.instance.selectLanguage(_language);
+        await PreferredCurrency.save(_currency);
+      }
       if (mounted) setState(() => _status = tr(context, 'profileSaved'));
     } on PostgrestException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -285,14 +327,45 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (!_loaded) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(tt('Unable to load your settings.')),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                icon: const Icon(Icons.refresh),
+                onPressed: () {
+                  setState(() {
+                    _loading = true;
+                    _error = null;
+                  });
+                  _load();
+                },
+                label: Text(tt('Retry')),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(20),
       children: [
         if (!widget.settingsOnly) ...[
-          AccountCover(
-            title: tt('My profile'),
-            detail: _client.auth.currentUser?.email ?? tt('Signed in'),
-            emblem: const AccountGlyph(Icons.person_outline, inverted: true),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _name,
+            builder: (context, value, _) => AccountCover(
+              title: value.text.trim().isEmpty
+                  ? tt('My profile')
+                  : value.text.trim(),
+              detail: _client.auth.currentUser?.email ?? tt('Signed in'),
+              emblem: const AccountGlyph(Icons.person_outline, inverted: true),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -557,11 +630,22 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             style: TextStyle(color: Theme.of(context).colorScheme.secondary),
           ),
         ],
-        const SizedBox(height: 22),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(tr(context, 'saveProfile')),
-        ),
+        if (!widget.settingsOnly || widget.section != 'weather') ...[
+          const SizedBox(height: 22),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(shape: const StadiumBorder()),
+            onPressed: _saving ? null : _save,
+            icon: _saving
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.check_rounded),
+            label: Text(
+              widget.settingsOnly ? tt('Save') : tr(context, 'saveProfile'),
+            ),
+          ),
+        ],
         if (!widget.settingsOnly) ...[
           const SizedBox(height: 22),
           const Divider(),

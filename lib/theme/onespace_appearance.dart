@@ -106,15 +106,59 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     return fallback;
   }
 
+  static ThemeMode signatureMode(OneSpacePalette p) =>
+      p == OneSpacePalette.midnightBlue || p == OneSpacePalette.monochrome
+      ? ThemeMode.dark
+      : ThemeMode.light;
+
+  /// A preview never writes to disk. Apply emits one rebuild for the entire look.
+  Future<bool> saveLook(
+    OneSpacePalette p,
+    ThemeMode m,
+    BackgroundStyle b,
+    SeasonChoice s,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final next = {
+        _paletteKey: p.name,
+        _modeKey: m.name,
+        _backgroundKey: b.name,
+        _seasonKey: s.name,
+      };
+      final old = {for (final key in next.keys) key: prefs.getString(key)};
+      try {
+        for (final e in next.entries) {
+          if (!await prefs.setString(e.key, e.value)) {
+            throw StateError('preferences');
+          }
+        }
+      } catch (_) {
+        for (final e in old.entries) {
+          if (e.value == null) {
+            await prefs.remove(e.key);
+          } else {
+            await prefs.setString(e.key, e.value!);
+          }
+        }
+        return false;
+      }
+      palette = p;
+      mode = m;
+      background = b;
+      season = s;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> setPalette(OneSpacePalette value) async {
     palette = value;
     // A named concept should initially look like its preview; brightness can
     // still be overridden independently afterward, including Follow Phone.
-    mode =
-        (value == OneSpacePalette.midnightBlue ||
-            value == OneSpacePalette.monochrome)
-        ? ThemeMode.dark
-        : ThemeMode.light;
+    mode = signatureMode(value);
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -448,6 +492,7 @@ class OneSpaceTheme {
     final radius = BorderRadius.circular(18);
     return ThemeData(
       useMaterial3: true,
+      fontFamilyFallback: const ["OneSpaceArabic"],
       brightness: brightness,
       colorScheme: scheme,
       extensions: [tokens],
@@ -465,6 +510,7 @@ class OneSpaceTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: "Editorial",
+          fontFamilyFallback: const ["OneSpaceArabic"],
           fontSize: 22,
           fontWeight: FontWeight.w800,
           letterSpacing: -.3,
@@ -483,6 +529,7 @@ class OneSpaceTheme {
         backgroundColor: card,
         titleTextStyle: TextStyle(
           fontFamily: "Editorial",
+          fontFamilyFallback: const ["OneSpaceArabic"],
           fontWeight: FontWeight.bold,
           fontSize: 23,
           color: scheme.onSurface,
@@ -588,10 +635,15 @@ class OneSpaceTheme {
         ),
       ),
       textTheme: ThemeData(brightness: brightness).textTheme
-          .apply(bodyColor: accentText, displayColor: accentText)
+          .apply(
+            bodyColor: accentText,
+            displayColor: accentText,
+            fontFamilyFallback: const ["OneSpaceArabic"],
+          )
           .copyWith(
             headlineLarge: TextStyle(
               fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
               fontWeight: FontWeight.w700,
               fontSize: 40,
               height: 1.16,
@@ -600,6 +652,7 @@ class OneSpaceTheme {
             ),
             titleLarge: TextStyle(
               fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
               fontWeight: FontWeight.w700,
               fontSize: 22,
               height: 1.25,
@@ -607,6 +660,7 @@ class OneSpaceTheme {
             ),
             headlineMedium: TextStyle(
               fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
               color: accentText,
               fontSize: 32,
               letterSpacing: -.75,
@@ -615,6 +669,7 @@ class OneSpaceTheme {
             ),
             headlineSmall: TextStyle(
               fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
               color: accentText,
               fontSize: 23,
               height: 1.3,

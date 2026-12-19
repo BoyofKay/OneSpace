@@ -53,6 +53,7 @@ class IOSProjectTests(unittest.TestCase):
     def test_xcode_share_target_and_flutter_receiver_connected(self):
         project = (ROOT / "ios/Runner.xcodeproj/project.pbxproj").read_text()
         self.assertIn("OneSpaceShare.appex in Embed App Extensions", project)
+        self.assertEqual(project.count('ASSETCATALOG_COMPILER_APPICON_NAME = "$(ONESPACE_APP_ICON)";'), 3)
         self.assertIn('"com.apple.product-type.app-extension"', project)
         self.assertIn("OneSpaceShareInbox.swift in Sources", project)
         self.assertIn('PRODUCT_BUNDLE_IDENTIFIER = "$(ONESPACE_IOS_BUNDLE_ID).ShareExtension";', project)
@@ -77,6 +78,9 @@ class IOSProjectTests(unittest.TestCase):
                 config = path.read_text()
                 self.assertIn("ONESPACE_IOS_BUNDLE_ID = " + bundle, config)
                 self.assertIn("ONESPACE_SHARE_GROUP = " + group, config)
+                icon = "AppIconQA" if env == "qa" else "AppIcon"
+                self.assertIn("ONESPACE_APP_ICON = " + icon, config.splitlines())
+                self.assertTrue((RUNNER / "Assets.xcassets" / (icon + ".appiconset") / "Contents.json").exists())
         finally:
             path.write_bytes(original)
 

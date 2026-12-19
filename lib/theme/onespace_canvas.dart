@@ -92,8 +92,8 @@ class _AtmospherePainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              accent.withValues(alpha: light ? .54 : .32),
-              Colors.transparent,
+              accent.withValues(alpha: light ? .13 : .18),
+              accent.withValues(alpha: 0),
             ],
           ).createShader(
             Rect.fromCircle(

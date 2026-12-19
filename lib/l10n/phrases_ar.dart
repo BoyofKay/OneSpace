@@ -2,6 +2,17 @@
 // tt('English') looks up here; anything missing stays English.
 
 const Map<String, String> arPhrases = {
+  'No matching settings': 'لا توجد إعدادات مطابقة',
+  'Search settings': 'البحث في الإعدادات',
+  'Colors, background and dark mode': 'الألوان والخلفية والوضع الداكن',
+  'Personal': 'تفضيلاتي',
+  'Seasonal decorations are on. Turn them off to see your background.': 'الزينة الموسمية مفعّلة. أوقفها لرؤية خلفيتك.',
+  'Could not save your look. Try again.': 'تعذّر حفظ المظهر. حاول مرة أخرى.',
+  'Restore default look': 'استعادة المظهر الافتراضي',
+  'Seasons': 'المواسم',
+  'Colors': 'الألوان',
+  'Edit profile': 'تعديل الملف الشخصي',
+  'My account': 'حسابي',
   // Home navigation, previews and creation actions.
   'Porcelain': 'خزف',
   'OneSpace Indigo': 'نيلي OneSpace',

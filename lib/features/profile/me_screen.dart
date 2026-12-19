@@ -1,3 +1,8 @@
+import '../../theme/appearance_settings_screen.dart';
+import '../../theme/onespace_appearance.dart';
+import '../../theme/theme_concept_card.dart';
+import '../spaces/my_space_screen.dart';
+import 'change_password_screen.dart';
 import 'account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -67,8 +72,16 @@ class _MeScreenState extends State<MeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final email = Supabase.instance.client.auth.currentUser?.email ?? '';
-    void editProfile() =>
-        _open(_page(tr(context, 'profile'), const ProfileSettingsScreen()));
+    Future<void> editProfile() async {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              _page(tr(context, 'profile'), const ProfileSettingsScreen()),
+        ),
+      );
+      if (mounted) await _load();
+    }
+
     void preferences() => _open(const OneSpaceSettingsScreen());
     void language() => _open(
       _page(
@@ -84,125 +97,74 @@ class _MeScreenState extends State<MeScreen> {
     ) => ListTile(
       leading: AccountGlyph(icon),
       title: Text(tt(title)),
-      subtitle: Text(tt(subtitle)),
+      subtitle: subtitle.isEmpty ? null : Text(tt(subtitle)),
       trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
       onTap: onTap,
     );
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 32),
       children: [
-        AccountCover(
-          title: name.isEmpty ? tr(context, 'profile') : name,
-          detail: name == email ? null : email,
-          emblem: Row(
-            children: [
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Text(
-                  name.trim().isEmpty
-                      ? '·'
-                      : name.trim().characters.first.toUpperCase(),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
-                    fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-                    fontStyle: OneSpacePhrases.arabic
-                        ? FontStyle.normal
-                        : FontStyle.italic,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              IconButton.filledTonal(
-                tooltip: tr(context, 'profile'),
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: editProfile,
-              ),
-            ],
-          ),
-          footer: founder
-              ? Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: DecoratedBox(
-                    key: const Key('founderBadge'),
-                    decoration: BoxDecoration(
-                      color: const Color(0xfff8d9e0),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.workspace_premium_outlined,
-                            size: 18,
-                            color: Color(0xff482037),
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              tt('Founder Member'),
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: const Color(0xff482037),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-              : null,
+        IdentityCover(
+          name: name,
+          email: email,
+          founder: founder,
+          onEdit: editProfile,
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, box) {
-            final horizontal =
-                box.maxWidth >= 300 &&
-                MediaQuery.textScalerOf(context).scale(16) < 23;
-            final settings = AccountShortcut(
-              icon: Icons.settings_outlined,
-              title: tt('Settings'),
-              onTap: preferences,
-            );
-            final locale = AccountShortcut(
-              icon: Icons.translate,
-              title: tt('Language and currency'),
-              onTap: language,
-            );
-            if (!horizontal)
+            final links = [
+              AccountShortcut(
+                icon: Icons.palette_outlined,
+                title: tr(context, 'themeSettings'),
+                onTap: () => _open(const AppearanceSettingsScreen()),
+              ),
+              AccountShortcut(
+                icon: Icons.tune_rounded,
+                title: tt('Settings'),
+                onTap: preferences,
+              ),
+            ];
+            if (box.maxWidth < 285 ||
+                MediaQuery.textScalerOf(context).scale(16) > 22) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [settings, const SizedBox(height: 10), locale],
+                children: [links.first, const SizedBox(height: 8), links.last],
               );
+            }
             return IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: settings),
+                  Expanded(child: links.first),
                   const SizedBox(width: 12),
-                  Expanded(child: locale),
+                  Expanded(child: links.last),
                 ],
               ),
             );
           },
         ),
         const SizedBox(height: 12),
+        AccountSectionTitle(tt('My account')),
         Material(
-          type: MaterialType.transparency,
+          color: theme.colorScheme.surface.withValues(alpha: .84),
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(22),
           child: Column(
             children: [
               tile(
-                Icons.person_outline,
-                tr(context, 'profile'),
-                'Name, partner and password',
-                editProfile,
+                Icons.people_outline,
+                tt('My Space'),
+                'Your partner and space membership',
+                () => _open(const MySpaceScreen()),
               ),
-              const Divider(indent: 70),
+              tile(Icons.translate, 'Language and currency', '', language),
+              tile(
+                Icons.lock_outline,
+                'Change password',
+                '',
+                () => _open(const ChangePasswordScreen()),
+              ),
               tile(
                 Icons.shield_outlined,
                 'Your data and account',
@@ -212,10 +174,12 @@ class _MeScreenState extends State<MeScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
         AccountSectionTitle(tt('Help and support')),
         Material(
-          type: MaterialType.transparency,
+          color: theme.colorScheme.surface.withValues(alpha: .84),
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(22),
           child: Column(
             children: [
               tile(
@@ -287,6 +251,146 @@ class _MeScreenState extends State<MeScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The identity content also renders while the optional founder check loads.
+class IdentityCover extends StatelessWidget {
+  const IdentityCover({
+    super.key,
+    required this.name,
+    required this.email,
+    required this.founder,
+    required this.onEdit,
+  });
+  final String name, email;
+  final bool founder;
+  final VoidCallback onEdit;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final initial = name.trim().isEmpty
+        ? ''
+        : name.trim().characters.first.toUpperCase();
+    return Material(
+      color: c.surface,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            children: [
+              SizedBox(
+                height: 128,
+                child: Horizon(
+                  palette: OneSpaceAppearance.instance.palette,
+                  dark: theme.brightness == Brightness.dark,
+                ),
+              ),
+              PositionedDirectional(
+                top: 10,
+                end: 10,
+                child: IconButton.filled(
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.surface,
+                    foregroundColor: c.primary,
+                  ),
+                  tooltip: tt('Edit profile'),
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(17, 85, 17, 0),
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundColor: c.surface,
+                  child: CircleAvatar(
+                    radius: 36,
+                    backgroundColor: c.primaryContainer,
+                    child: initial.isEmpty
+                        ? Icon(
+                            Icons.person_outline,
+                            color: c.onPrimaryContainer,
+                          )
+                        : Text(
+                            initial,
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              color: c.onPrimaryContainer,
+                              fontFamily: OneSpacePhrases.arabic
+                                  ? null
+                                  : 'Editorial',
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 3, 20, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isEmpty ? tr(context, 'profile') : name,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                  ),
+                ),
+                if (email.isNotEmpty && email != name)
+                  Text(
+                    email,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: c.onSurfaceVariant,
+                    ),
+                    textDirection: TextDirection.ltr,
+                  ),
+                if (founder)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: DecoratedBox(
+                      key: const Key('founderBadge'),
+                      decoration: BoxDecoration(
+                        color: c.primaryContainer,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.auto_awesome,
+                              size: 16,
+                              color: c.onPrimaryContainer,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                tt('Founder Member'),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: c.onPrimaryContainer,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

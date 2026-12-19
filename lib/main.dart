@@ -33,6 +33,9 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     as sdk
     show GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    as cupertino
+    show GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/theme/petal_canvas.dart';
 import 'package:flutter_quill/flutter_quill.dart'
@@ -348,6 +351,14 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
 
 class OneSpaceApp extends StatelessWidget {
   const OneSpaceApp({super.key});
+  static const localizationDelegates = const [
+    GlobalMaterialLocalizations.delegate,
+    sdk.GlobalMaterialLocalizations.delegate,
+    sdk.GlobalCupertinoLocalizations.delegate,
+    cupertino.GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    FlutterQuillLocalizations.delegate,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -366,13 +377,7 @@ class OneSpaceApp extends StatelessWidget {
             title: tt('OneSpace'),
             locale: currentLocale,
             supportedLocales: const [Locale('en'), Locale('ar')],
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              sdk.GlobalMaterialLocalizations.delegate,
-              sdk.GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              FlutterQuillLocalizations.delegate,
-            ],
+            localizationsDelegates: localizationDelegates,
             debugShowCheckedModeBanner: false,
             theme: OneSpaceTheme.build(
               palette: appearance.palette,

@@ -31,6 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
+  cupertino_ui: 1.1.6
   flutter_localizations:
     sdk: flutter
   local_auth: 3.0.2
@@ -133,6 +134,11 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
   fonts:
+    - family: OneSpaceArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+        - asset: assets/fonts/NotoSansArabic-Bold.ttf
+          weight: 700
     - family: Editorial
       fonts:
         - asset: assets/fonts/PlayfairDisplay_400Regular.ttf

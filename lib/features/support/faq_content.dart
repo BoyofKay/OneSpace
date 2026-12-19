@@ -1203,10 +1203,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Yes. Me → Settings → Appearance & themes: choose a color theme, light or dark, and a background.',
+          'Open Me → Appearance & themes. Preview colors, brightness, backgrounds and seasons. Tap Apply to save the look on this phone, or Cancel to keep your current look.',
         ],
         [
-          'نعم. أنا ← الإعدادات ← المظهر والسمات: اختر سمة لونية وفاتحًا أو داكنًا وخلفية.',
+          'افتح أنا ← المظهر والسمات. جرّب الألوان والسطوع والخلفيات والمواسم. اضغط على «تطبيق» لحفظ المظهر على هذا الهاتف أو «إلغاء» للاحتفاظ بالمظهر الحالي.',
         ],
       ),
     ],
