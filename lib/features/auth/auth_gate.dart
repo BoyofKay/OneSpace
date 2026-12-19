@@ -581,12 +581,13 @@ class _SignInScreenState extends State<SignInScreen> {
                   title: tt('OneSpace'),
                   detail: tr(context, 'tagline'),
                   brand: true,
+                  photograph: 'assets/editorial/coast.jpg',
                   emblem: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Image.asset(
                       OneSpaceEnv.brandMark,
-                      width: 56,
-                      height: 56,
+                      width: 44,
+                      height: 44,
                       excludeFromSemantics: true,
                     ),
                   ),
@@ -619,10 +620,10 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Card(
-                  margin: EdgeInsets.zero,
+                Material(
+                  type: MaterialType.transparency,
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsetsDirectional.fromSTEB(3, 6, 3, 18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -638,10 +639,13 @@ class _SignInScreenState extends State<SignInScreen> {
                                       ? 'Welcome back, $_rememberedFirstName'
                                       : tr(context, 'welcome')),
                           ),
-                          style: const TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontFamily: OneSpacePhrases.arabic
+                                    ? null
+                                    : 'Editorial',
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                         if (widget.onSessionUnlocked != null)
                           Padding(

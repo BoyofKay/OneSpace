@@ -552,7 +552,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         ],
         if (_status != null) ...[
           const SizedBox(height: 14),
-          Text(tt(_status!), style: const TextStyle(color: Color(0xFF167E81))),
+          Text(
+            tt(_status!),
+            style: TextStyle(color: Theme.of(context).colorScheme.secondary),
+          ),
         ],
         const SizedBox(height: 22),
         FilledButton(

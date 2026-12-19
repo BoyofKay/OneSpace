@@ -222,8 +222,8 @@ class _FaqScreenState extends State<FaqScreen> {
             ),
           for (final g in groups.entries) ...[
             AccountSectionTitle(g.key),
-            Card(
-              elevation: 0,
+            Material(
+              type: MaterialType.transparency,
               child: Column(
                 children: [
                   for (final f in g.value)
@@ -959,21 +959,28 @@ class AboutPrivacyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           for (final (title, body) in items)
-            Card(
-              elevation: 0,
+            Material(
+              type: MaterialType.transparency,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 3,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(body, style: theme.textTheme.bodyMedium),
+                    Text(
+                      body,
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                    ),
                   ],
                 ),
               ),

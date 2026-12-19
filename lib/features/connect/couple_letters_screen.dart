@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:onespace/features/connect/connect_surfaces.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -240,7 +242,9 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
-                                  fontFamily: 'serif',
+                                  fontFamily: OneSpacePhrases.arabic
+                                      ? null
+                                      : 'Editorial',
                                   fontWeight: FontWeight.bold,
                                 ),
                           ),
@@ -252,7 +256,12 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(fontFamily: 'serif', height: 1.5),
+                                ?.copyWith(
+                                  fontFamily: OneSpacePhrases.arabic
+                                      ? null
+                                      : 'Editorial',
+                                  height: 1.5,
+                                ),
                           ),
                           const SizedBox(height: 14),
                           Text(
@@ -462,8 +471,10 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
           children: [
             TextField(
               controller: title,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                fontWeight: FontWeight.bold,
+              ),
               maxLength: 160,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
@@ -479,8 +490,11 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
             const SizedBox(height: 10),
             TextField(
               controller: body,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(fontSize: 19, height: 1.6, fontFamily: 'serif'),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontSize: 19,
+                height: 1.6,
+                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+              ),
               maxLength: 16000,
               minLines: 8,
               maxLines: 20,
@@ -605,6 +619,27 @@ class CoupleLetterDetail extends StatefulWidget {
 class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
   final db = Supabase.instance.client;
   bool? partnerRead;
+  String? _author;
+  Future<void> _resolveAuthor(String author, String user) async {
+    try {
+      final profile = await db
+          .from('profiles')
+          .select('display_name')
+          .eq('id', author)
+          .maybeSingle();
+      final name = profile?['display_name']?.toString().trim();
+      if (mounted &&
+          me == user &&
+          fresh?['author_id'] == author &&
+          name != null &&
+          name.isNotEmpty) {
+        setState(() => _author = name);
+      }
+    } catch (_) {
+      /* Missing profile is handled with a neutral byline. */
+    }
+  }
+
   List<Map<String, dynamic>> replies = const [];
   Map<String, dynamic>? fresh;
   bool reading = true;
@@ -637,6 +672,9 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
           .single();
       if (!mounted) return;
       setState(() => fresh = Map<String, dynamic>.from(row));
+      if (!mine && row['author_id'] is String) {
+        unawaited(_resolveAuthor(row['author_id'] as String, me));
+      }
       // The read receipt is independent; a failure must never block a letter.
       if (!mine) {
         try {
@@ -709,9 +747,32 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final letter = fresh ?? widget.letter;
+    final letter = fresh;
+    final theme = Theme.of(context);
+    final address = mine ? tt('You') : _author ?? tt('Your partner');
+    final paper = theme.brightness == Brightness.dark
+        ? const Color(0xff251a20)
+        : const Color(0xfffaf3ed);
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Letter'))),
+      backgroundColor: paper,
+      appBar: AppBar(
+        backgroundColor: paper,
+        centerTitle: true,
+        title: Text(
+          tt('Letters'),
+          style: TextStyle(
+            fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: reading ? null : load,
+            tooltip: tt('Refresh'),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: load,
         child: ListView(
@@ -737,101 +798,209 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
                 label: Text(tt('Retry opening letter')),
               ),
             ],
-            LetterPaper(
-              children: [
-                Text(
-                  letter['title']?.toString() ?? tt('Letter'),
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontFamily: 'serif',
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  tt(mine ? tt('From You') : tt('From your partner')),
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-                Text(
-                  tt(() {
-                    final sent = DateTime.tryParse(
-                      letter['sent_at']?.toString() ?? '',
-                    );
-                    return sent == null
-                        ? 'Date unavailable'
-                        : MaterialLocalizations.of(context)
-                                  .formatMediumDate(sent.toLocal()) +
-                              ' · ' +
-                              MaterialLocalizations.of(context).formatTimeOfDay(
-                                TimeOfDay.fromDateTime(sent.toLocal()),
-                              );
-                  }()),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 18),
-                SelectableText(
-                  letter['body']?.toString() ?? '',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontFamily: 'serif',
-                    height: 1.65,
-                    fontSize: 19,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (mine && partnerRead != null)
-              Row(
-                children: [
-                  Icon(partnerRead! ? Icons.done_all : Icons.done, size: 17),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tt(
-                        partnerRead!
-                            ? 'Read by your partner'
-                            : 'Sent · not marked read yet',
-                      ),
-                    ),
-                  ),
-                ],
+            if (letter != null && error == null) ...[
+              LetterStationery(
+                author: address,
+                title: letter['title']?.toString() ?? tt('Letter'),
+                body: letter['body']?.toString() ?? '',
+                sent: DateTime.tryParse(letter['sent_at']?.toString() ?? '')
+                    ?.toLocal(),
               ),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: reply,
-              icon: const Icon(Icons.reply_outlined),
-              label: Text(tt('Write a reply')),
-            ),
-            if (replies.isNotEmpty) ...[
-              const Divider(height: 30),
-              Text(
-                tt('Replies'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              for (final item in replies)
-                Card(
-                  elevation: 0,
-                  child: ListTile(
-                    title: Text(tt(item['title']?.toString() ?? 'Reply')),
-                    subtitle: Text(
-                      tt(
-                        CoupleLetterRules.snippet(
-                          item['body']?.toString() ?? '',
+              const SizedBox(height: 8),
+              if (mine && partnerRead != null)
+                Row(
+                  children: [
+                    Icon(partnerRead! ? Icons.done_all : Icons.done, size: 17),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tt(
+                          partnerRead!
+                              ? 'Read by your partner'
+                              : 'Sent · not marked read yet',
                         ),
                       ),
-                      maxLines: 2,
                     ),
-                    onTap: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CoupleLetterDetail(letter: item),
+                  ],
+                ),
+              const Divider(height: 40),
+              FilledButton.icon(
+                onPressed: reading ? null : reply,
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(
+                  mine || _author == null
+                      ? tt('Write a reply')
+                      : OneSpacePhrases.arabic
+                      ? 'ردّ على $address'
+                      : 'Reply to $address',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              if (replies.isNotEmpty) ...[
+                const Divider(height: 30),
+                Text(
+                  tt('Replies'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                for (final item in replies)
+                  Card(
+                    elevation: 0,
+                    child: ListTile(
+                      title: Text(tt(item['title']?.toString() ?? 'Reply')),
+                      subtitle: Text(
+                        tt(
+                          CoupleLetterRules.snippet(
+                            item['body']?.toString() ?? '',
+                          ),
+                        ),
+                        maxLines: 2,
+                      ),
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CoupleLetterDetail(letter: item),
+                        ),
                       ),
                     ),
                   ),
-                ),
+              ],
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Render only the author's own subject and body. Letter text is never
+/// translated, prefixed with a greeting or signed on their behalf.
+class LetterStationery extends StatelessWidget {
+  const LetterStationery({
+    super.key,
+    required this.author,
+    required this.title,
+    required this.body,
+    required this.sent,
+  });
+  final String author, title, body;
+  final DateTime? sent;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ar = OneSpacePhrases.arabic;
+    final topStyle = theme.textTheme.headlineMedium?.copyWith(
+      fontFamily: ar ? null : 'Editorial',
+      fontSize: 30,
+      height: 1.12,
+      fontWeight: FontWeight.w600,
+    );
+    final loc = MaterialLocalizations.of(context);
+    final date = sent;
+    final showArt =
+        theme.brightness == Brightness.light &&
+        MediaQuery.textScalerOf(context).scale(14) < 21;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: const Color(0xffe8d0ca),
+              child: Text(
+                author.trim().isEmpty
+                    ? ''
+                    : author.trim().characters.first.toUpperCase(),
+                style: topStyle?.copyWith(color: midnight),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(author, style: topStyle),
+                  const SizedBox(height: 5),
+                  Text(
+                    date == null
+                        ? tt('Date unavailable')
+                        : '${loc.formatMediumDate(date)} · ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(date))}',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) {
+            final artwork = showArt && box.maxWidth >= 290;
+            return Stack(
+              children: [
+                if (artwork)
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    width: box.maxWidth * .32,
+                    height: 144,
+                    child: ShaderMask(
+                      shaderCallback: (rect) => const RadialGradient(
+                        radius: .69,
+                        colors: [
+                          Colors.white,
+                          Colors.white,
+                          Colors.transparent,
+                        ],
+                        stops: [0, .49, 1],
+                      ).createShader(rect),
+                      blendMode: BlendMode.dstIn,
+                      child: Image.asset(
+                        'assets/editorial/flower.jpg',
+                        excludeFromSemantics: true,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: artwork ? box.maxWidth * .33 : 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Divider(height: 1),
+                      SizedBox(height: artwork ? 46 : 22),
+                      Text(
+                        title,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontFamily: ar ? null : 'Script',
+                          fontSize: ar ? 27 : 36,
+                          height: 1.26,
+                          fontWeight: FontWeight.w400,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (artwork) const SizedBox(height: 148),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 15),
+        SelectableText(
+          body,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontFamily: ar ? null : 'Editorial',
+            fontWeight: FontWeight.w400,
+            fontSize: 21,
+            height: 1.48,
+          ),
+        ),
+      ],
     );
   }
 }

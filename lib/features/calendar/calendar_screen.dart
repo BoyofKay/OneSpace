@@ -45,9 +45,11 @@ class CalendarScreen extends StatefulWidget {
     this.onOpenPlans,
     this.active = true,
     this.initialEventId,
+    this.initialDay,
   });
   final VoidCallback? onOpenPlans;
   final String? initialEventId;
+  final DateTime? initialDay;
   final bool active;
 
   @override
@@ -97,6 +99,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialDay != null) {
+      _selected = CalendarRules.day(widget.initialDay!);
+      _month = DateTime(_selected.year, _selected.month);
+    }
     if (widget.active) _load();
   }
 

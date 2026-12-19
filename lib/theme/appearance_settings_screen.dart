@@ -58,6 +58,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
     BackgroundStyle.stars => Icons.auto_awesome_outlined,
     BackgroundStyle.waves => Icons.waves,
     BackgroundStyle.pattern => Icons.star_border_purple500_outlined,
+    BackgroundStyle.petals => Icons.spa_outlined,
     BackgroundStyle.plain => Icons.crop_square,
   };
   @override

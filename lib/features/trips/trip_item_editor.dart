@@ -1,3 +1,4 @@
+import 'trip_journal.dart';
 import '../../core/preferred_currency.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -438,6 +439,7 @@ class _TripItemEditorState extends State<TripItemEditor>
           ),
           TextField(
             controller: title,
+            style: journeyHeading(context, 23),
             maxLength: 160,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => titleTouched = true,

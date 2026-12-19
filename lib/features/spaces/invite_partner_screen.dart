@@ -328,6 +328,9 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   AccountCover(
+                    photograph: _hasActive
+                        ? null
+                        : 'assets/editorial/coffee.jpg',
                     emblem: AccountGlyph(
                       _hasActive
                           ? Icons.mark_email_read_outlined

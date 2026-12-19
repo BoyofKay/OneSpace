@@ -148,6 +148,7 @@ class TodayCalendarSection extends StatefulWidget {
   const TodayCalendarSection({
     super.key,
     required this.entries,
+    this.times = const {},
     required this.onOpen,
     this.onOpenActivity,
     this.onOpenTask,
@@ -164,6 +165,7 @@ class TodayCalendarSection extends StatefulWidget {
   /// Shown at the top of the Today block, e.g. "On this day" (spec 3.5).
   final List<Widget> leading;
   final List<TodayCalendarEntry> entries;
+  final Map<String, DateTime> times;
   final VoidCallback onOpen;
   final void Function(String id)? onOpenActivity;
   final ValueChanged<String>? onOpenTask, onOpenEvent;
@@ -178,172 +180,167 @@ class TodayCalendarSection extends StatefulWidget {
 }
 
 class _TodayCalendarSectionState extends State<TodayCalendarSection> {
+  bool expanded = false;
+  DateTime? _start(TodayCalendarEntry entry) {
+    final t = entry.source == 'calendar' ? widget.times[entry.id] : null;
+    return t != null && DateUtils.isSameDay(t, entry.date) ? t : null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final entries = [...widget.entries]
-      ..sort((x, y) => x.date.compareTo(y.date));
-    final todays = entries.where((e) => !e.date.isAfter(today)).toList();
-    final later = entries
-        .where(
-          (e) => e.date.isAfter(today) && e.date.difference(today).inDays <= 7,
-        )
-        .toList();
-    final days = <DateTime, List<TodayCalendarEntry>>{};
-    for (final e in later) {
-      days
-          .putIfAbsent(
-            DateTime(e.date.year, e.date.month, e.date.day),
-            () => [],
-          )
-          .add(e);
-    }
-    final theme = Theme.of(context);
-    return TodaySectionCard(
-      icon: Icons.calendar_month_outlined,
-      title: tt('Coming up'),
-      trailing: IconButton(
-        tooltip: tt('Open shared calendar'),
-        onPressed: widget.onOpen,
-        icon: const Icon(Icons.calendar_month_outlined, size: 22),
-      ),
-      children: [
-        ...widget.leading,
-        if (entries.isEmpty) ...[
-          TodayEmptyHint(
-            widget.scoped
-                ? todayCopy(
-                    'No matching plans for the next seven days.',
-                    'لا توجد خطط مطابقة للأيام السبعة المقبلة.',
-                  )
-                : tt('A free day. Nothing planned for the next 7 days.'),
+    final today = DateUtils.dateOnly(DateTime.now());
+    final entries =
+        widget.entries
+            .where((e) => e.date.isBefore(DateUtils.addDaysToDate(today, 8)))
+            .toList()
+          ..sort(
+            (a, b) => (_start(a) ?? a.date).compareTo(_start(b) ?? b.date),
+          );
+    final visible = expanded ? entries : entries.take(2).toList();
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                flex: 0,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    todayCopy('Up next', 'القادم'),
+                    style: TextStyle(
+                      fontSize: 27,
+                      fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(child: Divider()),
+              IconButton(
+                tooltip: tt('Open shared calendar'),
+                onPressed: widget.onOpen,
+                icon: const Icon(Icons.calendar_today_outlined, size: 18),
+              ),
+            ],
           ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: widget.onOpen,
-              icon: const Icon(Icons.add),
-              label: Text(tt('Add to the calendar')),
-            ),
-          ),
-        ] else ...[
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 0),
-            child: Text(tt('Today'), style: theme.textTheme.labelLarge),
-          ),
-          if (todays.isEmpty)
-            TodayEmptyHint(
-              widget.scoped
-                  ? todayCopy(
-                      'No matching plans today.',
-                      'لا توجد خطط مطابقة اليوم.',
-                    )
-                  : tt('Nothing planned for today.'),
-            ),
-          for (final entry in (showAllToday ? todays : todays.take(3)))
-            _row(entry),
-          if (todays.length > 3)
+          ...widget.leading,
+          if (entries.isEmpty)
             TextButton(
-              onPressed: () => setState(() => showAllToday = !showAllToday),
+              onPressed: widget.onOpen,
               child: Text(
-                tt(
-                  showAllToday
-                      ? tt('Show fewer')
-                      : 'Show all ${todays.length} for today',
+                todayCopy(
+                  'Nothing planned this week · Open calendar',
+                  'لا خطط هذا الأسبوع · افتح التقويم',
                 ),
               ),
             ),
-          for (final day in (showWeek ? days.keys : days.keys.take(2))) ...[
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 0),
-              child: Text(
-                tt(_dayLabel(day, today)),
-                style: theme.textTheme.labelLarge,
-              ),
-            ),
-            for (final entry in days[day]!) _row(entry),
-          ],
-          if (days.length > 2)
+          for (var i = 0; i < visible.length; i++)
+            _row(visible[i], i == 0, i == visible.length - 1, today),
+          if (entries.length > 2)
             TextButton(
-              onPressed: () => setState(() => showWeek = !showWeek),
+              onPressed: () => setState(() => expanded = !expanded),
               child: Text(
-                showWeek ? tt('Show fewer') : tt('Show the full week'),
+                expanded
+                    ? todayCopy('Show less', 'عرض أقل')
+                    : todayCopy(
+                        'Show all (${entries.length})',
+                        'عرض الكل (${entries.length})',
+                      ),
               ),
             ),
+          const SizedBox(height: 12),
         ],
-      ],
+      ),
     );
   }
 
-  bool showAllToday = false;
-  bool showWeek = false;
-
-  static String _dayLabel(DateTime day, DateTime today) {
-    final names = OneSpacePhrases.weekdaysLong;
-    final months = OneSpacePhrases.monthsShort;
-    if (day.difference(today).inDays == 1) return 'Tomorrow';
-    return '${names[day.weekday - 1]}, ${day.day} ${months[day.month - 1]}';
-  }
-
-  Widget _row(TodayCalendarEntry entry) {
-    final overdue = entry.date.isBefore(
-      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
-    );
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: _TileIcon(
-        entry.kind == 'occasion'
-            ? Icons.celebration_outlined
-            : entry.source == 'activity'
-            ? Icons.hub_outlined
-            : entry.source.startsWith('occasion')
-            ? Icons.card_giftcard_outlined
-            : entry.source == 'trip' || entry.source == 'trip_item'
-            ? Icons.flight_outlined
-            : entry.source == 'experience'
-            ? Icons.movie_outlined
-            : entry.source == 'todo'
-            ? Icons.checklist_outlined
-            : entry.source == 'component' || entry.source == 'reminder'
-            ? Icons.alarm_outlined
-            : Icons.event_outlined,
-        tone: overdue
-            ? Theme.of(context).colorScheme.error
-            : Theme.of(context).colorScheme.secondary,
-      ),
-      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-      title: Text(
-        tt(entry.title),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        tt(
-          (overdue ? tt('Overdue · ') : '') +
-              (entry.source.startsWith('occasion')
-                  ? 'Occasion'
-                  : entry.source == 'trip'
-                  ? 'Trip'
-                  : entry.source == 'trip_item'
-                  ? 'Trip item'
-                  : entry.source == 'experience'
-                  ? 'Together time'
-                  : entry.source == 'todo'
-                  ? 'To-do'
-                  : entry.source == 'activity'
-                  ? 'Activity'
-                  : entry.source == 'component'
-                  ? 'Activity item'
-                  : entry.source == 'reminder'
-                  ? (entry.kind == 'repeating_reminder'
-                        ? 'Repeating reminder'
-                        : 'Reminder')
-                  : 'Calendar'),
+  Widget _row(TodayCalendarEntry entry, bool first, bool last, DateTime today) {
+    final t = _start(entry);
+    final localizations = MaterialLocalizations.of(context);
+    final overdue = entry.date.isBefore(today);
+    final label = overdue
+        ? todayCopy('Overdue', 'متأخر')
+        : !DateUtils.isSameDay(today, entry.date)
+        ? localizations.formatShortMonthDay(entry.date)
+        : t == null
+        ? tt('Today')
+        : localizations.formatTimeOfDay(
+            TimeOfDay.fromDateTime(t),
+            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+          );
+    final colors = Theme.of(context).colorScheme;
+    final tone = overdue ? colors.error : colors.tertiary;
+    return InkWell(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            PositionedDirectional(
+              start: 5,
+              top: 0,
+              bottom: 0,
+              child: Column(
+                children: [
+                  for (final hide in [first, last])
+                    Expanded(
+                      child: Container(
+                        width: 1,
+                        color: hide ? null : colors.outlineVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                Container(
+                  width: 11,
+                  height: 11,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: first ? tone : colors.surface,
+                    border: Border.all(color: tone, width: 1.5),
+                  ),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: overdue ? tone : null,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  flex: 7,
+                  child: Text(
+                    entry.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: colors.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ],
         ),
-        style: overdue
-            ? TextStyle(color: Theme.of(context).colorScheme.error)
-            : null,
       ),
       onTap: () {
         if (entry.reminderId != null && widget.onOpenReminder != null) {
@@ -410,8 +407,9 @@ class TodaySectionCard extends StatelessWidget {
                     child: Text(
                       title,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20,
+                        fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                        fontWeight: FontWeight.w500,
+                        fontSize: 25,
                         letterSpacing: OneSpacePhrases.arabic ? 0 : -.45,
                       ),
                     ),

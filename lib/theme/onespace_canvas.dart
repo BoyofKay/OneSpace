@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'onespace_appearance.dart';
+import 'petal_canvas.dart';
 
 /// Every route gets the same branded, season-aware background. Decorations
 /// never intercept touches and do not include photos, user data or network IO.
@@ -23,6 +24,21 @@ class OneSpaceCanvas extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = theme.extension<OneSpaceVisualTokens>();
     if (tokens == null) return child;
+    if (style == BackgroundStyle.petals &&
+        (season == SeasonChoice.off || season == SeasonChoice.automatic)) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            child: PetalCanvas(
+              paper: tokens.canvas,
+              ink: theme.colorScheme.primary,
+            ),
+          ),
+          child,
+        ],
+      );
+    }
     if (style == BackgroundStyle.plain &&
         (season == SeasonChoice.off || season == SeasonChoice.automatic)) {
       return ColoredBox(color: tokens.canvas, child: child);
@@ -126,6 +142,7 @@ class _AtmospherePainter extends CustomPainter {
   void _background(Canvas canvas, Size size, Paint paint) {
     paint.style = PaintingStyle.stroke;
     switch (style) {
+      case BackgroundStyle.petals:
       case BackgroundStyle.plain:
         return;
       case BackgroundStyle.calm:

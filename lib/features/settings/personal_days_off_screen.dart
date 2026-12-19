@@ -1,3 +1,4 @@
+import '../profile/account_surfaces.dart';
 import '../../core/editor_scaffold.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -213,18 +214,15 @@ class _PersonalDaysOffScreenState extends State<PersonalDaysOffScreen> {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Text(
-            tt('Exceptions to my usual working days'),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            tt(
+          AccountCover(
+            title: tt('Exceptions to my usual working days'),
+            detail: tt(
               'Choose whether a day off is personal or shared. '
               'Shared dates appear on both calendars; personal dates stay with your account. '
               'Your normal sleep and notification schedule remains in Settings.',
             ),
           ),
+          const SizedBox(height: 16),
           if (error != null)
             Text(
               tt(error!),
@@ -240,7 +238,7 @@ class _PersonalDaysOffScreenState extends State<PersonalDaysOffScreen> {
             Card(
               elevation: 0,
               child: ListTile(
-                leading: const Icon(Icons.event_available_outlined),
+                leading: const AccountGlyph(Icons.event_available_outlined),
                 title: Text(tt(day['label']?.toString() ?? 'Day off')),
                 subtitle: Text(
                   tt(

@@ -60,7 +60,9 @@ class RepeatControl extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ChoiceRow<String>(
+        ChoicePickerField<String>(
+          icon: Icons.repeat_rounded,
+          enabled: enabled,
           label: tt('Repeat'),
           options: {
             for (final p in ReminderRepeat.presets)

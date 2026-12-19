@@ -30,17 +30,21 @@ class PlanTabs extends StatelessWidget {
               button: true,
               selected: entry.key == value,
               child: Material(
-                color: entry.key == value
-                    ? scheme.primary
-                    : scheme.surfaceContainerHigh,
-                shape: const StadiumBorder(),
-                clipBehavior: Clip.antiAlias,
+                color: Colors.transparent,
+                shape: Border(
+                  bottom: BorderSide(
+                    color: entry.key == value
+                        ? scheme.primary
+                        : scheme.outlineVariant,
+                    width: entry.key == value ? 2 : 1,
+                  ),
+                ),
                 child: InkWell(
                   onTap: () => onChanged(entry.key),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                      horizontal: 11,
+                      vertical: 14,
                     ),
                     child: Text(
                       [
@@ -51,7 +55,7 @@ class PlanTabs extends StatelessWidget {
                       ].join('  '),
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: entry.key == value
-                            ? scheme.onPrimary
+                            ? scheme.primary
                             : scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                       ),
@@ -77,27 +81,13 @@ class PlanTitleField extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(23),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            Color.alphaBlend(
-              scheme.primary.withValues(alpha: .11),
-              scheme.surface,
-            ),
-            Color.alphaBlend(
-              scheme.tertiary.withValues(alpha: .055),
-              scheme.surface,
-            ),
-          ],
-        ),
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 10, 2, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: scheme.primary, size: 26),
+          Icon(icon, color: scheme.primary, size: 22),
           const SizedBox(height: 10),
           child,
         ],
@@ -113,10 +103,10 @@ class PlanDateStamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = accent ?? theme.colorScheme.tertiary;
+    final color = accent ?? theme.colorScheme.primary;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .105),
+        color: color.withValues(alpha: .065),
         borderRadius: BorderRadius.circular(17),
       ),
       child: Padding(
@@ -127,7 +117,8 @@ class PlanDateStamp extends StatelessWidget {
             Text(
               MaterialLocalizations.of(context).formatDecimal(date.day),
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                fontWeight: FontWeight.w700,
                 color: color,
                 height: 1.1,
               ),
@@ -165,9 +156,11 @@ class PlanEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      color: Colors.transparent,
+      shape: Border(
+        bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -175,7 +168,7 @@ class PlanEntry extends StatelessWidget {
           children: [
             ?header,
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 6, 15),
+              padding: const EdgeInsetsDirectional.fromSTEB(2, 18, 0, 18),
               child: LayoutBuilder(
                 builder: (context, box) {
                   final narrow =

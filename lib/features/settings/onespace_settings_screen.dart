@@ -43,8 +43,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           AccountSectionTitle(tt('Our relationship')),
-          Card(
-            elevation: 0,
+          Material(
+            type: MaterialType.transparency,
             child: ListTile(
               leading: const AccountGlyph(Icons.favorite_border),
               title: Text(tt('Living arrangement & meeting dates')),
@@ -59,8 +59,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           AccountSectionTitle(tt('My preferences')),
-          Card(
-            elevation: 0,
+          Material(
+            type: MaterialType.transparency,
             child: ListTile(
               leading: const AccountGlyph(Icons.palette_outlined),
               title: Text(tr(context, 'themeSettings')),
@@ -77,8 +77,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          Card(
-            elevation: 0,
+          Material(
+            type: MaterialType.transparency,
             child: Column(
               children: [
                 ListTile(
@@ -103,7 +103,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           AccountSectionTitle(tt('Daily schedule')),
-          Card(
+          Material(
+            type: MaterialType.transparency,
             child: Column(
               children: [
                 ListTile(
@@ -205,7 +206,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           AccountSectionTitle(tt('Weather')),
-          Card(
+          Material(
+            type: MaterialType.transparency,
             child: Column(
               children: [
                 _WeatherUnitsTile(),
@@ -236,8 +238,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           AccountSectionTitle(tt('Affection & notifications')),
-          Card(
-            elevation: 0,
+          Material(
+            type: MaterialType.transparency,
             child: Column(
               children: [
                 ListTile(
@@ -263,8 +265,8 @@ class OneSpaceSettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           AccountSectionTitle(tt('Privacy')),
           // D78: usage statistics — event names and times only, never content.
-          Card(
-            elevation: 0,
+          Material(
+            type: MaterialType.transparency,
             child: ValueListenableBuilder<bool>(
               valueListenable: UsageEvents.instance.enabled,
               builder: (context, on, _) => SwitchListTile(

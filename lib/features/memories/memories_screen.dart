@@ -671,7 +671,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                   Text(
                                     (memory['title'] ?? '').toString(),
                                     style: theme.textTheme.headlineSmall
-                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                        ?.copyWith(
+                                          fontFamily: 'Editorial',
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                                   if (body.trim().isNotEmpty) ...[
                                     const SizedBox(height: 8),
@@ -1021,8 +1024,10 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
             ),
           TextField(
             controller: _title,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontFamily: 'Editorial',
+              fontWeight: FontWeight.w700,
+            ),
             minLines: 1,
             maxLines: 3,
             textInputAction: TextInputAction.next,

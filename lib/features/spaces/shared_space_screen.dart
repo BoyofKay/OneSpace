@@ -449,6 +449,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         final seen = DateTime.tryParse(await prefs.getString(_seenKey) ?? '');
         if (!mounted || request != _requestVersion) return;
         _apply(data, seenBefore: seen);
+        unawaited(_loadAgendaTimes(request));
         // Do not promote a saved snapshot to the Connect inbox. Only
         // surface links from a live, member-scoped response.
         widget.onConnectionChanged?.call(
@@ -514,9 +515,49 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     }
   }
 
+  Map<String, DateTime> _agendaTimes = const {};
+  // The Today payload gives calendar dates only. Enrich visible entries when
+  // available, leaving offline snapshots and all other sources date-only.
+  Future<void> _loadAgendaTimes(int request) async {
+    final user = client.auth.currentUser?.id;
+    final id = spaceId;
+    final ids = nearEvents
+        .where((e) => e.source == 'calendar')
+        .map((e) => e.id)
+        .whereType<String>()
+        .take(100)
+        .toList();
+    if (ids.isEmpty || user == null || id == null) return;
+    try {
+      final rows = await client
+          .from('space_events')
+          .select('id,starts_at')
+          .eq('space_id', id)
+          .inFilter('id', ids)
+          .timeout(const Duration(seconds: 8));
+      if (!mounted ||
+          request != _requestVersion ||
+          spaceId != id ||
+          client.auth.currentUser?.id != user) {
+        return;
+      }
+      setState(
+        () => _agendaTimes = {
+          for (final row in rows)
+            if (DateTime.tryParse(row['starts_at'].toString())
+                case final DateTime t)
+              row['id'].toString(): t.toLocal(),
+        },
+      );
+    } catch (_) {
+      /* Date-only agenda remains available. */
+    }
+  }
+
   void _apply(Map<String, dynamic>? data, {required DateTime? seenBefore}) {
     _scopeRequest++;
     _visibility = null;
+    _agendaTimes = const {};
     if (data == null) {
       _scope = TodayScope.all;
       widget.onConnectionChanged?.call(null);
@@ -1154,7 +1195,46 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
 
   // ---- Hero (spec 3.2) ------------------------------------------------------
   Widget _hero() {
-    final theme = ThemeData(brightness: Brightness.dark);
+    final until = _dayDistance(nextMeetOn);
+    final planned = !_together && until != null && until >= 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TodayPhotograph(
+          heading: planned
+              ? todayCopy('Next time together', 'لقاؤنا القادم')
+              : _together
+              ? tt('Together under one roof')
+              : tt('How we live'),
+          value: planned
+              ? (until == 0
+                    ? tt('Today')
+                    : todayCopy(
+                        '$until ${until == 1 ? 'day' : 'days'}',
+                        until == 1
+                            ? 'يوم واحد'
+                            : until == 2
+                            ? 'يومان'
+                            : until <= 10
+                            ? '$until أيام'
+                            : '$until يومًا',
+                      ))
+              : relationshipMode == 'not_set'
+              ? tt('Tell OneSpace how you live')
+              : tt(_spaceWith()),
+          onConfigure: _chooseHowWeLive,
+        ),
+        if (!_together)
+          PartnerClockStrip(
+            members: clockMembers,
+            relationshipMode: relationshipMode,
+          ),
+      ],
+    );
+  }
+
+  Widget _relationshipDetails() {
+    final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final apart = !_together;
     TalkWindow? window;
@@ -1179,143 +1259,124 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     final countdown = _scope == TodayScope.all
         ? milestoneCountdowns.firstOrNull
         : null;
-    return TodaySky(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _together
-                      ? tt('Together under one roof')
-                      : relationshipMode == 'not_set'
-                      ? tt('Tell OneSpace how you live')
-                      : tt(_spaceWith()),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: tt('How we live'),
-                onPressed: _chooseHowWeLive,
-                icon: Icon(
-                  _together ? Icons.home_rounded : Icons.flight_rounded,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-          if (_together)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                tt(_spaceWith()),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            )
-          else
-            PartnerClockStrip(
-              members: clockMembers,
-              relationshipMode: relationshipMode,
-            ),
-          if (trip != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
-              child: Row(
-                children: [
-                  Icon(Icons.luggage_outlined, size: 18, color: colors.primary),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tt(
-                        [
-                          'Travelling',
-                          (trip['destination']?.toString().trim().isNotEmpty ??
-                                  false)
-                              ? trip['destination'].toString()
-                              : trip['title']?.toString() ?? 'Trip',
-                          if (backIn != null && backIn > 0)
-                            'back in $backIn day${backIn == 1 ? '' : 's'}'
-                          else if (backIn == 0)
-                            'back today',
-                        ].join(' · '),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (window != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.phone_in_talk_outlined,
-                    size: 18,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tt(
-                        talkWindowLabel(window, DateTime.now().toUtc(), myZone),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else if (missingSchedules)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
-              child: Text(
-                tt(
-                  'Add your work and sleep hours in Profile to see good times to talk.',
-                ),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-          if (apart && (lastMetOn != null || nextMeetOn != null))
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
-              child: _meetingCounters(),
-            ),
-          if (countdown != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: 6, end: 8),
-              child: InkWell(
-                onTap: () =>
-                    _openFocusActivity(countdown['activity_id'].toString()),
+    if (trip == null &&
+        window == null &&
+        !missingSchedules &&
+        countdown == null &&
+        (!apart || (lastMetOn == null && nextMeetOn == null))) {
+      return const SizedBox.shrink();
+    }
+    return ExpansionTile(
+      title: Text(tt('How we live')),
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (trip != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
                 child: Row(
                   children: [
                     Icon(
-                      Icons.hourglass_bottom_outlined,
+                      Icons.luggage_outlined,
                       size: 18,
                       color: colors.primary,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${countdown['label']} · ' +
-                            ActivityCountdownRules.summary(
-                              countdown['date'].toString(),
-                              repeatYearly: countdown['annual'] == true,
-                              now: DateTime.now(),
-                            ),
+                        tt(
+                          [
+                            'Travelling',
+                            (trip['destination']
+                                        ?.toString()
+                                        .trim()
+                                        .isNotEmpty ??
+                                    false)
+                                ? trip['destination'].toString()
+                                : trip['title']?.toString() ?? 'Trip',
+                            if (backIn != null && backIn > 0)
+                              'back in $backIn day${backIn == 1 ? '' : 's'}'
+                            else if (backIn == 0)
+                              'back today',
+                          ].join(' · '),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-        ],
-      ),
+            if (window != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.phone_in_talk_outlined,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tt(
+                          talkWindowLabel(
+                            window,
+                            DateTime.now().toUtc(),
+                            myZone,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (missingSchedules)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
+                child: Text(
+                  tt(
+                    'Add your work and sleep hours in Profile to see good times to talk.',
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            if (apart && (lastMetOn != null || nextMeetOn != null))
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
+                child: _meetingCounters(),
+              ),
+            if (countdown != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 6, end: 8),
+                child: InkWell(
+                  onTap: () =>
+                      _openFocusActivity(countdown['activity_id'].toString()),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.hourglass_bottom_outlined,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${countdown['label']} · ' +
+                              ActivityCountdownRules.summary(
+                                countdown['date'].toString(),
+                                repeatYearly: countdown['annual'] == true,
+                                now: DateTime.now(),
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -1331,9 +1392,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               children: [
                 Text(
                   tr(context, 'lastMetLabel'),
-                  style: ThemeData(brightness: Brightness.dark)
-                      .textTheme
-                      .bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Text(
                   tt(
@@ -1345,9 +1404,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                         ? 'Yesterday'
                         : '${-ago} days ago',
                   ),
-                  style: ThemeData(brightness: Brightness.dark)
-                      .textTheme
-                      .titleSmall,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ],
             ),
@@ -1359,9 +1416,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               children: [
                 Text(
                   tr(context, 'nextMeetingLabel'),
-                  style: ThemeData(brightness: Brightness.dark)
-                      .textTheme
-                      .bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Text(
                   tt(
@@ -1371,9 +1426,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                         ? tr(context, 'meetingToday')
                         : '$until days to go',
                   ),
-                  style: ThemeData(brightness: Brightness.dark)
-                      .textTheme
-                      .titleSmall,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ],
             ),
@@ -1805,7 +1858,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 104),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 36),
         children: [
           if (spaceId == null) HomeHeading(tt('My OneSpace')),
           if (spaceId != null &&
@@ -1837,7 +1890,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
             ),
           const AccountNoticeBanner(),
           const SeasonalThemePreview(compact: true),
-          const SizedBox(height: 8),
           if (issue != null &&
               !(spaceId == null &&
                   InvitationLinkInbox.instance.pendingCode != null)) ...[
@@ -2091,6 +2143,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TodayMasthead(
+                    compact: true,
                     date: DateTime.now(),
                     greeting: _greeting(),
                     scope: _scope,
@@ -2102,13 +2155,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                   ],
                   // How we live only makes sense with two people in the space.
                   if (memberCount >= 2 && !personal) _hero(),
-                  TodayActions(
-                    onLove: memberCount >= 2 && !personal
-                        ? () => _push(const PartnerGesturesScreen())
-                        : null,
-                    onCheckIn: () => _addToday(QuickAddKind.feeling),
-                    onPlan: () => _addToday(QuickAddKind.event),
-                  ),
                   if (!all && visibility.incomplete)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -2126,6 +2172,52 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                   if (loadingScope)
                     const LinearProgressIndicator()
                   else
+                    TodayCalendarSection(
+                      key: ValueKey(_scope),
+                      scoped: !all,
+                      entries: scopedEvents,
+                      times: _agendaTimes,
+                      onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
+                      onOpenEvent: (id) =>
+                          _push(CalendarScreen(initialEventId: id)),
+                      onOpen: widget.onOpenCalendar ?? () {},
+                      onOpenPlans: widget.onOpenPlans,
+                      onOpenActivity: _openFocusActivity,
+                      onOpenExperience: (id) => _push(
+                        SharedExperiencesScreen(initialExperienceId: id),
+                      ),
+                      onOpenTrip: (id) => _push(TripsScreen(initialTripId: id)),
+                      onOpenOccasion: (id) =>
+                          _push(OccasionsScreen(initialPlanId: id)),
+                      onOpenReminder: _openReminder,
+                    ),
+                  if (!personal &&
+                      memberCount >= 2 &&
+                      lettersBadge > 0 &&
+                      widget.onOpenLetters != null)
+                    TodayLetter(
+                      sender: FirstName.of(
+                        clockMembers
+                            .where((m) => m['is_me'] != true)
+                            .firstOrNull?['name'],
+                        fallback: '',
+                      ),
+                      unread: lettersBadge,
+                      onOpen: widget.onOpenLetters!,
+                    ),
+                ],
+              ),
+              support: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TodayActions(
+                    onLove: memberCount >= 2 && !personal
+                        ? () => _push(const PartnerGesturesScreen())
+                        : null,
+                    onCheckIn: () => _addToday(QuickAddKind.feeling),
+                    onPlan: () => _addToday(QuickAddKind.event),
+                  ),
+                  if (!loadingScope)
                     TodayAttentionSection(
                       key: ValueKey(_scope),
                       items: scopedFocus,
@@ -2187,49 +2279,9 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                           ),
                       ],
                     ),
-                  if (!personal &&
-                      memberCount >= 2 &&
-                      lettersBadge > 0 &&
-                      widget.onOpenLetters != null)
-                    HomeAction(
-                      icon: Icons.mark_email_unread_outlined,
-                      title: tt('Letters'),
-                      detail: tt('{} unread').replaceFirst(
-                        '{}',
-                        MaterialLocalizations.of(context)
-                            .formatDecimal(lettersBadge),
-                      ),
-                      color: theme.colorScheme.tertiary,
-                      onTap: widget.onOpenLetters!,
-                    ),
-                ],
-              ),
-              support: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!loadingScope)
-                    TodayCalendarSection(
-                      key: ValueKey(_scope),
-                      scoped: !all,
-                      entries: scopedEvents,
-                      onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
-                      onOpenEvent: (id) =>
-                          _push(CalendarScreen(initialEventId: id)),
-                      onOpen: widget.onOpenCalendar ?? () {},
-                      onOpenPlans: widget.onOpenPlans,
-                      onOpenActivity: _openFocusActivity,
-                      onOpenExperience: (id) => _push(
-                        SharedExperiencesScreen(initialExperienceId: id),
-                      ),
-                      onOpenTrip: (id) => _push(TripsScreen(initialTripId: id)),
-                      onOpenOccasion: (id) =>
-                          _push(OccasionsScreen(initialPlanId: id)),
-                      onOpenReminder: _openReminder,
-                      leading: [
-                        if (showMemory)
-                          if (_onThisDayTile() case final Widget tile) tile,
-                      ],
-                    ),
+                  if (!loadingScope && showMemory)
+                    if (_onThisDayTile() case final Widget tile) tile,
+                  if (memberCount >= 2 && !personal) _relationshipDetails(),
                   if (all) _sinceAwaySection(),
                   if (all)
                     Card(

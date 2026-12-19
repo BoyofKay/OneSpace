@@ -653,7 +653,9 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'Editorial',
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
                             ),
                       ),
                     ),

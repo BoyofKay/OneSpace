@@ -184,7 +184,7 @@ void main() {
     final ar = _lang == 'ar';
 
     Future<void> today() =>
-        tab(Icons.today_outlined, Icons.today, 'today', settle: 6);
+        tab(Icons.home_outlined, Icons.home_rounded, 'today', settle: 6);
 
     // Video set: tools/screenshots/run.sh records the screen; these markers
     // (device clock) tell tools/screenshots/cut_clips.py where each clip is.
@@ -235,10 +235,10 @@ void main() {
         await scroll(-420);
         await scroll(-420);
         await scroll(840, seconds: 1.2);
-        await tapIcon(Icons.bookmark_border, Icons.bookmark);
-        await tapIcon(Icons.hub_outlined, Icons.hub);
+        await tapIcon(Icons.photo_library_outlined, Icons.photo_library);
+        await tapIcon(Icons.calendar_today_outlined, Icons.calendar_today);
         await tapIcon(Icons.favorite_border, Icons.favorite);
-        await tapIcon(Icons.today_outlined, Icons.today);
+        await tapIcon(Icons.home_outlined, Icons.home_rounded);
       });
       await clip('quickadd', () async {
         final fab = find.byType(FloatingActionButton);
@@ -351,7 +351,11 @@ void main() {
       for (final palette in OneSpacePalette.values) {
         await OneSpaceAppearance.instance.setPalette(palette);
         await wait(2);
-        await tab(Icons.today_outlined, Icons.today, 'today_${palette.name}');
+        await tab(
+          Icons.home_outlined,
+          Icons.home_rounded,
+          'today_${palette.name}',
+        );
         await open(const CountersScreen(), 'counters_${palette.name}');
         await open(const PartnerGesturesScreen(), 'love_${palette.name}');
       }
@@ -371,11 +375,20 @@ void main() {
         nav().maybePop();
         await wait(1);
       }
-      await tab(Icons.bookmark_border, Icons.bookmark, 'remember');
-      await tab(Icons.hub_outlined, Icons.hub, 'coordinate');
+      await tab(Icons.photo_library_outlined, Icons.photo_library, 'remember');
+      await tab(
+        Icons.calendar_today_outlined,
+        Icons.calendar_today,
+        'coordinate',
+      );
       await tab(Icons.favorite_border, Icons.favorite, 'connect');
-      await tab(Icons.person_outline, Icons.person, 'me');
-      await today();
+      await tester.tap(find.byIcon(Icons.home_outlined).first);
+      await wait(1);
+      await tester.tap(find.byKey(const Key('openMe')));
+      await wait(4);
+      await shot('me');
+      await tester.tap(find.byIcon(Icons.arrow_back).first);
+      await wait(1);
 
       await open(const NotificationsScreen(), 'notifications');
       await open(const CountersScreen(), 'counters');

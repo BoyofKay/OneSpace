@@ -539,7 +539,12 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
                 value: _allDay,
                 onChanged: !_canEdit || _saving
                     ? null
-                    : (v) => setState(() => _allDay = v),
+                    : (v) => setState(() {
+                        _allDay = v;
+                        if (_remind == '1h' || _remind == 'morning') {
+                          _remind = v ? 'morning' : '1h';
+                        }
+                      }),
               ),
               if (!_allDay) ...[
                 ActionChip(
@@ -592,7 +597,9 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
             onChanged: (r) => setState(() => _repeat = r),
           ),
           const SizedBox(height: 6),
-          ChoiceRow<String>(
+          ChoicePickerField<String>(
+            enabled: _canEdit && !_saving,
+            icon: Icons.notifications_none_rounded,
             label: tt(
               _visibility == 'private'
                   ? 'Remind me before'

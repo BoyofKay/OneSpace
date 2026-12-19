@@ -342,8 +342,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       ),
                     ),
                   if (filtered.isNotEmpty)
-                    Card(
-                      margin: EdgeInsets.zero,
+                    Material(
+                      type: MaterialType.transparency,
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
@@ -444,10 +444,13 @@ class SearchCategories extends StatelessWidget {
                 button: true,
                 child: Material(
                   clipBehavior: Clip.antiAlias,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(50),
                   color: kind == selected
                       ? theme.colorScheme.primary
-                      : theme.cardTheme.color ?? theme.colorScheme.surface,
+                      : Color.alphaBlend(
+                          theme.colorScheme.primary.withValues(alpha: .04),
+                          theme.colorScheme.surface,
+                        ),
                   child: InkWell(
                     onTap: () => onSelected(kind),
                     child: Padding(

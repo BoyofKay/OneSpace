@@ -358,8 +358,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 color.withValues(alpha: .09),
                 theme.colorScheme.surface,
               )
-            : theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _open(item, userId),
@@ -514,17 +514,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               children: [
                 if (unread > 0) ...[
-                  AccountCover(
-                    title:
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
                         '${MaterialLocalizations.of(context).formatDecimal(unread)} · ${tt('Unread')}',
-                    footer: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FilledButton.tonalIcon(
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontFamily: OneSpacePhrases.arabic
+                              ? null
+                              : 'Editorial',
+                        ),
+                      ),
+                      TextButton.icon(
                         onPressed: saving ? null : () => _markAllRead(userId),
                         icon: const Icon(Icons.done_all),
                         label: Text(tt('Mark all read')),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -536,6 +543,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
+                            showCheckmark: false,
                             label: Text(tt(e.value)),
                             selected: filter == e.key,
                             onSelected: (_) => setState(() => filter = e.key),

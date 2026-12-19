@@ -12,10 +12,12 @@ class ActivityImagePreview extends StatefulWidget {
     super.key,
     required this.objectPath,
     required this.label,
+    this.height = 145,
   });
 
   final String objectPath;
   final String label;
+  final double height;
 
   @override
   State<ActivityImagePreview> createState() => _ActivityImagePreviewState();
@@ -116,7 +118,7 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
           child: Image.network(
             snapshot.data!,
             width: double.infinity,
-            height: 145,
+            height: widget.height,
             fit: BoxFit.cover,
             semanticLabel: widget.label,
             errorBuilder: (ctx, error, stack) => SizedBox(

@@ -677,12 +677,25 @@ class CounterHeroCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(
+                span.future || span.isToday
+                    ? 'assets/editorial/coast.jpg'
+                    : 'assets/editorial/cairo.jpg',
+              ),
+              fit: BoxFit.cover,
+              colorFilter: const ColorFilter.mode(
+                Color(0x98251721),
+                BlendMode.srcOver,
+              ),
+              onError: (_, _) {},
+            ),
             gradient: LinearGradient(
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
               colors: span.future || span.isToday
-                  ? const [Color(0xff25254b), Color(0xff51478c)]
-                  : const [Color(0xff25254b), Color(0xff644261)],
+                  ? const [Color(0xff32202b), Color(0xff69304a)]
+                  : const [Color(0xff32202b), Color(0xff885440)],
             ),
           ),
           child: InkWell(
@@ -722,6 +735,8 @@ class CounterHeroCard extends StatelessWidget {
                       Text(
                         major,
                         style: theme.textTheme.displaySmall?.copyWith(
+                          fontFamily: 'Editorial',
+                          fontSize: 42,
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
@@ -761,7 +776,7 @@ class CounterHeroCard extends StatelessWidget {
                         SmartUnits.format(span.totalDays, 'day'),
                     ].join(' · '),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xffe9e7ff),
+                      color: const Color(0xffffefeb),
                     ),
                   ),
                 ],
@@ -1241,6 +1256,8 @@ class _CounterDetailState extends State<CounterDetail> {
                   Text(
                     major,
                     style: theme.textTheme.displaySmall?.copyWith(
+                      fontFamily: 'Editorial',
+                      fontSize: 42,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

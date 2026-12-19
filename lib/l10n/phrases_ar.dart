@@ -3,6 +3,7 @@
 
 const Map<String, String> arPhrases = {
   // Home navigation, previews and creation actions.
+  'Porcelain': 'خزف',
   'OneSpace Indigo': 'نيلي OneSpace',
   'Library': 'المكتبة',
   'New note': 'ملاحظة جديدة',
@@ -114,6 +115,7 @@ const Map<String, String> arPhrases = {
       'إصدار التطبيق ونوع الهاتف واللغة وأوقات التحميل. بلا محتوى أو أسماء.',
   'Arabesque': 'زخرفة عربية',
   'Background': 'الخلفية',
+  'Watercolor leaves': 'أوراق بألوان مائية',
   'Calm circles': 'دوائر هادئة',
   'Contact us': 'تواصل معنا',
   'Could not load your messages. Pull down to retry.':

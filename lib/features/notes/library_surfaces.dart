@@ -90,13 +90,13 @@ class NotePaper extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final c = t.colorScheme;
-    final accent = pinned ? const Color(0xffdf8ca2) : c.primary;
+    final accent = pinned ? c.primary : const Color(0xffc8904d);
     return Material(
       color: Color.alphaBlend(
-        accent.withValues(alpha: pinned ? .15 : .045),
+        accent.withValues(alpha: pinned ? .15 : .12),
         c.surface,
       ),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -129,6 +129,7 @@ class NotePaper extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: t.textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Editorial',
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -97,12 +97,18 @@ class _MeScreenState extends State<MeScreen> {
           emblem: Row(
             children: [
               CircleAvatar(
-                radius: 26,
-                backgroundColor: const Color(0xfff7f6f2),
+                radius: 32,
+                backgroundColor: theme.colorScheme.primaryContainer,
                 child: Text(
-                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                  name.trim().isEmpty
+                      ? '·'
+                      : name.trim().characters.first.toUpperCase(),
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: const Color(0xff25254b),
+                    color: theme.colorScheme.onPrimaryContainer,
+                    fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                    fontStyle: OneSpacePhrases.arabic
+                        ? FontStyle.normal
+                        : FontStyle.italic,
                   ),
                 ),
               ),
@@ -152,7 +158,7 @@ class _MeScreenState extends State<MeScreen> {
                 )
               : null,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 22),
         LayoutBuilder(
           builder: (context, box) {
             final horizontal =
@@ -186,8 +192,8 @@ class _MeScreenState extends State<MeScreen> {
           },
         ),
         const SizedBox(height: 12),
-        Card(
-          margin: EdgeInsets.zero,
+        Material(
+          type: MaterialType.transparency,
           child: Column(
             children: [
               tile(
@@ -208,8 +214,8 @@ class _MeScreenState extends State<MeScreen> {
         ),
         const SizedBox(height: 18),
         AccountSectionTitle(tt('Help and support')),
-        Card(
-          elevation: 0,
+        Material(
+          type: MaterialType.transparency,
           child: Column(
             children: [
               tile(

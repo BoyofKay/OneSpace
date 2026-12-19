@@ -92,6 +92,9 @@ flutter:
 
   # R60: brand mark (launcher icons live in android/app/src/main/res).
   assets:
+    - assets/editorial/
+    - assets/fonts/Playfair-OFL.txt
+    - assets/fonts/Caveat-OFL.txt
     - assets/branding/mark.png
     - assets/branding/mark_new.png
     - assets/airports.txt
@@ -128,3 +131,18 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  fonts:
+    - family: Editorial
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay_400Regular.ttf
+        - asset: assets/fonts/PlayfairDisplay_400Regular_Italic.ttf
+          style: italic
+        - asset: assets/fonts/PlayfairDisplay_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlayfairDisplay_700Bold_Italic.ttf
+          weight: 700
+          style: italic
+    - family: Script
+      fonts:
+        - asset: assets/fonts/Caveat_400Regular.ttf

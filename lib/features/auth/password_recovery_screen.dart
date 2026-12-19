@@ -222,13 +222,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               padding: const EdgeInsets.all(24),
               shrinkWrap: true,
               children: [
-                Text(
-                  tt('Secure your OneSpace account'),
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                AccountCover(
+                  title: tt('Secure your OneSpace account'),
+                  detail: tt(
+                    'Choose a new password to finish account recovery.',
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Text(tt('Choose a new password to finish account recovery.')),
                 const SizedBox(height: 10),
                 Text(
                   tt(

@@ -1147,7 +1147,13 @@ class _CheckinRequestPageState extends State<CheckinRequestPage> {
 }
 
 class CheckinEditor extends StatefulWidget {
-  const CheckinEditor({super.key, required this.spaceId, this.existing});
+  const CheckinEditor({
+    super.key,
+    required this.spaceId,
+    this.existing,
+    this.initialMood = 3,
+  }) : assert(initialMood >= 1 && initialMood <= 5);
+  final int initialMood;
   final String spaceId;
   final Map<String, dynamic>? existing;
   @override
@@ -1178,7 +1184,7 @@ class _CheckinEditorState extends State<CheckinEditor> {
     _date =
         DateTime.tryParse(widget.existing?['checkin_date'] as String? ?? '') ??
         DateTime.now();
-    _mood = (widget.existing?['mood'] as num?)?.toInt() ?? 3;
+    _mood = (widget.existing?['mood'] as num?)?.toInt() ?? widget.initialMood;
     _visibility =
         widget.existing?['visibility'] as String? ??
         (!OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty

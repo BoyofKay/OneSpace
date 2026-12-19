@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
-const midnight = Color(0xff25254b);
-const violet = Color(0xff7164d5);
-const rose = Color(0xffdf8ca2);
-const sage = Color(0xff8eada2);
+const midnight = Color(0xff371824);
+const violet = Color(0xff773f65);
+const rose = Color(0xffc5848a);
+const sage = Color(0xff8c9d86);
 
 /// A high contrast title with a small illustrated vignette. The content
 /// determines the height even with larger accessibility text.
@@ -27,83 +27,58 @@ class ConnectCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final ar = OneSpacePhrases.arabic;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 0, 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [midnight, Color.lerp(midnight, accent, .34)!],
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.onSurface.withValues(alpha: .17),
+            width: .7,
+          ),
         ),
-        borderRadius: BorderRadius.circular(26),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PositionedDirectional(
-            end: -44,
-            top: -62,
-            child: Container(
-              width: 185,
-              height: 185,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: accent.withValues(alpha: .13),
-                border: Border.all(color: accent.withValues(alpha: .24)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: compactPreview ? 2 : null,
+                  overflow: compactPreview ? TextOverflow.ellipsis : null,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontFamily: ar ? null : 'Editorial',
+                    fontSize: compactPreview ? 23 : 27,
+                    fontWeight: FontWeight.w600,
+                    height: 1.18,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: accent.withValues(alpha: .16),
+                child: Icon(icon, color: scheme.onSurface, size: 20),
+              ),
+            ],
+          ),
+          if (caption != null) ...[
+            const SizedBox(height: 9),
+            Text(
+              caption!,
+              maxLines: compactPreview ? 2 : null,
+              overflow: compactPreview ? TextOverflow.ellipsis : null,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.4,
+                color: scheme.onSurfaceVariant,
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: compactPreview ? 2 : null,
-                        overflow: compactPreview ? TextOverflow.ellipsis : null,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          height: 1.16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    ExcludeSemantics(
-                      child: Transform.rotate(
-                        angle: .13,
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Color.lerp(accent, Colors.white, .48),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Icon(icon, size: 30, color: midnight),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (caption != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    caption!,
-                    maxLines: compactPreview ? 2 : null,
-                    overflow: compactPreview ? TextOverflow.ellipsis : null,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xffefedf9),
-                      height: 1.45,
-                    ),
-                  ),
-                ],
-                if (child != null) ...[const SizedBox(height: 16), child!],
-              ],
-            ),
-          ),
+          ],
+          if (child != null) ...[const SizedBox(height: 16), child!],
         ],
       ),
     );
@@ -234,7 +209,7 @@ class LetterPaper extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: dark ? const Color(0xff28283b) : const Color(0xfffffdf7),
+        color: dark ? const Color(0xff30252a) : const Color(0xfffff9f4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
@@ -255,7 +230,7 @@ class LetterPaper extends StatelessWidget {
                       draft
                           ? Icons.draw_outlined
                           : Icons.mark_email_read_outlined,
-                      color: dark ? const Color(0xffdbd4ff) : midnight,
+                      color: dark ? const Color(0xffeec1c8) : midnight,
                       size: 22,
                     ),
                     const SizedBox(width: 12),
@@ -288,70 +263,158 @@ class FeelingScale extends StatelessWidget {
     Icons.sentiment_very_satisfied,
   ];
   static const tones = [
-    Color(0xffaca3df),
-    Color(0xffb7c9e7),
-    Color(0xfff0d8ab),
-    Color(0xffadd3c6),
-    Color(0xfff2b4c7),
+    Color(0xffe8d5d9),
+    Color(0xffedd3c9),
+    Color(0xfff4dcc5),
+    Color(0xffe2dcca),
+    Color(0xfff1c7bf),
   ];
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        tt('How do you feel? *'),
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontFamily: OneSpacePhrases.arabic ? null : 'Editorial'),
+      ),
+      const SizedBox(height: 12),
+      MoodFaces(selected: value, onChanged: onChanged),
+      const SizedBox(height: 14),
+    ],
+  );
+}
+
+class MoodFaces extends StatelessWidget {
+  const MoodFaces({super.key, this.selected, required this.onChanged});
+  final int? selected;
+  final ValueChanged<int>? onChanged;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ConnectCover(
-      title: tt('How do you feel? *'),
-      icon: icons[value - 1],
-      accent: tones[value - 1],
-      child: Column(
-        children: [
-          Wrap(
-            spacing: 3,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: [
-              for (int i = 0; i < 5; i++)
-                Semantics(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scale = MediaQuery.textScalerOf(context).scale(12);
+        final columns = box.maxWidth >= 260 && scale < 17
+            ? 5
+            : box.maxWidth >= 210
+            ? 3
+            : 2;
+        return Wrap(
+          alignment: WrapAlignment.center,
+          runSpacing: 8,
+          children: [
+            for (int i = 0; i < 5; i++)
+              SizedBox(
+                width: box.maxWidth / columns,
+                child: Semantics(
                   button: true,
-                  selected: value == i + 1,
-                  label: tt(words[i]),
+                  selected: selected == i + 1,
                   enabled: onChanged != null,
-                  child: Tooltip(
-                    excludeFromSemantics: true,
-                    message: tt(words[i]),
-                    child: Material(
-                      color: value == i + 1
-                          ? tones[i]
-                          : Colors.white.withValues(alpha: .08),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        key: Key('mood-${i + 1}'),
-                        customBorder: const CircleBorder(),
-                        onTap: onChanged == null
-                            ? null
-                            : () => onChanged!(i + 1),
-                        child: SizedBox.square(
-                          dimension: 48,
-                          child: Icon(
-                            icons[i],
-                            size: 30,
-                            color: value == i + 1 ? midnight : tones[i],
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: Key('mood-${i + 1}'),
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: onChanged == null ? null : () => onChanged!(i + 1),
+                      child: Column(
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                width: 1.5,
+                                color: selected == i + 1
+                                    ? theme.colorScheme.primary
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Container(
+                              width: (box.maxWidth / columns - 10).clamp(
+                                30.0,
+                                56.0,
+                              ),
+                              height: (box.maxWidth / columns - 10).clamp(
+                                30.0,
+                                56.0,
+                              ),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: FeelingScale.tones[i],
+                              ),
+                              child: CustomPaint(painter: _MoodFace(i)),
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 3),
+                          Text(
+                            tt(FeelingScale.words[i]),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontSize: 12,
+                              fontWeight: selected == i + 1
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            tt(words[value - 1]),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+              ),
+          ],
+        );
+      },
     );
   }
+}
+
+class _MoodFace extends CustomPainter {
+  const _MoodFace(this.mood);
+  final int mood;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = midnight
+      ..strokeWidth = 1.65
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.scale(size.width / 56, size.height / 56);
+    for (final x in [19.0, 37.0]) {
+      if (mood == 1 || mood == 4) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - 4, 23)
+            ..quadraticBezierTo(x, mood == 1 ? 27 : 16, x + 4, 23),
+          paint,
+        );
+      } else {
+        canvas.drawCircle(Offset(x, 23), 1, paint);
+      }
+      if (mood == 0) {
+        canvas.drawLine(
+          Offset(x - 3, x == 19 ? 17 : 14),
+          Offset(x + 3, x == 19 ? 14 : 17),
+          paint,
+        );
+      }
+    }
+    final extent = mood == 4 ? 11.0 : 8.0;
+    canvas.drawPath(
+      Path()
+        ..moveTo(28 - extent, 35)
+        ..quadraticBezierTo(
+          28,
+          [24.0, 31.0, 35.0, 43.0, 49.0][mood],
+          28 + extent,
+          35,
+        ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MoodFace old) => old.mood != mood;
 }

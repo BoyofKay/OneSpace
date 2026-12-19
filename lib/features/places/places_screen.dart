@@ -1550,7 +1550,7 @@ class PlaceAtlas extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Material(
-      color: const Color(0xff233f40),
+      color: const Color(0xff4b2534),
       clipBehavior: Clip.antiAlias,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
@@ -1567,13 +1567,14 @@ class PlaceAtlas extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.map_outlined,
-                        color: Color(0xffc7e7d9),
+                        color: Color(0xfff2cfb5),
                         size: 28,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         tt('Our map'),
                         style: t.textTheme.headlineSmall?.copyWith(
+                          fontFamily: 'Editorial',
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1584,7 +1585,7 @@ class PlaceAtlas extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: t.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xffe0f1eb),
+                            color: const Color(0xfffff3ed),
                           ),
                         ),
                     ],
@@ -1592,8 +1593,8 @@ class PlaceAtlas extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 const CircleAvatar(
-                  backgroundColor: Color(0xffc7e7d9),
-                  foregroundColor: Color(0xff233f40),
+                  backgroundColor: Color(0xfff2cfb5),
+                  foregroundColor: Color(0xff4b2534),
                   child: Icon(Icons.arrow_forward_rounded),
                 ),
               ],
@@ -1612,7 +1613,7 @@ class _ContourLines extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = const Color(0x448eada2);
+      ..color = const Color(0x44efbf9c);
     for (var i = 0; i < 14; i++) {
       final center = Offset(
         size.width * .84 - i * 4,

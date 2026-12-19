@@ -1,3 +1,5 @@
+import 'account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -143,22 +145,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer,
-                  child: const Icon(Icons.lock_outline_rounded),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    tt('Change password'),
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                ),
-              ],
+            AccountCover(
+              title: tt('Change password'),
+              emblem: const AccountGlyph(Icons.lock_outline_rounded),
             ),
             const SizedBox(height: 22),
             AutofillGroup(

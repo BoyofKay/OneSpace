@@ -81,20 +81,6 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
     final stale =
         updated == null ||
         DateTime.now().difference(updated.toLocal()) > const Duration(hours: 2);
-    if (!_details) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(
-          [
-            tt(city),
-            if (temperature is num)
-              WeatherUnitPreference.instance.format(temperature),
-            if (stale) tt('Update pending'),
-          ].join(' · '),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -209,10 +195,17 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
     final actual = mine && time == null ? DateTime.now() : time;
     final theme = Theme.of(context);
     final night = actual != null && (actual.hour < 6 || actual.hour >= 18);
-    final dark = theme.brightness == Brightness.dark;
+
     final clock = actual == null ? '—' : PartnerTimeZones.timeLabel(actual);
-    final split = clock.lastIndexOf(' ');
+    final city = member?['city_weather_shared'] == true
+        ? member!['city_name']?.toString().split(',').first.trim()
+        : null;
     final name = member?['name']?.toString().trim() ?? '';
+    final place = city != null && city.isNotEmpty
+        ? city
+        : name.isEmpty
+        ? (mine ? tt('You') : tt('Partner'))
+        : name;
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,56 +214,34 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
             children: [
               if (actual != null) ...[
                 Icon(
-                  night ? Icons.dark_mode_rounded : Icons.wb_sunny_rounded,
+                  night ? Icons.dark_mode_outlined : Icons.wb_sunny_outlined,
                   size: 16,
-                  color: dark
-                      ? (night
-                            ? const Color(0xFFD6CCFF)
-                            : const Color(0xFFFFD5A4))
-                      : theme.colorScheme.primary,
+                  color: theme.colorScheme.tertiary,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
               ],
               Expanded(
-                child: Text(
-                  name.isNotEmpty ? name : (mine ? tt('You') : tt('Partner')),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Wrap(
+                  spacing: 5,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      place,
+                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+                    ),
+                    Text(
+                      clock,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text.rich(
-              TextSpan(
-                text: split < 0 ? clock : clock.substring(0, split),
-                children: [
-                  if (split >= 0)
-                    TextSpan(
-                      text: clock.substring(split),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                ],
-              ),
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 32,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -.9,
-              ),
-            ),
-          ),
-          if (member != null &&
-              (_details || member['city_weather_shared'] == true))
-            _weather(member),
+          if (member != null && _details) _weather(member),
         ],
       ),
     );
@@ -296,70 +267,48 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
     final attribution =
         mine?['city_weather_shared'] == true ||
         other?['city_weather_shared'] == true;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(2, 4, 2, 5),
+    return Material(
+      type: MaterialType.transparency,
       child: Column(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _column(mine, mineTime, mine: true),
-              if (other != null) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  child: Column(
-                    children: [
+          Tooltip(
+            message: tt('Weather'),
+            child: InkWell(
+              onTap: () => setState(() => _details = !_details),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _column(mine, mineTime, mine: true),
+                    if (other != null) ...[
                       Container(
                         width: 1,
                         height: 20,
                         color: Theme.of(context).dividerColor,
+                        margin: const EdgeInsets.symmetric(horizontal: 9),
                       ),
-                      const SizedBox(height: 6),
-                      Icon(
-                        Icons.favorite_rounded,
-                        size: 14,
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFFFFB9C9)
-                            : Theme.of(context).colorScheme.tertiary,
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        width: 1,
-                        height: 20,
-                        color: Theme.of(context).dividerColor,
-                      ),
+                      _column(other, otherTime, mine: false),
                     ],
-                  ),
+                  ],
                 ),
-                _column(other, otherTime, mine: false),
-              ],
-            ],
-          ),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TextButton.icon(
-                onPressed: () => setState(() => _details = !_details),
-                icon: Icon(_details ? Icons.expand_less : Icons.expand_more),
-                label: Text(tt('Weather')),
               ),
-              if (attribution)
-                TextButton(
-                  onPressed: () => unawaited(
-                    launchUrl(
-                      Uri.parse('https://open-meteo.com/'),
-                      mode: LaunchMode.externalApplication,
-                    ),
-                  ),
-                  child: Text(
-                    tt('Weather by Open-Meteo'),
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(decoration: TextDecoration.underline),
-                  ),
-                ),
-            ],
+            ),
           ),
+          if (attribution && _details)
+            TextButton(
+              onPressed: () => unawaited(
+                launchUrl(
+                  Uri.parse('https://open-meteo.com/'),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+              child: Text(
+                tt('Weather by Open-Meteo'),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(decoration: TextDecoration.underline),
+              ),
+            ),
         ],
       ),
     );

@@ -288,7 +288,12 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                             Expanded(
                               child: Text(
                                 tt(item['title']?.toString() ?? 'Saved item'),
-                                style: theme.textTheme.titleSmall,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontFamily: OneSpacePhrases.arabic
+                                      ? null
+                                      : 'Editorial',
+                                  fontSize: 21,
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
