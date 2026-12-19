@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
+import '../../core/editor_scaffold.dart' show EditorScaffold;
 import 'couple_letter_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -335,6 +336,8 @@ class CoupleLetterEditor extends StatefulWidget {
 class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
   late final TextEditingController title;
   late final TextEditingController body;
+  late final (String, String, DateTime?) initial;
+  (String, String, DateTime?) get values => (title.text, body.text, openOn);
 
   /// R72: deliver on a chosen day (null = now).
   DateTime? openOn;
@@ -357,6 +360,7 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
       text: widget.existing?['body']?.toString() ?? '',
     );
     openOn = DateTime.tryParse(widget.existing?['open_on']?.toString() ?? '');
+    initial = values;
   }
 
   @override
@@ -466,7 +470,22 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([title, body]),
+    builder: (context, child) => PopScope(
+      canPop: !saving && values == initial,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || saving) return;
+        if (await EditorScaffold.confirmDiscard(context) && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: child!,
+    ),
+    child: _editor(context),
+  );
+
+  Widget _editor(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(
         tt(
@@ -587,7 +606,14 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         const SizedBox(height: 12),
+        if (saving) LinearProgressIndicator(semanticsLabel: tt('Saving…')),
         FilledButton.icon(
+          icon: const SpaceIcon(Icons.lock_outline),
+          onPressed: saving ? null : () => save(send: false),
+          label: Text(tt('Save privately as draft')),
+        ),
+        const SizedBox(height: 7),
+        OutlinedButton.icon(
           icon: SpaceIcon(
             openOn == null ? Icons.send_outlined : Icons.schedule_send_outlined,
           ),
@@ -602,19 +628,11 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
                   ? 'Connect with a partner to send'
                   : (widget.existing?['private_space_id'] != null)
                   ? 'Send a copy (keep my draft)'
-                  : saving
-                  ? 'Saving…'
                   : openOn == null
                   ? 'Send to my partner'
                   : 'Send for that day',
             ),
           ),
-        ),
-        const SizedBox(height: 7),
-        OutlinedButton.icon(
-          icon: const SpaceIcon(Icons.save_outlined),
-          onPressed: saving ? null : () => save(send: false),
-          label: Text(tt('Save privately as draft')),
         ),
         if (widget.existing != null)
           TextButton.icon(

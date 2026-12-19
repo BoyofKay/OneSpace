@@ -20,6 +20,8 @@ const occasionItemStages = {'wish': 'Wishlist', 'shortlisted': 'Considering'};
 String _day(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+typedef GiftIdeaDraft = ({String owner, String title, String notes});
+
 /// A gift option: what it is, what it costs and where to get it.
 class OccasionBudgetItemEditor extends StatefulWidget {
   const OccasionBudgetItemEditor({
@@ -27,10 +29,12 @@ class OccasionBudgetItemEditor extends StatefulWidget {
     required this.plan,
     this.existing,
     this.initialStatus = 'wish',
+    this.gift,
   });
   final Map<String, dynamic> plan;
   final Map<String, dynamic>? existing;
   final String initialStatus;
+  final GiftIdeaDraft? gift;
   @override
   State<OccasionBudgetItemEditor> createState() =>
       _OccasionBudgetItemEditorState();
@@ -68,14 +72,18 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
   void initState() {
     super.initState();
     final p = widget.existing ?? {};
-    title = TextEditingController(text: (p['title'] ?? '').toString());
+    title = TextEditingController(
+      text: (p['title'] ?? widget.gift?.title ?? '').toString(),
+    );
     qty = TextEditingController(text: (p['quantity'] ?? 1).toString());
     price = TextEditingController(text: (p['unit_price'] ?? '').toString());
     currency = TextEditingController(
       text: (p['currency'] ?? widget.plan['currency'] ?? PreferredCurrency.code)
           .toString(),
     );
-    notes = TextEditingController(text: (p['notes'] ?? '').toString());
+    notes = TextEditingController(
+      text: (p['notes'] ?? widget.gift?.notes ?? '').toString(),
+    );
     url = TextEditingController(text: (p['source_url'] ?? '').toString());
     merchant = TextEditingController(text: (p['merchant'] ?? '').toString());
     rating = (p['product_rating'] as num?)?.toDouble();
@@ -93,6 +101,10 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
 
   Future<void> save() async {
     if (busy) return;
+    if (widget.gift != null && widget.gift!.owner != db.auth.currentUser?.id) {
+      setState(() => error = 'Could not save this gift. Try again.');
+      return;
+    }
     final count = int.tryParse(qty.text.trim());
     final estimated = price.text.trim().isEmpty
         ? null
@@ -177,6 +189,21 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
+          if (widget.gift != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                [
+                  widget.plan['title']?.toString() ?? tt('Occasion'),
+                  tt(
+                    widget.plan['visibility'] == 'shared'
+                        ? 'Both of us'
+                        : 'Only me',
+                  ),
+                ].join(' · '),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
           PlanTitleField(
             icon: Icons.card_giftcard_outlined,
             child: TextField(

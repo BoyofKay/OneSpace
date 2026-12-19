@@ -24,6 +24,7 @@ import '../calendar/calendar_rules.dart';
 import 'occasion_rules.dart';
 import '../mentions/partner_mention_button.dart';
 import 'occasion_budget_workspace.dart';
+import 'occasion_budget_item_editor.dart';
 import 'occasion_source_picker.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -47,7 +48,8 @@ const occasionStages = <String, String>{
 };
 
 class OccasionsScreen extends StatefulWidget {
-  const OccasionsScreen({super.key, this.initialPlanId});
+  const OccasionsScreen({super.key, this.initialPlanId, this.gift});
+  final GiftIdeaDraft? gift;
   final String? initialPlanId;
   @override
   State<OccasionsScreen> createState() => _OccasionsScreenState();
@@ -208,14 +210,72 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
     }
   }
 
+  bool openingGift = false;
+
+  bool eligible(Map<String, dynamic> plan) =>
+      widget.gift != null &&
+      widget.gift?.owner == db.auth.currentUser?.id &&
+      OccasionRules.canAddGift(
+        plan,
+        user: widget.gift!.owner,
+        sharedSpace: space,
+        today: DateTime.now(),
+      );
+
+  Future<void> addGift(String id) async {
+    if (openingGift || widget.gift?.owner != db.auth.currentUser?.id) return;
+    setState(() => openingGift = true);
+    try {
+      // Re-read through RLS before showing a proposal, including after a new occasion.
+      final plan = await db
+          .from('occasion_plans')
+          .select()
+          .eq('id', id)
+          .maybeSingle();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (plan == null || !eligible(plan)) {
+        throw StateError('Unavailable occasion');
+      }
+      final done = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) =>
+              OccasionBudgetItemEditor(plan: plan, gift: widget.gift),
+        ),
+      );
+      if (mounted && done == true) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            OneSpacePhrases.arabic
+                ? 'تعذر فتح هذه المناسبة. اختر مناسبة قادمة أو حاول مجددًا.'
+                : 'Could not open this occasion. Choose an upcoming date or try again.',
+          ),
+        ),
+      );
+      await load();
+    } finally {
+      if (mounted) setState(() => openingGift = false);
+    }
+  }
+
   Future<void> edit([Map<String, dynamic>? plan]) async {
     if (space == null && !personalReady) return;
+    String? created;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => OccasionEditor(spaceId: space ?? '', existing: plan),
+        builder: (_) => OccasionEditor(
+          spaceId: space ?? '',
+          existing: plan,
+          onCreated: widget.gift == null ? null : (id) => created = id,
+        ),
       ),
     );
-    if (saved == true && mounted) await load();
+    if (saved == true && mounted) {
+      await load();
+      if (mounted && created != null) await addGift(created!);
+    }
   }
 
   Future<void> open(Map<String, dynamic> p) async {
@@ -244,7 +304,9 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
+    final picking = widget.gift != null;
     final shown = plans.where((p) {
+      if (picking && !eligible(p)) return false;
       if (!RecordCollectionSearchRules.inHistory(p, archived)) return false;
       if (!RecordCollectionSearchRules.matches(
         p,
@@ -277,29 +339,32 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
     });
     return Scaffold(
       appBar: AppBar(
-        title: Text(tt('Occasions')),
+        title: Text(tt(picking ? 'Gift idea' : 'Occasions')),
         actions: [
-          RecordListTopActions(
-            historyKinds: const ['occasion'],
-            historyTitle: tt('Occasions'),
-            showHistory: archived,
-            onToggleHistory: () => setState(() => archived = !archived),
-            groups: _filterGroups(),
-            onApply: (v) => setState(() {
-              filter = v['show']!;
-            }),
-          ),
+          if (!picking)
+            RecordListTopActions(
+              historyKinds: const ['occasion'],
+              historyTitle: tt('Occasions'),
+              showHistory: archived,
+              onToggleHistory: () => setState(() => archived = !archived),
+              groups: _filterGroups(),
+              onApply: (v) => setState(() {
+                filter = v['show']!;
+              }),
+            ),
         ],
-        bottom: filterShowingBar(
-          _filterGroups(),
-          removed: archived,
-          onClear: () => setState(() {
-            archived = false;
-            filter = 'upcoming';
-          }),
-        ),
+        bottom: picking
+            ? null
+            : filterShowingBar(
+                _filterGroups(),
+                removed: archived,
+                onClear: () => setState(() {
+                  archived = false;
+                  filter = 'upcoming';
+                }),
+              ),
       ),
-      floatingActionButton: space == null && !personalReady
+      floatingActionButton: openingGift || (space == null && !personalReady)
           ? null
           : FloatingActionButton.extended(
               heroTag: 'fab-occasions',
@@ -313,25 +378,38 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 90),
           children: [
-            SceneHeader(
-              mode: SceneMode.plan,
-              icon: archived
-                  ? Icons.restore_rounded
-                  : Icons.celebration_outlined,
-              title: archived
-                  ? tt('Removed')
-                  : OneSpacePhrases.arabic
-                  ? 'لحظات تستحق الاحتفال'
-                  : 'Days to celebrate',
-              detail: loading
-                  ? null
-                  : [
-                      if (!archived) tt(_filterGroups().first.options[filter]!),
-                      '${tt('Occasions')} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
-                    ].join('   /   '),
-            ),
+            if (picking)
+              SceneHeader(
+                mode: SceneMode.connect,
+                icon: Icons.card_giftcard_outlined,
+                title: OneSpacePhrases.arabic
+                    ? 'اختر المناسبة'
+                    : 'Choose an occasion',
+                detail: OneSpacePhrases.arabic
+                    ? 'تتبع الهدية خصوصية المناسبة. اختر «أنا فقط» لإبقائها مفاجأة.'
+                    : 'Gifts follow the occasion’s privacy. Choose Only me for a surprise.',
+              )
+            else
+              SceneHeader(
+                mode: SceneMode.plan,
+                icon: archived
+                    ? Icons.restore_rounded
+                    : Icons.celebration_outlined,
+                title: archived
+                    ? tt('Removed')
+                    : OneSpacePhrases.arabic
+                    ? 'لحظات تستحق الاحتفال'
+                    : 'Days to celebrate',
+                detail: loading
+                    ? null
+                    : [
+                        if (!archived)
+                          tt(_filterGroups().first.options[filter]!),
+                        '${tt('Occasions')} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
+                      ].join('   /   '),
+              ),
             const SizedBox(height: 12),
-            if (!archived)
+            if (!archived && !picking)
               PlanTabs(
                 options: _filterGroups().first.options,
                 value: filter,
@@ -357,7 +435,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                 tt(error!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            if (loading)
+            if (loading || openingGift)
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(24),
@@ -366,6 +444,30 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
               )
             else if (space == null && !personalReady)
               Text(tt('Connect your shared space first.'))
+            else if (picking && shown.isEmpty)
+              PlanEmpty(
+                Icons.card_giftcard_outlined,
+                OneSpacePhrases.arabic
+                    ? 'لا توجد مناسبات قادمة مطابقة. أضف مناسبة للبدء.'
+                    : 'No matching upcoming occasions. Add an occasion to get started.',
+              )
+            else if (picking)
+              for (final p in shown)
+                PlanEntry(
+                  leading: PlanDateStamp(
+                    OccasionRules.nextDate(
+                      original: DateTime.parse(p['occasion_on'].toString()),
+                      annual: p['annual'] == true,
+                      today: today,
+                    )!,
+                  ),
+                  title: Text(p['title']?.toString() ?? tt('Occasion')),
+                  subtitle: Text(
+                    tt(p['visibility'] == 'shared' ? 'Both of us' : 'Only me'),
+                  ),
+                  trailing: const SpaceIcon(Icons.chevron_right_rounded),
+                  onTap: () => addGift(p['id'].toString()),
+                )
             else if (shown.isEmpty)
               PlanEmpty(
                 Icons.celebration_outlined,
@@ -487,7 +589,9 @@ class OccasionEditor extends StatefulWidget {
     this.existing,
     this.initialDate,
     this.initialKind,
+    this.onCreated,
   });
+  final ValueChanged<String>? onCreated;
   final String spaceId;
   final Map<String, dynamic>? existing;
   final DateTime? initialDate;
@@ -746,6 +850,11 @@ class _OccasionEditorState extends State<OccasionEditor>
         final id = row['id'].toString();
         await syncPrepReminder(id, on, title.text.trim());
         if (!mounted) return;
+        if (widget.onCreated != null) {
+          widget.onCreated!(id);
+          Navigator.pop(context, true);
+          return;
+        }
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => OccasionDetail(id: id)),
           result: true,

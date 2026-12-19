@@ -45,6 +45,7 @@ import 'package:flutter_quill/flutter_quill.dart'
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'features/auth/auth_gate.dart';
+import 'theme/appearance_settings_screen.dart';
 import 'theme/onespace_appearance.dart';
 import 'theme/space_look.dart';
 import 'theme/onespace_canvas.dart';
@@ -703,6 +704,17 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         : hinge.left - media.padding.left;
     final largeText = media.textScaler.scale(16) > 22;
     final compact = screen.width < 390 || largeText;
+    final wordmark = Text(
+      tt('OneSpace'),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'Editorial',
+        fontSize: compact ? 20 : 24,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -.8,
+      ),
+    );
     final selected = destination.index;
     final pages = IndexedStack(
       index: visible,
@@ -788,30 +800,39 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                         }),
                         tooltip: tr(context, 'backHome'),
                       )
-                    : IconButton(
-                        key: const Key('openMe'),
-                        tooltip: tr(context, 'meTab'),
-                        onPressed: openMe,
-                        icon: ClipOval(
-                          child: Image.asset(
-                            OneSpaceEnv.brandMark,
-                            width: 38,
-                            height: 38,
+                    : null,
+                titleSpacing: 0,
+                title: overlay
+                    ? wordmark
+                    : Tooltip(
+                        message: tr(context, 'meTab'),
+                        child: InkWell(
+                          key: const Key('openMe'),
+                          borderRadius: BorderRadius.circular(24),
+                          onTap: openMe,
+                          child: SizedBox(
+                            height: 48,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                  ),
+                                  child: ClipOval(
+                                    child: Image.asset(
+                                      OneSpaceEnv.brandMark,
+                                      width: 38,
+                                      height: 38,
+                                    ),
+                                  ),
+                                ),
+                                Flexible(child: wordmark),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                titleSpacing: 0,
-                title: Text(
-                  tt('OneSpace'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Editorial',
-                    fontSize: compact ? 20 : 24,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.8,
-                  ),
-                ),
                 actions: [
                   if (!showProfile) const NotificationBell(),
                   IconButton(
@@ -834,12 +855,20 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                       }
                       if (v == 'sort') open(const ItemsToSortScreen());
                       if (v == 'me') openMe();
+                      if (v == 'appearance') {
+                        open(const AppearanceSettingsScreen());
+                      }
                     },
                     itemBuilder: (ctx) => [
                       if (!overlay)
                         PopupMenuItem(
                           value: 'me',
                           child: Text(tr(context, 'meTab')),
+                        ),
+                      if (!overlay)
+                        PopupMenuItem(
+                          value: 'appearance',
+                          child: Text(tr(context, 'themeSettings')),
                         ),
                       PopupMenuItem(
                         value: 'sort',

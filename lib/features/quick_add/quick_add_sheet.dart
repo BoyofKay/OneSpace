@@ -338,6 +338,10 @@ Future<void> openQuickAdd(
             )
       : null;
   if (!context.mounted) return;
+  final giftOwner = kind == QuickAddKind.gift
+      ? Supabase.instance.client.auth.currentUser?.id
+      : null;
+  if (kind == QuickAddKind.gift && giftOwner == null) return;
   final Widget page = switch (kind) {
     QuickAddKind.reminder => ReminderEditorScreen(spaceId: spaceId),
     QuickAddKind.todo => const PlansScreen(startNewTask: true),
@@ -351,7 +355,9 @@ Future<void> openQuickAdd(
       initialTitle: title,
       initialDetails: details,
     ),
-    QuickAddKind.gift => const OccasionsScreen(),
+    QuickAddKind.gift => OccasionsScreen(
+      gift: (owner: giftOwner!, title: title, notes: details),
+    ),
     QuickAddKind.trip => TripEditor(spaceId: spaceId),
     QuickAddKind.memory => MemoryEditorScreen(spaceId: spaceId),
     QuickAddKind.feeling => CheckinEditor(spaceId: spaceId),

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../memories/memories_screen.dart';
+import '../memories/scrapbook_studio_screen.dart';
+import '../memories/selfie_calendar_screen.dart';
 import '../checkins/checkins_screen.dart';
 import '../connect/couple_letters_screen.dart';
 import '../connect/partner_gestures_screen.dart';
@@ -32,7 +34,12 @@ class SectionHub extends StatelessWidget {
   final ValueChanged<Widget> onOpen;
   final ValueChanged<QuickAddKind> onAdd;
 
-  Future<void> _record(BuildContext context, int value) async {
+  // Resolve the active membership at the time of the tap. A solo account
+  // must never pass its private account identifier as a shared space ID.
+  Future<void> _openScoped(
+    BuildContext context,
+    Widget Function(String spaceId) destination,
+  ) async {
     try {
       final db = Supabase.instance.client;
       final owner = db.auth.currentUser?.id;
@@ -45,7 +52,7 @@ class SectionHub extends StatelessWidget {
         return;
       }
       final target = quickAddEditorSpace(scope, membershipId: id);
-      onOpen(CheckinEditor(spaceId: target, initialMood: value));
+      onOpen(destination(target));
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -140,7 +147,13 @@ class SectionHub extends StatelessWidget {
                         style: headline,
                       ),
                       const SizedBox(height: 14),
-                      MoodFaces(onChanged: (value) => _record(context, value)),
+                      MoodFaces(
+                        onChanged: (value) => _openScoped(
+                          context,
+                          (id) =>
+                              CheckinEditor(spaceId: id, initialMood: value),
+                        ),
+                      ),
                       if (paired != true)
                         Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -185,6 +198,22 @@ class SectionHub extends StatelessWidget {
                         Icons.mail_outline_rounded,
                         tt('Letters'),
                         () => onOpen(const CoupleLettersScreen()),
+                      ),
+                      row(
+                        Icons.auto_stories_outlined,
+                        ar ? 'ألبومات الذكريات' : 'Scrapbooks',
+                        () => _openScoped(
+                          context,
+                          (id) => ScrapbookStudioScreen(spaceId: id),
+                        ),
+                      ),
+                      row(
+                        Icons.photo_camera_front_outlined,
+                        ar ? 'تقويم الصور الشخصية' : 'Selfie calendar',
+                        () => _openScoped(
+                          context,
+                          (id) => SelfieCalendarScreen(spaceId: id),
+                        ),
                       ),
                       if (unread > 0)
                         row(

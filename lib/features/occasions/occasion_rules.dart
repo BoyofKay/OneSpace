@@ -6,6 +6,40 @@ import '../calendar/calendar_rules.dart';
 class OccasionRules {
   const OccasionRules._();
 
+  /// The picker only receives rows visible through the existing RLS query.
+  /// Never offer a stale household, unknown scope or removed occasion.
+  static bool canAddGift(
+    Map<String, dynamic> plan, {
+    required String user,
+    required String? sharedSpace,
+    required DateTime today,
+  }) {
+    if (user.isEmpty ||
+        (plan['id'] ?? '').toString().isEmpty ||
+        plan['archived_at'] != null ||
+        plan['status'] == 'cancelled' ||
+        plan['status'] == 'celebrated') {
+      return false;
+    }
+    final inScope = switch (plan['visibility']) {
+      'private' =>
+        plan['created_by'] == user &&
+            plan['private_space_id'] == user &&
+            plan['space_id'] == null,
+      'shared' =>
+        sharedSpace != null &&
+            sharedSpace.isNotEmpty &&
+            plan['space_id'] == sharedSpace &&
+            plan['private_space_id'] == null,
+      _ => false,
+    };
+    final day = DateTime.tryParse(plan['occasion_on']?.toString() ?? '');
+    return inScope &&
+        day != null &&
+        nextDate(original: day, annual: plan['annual'] == true, today: today) !=
+            null;
+  }
+
   static DateTime? nextDate({
     required DateTime original,
     required bool annual,
