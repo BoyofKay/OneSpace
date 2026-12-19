@@ -1,3 +1,4 @@
+import '../profile/account_surfaces.dart';
 import '../../core/item_menu.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -226,7 +227,6 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 labelText: tt('Search items to sort'),
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 10),
@@ -271,7 +271,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
               for (final item in items.where(_matches))
                 Card(
                   elevation: 0,
-                  color: theme.colorScheme.surfaceContainerLow,
+                  margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 8),
                     child: Column(
@@ -279,10 +279,21 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                       children: [
                         Row(
                           children: [
+                            AccountGlyph(
+                              item['visibility'] == 'shared'
+                                  ? Icons.people_outline
+                                  : Icons.lock_outline,
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 tt(item['title']?.toString() ?? 'Saved item'),
-                                style: theme.textTheme.titleSmall,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontFamily: OneSpacePhrases.arabic
+                                      ? null
+                                      : 'Editorial',
+                                  fontSize: 21,
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),

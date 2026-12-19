@@ -1,3 +1,5 @@
+import 'package:onespace/features/connect/connect_surfaces.dart';
+
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
@@ -454,14 +456,10 @@ class _CheckinsScreenState extends State<CheckinsScreen>
         }
         final rows = snapshot.data!;
         if (rows.isEmpty) {
-          return Card(
-            elevation: 0,
-            child: Padding(
-              padding: EdgeInsets.all(14),
-              child: Text(
-                tt('No conversations yet. Check on each other anytime.'),
-              ),
-            ),
+          return ConnectCover(
+            title: tt('No conversations yet. Check on each other anytime.'),
+            icon: Icons.forum_outlined,
+            accent: rose,
           );
         }
         final now = DateTime.now();
@@ -489,18 +487,30 @@ class _CheckinsScreenState extends State<CheckinsScreen>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                tt('A gentle way to connect. You choose when to reply.'),
-                style: Theme.of(context).textTheme.bodySmall,
+            ConnectCover(
+              title: tt('A gentle way to connect. You choose when to reply.'),
+              icon: Icons.forum_outlined,
+              accent: rose,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  for (final group in [
+                    ('to_answer', tt('To answer'), needs),
+                    ('waiting', tt('Sent'), waiting),
+                    ('history', tt('History'), history),
+                  ])
+                    FilterChip(
+                      selected: _requestFilter == group.$1,
+                      showCheckmark: false,
+                      label: Text('${group.$2} · ${group.$3}'),
+                      onSelected: (yes) => setState(
+                        () => _requestFilter = yes ? group.$1 : 'all',
+                      ),
+                    ),
+                ],
               ),
             ),
-            Text(
-              '${tt('To answer')}: $needs · ${tt('Sent')}: $waiting · ${tt('History')}: $history',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
             TextField(
               onChanged: (value) => setState(() => _conversationSearch = value),
               decoration: InputDecoration(
@@ -942,93 +952,142 @@ class _CheckinsScreenState extends State<CheckinsScreen>
       final me = _client.auth.currentUser?.id ?? '';
       final theme = Theme.of(context);
       return Column(
-        children: entries.map((entry) {
-          final own = (entry['created_by'] as String? ?? '') == me;
-          final private = entry['visibility'] == 'private';
-          final mood = (entry['mood'] as num).toInt().clamp(1, 5).toInt();
-          final color = _moodColor(mood);
-          final date = DateTime.tryParse(
-            entry['checkin_date']?.toString() ?? '',
-          );
-          final message = entry['message']?.toString() ?? '';
-          return Card(
-            elevation: 0,
-            clipBehavior: Clip.antiAlias,
-            color: Color.alphaBlend(
-              color.withValues(alpha: .07),
-              theme.colorScheme.surface,
-            ),
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ExpansionTile(
-              leading: Icon(_moodIcons[mood - 1], color: color, size: 34),
-              title: Text(
-                '${own ? tt('You') : _partnerName ?? tt('Your partner')} · ${tt(_moodWords[mood - 1])}',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (message.isNotEmpty)
-                    Text(
-                      tt(message),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  Text(
-                    tt(
-                      [
-                        date == null
-                            ? entry['checkin_date']?.toString() ?? ''
-                            : MaterialLocalizations.of(context)
-                                  .formatMediumDate(date),
-                        if (private) 'Only me',
-                      ].join(' · '),
-                    ),
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ],
-              ),
-              trailing: own
-                  ? ItemMenu(
-                      kind: 'checkin',
-                      recordId: entry['id'].toString(),
-                      title: entry['checkin_date']?.toString(),
-                      onOpen: () => _edit(entry),
-                    )
-                  : null,
-              childrenPadding: const EdgeInsetsDirectional.fromSTEB(
-                16,
-                0,
-                16,
-                14,
-              ),
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConnectCover(
+            title: tt('Feelings journal'),
+            accent: sage,
+            icon: Icons.auto_stories_outlined,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                if (message.isNotEmpty)
-                  _detail(tt('What’s on my mind'), message),
-                if ((entry['gratitude']?.toString() ?? '').isNotEmpty)
-                  _detail(
-                    tt('Something I’m grateful for'),
-                    entry['gratitude'].toString(),
-                  ),
-                if (own &&
-                    private &&
-                    (OneSpaceEnv.usesLegacyBackend ||
-                        entry['private_space_id'] == null))
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: PrivateShareButton(
-                      objectType: 'checkin',
-                      objectId: entry['id'] as String,
+                for (int m = 1; m <= 5; m++)
+                  if (entries.any((e) => e['mood'] == m))
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 6,
+                        horizontal: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: FeelingScale.tones[m - 1],
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _moodIcons[m - 1],
+                            color: midnight,
+                            size: 20,
+                            semanticLabel: tt(_moodWords[m - 1]),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            MaterialLocalizations.of(context).formatDecimal(
+                              entries.where((e) => e['mood'] == m).length,
+                            ),
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: midnight,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
               ],
             ),
-          );
-        }).toList(),
+          ),
+          ...entries.map((entry) {
+            final own = (entry['created_by'] as String? ?? '') == me;
+            final private = entry['visibility'] == 'private';
+            final mood = (entry['mood'] as num).toInt().clamp(1, 5).toInt();
+
+            final date = DateTime.tryParse(
+              entry['checkin_date']?.toString() ?? '',
+            );
+            final message = entry['message']?.toString() ?? '';
+            return Card(
+              elevation: 0,
+              clipBehavior: Clip.antiAlias,
+              color: Color.alphaBlend(
+                FeelingScale.tones[mood - 1].withValues(alpha: .12),
+                theme.colorScheme.surface,
+              ),
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ExpansionTile(
+                leading: CircleAvatar(
+                  backgroundColor: FeelingScale.tones[mood - 1],
+                  child: Icon(_moodIcons[mood - 1], color: midnight, size: 30),
+                ),
+                title: Text(
+                  '${own ? tt('You') : _partnerName ?? tt('Your partner')} · ${tt(_moodWords[mood - 1])}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (message.isNotEmpty)
+                      Text(
+                        tt(message),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    Text(
+                      tt(
+                        [
+                          date == null
+                              ? entry['checkin_date']?.toString() ?? ''
+                              : MaterialLocalizations.of(context)
+                                    .formatMediumDate(date),
+                          if (private) 'Only me',
+                        ].join(' · '),
+                      ),
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+                trailing: own
+                    ? ItemMenu(
+                        kind: 'checkin',
+                        recordId: entry['id'].toString(),
+                        title: entry['checkin_date']?.toString(),
+                        onOpen: () => _edit(entry),
+                      )
+                    : null,
+                childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+                  16,
+                  0,
+                  16,
+                  14,
+                ),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (message.isNotEmpty)
+                    _detail(tt('What’s on my mind'), message),
+                  if ((entry['gratitude']?.toString() ?? '').isNotEmpty)
+                    _detail(
+                      tt('Something I’m grateful for'),
+                      entry['gratitude'].toString(),
+                    ),
+                  if (own &&
+                      private &&
+                      (OneSpaceEnv.usesLegacyBackend ||
+                          entry['private_space_id'] == null))
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PrivateShareButton(
+                        objectType: 'checkin',
+                        objectId: entry['id'] as String,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ],
       );
     },
   );
@@ -1062,14 +1121,15 @@ class _CheckinRequestPageState extends State<CheckinRequestPage> {
     body: ListView(
       padding: const EdgeInsets.all(18),
       children: [
-        Text(
-          tt(
+        ConnectCover(
+          title: tt('Daily check-in'),
+          icon: Icons.forum_outlined,
+          accent: rose,
+          caption: tt(
             'A gentle invitation to share how they feel. They choose whether and when to answer. '
             'It stays open for seven days, then quietly moves to Past without reminders.',
           ),
-          style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: 16),
         TextField(
           controller: note,
           maxLength: 500,
@@ -1087,7 +1147,13 @@ class _CheckinRequestPageState extends State<CheckinRequestPage> {
 }
 
 class CheckinEditor extends StatefulWidget {
-  const CheckinEditor({super.key, required this.spaceId, this.existing});
+  const CheckinEditor({
+    super.key,
+    required this.spaceId,
+    this.existing,
+    this.initialMood = 3,
+  }) : assert(initialMood >= 1 && initialMood <= 5);
+  final int initialMood;
   final String spaceId;
   final Map<String, dynamic>? existing;
   @override
@@ -1118,7 +1184,7 @@ class _CheckinEditorState extends State<CheckinEditor> {
     _date =
         DateTime.tryParse(widget.existing?['checkin_date'] as String? ?? '') ??
         DateTime.now();
-    _mood = (widget.existing?['mood'] as num?)?.toInt() ?? 3;
+    _mood = (widget.existing?['mood'] as num?)?.toInt() ?? widget.initialMood;
     _visibility =
         widget.existing?['visibility'] as String? ??
         (!OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty
@@ -1244,8 +1310,8 @@ class _CheckinEditorState extends State<CheckinEditor> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(tr(context, 'viewOnly')),
             ),
-          MoodPicker(
-            value: _mood,
+          FeelingScale(
+            value: _mood.clamp(1, 5),
             onChanged: !_canEdit || _saving
                 ? null
                 : (m) => setState(() => _mood = m),
@@ -1373,7 +1439,8 @@ class _PartnerCheckinReplyScreenState extends State<PartnerCheckinReplyScreen> {
         children: [
           Text(
             tt('Your partner wants to know how you are doing.'),
-            style: Theme.of(context).textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           if ((widget.request['note']?.toString() ?? '').isNotEmpty)
             Card(
@@ -1389,7 +1456,7 @@ class _PartnerCheckinReplyScreenState extends State<PartnerCheckinReplyScreen> {
               ),
             ),
           const SizedBox(height: 16),
-          MoodPicker(
+          FeelingScale(
             value: mood,
             onChanged: saving ? null : (m) => setState(() => mood = m),
           ),

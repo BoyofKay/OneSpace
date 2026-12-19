@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import '../../core/preferred_currency.dart';
 import '../counters/counter_sources.dart';
 import '../counters/counter_source_actions.dart';
@@ -309,24 +310,28 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 90),
           children: [
-            Text(
-              tt('Plan the thoughtful moments'),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              tt(
-                'Remember the day, prepare surprises early, and start saving in time. Private plans stay private.',
+            if (!archived)
+              PlanTabs(
+                options: _filterGroups().first.options,
+                value: filter,
+                onChanged: (v) => setState(() => filter = v),
               ),
-            ),
-            const SizedBox(height: 12),
             TextField(
               onChanged: (value) => setState(() => query = value),
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 labelText: tt('Search occasions'),
                 hintText: tt('Title, person, occasion type or notes'),
-                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -365,78 +370,93 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
               )
             else
               for (final p in shown)
-                Card(
-                  elevation: 0,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      child:
-                          StatusLook.mark(
-                            p['status'] == 'ready'
-                                ? null
-                                : p['status']?.toString(),
-                          ) ??
-                          Icon(
-                            p['visibility'] == 'private'
-                                ? Icons.lock_outline
-                                : Icons.card_giftcard_outlined,
-                          ),
-                    ),
-                    title: Text(
-                      tt(p['title'].toString()),
-                      style: StatusLook.title(
-                        context,
-                        p['status'] == 'ready' ? null : p['status']?.toString(),
-                        Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    subtitle: Text(
-                      tt(
-                        [
-                          if ((p['honoree_name'] ?? '').toString().isNotEmpty)
-                            p['honoree_name'].toString(),
-                          occasionKinds[p['kind']] ?? 'Occasion',
-                          occasionStages[p['status']] ?? 'Planning',
-                          if (p['visibility'] == 'private') 'Only me',
-                          OccasionRules.countdown(
-                            OccasionRules.nextDate(
-                              original: DateTime.parse(
-                                p['occasion_on'].toString(),
-                              ),
-                              annual: p['annual'] == true,
-                              today: today,
-                            ),
-                            today,
-                          ),
-                        ].join(' · '),
-                      ),
-                    ),
-                    trailing: ItemMenu(
-                      kind: 'occasion',
-                      recordId: p['id'].toString(),
-                      title: p['title']?.toString(),
-                      onOpen: () => open(p),
-                      openLabel: tt('Open'),
-                      table: 'occasion_plans',
-                      moreActions: [
-                        if ((OneSpaceEnv.usesLegacyBackend ||
-                                p['private_space_id'] == null) &&
-                            space != null &&
-                            p['archived_at'] == null)
-                          ItemMenuAction(
-                            'Add to counters',
-                            Icons.hourglass_bottom_outlined,
-                            () => CounterSourceActions.open(
-                              context,
-                              space!,
-                              CounterSource.occasion(p),
-                            ),
-                          ),
-                      ],
-                      removed: p['archived_at'] != null,
-                      onChanged: load,
-                    ),
-                    onTap: () => open(p),
+                PlanEntry(
+                  leading: PlanDateStamp(
+                    OccasionRules.nextDate(
+                          original: DateTime.parse(p['occasion_on'].toString()),
+                          annual: p['annual'] == true,
+                          today: today,
+                        ) ??
+                        DateTime.parse(p['occasion_on'].toString()),
                   ),
+                  footer: Row(
+                    children: [
+                      if (p['visibility'] == 'private') ...[
+                        Icon(
+                          Icons.lock_outline,
+                          size: 15,
+                          color: Theme.of(context).colorScheme.tertiary,
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      Flexible(
+                        child: Text(
+                          tt(
+                            OccasionRules.countdown(
+                              OccasionRules.nextDate(
+                                original: DateTime.parse(
+                                  p['occasion_on'].toString(),
+                                ),
+                                annual: p['annual'] == true,
+                                today: today,
+                              ),
+                              today,
+                            ),
+                          ),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.tertiary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  title: Text(
+                    tt(p['title'].toString()),
+                    style: StatusLook.title(
+                      context,
+                      p['status'] == 'ready' ? null : p['status']?.toString(),
+                      Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  subtitle: Text(
+                    tt(
+                      [
+                        if ((p['honoree_name'] ?? '').toString().isNotEmpty)
+                          p['honoree_name'].toString(),
+                        occasionKinds[p['kind']] ?? 'Occasion',
+                        occasionStages[p['status']] ?? 'Planning',
+                        if (p['visibility'] == 'private') 'Only me',
+                      ].join(' · '),
+                    ),
+                  ),
+                  trailing: ItemMenu(
+                    kind: 'occasion',
+                    recordId: p['id'].toString(),
+                    title: p['title']?.toString(),
+                    onOpen: () => open(p),
+                    openLabel: tt('Open'),
+                    table: 'occasion_plans',
+                    moreActions: [
+                      if ((OneSpaceEnv.usesLegacyBackend ||
+                              p['private_space_id'] == null) &&
+                          space != null &&
+                          p['archived_at'] == null)
+                        ItemMenuAction(
+                          'Add to counters',
+                          Icons.hourglass_bottom_outlined,
+                          () => CounterSourceActions.open(
+                            context,
+                            space!,
+                            CounterSource.occasion(p),
+                          ),
+                        ),
+                    ],
+                    removed: p['archived_at'] != null,
+                    onChanged: load,
+                  ),
+                  onTap: () => open(p),
                 ),
           ],
         ),
@@ -816,14 +836,27 @@ class _OccasionEditorState extends State<OccasionEditor>
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: title,
-            maxLength: 160,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('What are we celebrating? *'),
-              hintText: tt('A birthday, an anniversary, a graduation…'),
-              border: const OutlineInputBorder(),
+          PlanTitleField(
+            icon: Icons.celebration_outlined,
+            child: TextField(
+              controller: title,
+              maxLength: 160,
+              textCapitalization: TextCapitalization.sentences,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                labelText: tt('What are we celebrating? *'),
+                hintText: tt('A birthday, an anniversary, a graduation…'),
+                border: InputBorder.none,
+              ),
             ),
           ),
           Text(tt('For whom'), style: theme.textTheme.labelLarge),

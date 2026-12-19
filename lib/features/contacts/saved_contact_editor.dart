@@ -284,6 +284,15 @@ class _SavedContactEditorState extends State<SavedContactEditor>
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: name,
+                builder: (context, value, _) => Center(
+                  child: ContactMonogram(name: value.text, radius: 40),
+                ),
+              ),
+            ),
             if (widget.imported != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -372,6 +381,53 @@ class _SavedContactEditorState extends State<SavedContactEditor>
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+String contactInitial(String name) =>
+    name.trim().isEmpty ? '#' : name.trim().characters.first.toUpperCase();
+
+class ContactMonogram extends StatelessWidget {
+  const ContactMonogram({super.key, required this.name, this.radius = 23});
+  final String name;
+  final double radius;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final initial = contactInitial(name);
+    final colors = [
+      c.primaryContainer,
+      c.tertiaryContainer,
+      c.secondaryContainer,
+    ];
+    final foreground = [
+      c.onPrimaryContainer,
+      c.onTertiaryContainer,
+      c.onSecondaryContainer,
+    ];
+    final index = initial.runes.first % colors.length;
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: colors[index],
+        foregroundColor: foreground[index],
+        child: name.trim().isEmpty
+            ? Icon(Icons.person_outline, size: radius)
+            : Padding(
+                padding: const EdgeInsets.all(4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      fontSize: radius * .85,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }

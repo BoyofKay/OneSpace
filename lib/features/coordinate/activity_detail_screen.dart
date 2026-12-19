@@ -2099,107 +2099,138 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final priority = item['priority']?.toString() ?? 'normal';
     final stage = item['stage']?.toString() ?? 'exploring';
     final due = item['due_on']?.toString();
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            AnchoredMenuButton<String>(
-              tooltip: '${tt('Priority')}: ${activityWord(priority)}',
-              icon: Icon(
-                Icons.flag_outlined,
-                size: 22,
-                color: priority == 'high' || priority == 'urgent'
-                    ? Theme.of(context).colorScheme.error
-                    : null,
-              ),
-              onSelected: (value) => changeField(item, 'priority', value),
-              itemBuilder: (_) => [
-                for (final v in ['low', 'normal', 'high', 'urgent'])
-                  PopupMenuItem(
-                    value: v,
-                    child: Text('${tt('Priority')} · ${activityWord(v)}'),
-                  ),
-              ],
-            ),
-            AnchoredMenuButton<String>(
-              tooltip: '${tt('Status')}: ${activityWord(stage)}',
-              icon: const Icon(Icons.task_alt, size: 22),
-              onSelected: (value) {
-                if (value == 'decision') {
-                  chooseDecisionOption();
-                } else if (value == 'outcome') {
-                  recordDecision('reopened');
-                } else {
-                  changeField(item, 'stage', value);
-                }
-              },
-              itemBuilder: (_) => [
-                for (final v in ['exploring', 'comparing'])
-                  PopupMenuItem(
-                    value: v,
-                    child: Text('${tt('Status')} · ${activityWord(v)}'),
-                  ),
-                PopupMenuItem(
-                  value: 'decision',
-                  child: Text(tt('Choose an option…')),
-                ),
-                PopupMenuItem(
-                  value: 'outcome',
-                  child: Text(tt('Reopen Activity…')),
-                ),
-              ],
-            ),
-            if (people != null && item['visibility'] != 'private')
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
               AnchoredMenuButton<String>(
-                tooltip: tt('Belongs to'),
+                tooltip: '${tt('Priority')}: ${activityWord(priority)}',
                 icon: Icon(
-                  item['for_user_id'] == null
-                      ? Icons.group_outlined
-                      : Icons.person_outline,
+                  Icons.flag_outlined,
                   size: 22,
+                  color: priority == 'high' || priority == 'urgent'
+                      ? Theme.of(context).colorScheme.error
+                      : null,
                 ),
-                onSelected: (v) =>
-                    changeField(item, 'for_user_id', v.isEmpty ? null : v),
+                onSelected: (value) => changeField(item, 'priority', value),
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: '', child: Text(tt('Both of us'))),
-                  PopupMenuItem(value: people!.me, child: Text(tt('Me'))),
-                  if (people!.partnerId != null)
+                  for (final v in ['low', 'normal', 'high', 'urgent'])
                     PopupMenuItem(
-                      value: people!.partnerId!,
-                      child: Text(people!.partnerName),
+                      value: v,
+                      child: Text('${tt('Priority')} · ${activityWord(v)}'),
                     ),
                 ],
               ),
-            IconButton(
-              tooltip: tt('Set due date'),
-              icon: const Icon(Icons.event_outlined),
-              onPressed: () => pickDueDate(item),
-            ),
-            if (due != null)
-              IconButton(
-                tooltip: tt('Remove due date'),
-                icon: const Icon(Icons.event_busy_outlined),
-                onPressed: () => changeField(item, 'due_on', null),
+              AnchoredMenuButton<String>(
+                tooltip: '${tt('Status')}: ${activityWord(stage)}',
+                icon: const Icon(Icons.task_alt, size: 22),
+                onSelected: (value) {
+                  if (value == 'decision') {
+                    chooseDecisionOption();
+                  } else if (value == 'outcome') {
+                    recordDecision('reopened');
+                  } else {
+                    changeField(item, 'stage', value);
+                  }
+                },
+                itemBuilder: (_) => [
+                  for (final v in ['exploring', 'comparing'])
+                    PopupMenuItem(
+                      value: v,
+                      child: Text('${tt('Status')} · ${activityWord(v)}'),
+                    ),
+                  PopupMenuItem(
+                    value: 'decision',
+                    child: Text(tt('Choose an option…')),
+                  ),
+                  PopupMenuItem(
+                    value: 'outcome',
+                    child: Text(tt('Reopen Activity…')),
+                  ),
+                ],
               ),
-            IconButton(
-              tooltip: tt('Add an item'),
-              icon: const Icon(Icons.add_circle_outline),
-              onPressed: chooseAdd,
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            '${tt('Priority')}: ${activityWord(priority)}'
-            ' · ${activityWord(stage)}'
-            '${due == null ? '' : ' · ${tt('Due {}').replaceFirst('{}', due)}'}'
-            '${item['for_user_id'] == null || people == null ? '' : ' · ${item['for_user_id'] == people!.me ? tt('Me') : people!.partnerName}'}',
-            style: Theme.of(context).textTheme.labelSmall,
+              if (people != null && item['visibility'] != 'private')
+                AnchoredMenuButton<String>(
+                  tooltip: tt('Belongs to'),
+                  icon: Icon(
+                    item['for_user_id'] == null
+                        ? Icons.group_outlined
+                        : Icons.person_outline,
+                    size: 22,
+                  ),
+                  onSelected: (v) =>
+                      changeField(item, 'for_user_id', v.isEmpty ? null : v),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: '', child: Text(tt('Both of us'))),
+                    PopupMenuItem(value: people!.me, child: Text(tt('Me'))),
+                    if (people!.partnerId != null)
+                      PopupMenuItem(
+                        value: people!.partnerId!,
+                        child: Text(people!.partnerName),
+                      ),
+                  ],
+                ),
+              IconButton(
+                tooltip: tt('Set due date'),
+                icon: const Icon(Icons.event_outlined),
+                onPressed: () => pickDueDate(item),
+              ),
+              if (due != null)
+                IconButton(
+                  tooltip: tt('Remove due date'),
+                  icon: const Icon(Icons.event_busy_outlined),
+                  onPressed: () => changeField(item, 'due_on', null),
+                ),
+              IconButton(
+                tooltip: tt('Add an item'),
+                icon: const Icon(Icons.add_circle_outline),
+                onPressed: chooseAdd,
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final value in [
+                activityWord(stage),
+                "${tt('Priority')}: ${activityWord(priority)}",
+                if (due != null) tt('Due {}').replaceFirst('{}', due),
+                if (item['for_user_id'] != null && people != null)
+                  (item['for_user_id'] == people!.me
+                      ? tt('Me')
+                      : people!.partnerName),
+              ])
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    value,
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: scheme.onSurface),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

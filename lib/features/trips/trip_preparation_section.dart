@@ -1,3 +1,5 @@
+import 'trip_journal.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -134,10 +136,7 @@ class _TripPreparationState extends State<TripPreparationSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Divider(height: 30),
-              Text(
-                tt('Travel checklists'),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text(tt('Travel checklists'), style: journeyHeading(context, 24)),
               const SizedBox(height: 6),
               for (final row in active)
                 Card(

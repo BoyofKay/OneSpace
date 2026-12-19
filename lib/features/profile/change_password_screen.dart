@@ -1,3 +1,5 @@
+import 'account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -136,11 +138,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Change password'))),
+      appBar: AppBar(
+        title: Text(OneSpacePhrases.arabic ? 'الأمان' : 'Security'),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            AccountCover(
+              title: tt('Change password'),
+              emblem: const AccountGlyph(Icons.lock_outline_rounded),
+            ),
+            const SizedBox(height: 22),
             AutofillGroup(
               child: Column(
                 children: [

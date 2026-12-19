@@ -1,3 +1,5 @@
+import '../notes/library_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -414,20 +416,14 @@ class _CountersScreenState extends State<CountersScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
                 children: [
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final e in const {
-                        'all': 'All',
-                        'future': 'Coming up',
-                        'past': 'Looking back',
-                      }.entries)
-                        ChoiceChip(
-                          label: Text(tt(e.value)),
-                          selected: filter == e.key,
-                          onSelected: (_) => setState(() => filter = e.key),
-                        ),
-                    ],
+                  LibraryFilter(
+                    options: const {
+                      'all': 'All',
+                      'future': 'Coming up',
+                      'past': 'Looking back',
+                    },
+                    value: filter,
+                    onChanged: (v) => setState(() => filter = v),
                   ),
                   if (error != null)
                     Padding(
@@ -464,7 +460,10 @@ class _CountersScreenState extends State<CountersScreen> {
                         ),
                       ),
                     for (final p in upcoming)
-                      CounterCard(point: p, onTap: () => _open(p)),
+                      if (pinned.isEmpty && identical(p, upcoming.first))
+                        CounterHeroCard(point: p, onTap: () => _open(p))
+                      else
+                        CounterCard(point: p, onTap: () => _open(p)),
                     // R78: the line between what is coming and what is behind us.
                     if (filter == 'all' &&
                         (upcoming.isNotEmpty || pinned.isNotEmpty) &&
@@ -479,11 +478,16 @@ class _CountersScreenState extends State<CountersScreen> {
                         ),
                       ),
                     for (final p in past)
-                      CounterCard(
-                        point: p,
-                        onTap: () => _open(p),
-                        ageShare: CountersRules.ageShare(p.date, oldest, t),
-                      ),
+                      if (pinned.isEmpty &&
+                          upcoming.isEmpty &&
+                          identical(p, past.first))
+                        CounterHeroCard(point: p, onTap: () => _open(p))
+                      else
+                        CounterCard(
+                          point: p,
+                          onTap: () => _open(p),
+                          ageShare: CountersRules.ageShare(p.date, oldest, t),
+                        ),
                   ],
                 ],
               ),
@@ -592,29 +596,31 @@ class CounterCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            major,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: color,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (minor.isNotEmpty)
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
                             Text(
-                              minor,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              major,
+                              style: theme.textTheme.titleMedium?.copyWith(
                                 color: color,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                          if (span.caption.isNotEmpty)
-                            Text(
-                              span.caption,
-                              style: theme.textTheme.labelSmall,
-                            ),
-                        ],
+                            if (minor.isNotEmpty)
+                              Text(
+                                minor,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: color,
+                                ),
+                              ),
+                            if (span.caption.isNotEmpty)
+                              Text(
+                                span.caption,
+                                style: theme.textTheme.labelSmall,
+                              ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -664,69 +670,118 @@ class CounterHeroCard extends StatelessWidget {
     final span = SmartSpan.between(now, point.target(now));
     final (major, minor) = span.parts();
     final progress = point.progress(now);
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.primaryContainer,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Material(
+        borderRadius: BorderRadius.circular(26),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(
+                span.future || span.isToday
+                    ? 'assets/editorial/coast.jpg'
+                    : 'assets/editorial/cairo.jpg',
+              ),
+              fit: BoxFit.cover,
+              colorFilter: const ColorFilter.mode(
+                Color(0x98251721),
+                BlendMode.srcOver,
+              ),
+              onError: (_, _) {},
+            ),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: span.future || span.isToday
+                  ? const [Color(0xff32202b), Color(0xff69304a)]
+                  : const [Color(0xff32202b), Color(0xff885440)],
+            ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _emoji(point, size: 26),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      point.title,
-                      style: theme.textTheme.titleMedium,
-                    ),
+                  Row(
+                    children: [
+                      _emoji(point, size: 26),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          point.title,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      if (point.pinned)
+                        const Icon(
+                          Icons.push_pin_rounded,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                    ],
                   ),
-                  Icon(
-                    Icons.push_pin,
-                    size: 18,
-                    color: theme.colorScheme.onPrimaryContainer,
+                  const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        major,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontFamily: 'Editorial',
+                          fontSize: 42,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (minor.isNotEmpty)
+                        Text(
+                          minor,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      if (span.caption.isNotEmpty)
+                        Text(
+                          span.caption,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (progress != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        color: const Color(0xffdf8ca2),
+                        backgroundColor: Colors.white24,
+                        minHeight: 7,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      _subtitle(context, point),
+                      if (span.totalDays > 13)
+                        SmartUnits.format(span.totalDays, 'day'),
+                    ].join(' · '),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xffffefeb),
+                    ),
                   ),
                 ],
               ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  _subtitle(context, point),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                major,
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: theme.colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (minor.isNotEmpty)
-                Text(minor, style: theme.textTheme.titleMedium),
-              if (span.caption.isNotEmpty)
-                Text(span.caption, style: theme.textTheme.labelLarge),
-              if (span.totalDays > 13)
-                Text(
-                  SmartUnits.format(span.totalDays, 'day'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              if (progress != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 9,
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1119,8 +1174,14 @@ class _CounterDetailState extends State<CounterDetail> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(child: _emoji(point, size: 48)),
-          const SizedBox(height: 8),
+          Center(
+            child: CircleAvatar(
+              radius: 38,
+              backgroundColor: theme.colorScheme.tertiaryContainer,
+              child: _emoji(point, size: 36),
+            ),
+          ),
+          const SizedBox(height: 14),
           Text(
             point.title,
             textAlign: TextAlign.center,
@@ -1195,6 +1256,8 @@ class _CounterDetailState extends State<CounterDetail> {
                   Text(
                     major,
                     style: theme.textTheme.displaySmall?.copyWith(
+                      fontFamily: 'Editorial',
+                      fontSize: 42,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1647,12 +1710,29 @@ class _CounterEditorState extends State<CounterEditor>
             ),
           TextField(
             controller: title,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+            minLines: 1,
+            maxLines: 3,
+            textInputAction: TextInputAction.next,
             maxLength: 120,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: tt(requiredLabel('What happened or is coming')),
               hintText: tt('Our first date, the wedding, moving in…'),
-              border: const OutlineInputBorder(),
+              filled: false,
+              border: const UnderlineInputBorder(),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
+              ),
             ),
           ),
           Row(

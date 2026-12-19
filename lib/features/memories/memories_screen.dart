@@ -1,3 +1,4 @@
+import '../notes/library_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
 import 'selfie_studio_screen.dart';
@@ -119,7 +120,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         try {
           final photoRows = await _client
               .from('memory_photos')
-              .select('memory_id,people_tags,place_tag,other_tags')
+              .select(
+                'memory_id,people_tags,place_tag,other_tags,object_path,archived_at,display_order',
+              )
               .limit(500);
           if (mounted) {
             setState(
@@ -443,15 +446,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     body: RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 104),
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Text(
-            tr(context, 'ourMemories'),
-            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 6),
-          Text(tr(context, 'memoriesSubtitle')),
-          const SizedBox(height: 12),
           if (_error != null) ...[
             Text(
               tt(_error!),
@@ -488,7 +485,11 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                       ),
               ),
             ),
-            const SizedBox(height: 12),
+            LibraryFilter(
+              options: _filterGroups().last.options,
+              value: _type,
+              onChanged: (v) => setState(() => _type = v),
+            ),
             StreamBuilder<List<Map<String, dynamic>>>(
               stream: _stream,
               builder: (context, snapshot) {
@@ -527,7 +528,23 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                   );
                 }
                 final userId = _client.auth.currentUser?.id ?? '';
-                return Column(
+                // Bound full-size image requests on a long journal. The
+                // untouched photo viewer still provides the entire gallery.
+                final covers = <String, Map<String, dynamic>>{};
+                for (final photo in _photoMetadata) {
+                  if (photo['archived_at'] != null ||
+                      (photo['object_path'] ?? '').toString().isEmpty)
+                    continue;
+                  final id = photo['memory_id'].toString();
+                  final old = covers[id];
+                  if (old == null ||
+                      ((photo['display_order'] as num?) ?? 0) <
+                          ((old['display_order'] as num?) ?? 0))
+                    covers[id] = photo;
+                }
+                var remainingCovers = 4;
+                return LibraryShelf(
+                  minWidth: 320,
                   children: shown.map((memory) {
                     final creator = memory['created_by'] as String? ?? '';
                     final visibility =
@@ -549,64 +566,163 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                         );
                     final date = memory['memory_date'] as String? ?? '';
                     final body = memory['body'] as String? ?? '';
+                    final cover =
+                        covers[memory['id'].toString()]?['object_path']
+                            ?.toString();
+                    final parsed = DateTime.tryParse(date);
+                    final kind = memory['memory_type'];
+                    final pinned = memory['pinned'] == true;
+                    final theme = Theme.of(context);
                     return Card(
+                      key: ValueKey(memory['id']),
                       elevation: 0,
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          ListTile(
-                            leading: Icon(
-                              memory['memory_type'] == 'scrapbook'
-                                  ? Icons.collections_bookmark_outlined
-                                  : memory['memory_type'] == 'daily_selfie'
-                                  ? Icons.photo_camera_front_outlined
-                                  : (memory['pinned'] == true
-                                        ? Icons.push_pin
-                                        : Icons.auto_stories_outlined),
+                          if (cover != null &&
+                              memory['archived_at'] == null &&
+                              remainingCovers-- > 0)
+                            SignedMemoryPhoto(
+                              key: ValueKey(cover),
+                              path: cover,
+                              height: 192,
                             ),
-                            title: Text(tt(memory['title'] as String? ?? '')),
-                            subtitle: Text(
-                              tt(
-                                [
-                                  date,
-                                  tr(context, visibility),
-                                  if (!editable) tr(context, 'viewOnly'),
-                                  if (body.isNotEmpty)
-                                    body.replaceAll('\n', ' '),
-                                ].join(' • '),
-                              ),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: ItemMenu(
-                              kind: 'memory',
-                              recordId: memory['id'].toString(),
-                              title: memory['title']?.toString(),
-                              onOpen: () =>
-                                  memory['memory_type'] == 'daily_selfie' ||
-                                      !editable
-                                  ? _view(memory)
-                                  : _edit(existing: memory),
-                              openLabel:
-                                  memory['memory_type'] == 'daily_selfie' ||
-                                      !editable
-                                  ? 'Open'
-                                  : 'Edit',
-                              table: editable ? 'memories' : null,
-                              removed: memory['archived_at'] != null,
-                              onChanged: _load,
-                              moreActions: [
-                                if (!OneSpaceEnv.usesLegacyBackend &&
-                                    visibility == 'shared' &&
-                                    memory['archived_at'] == null &&
-                                    memory['space_id'] != null)
-                                  ItemMenuAction(
-                                    tt('Nudge partner'),
-                                    Icons.notifications_active_outlined,
-                                    () => _nudge(memory),
-                                  ),
-                              ],
-                            ),
+                          InkWell(
                             onTap: () => _view(memory),
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                18,
+                                8,
+                                12,
+                                18,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        kind == 'scrapbook'
+                                            ? Icons
+                                                  .collections_bookmark_outlined
+                                            : kind == 'daily_selfie'
+                                            ? Icons.photo_camera_front_outlined
+                                            : Icons.auto_stories_outlined,
+                                        color: theme.colorScheme.tertiary,
+                                        size: 19,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          parsed == null
+                                              ? date
+                                              : MaterialLocalizations.of(
+                                                  context,
+                                                ).formatMediumDate(parsed),
+                                          style: theme.textTheme.labelLarge
+                                              ?.copyWith(
+                                                color:
+                                                    theme.colorScheme.tertiary,
+                                              ),
+                                        ),
+                                      ),
+                                      if (pinned)
+                                        Icon(
+                                          Icons.push_pin_rounded,
+                                          size: 17,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                      ItemMenu(
+                                        kind: 'memory',
+                                        recordId: memory['id'].toString(),
+                                        title: memory['title']?.toString(),
+                                        onOpen: () =>
+                                            memory['memory_type'] ==
+                                                    'daily_selfie' ||
+                                                !editable
+                                            ? _view(memory)
+                                            : _edit(existing: memory),
+                                        openLabel:
+                                            memory['memory_type'] ==
+                                                    'daily_selfie' ||
+                                                !editable
+                                            ? 'Open'
+                                            : 'Edit',
+                                        table: editable ? 'memories' : null,
+                                        removed: memory['archived_at'] != null,
+                                        onChanged: _load,
+                                        moreActions: [
+                                          if (!OneSpaceEnv.usesLegacyBackend &&
+                                              visibility == 'shared' &&
+                                              memory['archived_at'] == null &&
+                                              memory['space_id'] != null)
+                                            ItemMenuAction(
+                                              tt('Nudge partner'),
+                                              Icons
+                                                  .notifications_active_outlined,
+                                              () => _nudge(memory),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  Text(
+                                    (memory['title'] ?? '').toString(),
+                                    style: theme.textTheme.headlineSmall
+                                        ?.copyWith(
+                                          fontFamily: 'Editorial',
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                  if (body.trim().isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      body.trim(),
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(height: 1.5),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 14),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        visibility == 'private'
+                                            ? Icons.lock_outline_rounded
+                                            : Icons.people_outline_rounded,
+                                        size: 16,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          [
+                                            tr(context, visibility),
+                                            if (!editable)
+                                              tr(context, 'viewOnly'),
+                                            if (memory['archived_at'] != null)
+                                              tr(context, 'archived'),
+                                            if ((memory['place'] ?? '')
+                                                .toString()
+                                                .isNotEmpty)
+                                              memory['place'].toString(),
+                                          ].join(' · '),
+                                          style: theme.textTheme.bodySmall,
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                           if (ownerShare)
                             Align(
@@ -622,13 +738,6 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                   }).toList(),
                 );
               },
-            ),
-            const SizedBox(height: 18),
-            Text(
-              tt(
-                'Open a memory to add photos, choose a collage layout and write captions.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ],
@@ -915,6 +1024,13 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
             ),
           TextField(
             controller: _title,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontFamily: 'Editorial',
+              fontWeight: FontWeight.w700,
+            ),
+            minLines: 1,
+            maxLines: 3,
+            textInputAction: TextInputAction.next,
             maxLength: 120,
             readOnly: !_editable,
             autofocus: !_editing,
@@ -922,7 +1038,19 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
             decoration: InputDecoration(
               labelText: tt('Give it a title *'),
               hintText: tt('Our first winter walk…'),
-              border: OutlineInputBorder(),
+              filled: false,
+              border: const UnderlineInputBorder(),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
+              ),
             ),
           ),
           DateField(

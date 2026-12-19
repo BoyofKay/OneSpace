@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -325,17 +327,22 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
             : ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  Text(
-                    tt(
+                  AccountCover(
+                    photograph: _hasActive
+                        ? null
+                        : 'assets/editorial/coffee.jpg',
+                    emblem: AccountGlyph(
+                      _hasActive
+                          ? Icons.mark_email_read_outlined
+                          : Icons.favorite_border,
+                      inverted: true,
+                    ),
+                    title: tt(
                       _hasActive
                           ? 'Your invitation is ready'
                           : 'Start your shared space',
                     ),
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    tt(
+                    detail: tt(
                       _hasActive
                           ? 'Your invitation is tied to the email address below. '
                                 'Only that verified account can join.'
@@ -353,7 +360,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                     autofillHints: const [AutofillHints.email],
                     decoration: InputDecoration(
                       labelText: tt('Partner email'),
-                      border: const OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.alternate_email),
                       errorText: _emailHint,
                       errorMaxLines: 3,
                     ),

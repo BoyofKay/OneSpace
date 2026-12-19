@@ -470,6 +470,7 @@ class ChoicePickerField<T> extends StatelessWidget {
     this.required = false,
     this.noneLabel,
     this.shownAs,
+    this.enabled = true,
   });
   final String label;
   final Map<T, String> options;
@@ -484,6 +485,7 @@ class ChoicePickerField<T> extends StatelessWidget {
   final bool required;
 
   /// When set, the list starts with this "none" choice (selected = null).
+  final bool enabled;
   final String? noneLabel;
 
   Future<void> _open(BuildContext context) async {
@@ -499,7 +501,7 @@ class ChoicePickerField<T> extends StatelessWidget {
         noneLabel: noneLabel,
       ),
     );
-    if (result != null) onSelected(result.value);
+    if (context.mounted && result != null) onSelected(result.value);
   }
 
   @override
@@ -513,15 +515,15 @@ class ChoicePickerField<T> extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => _open(context),
+        onTap: enabled ? () => _open(context) : null,
         child: InputDecorator(
           decoration: InputDecoration(
+            enabled: enabled,
             labelText: required ? '$label *' : label,
             prefixIcon: Icon(
               icons[selected] ?? icon ?? Icons.list_alt_outlined,
             ),
-            suffixIcon: const Icon(Icons.unfold_more),
-            border: const OutlineInputBorder(),
+            suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
           ),
           child: Text(tt(text), style: theme.textTheme.bodyLarge),
         ),
@@ -558,12 +560,17 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
   Widget build(BuildContext context) {
     final entries = widget.options.entries
         .where(
-          (e) => q.isEmpty || e.value.toLowerCase().contains(q.toLowerCase()),
+          (e) =>
+              q.isEmpty || tt(e.value).toLowerCase().contains(q.toLowerCase()),
         )
         .toList();
     return SafeArea(
       child: SizedBox(
-        height: MediaQuery.of(context).size.height * .7,
+        height: (MediaQuery.sizeOf(context).height * .72).clamp(
+          0.0,
+          100.0 +
+              60 * (widget.options.length + (widget.noneLabel == null ? 0 : 1)),
+        ),
         child: Column(
           children: [
             Padding(
@@ -573,7 +580,7 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
                 children: [
                   Text(
                     tt(widget.title),
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   if (widget.options.length > 8)
                     Padding(
@@ -702,12 +709,16 @@ class FormSection extends StatelessWidget {
   final String title;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6, bottom: 10),
-    child: Text(
-      tt(title),
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.w700,
+    padding: const EdgeInsets.only(top: 20, bottom: 10),
+    child: Semantics(
+      header: true,
+      child: Text(
+        tt(title),
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          fontFamily: 'Editorial',
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
   );

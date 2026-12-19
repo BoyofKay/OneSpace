@@ -1,3 +1,5 @@
+import '../plans/plan_surfaces.dart';
+
 import 'dart:async';
 
 import '../../core/item_menu.dart';
@@ -147,12 +149,12 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
     final body = item['body']?.toString() ?? '';
     final emphasis = priority == 'urgent' || priority == 'high';
     final archived = item['archived_at'] != null;
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 6),
-      child: ListTile(
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 5, 5, 5),
-        leading:
+    return PlanEntry(
+      leading: PlanSymbol(
+        color: emphasis
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.primary,
+        child:
             (archived ? null : StatusLook.mark(item['stage']?.toString())) ??
             Icon(
               archived
@@ -164,38 +166,40 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
                   ? Theme.of(context).colorScheme.error
                   : Theme.of(context).colorScheme.secondary,
             ),
-        title: Text(
-          tt(item['title']?.toString() ?? ''),
-          style: StatusLook.title(
-            context,
-            item['stage']?.toString(),
-            const TextStyle(fontWeight: FontWeight.w600),
-          ),
+      ),
+      title: Text(
+        tt(item['title']?.toString() ?? ''),
+        style: StatusLook.title(
+          context,
+          item['stage']?.toString(),
+          const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (body.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Text(
-                  tt(body),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (body.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                tt(body),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-            if (!archived && countdowns[item['id']?.toString()] != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.hourglass_bottom_outlined,
-                      size: 15,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
+            ),
+          if (!archived && countdowns[item['id']?.toString()] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.hourglass_bottom_outlined,
+                    size: 15,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
                       tt(
                         countdowns[item['id'].toString()] == 0
                             ? 'Today is the day!'
@@ -208,39 +212,28 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            const SizedBox(height: 5),
-            Text(
-              '${archived ? '${tt('Removed')} · ' : ''}'
-              '${ActivityScreenWords.word(stage)}'
-              '${emphasis ? ' · ${tt('Priority')}: ${ActivityScreenWords.word(priority)}' : ''}'
-              '${due == null ? '' : ' · ${tt('Due {}').replaceFirst('{}', due)}'}'
-              '${item['updated_at'] == null ? '' : ' · ${updated(item['updated_at'])}'}',
-              maxLines: 2,
-              style: Theme.of(context).textTheme.labelSmall,
             ),
-          ],
-        ),
-        trailing: ItemMenu(
-          kind: 'activity',
-          recordId: item['id'].toString(),
-          title: item['title']?.toString(),
-          openLabel: tt('Open'),
-          onOpen: () async {
-            await Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => ActivityScreen(id: item['id'] as String),
-              ),
-            );
-            if (mounted) await load();
-          },
-          table: 'activities',
-          removed: archived,
-          onChanged: load,
-        ),
-        onTap: () async {
+          const SizedBox(height: 5),
+          Text(
+            '${archived ? '${tt('Removed')} · ' : ''}'
+            '${ActivityScreenWords.word(stage)}'
+            '${emphasis ? ' · ${tt('Priority')}: ${ActivityScreenWords.word(priority)}' : ''}'
+            '${due == null ? '' : ' · ${tt('Due {}').replaceFirst('{}', due)}'}'
+            '${item['updated_at'] == null ? '' : ' · ${updated(item['updated_at'])}'}',
+            maxLines: 2,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        ],
+      ),
+      trailing: ItemMenu(
+        kind: 'activity',
+        recordId: item['id'].toString(),
+        title: item['title']?.toString(),
+        openLabel: tt('Open'),
+        onOpen: () async {
           await Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
               builder: (_) => ActivityScreen(id: item['id'] as String),
@@ -248,7 +241,18 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
           );
           if (mounted) await load();
         },
+        table: 'activities',
+        removed: archived,
+        onChanged: load,
       ),
+      onTap: () async {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ActivityScreen(id: item['id'] as String),
+          ),
+        );
+        if (mounted) await load();
+      },
     );
   }
 
@@ -268,12 +272,40 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         const SizedBox(height: 10),
+        if (!showArchived)
+          PlanTabs(
+            options: {
+              for (final v in CoordinateActivityView.values) v.name: label(v),
+            },
+            counts: {
+              for (final v in CoordinateActivityView.values)
+                v.name: CoordinateActivityFilters.visible(
+                  inView,
+                  v,
+                  search,
+                  now,
+                ).length,
+            },
+            value: selected.name,
+            onChanged: (v) => setState(
+              () => selected = CoordinateActivityView.values.byName(v),
+            ),
+          ),
         TextField(
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: Icon(Icons.search),
             labelText: tt('Search activities'),
-            border: OutlineInputBorder(),
+            filled: true,
+            fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+            border: OutlineInputBorder(
+              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(19),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(19),
+            ),
           ),
           onChanged: (text) => setState(() => search = text),
         ),
@@ -288,7 +320,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
                     : showArchived
                     ? 'No removed Activities to restore.'
                     : selected == CoordinateActivityView.active
-                    ? 'Your shared space begins with an idea. Create an Activity above.'
+                    ? 'No Activities in this view.'
                     : selected == CoordinateActivityView.attention
                     ? 'Nothing urgent or due soon.'
                     : selected == CoordinateActivityView.finished
@@ -339,9 +371,6 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 96),
         children: [
-          const SizedBox(height: 3),
-          Text(tt('Ideas become plans, comparisons, decisions and memories.')),
-          const SizedBox(height: 12),
           if (error != null) ...[
             Text(
               tt(error!),

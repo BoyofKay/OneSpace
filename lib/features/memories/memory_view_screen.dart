@@ -469,14 +469,22 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
                 children: [
                   Text(
-                    tt(m['title'].toString()),
-                    style: theme.textTheme.headlineSmall,
+                    dateLabel(),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.tertiary,
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
+                  Text(
+                    m['title'].toString(),
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Text(
                     tt(
                       [
-                        dateLabel(),
                         if ((m['place'] ?? '').toString().isNotEmpty)
                           m['place'].toString(),
                         who(m['created_by']?.toString()),
@@ -501,7 +509,10 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
                       const SizedBox(height: 16),
                       SelectableText(
                         m['body'].toString(),
-                        style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          height: 1.65,
+                          fontSize: 18,
+                        ),
                       ),
                     ],
                     if (photos.isEmpty &&

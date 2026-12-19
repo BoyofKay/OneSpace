@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import 'event_time_rules.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -490,17 +491,30 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-          TextField(
-            key: const Key('eventTitle'),
-            controller: _title,
-            readOnly: !_canEdit,
-            autofocus: !_editing,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('What is happening? *'),
-              hintText: tt('Dinner with friends, doctor visit…'),
-              border: OutlineInputBorder(),
+          PlanTitleField(
+            icon: Icons.event_outlined,
+            child: TextField(
+              key: const Key('eventTitle'),
+              controller: _title,
+              readOnly: !_canEdit,
+              autofocus: !_editing,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.sentences,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                labelText: tt('What is happening? *'),
+                hintText: tt('Dinner with friends, doctor visit…'),
+                border: InputBorder.none,
+              ),
             ),
           ),
           FormSection(tt('When')),
@@ -525,7 +539,12 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
                 value: _allDay,
                 onChanged: !_canEdit || _saving
                     ? null
-                    : (v) => setState(() => _allDay = v),
+                    : (v) => setState(() {
+                        _allDay = v;
+                        if (_remind == '1h' || _remind == 'morning') {
+                          _remind = v ? 'morning' : '1h';
+                        }
+                      }),
               ),
               if (!_allDay) ...[
                 ActionChip(
@@ -578,7 +597,9 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
             onChanged: (r) => setState(() => _repeat = r),
           ),
           const SizedBox(height: 6),
-          ChoiceRow<String>(
+          ChoicePickerField<String>(
+            enabled: _canEdit && !_saving,
+            icon: Icons.notifications_none_rounded,
             label: tt(
               _visibility == 'private'
                   ? 'Remind me before'

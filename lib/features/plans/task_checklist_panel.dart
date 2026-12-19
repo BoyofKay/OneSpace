@@ -373,12 +373,32 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.checklist_rounded,
-                      size: 17,
-                      color: colors.primary,
-                    ),
-                    const SizedBox(width: 5),
+                    if (items.isNotEmpty)
+                      SizedBox.square(
+                        dimension: 42,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned.fill(
+                              child: CircularProgressIndicator(
+                                value: done / items.length,
+                                color: colors.primary,
+                                backgroundColor: colors.surfaceContainerHighest,
+                                strokeCap: StrokeCap.round,
+                                strokeWidth: 4,
+                              ),
+                            ),
+                            Icon(
+                              done == items.length
+                                  ? Icons.done_all_rounded
+                                  : Icons.checklist_rounded,
+                              color: colors.primary,
+                              size: 21,
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         tt(
@@ -412,11 +432,7 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                   ),
                 if (contextLoaded && scheduled && widget.recurrence != 'none')
                   Text(tt('Current occurrence: ') + currentDay),
-                if (items.isNotEmpty)
-                  LinearProgressIndicator(
-                    value: done / items.length,
-                    minHeight: 5,
-                  ),
+                const SizedBox(height: 12),
                 if (checkData.hasError)
                   Text(
                     tt('Checkmarks could not synchronize.'),

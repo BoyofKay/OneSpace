@@ -1,4 +1,6 @@
 import 'remembered_accounts.dart';
+import '../profile/account_surfaces.dart';
+import '../../core/app_env.dart';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,19 +144,22 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
             children: [
               const AuthLanguageSwitcher(),
               const SizedBox(height: 18),
-              const Icon(
-                Icons.favorite_rounded,
-                color: Color(0xFF167E81),
-                size: 54,
+              AccountCover(
+                title: tt('OneSpace'),
+                detail: tr(context, 'tagline'),
+                brand: true,
+                emblem: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    OneSpaceEnv.brandMark,
+                    width: 44,
+                    height: 44,
+                    excludeFromSemantics: true,
+                  ),
+                ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                tt('OneSpace'),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 5),
-              Text(tr(context, 'tagline'), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              const Divider(),
               const SizedBox(height: 12),
               Text(
                 tt(
@@ -162,9 +167,8 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                       ? tr(context, 'welcome')
                       : 'Welcome back, $_firstName',
                 ),
-                style: const TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w700,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
                 ),
               ),
               const SizedBox(height: 8),

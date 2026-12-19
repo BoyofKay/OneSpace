@@ -204,14 +204,25 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
         children: [
           if (!OneSpaceEnv.usesLegacyBackend)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                tt(
-                  shared
-                      ? 'Shared files go into your current couple space. They are erased when that relationship ends.'
-                      : 'Private photos and PDFs stay with your account, even when you are not paired.',
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Card(
+                color: shared
+                    ? theme.colorScheme.secondaryContainer
+                    : theme.colorScheme.primaryContainer,
+                child: ListTile(
+                  leading: Icon(
+                    shared ? Icons.people_outline : Icons.lock_outline,
+                  ),
+                  title: Text(tt(shared ? 'Shared' : 'Only me')),
+                  subtitle: Text(
+                    tt(
+                      shared
+                          ? 'Shared files go into your current couple space. They are erased when that relationship ends.'
+                          : 'Private photos and PDFs stay with your account, even when you are not paired.',
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
-                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           if (f.isImage)

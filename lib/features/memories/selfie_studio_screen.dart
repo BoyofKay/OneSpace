@@ -370,11 +370,12 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
             child: GestureDetector(
               onTap: () => _take(ImageSource.camera),
               child: Container(
-                width: 280,
+                width: 354,
+                clipBehavior: Clip.antiAlias,
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 38),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: .16),

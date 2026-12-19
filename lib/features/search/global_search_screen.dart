@@ -1,3 +1,4 @@
+import '../profile/account_surfaces.dart';
 import '../contacts/contact_cards_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
 
@@ -48,6 +49,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   Timer? debounce;
   int version = 0;
   bool busy = false;
+  bool waiting = false;
   String? error;
   List<_Hit> hits = [];
   String section = 'All';
@@ -61,6 +63,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   Future<void> search(String value) async {
     final request = ++version;
+    waiting = false;
     final term = GlobalSearchRules.normalize(value);
     if (!GlobalSearchRules.canSearch(term)) {
       if (mounted) {
@@ -193,184 +196,298 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => target));
   }
 
+  void _filter(String next) {
+    debounce?.cancel();
+    setState(() => section = next);
+    search(query.text);
+  }
+
+  void _queryChanged(String value) {
+    version++;
+    debounce?.cancel();
+    setState(() {
+      hits = [];
+      busy = false;
+      waiting = GlobalSearchRules.canSearch(value);
+      error = null;
+    });
+    if (waiting) {
+      debounce = Timer(const Duration(milliseconds: 500), () {
+        if (mounted) search(value);
+      });
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(tt('Search our space')),
-      actions: [
-        PopupMenuButton<String>(
-          tooltip: tt('Filter search results'),
-          icon: Badge(
-            isLabelVisible: section != 'All',
-            smallSize: 8,
-            child: const Icon(Icons.tune),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final filtered = hits
+        .where((hit) => section == 'All' || hit.kind == section)
+        .toList();
+    final ready = GlobalSearchRules.canSearch(query.text);
+    final fields = SearchCategories(selected: section, onSelected: _filter);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tt('Search our space')),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: tt('Filter search results'),
+            icon: Badge(
+              isLabelVisible: section != 'All',
+              child: const Icon(Icons.tune_rounded),
+            ),
+            initialValue: section,
+            onSelected: _filter,
+            itemBuilder: (_) => [
+              for (final category in SearchCategories.kinds)
+                PopupMenuItem(value: category, child: Text(tt(category))),
+            ],
           ),
-          initialValue: section,
-          onSelected: (v) {
-            setState(() => section = v);
-            if (GlobalSearchRules.canSearch(query.text)) search(query.text);
-          },
-          itemBuilder: (_) => [
-            for (final category in [
-              'All',
-              'Activity',
-              'Calendar',
-              'To-do',
-              'Note',
-              'Letter',
-              'Tag',
-              'Trip',
-              'Experience',
-              'Trip item',
-              'Travel document',
-              'Occasion',
-              'Contact',
-              'Item to sort',
-              'Reminder',
-              'Memory',
-            ])
-              PopupMenuItem(value: category, child: Text(tt(category))),
-          ],
-        ),
-      ],
-    ),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(15),
-                child: TextField(
+        ],
+      ),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              children: [
+                TextField(
                   controller: query,
                   autofocus: true,
                   maxLength: GlobalSearchRules.maxQueryLength,
+                  onSubmitted: (value) {
+                    debounce?.cancel();
+                    search(value);
+                  },
+                  onChanged: _queryChanged,
                   textInputAction: TextInputAction.search,
-                  onSubmitted: (v) {
-                    debounce?.cancel();
-                    search(v);
-                  },
-                  onChanged: (v) {
-                    version++;
-                    debounce?.cancel();
-                    setState(() {
-                      hits = [];
-                      busy = false;
-                      error = null;
-                    });
-                    if (GlobalSearchRules.canSearch(v)) {
-                      debounce = Timer(const Duration(milliseconds: 500), () {
-                        if (mounted) search(v);
-                      });
-                    }
-                  },
                   decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor:
+                        theme.cardTheme.color ?? theme.colorScheme.surface,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    counterText: '',
                     hintText: tt(
                       'Reminders, activities, trips, notes and more',
                     ),
-                    border: const OutlineInputBorder(),
-                    suffixIcon: IconButton(
-                      tooltip: tt('Clear search'),
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        query.clear();
-                        debounce?.cancel();
-                        search('');
-                      },
-                    ),
+                    hintMaxLines: 1,
+                    suffixIcon: query.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: tt('Clear search'),
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              query.clear();
+                              debounce?.cancel();
+                              search('');
+                            },
+                          ),
                   ),
                 ),
-              ),
-              if (busy) const LinearProgressIndicator(),
-              if (error != null)
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
+                const SizedBox(height: 12),
+                if (!ready) ...[
+                  Text(
+                    tt('Type at least two characters to search.'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AccountSectionTitle(tt('Filter search results')),
+                  fields,
+                ] else ...[
+                  Row(
                     children: [
                       Expanded(
                         child: Text(
-                          tt(error!),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
+                          tt(section),
+                          style: theme.textTheme.titleMedium,
                         ),
                       ),
-                      TextButton(
-                        onPressed: busy ? null : () => search(query.text),
-                        child: Text(tt('Retry')),
-                      ),
+                      if (section != 'All')
+                        TextButton.icon(
+                          icon: const Icon(Icons.close, size: 16),
+                          label: Text(tt('All')),
+                          onPressed: () => _filter('All'),
+                        ),
                     ],
                   ),
-                ),
-              Expanded(
-                child: ListView.builder(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: hits
-                      .where((hit) => section == 'All' || hit.kind == section)
-                      .length,
-                  itemBuilder: (context, index) {
-                    final filtered = hits
-                        .where((hit) => section == 'All' || hit.kind == section)
-                        .toList();
-                    final hit = filtered[index];
-                    return ListTile(
-                      leading: Icon(
-                        hit.kind == 'Activity'
-                            ? Icons.hub_outlined
-                            : hit.kind == 'Calendar'
-                            ? Icons.event_outlined
-                            : hit.kind == 'To-do'
-                            ? Icons.checklist_outlined
-                            : hit.kind == 'Reminder'
-                            ? Icons.alarm_outlined
-                            : hit.kind == 'Note'
-                            ? Icons.note_outlined
-                            : hit.kind == 'Memory'
-                            ? Icons.photo_library_outlined
-                            : hit.kind == 'Tag'
-                            ? Icons.sell_outlined
-                            : hit.kind == 'Occasion'
-                            ? Icons.card_giftcard_outlined
-                            : hit.kind == 'Travel document'
-                            ? Icons.attach_file
-                            : hit.kind == 'Trip' || hit.kind == 'Trip item'
-                            ? Icons.flight_outlined
-                            : hit.kind == 'Experience'
-                            ? Icons.movie_outlined
-                            : Icons.mail_outline,
-                      ),
-                      title: Text(
-                        tt(hit.title),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(tt(hit.kind)),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => openHit(hit),
-                    );
-                  },
-                ),
-              ),
-              if (!busy && hits.isEmpty && error == null)
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Text(
-                    tt(
-                      GlobalSearchRules.canSearch(query.text)
-                          ? 'No matching items found.'
-                          : 'Type at least two characters to search.',
+                  const SizedBox(height: 8),
+                  if (busy || waiting) const LinearProgressIndicator(),
+                  if (error != null) ...[
+                    Text(
+                      tt(error!),
+                      style: TextStyle(color: theme.colorScheme.error),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-            ],
+                    TextButton(
+                      onPressed: busy ? null : () => search(query.text),
+                      child: Text(tt('Retry')),
+                    ),
+                  ],
+                  if (!busy && !waiting && filtered.isEmpty && error == null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Column(
+                        children: [
+                          const AccountGlyph(Icons.search_off_rounded),
+                          const SizedBox(height: 12),
+                          Text(
+                            tt('No matching items found.'),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (filtered.isNotEmpty)
+                    Material(
+                      type: MaterialType.transparency,
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          for (final (index, hit) in filtered.indexed) ...[
+                            if (index > 0) const Divider(indent: 72),
+                            ListTile(
+                              leading: AccountGlyph(
+                                SearchCategories.icon(hit.kind),
+                              ),
+                              title: Text(
+                                hit.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(tt(hit.kind)),
+                              trailing: const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 15,
+                              ),
+                              onTap: () => openHit(hit),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
+    );
+  }
+}
+
+/// Categories change the same server-side scope as the toolbar filter.
+class SearchCategories extends StatelessWidget {
+  const SearchCategories({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+  });
+  final String selected;
+  final ValueChanged<String> onSelected;
+  static const kinds = [
+    'All',
+    'Activity',
+    'Calendar',
+    'To-do',
+    'Note',
+    'Letter',
+    'Tag',
+    'Trip',
+    'Experience',
+    'Trip item',
+    'Travel document',
+    'Occasion',
+    'Contact',
+    'Item to sort',
+    'Reminder',
+    'Memory',
+  ];
+  static IconData icon(String kind) => switch (kind) {
+    'All' => Icons.grid_view_rounded,
+    'Activity' => Icons.hub_outlined,
+    'Calendar' => Icons.event_outlined,
+    'To-do' => Icons.checklist_outlined,
+    'Reminder' => Icons.alarm_outlined,
+    'Note' => Icons.note_outlined,
+    'Memory' => Icons.photo_library_outlined,
+    'Tag' => Icons.sell_outlined,
+    'Occasion' => Icons.card_giftcard_outlined,
+    'Travel document' => Icons.attach_file,
+    'Trip' || 'Trip item' => Icons.flight_outlined,
+    'Contact' => Icons.contacts_outlined,
+    'Item to sort' => Icons.inbox_outlined,
+    'Experience' => Icons.movie_outlined,
+    _ => Icons.mail_outline,
+  };
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final theme = Theme.of(context);
+      final columns =
+          (box.maxWidth /
+                  (MediaQuery.textScalerOf(context).scale(16) > 22 ? 230 : 142))
+              .floor()
+              .clamp(1, 4);
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final kind in kinds)
+            SizedBox(
+              width: (box.maxWidth - (columns - 1) * 10) / columns,
+              child: Semantics(
+                selected: kind == selected,
+                button: true,
+                child: Material(
+                  clipBehavior: Clip.antiAlias,
+                  borderRadius: BorderRadius.circular(50),
+                  color: kind == selected
+                      ? theme.colorScheme.primary
+                      : Color.alphaBlend(
+                          theme.colorScheme.primary.withValues(alpha: .04),
+                          theme.colorScheme.surface,
+                        ),
+                  child: InkWell(
+                    onTap: () => onSelected(kind),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 15,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            icon(kind),
+                            size: 20,
+                            color: kind == selected
+                                ? theme.colorScheme.onPrimary
+                                : theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              tt(kind),
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: kind == selected
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
   );
 }
 

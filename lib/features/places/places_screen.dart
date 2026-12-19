@@ -1,3 +1,5 @@
+import '../notes/library_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -244,29 +246,16 @@ class _PlacesScreenState extends State<PlacesScreen>
       for (final p in places.where((p) => p['status'] == status))
         p['category'].toString(),
     };
+    final locations = <String>{
+      for (final place in places)
+        if (place['latitude'] != null &&
+            place['longitude'] != null &&
+            PlaceRules.where(place).isNotEmpty)
+          PlaceRules.where(place),
+    };
     return Scaffold(
       appBar: AppBar(
         title: Text(tt('Our places')),
-        actions: [
-          IconButton(
-            tooltip: tt('Our map'),
-            icon: const Icon(Icons.map_outlined),
-            onPressed: space == null && !personalReady
-                ? null
-                : () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => PlacesMapScreen(
-                          spaceId: space ?? '',
-                          places: places,
-                          visits: visits,
-                        ),
-                      ),
-                    );
-                    await _load();
-                  },
-          ),
-        ],
         bottom: TabBar(
           controller: tabs,
           tabs: [
@@ -304,6 +293,23 @@ class _PlacesScreenState extends State<PlacesScreen>
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
                 children: [
+                  if (space != null || personalReady)
+                    PlaceAtlas(
+                      locations: locations.take(3).join('   ·   '),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PlacesMapScreen(
+                              spaceId: space ?? '',
+                              places: places,
+                              visits: visits,
+                            ),
+                          ),
+                        );
+                        if (mounted) await _load();
+                      },
+                    ),
+                  const SizedBox(height: 8),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -367,7 +373,10 @@ class _PlacesScreenState extends State<PlacesScreen>
                         ],
                       ),
                     ),
-                  for (final p in shown) _card(p, status),
+                  LibraryShelf(
+                    minWidth: 308,
+                    children: [for (final p in shown) _card(p, status)],
+                  ),
                 ],
               ),
             ),
@@ -396,9 +405,10 @@ class _PlacesScreenState extends State<PlacesScreen>
         tt('Only me'),
     ];
     return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       elevation: 0,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => _open(p),
         onLongPress:
             status == 'wishlist' &&
@@ -412,16 +422,7 @@ class _PlacesScreenState extends State<PlacesScreen>
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: theme.colorScheme.primary.withValues(
-                  alpha: .12,
-                ),
-                child: Icon(
-                  PlaceCategories.icon(p['category']),
-                  color: theme.colorScheme.primary,
-                ),
-              ),
+              PlaceStamp(category: p['category'], wish: status == 'wishlist'),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -432,8 +433,10 @@ class _PlacesScreenState extends State<PlacesScreen>
                         Flexible(
                           child: Text(
                             p['name'].toString(),
-                            style: theme.textTheme.titleSmall,
-                            maxLines: 1,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -830,11 +833,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(PlaceCategories.icon(p['category']), size: 28),
-              ),
+              PlaceStamp(category: p['category'], wish: wish),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1276,6 +1275,10 @@ class _PlaceEditorState extends State<PlaceEditor>
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Center(
+            child: PlaceStamp(category: category, wish: status == 'wishlist'),
+          ),
+          const SizedBox(height: 12),
           SegmentedButton<String>(
             segments: [
               ButtonSegment(
@@ -1295,12 +1298,29 @@ class _PlaceEditorState extends State<PlaceEditor>
           const SizedBox(height: 16),
           TextField(
             controller: name,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+            minLines: 1,
+            maxLines: 3,
+            textInputAction: TextInputAction.next,
             maxLength: 120,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: tt(requiredLabel('Name')),
               hintText: tt('A café, a beach, a city…'),
-              border: const OutlineInputBorder(),
+              filled: false,
+              border: const UnderlineInputBorder(),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
+              ),
             ),
           ),
           Row(
@@ -1487,4 +1507,129 @@ class _PlaceEditorState extends State<PlaceEditor>
       ),
     );
   }
+}
+
+class PlaceStamp extends StatelessWidget {
+  const PlaceStamp({super.key, required this.category, required this.wish});
+  final Object? category;
+  final bool wish;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: tt(PlaceCategories.labels[category] ?? 'Other'),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: wish ? scheme.primaryContainer : scheme.tertiaryContainer,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(30),
+            bottom: Radius.circular(14),
+          ),
+        ),
+        child: SizedBox(
+          width: 54,
+          height: 68,
+          child: Icon(
+            PlaceCategories.icon(category),
+            size: 27,
+            color: wish
+                ? scheme.onPrimaryContainer
+                : scheme.onTertiaryContainer,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PlaceAtlas extends StatelessWidget {
+  const PlaceAtlas({super.key, required this.locations, required this.onTap});
+  final String locations;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Material(
+      color: const Color(0xff4b2534),
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: onTap,
+        child: CustomPaint(
+          painter: const _ContourLines(),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.map_outlined,
+                        color: Color(0xfff2cfb5),
+                        size: 28,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        tt('Our map'),
+                        style: t.textTheme.headlineSmall?.copyWith(
+                          fontFamily: 'Editorial',
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (locations.isNotEmpty)
+                        Text(
+                          locations,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xfffff3ed),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const CircleAvatar(
+                  backgroundColor: Color(0xfff2cfb5),
+                  foregroundColor: Color(0xff4b2534),
+                  child: Icon(Icons.arrow_forward_rounded),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ContourLines extends CustomPainter {
+  const _ContourLines();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = const Color(0x44efbf9c);
+    for (var i = 0; i < 14; i++) {
+      final center = Offset(
+        size.width * .84 - i * 4,
+        size.height * .30 + i * 3,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: center,
+          width: 44.0 + i * 21,
+          height: 26.0 + i * 17,
+        ),
+        ink,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ContourLines oldDelegate) => false;
 }

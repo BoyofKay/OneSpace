@@ -85,7 +85,7 @@ class QuickAddSheet extends StatelessWidget {
               header: true,
               child: Text(
                 tt('Quick add'),
-                style: theme.textTheme.headlineSmall,
+                style: theme.textTheme.headlineMedium,
               ),
             ),
             const SizedBox(height: 6),
@@ -99,7 +99,7 @@ class QuickAddSheet extends StatelessWidget {
                 final width = two ? (box.maxWidth - 10) / 2 : box.maxWidth;
                 return Wrap(
                   spacing: 10,
-                  runSpacing: 10,
+                  runSpacing: 5,
                   children: [
                     for (final kind in choices)
                       SizedBox(
@@ -107,8 +107,8 @@ class QuickAddSheet extends StatelessWidget {
                         child: Material(
                           color: choices.indexOf(kind) < 2
                               ? theme.colorScheme.primaryContainer
-                              : theme.colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(16),
+                              : theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(20),
                           clipBehavior: Clip.antiAlias,
                           child: Semantics(
                             button: true,
@@ -116,7 +116,10 @@ class QuickAddSheet extends StatelessWidget {
                               key: ValueKey(kind),
                               onTap: () => Navigator.pop(context, kind),
                               child: Padding(
-                                padding: const EdgeInsets.all(14),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 16,
+                                ),
                                 child: Row(
                                   children: [
                                     Icon(

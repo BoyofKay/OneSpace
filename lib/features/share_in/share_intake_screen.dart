@@ -1,3 +1,4 @@
+import '../profile/account_surfaces.dart';
 import '../../core/preferred_currency.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/form_kit.dart';
@@ -840,7 +841,8 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
         children: [
-          FormSection(tt('1 · What it is')),
+          AccountSectionTitle(tt('1 · What it is')),
+          const SizedBox(height: 8),
           TextField(
             controller: title,
             maxLength: 120,
@@ -874,10 +876,12 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
               border: OutlineInputBorder(),
             ),
           ),
-          FormSection(
-            sorting
-                ? '2 · Where it goes'
-                : '2 · Where it goes (or sort it later)',
+          AccountSectionTitle(
+            tt(
+              sorting
+                  ? '2 · Where it goes'
+                  : '2 · Where it goes (or sort it later)',
+            ),
           ),
           Wrap(
             spacing: 8,

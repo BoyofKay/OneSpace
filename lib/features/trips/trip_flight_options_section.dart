@@ -1,3 +1,4 @@
+import 'trip_journal.dart';
 import '../../core/preferred_currency.dart';
 import '../counters/counter_sources.dart';
 import '../counters/counter_source_actions.dart';
@@ -672,7 +673,7 @@ class _TripFlightOptionsSectionState extends State<TripFlightOptionsSection> {
                     children: [
                       Text(
                         tt(row['title'].toString()),
-                        style: theme.textTheme.titleMedium,
+                        style: journeyHeading(context, 21),
                       ),
                       Text(
                         tt(

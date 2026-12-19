@@ -1,3 +1,4 @@
+import 'trip_journal.dart';
 import '../../core/item_menu.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -141,8 +142,10 @@ class TripDocumentsSection extends StatefulWidget {
     super.key,
     required this.tripId,
     this.itineraryItems = const [],
+    this.onPreview,
   });
   final String tripId;
+  final ValueChanged<Map<String, dynamic>>? onPreview;
   final List<Map<String, dynamic>> itineraryItems;
   @override
   State<TripDocumentsSection> createState() => _TripDocumentsSectionState();
@@ -485,10 +488,10 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
     // their own tinted card near the top, with Attach as the main button.
     return Card(
       elevation: 0,
-      color: scheme.secondaryContainer.withValues(alpha: .55),
+      color: scheme.tertiaryContainer.withValues(alpha: .20),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: scheme.secondary.withValues(alpha: .35)),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -511,7 +514,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                     Expanded(
                       child: Text(
                         tt('Travel documents'),
-                        style: Theme.of(context).textTheme.titleLarge,
+                        style: journeyHeading(context, 24),
                       ),
                     ),
                     Icon(
@@ -603,13 +606,34 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                             trailing: AnchoredMenuButton<String>(
                               tooltip: tt('More'),
                               onSelected: (choice) {
-                                if (choice == 'edit') {
+                                if (choice == 'preview') {
+                                  widget.onPreview?.call(doc);
+                                } else if (choice == 'edit') {
                                   edit(doc);
                                 } else if (choice == 'archive') {
                                   toggleArchive(doc);
                                 }
                               },
                               itemBuilder: (_) => [
+                                if (widget.onPreview != null &&
+                                    doc['archived_at'] == null &&
+                                    doc['kind'] == 'photo' &&
+                                    journeyValue(doc['mime_type'])
+                                        .startsWith('image/') &&
+                                    widget.itineraryItems.any(
+                                      (item) =>
+                                          item['id'] != null &&
+                                          item['id'] == doc['item_id'] &&
+                                          item['archived_at'] == null,
+                                    ))
+                                  iconMenuItem(
+                                    'preview',
+                                    Icons.image_outlined,
+                                    journeyCopy(
+                                      'Preview on itinerary until closed',
+                                      'اعرض الصورة في الخطة حتى الإغلاق',
+                                    ),
+                                  ),
                                 iconMenuItem('edit', MenuIcons.edit, 'Edit'),
                                 doc['archived_at'] != null
                                     ? iconMenuItem(
@@ -632,7 +656,10 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
               ),
               const SizedBox(height: 4),
               // Actions sit at the end of the card.
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
                   TextButton.icon(
                     onPressed: () =>
@@ -644,7 +671,6 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                       tt(showArchived ? 'Hide removed' : 'Show removed'),
                     ),
                   ),
-                  const Spacer(),
                   FilledButton.tonalIcon(
                     onPressed: busy ? null : add,
                     icon: const Icon(Icons.attach_file),
@@ -653,6 +679,94 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                 ],
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A preview is explicit and temporary. Fetch a fresh signed URL only while
+/// visible, after checking the photo is still attached to the same active item.
+class TripPhotoPreview extends StatefulWidget {
+  const TripPhotoPreview({
+    super.key,
+    required this.tripId,
+    required this.itemId,
+    required this.documentId,
+    required this.onClose,
+  });
+  final String tripId, itemId, documentId;
+  final VoidCallback onClose;
+  @override
+  State<TripPhotoPreview> createState() => _TripPhotoPreviewState();
+}
+
+class _TripPhotoPreviewState extends State<TripPhotoPreview> {
+  late final Future<String?> photo = load();
+  Future<String?> load() async {
+    final db = Supabase.instance.client;
+    final user = db.auth.currentUser?.id;
+    if (user == null) return null;
+    final doc = await db
+        .from('trip_attachments')
+        .select()
+        .eq('id', widget.documentId)
+        .eq('trip_id', widget.tripId)
+        .eq('item_id', widget.itemId)
+        .eq('kind', 'photo')
+        .isFilter('archived_at', null)
+        .maybeSingle();
+    if (doc == null ||
+        !mounted ||
+        user != db.auth.currentUser?.id ||
+        !journeyValue(doc['mime_type']).startsWith('image/'))
+      return null;
+    return TravelDocumentService(db).privateUrl(
+      doc['object_path'].toString(),
+      bucketId: doc['storage_bucket_id']?.toString(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unavailable = Center(
+      child: Text(journeyCopy('Photo unavailable', 'الصورة غير متاحة')),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(17),
+      child: AspectRatio(
+        aspectRatio: 2.55,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            FutureBuilder<String?>(
+              future: photo,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done)
+                  return const Center(child: CircularProgressIndicator());
+                if (!snapshot.hasData) return unavailable;
+                return Image.network(
+                  snapshot.data!,
+                  fit: BoxFit.cover,
+                  cacheWidth: 1000,
+                  errorBuilder: (context, error, stack) => unavailable,
+                );
+              },
+            ),
+            PositionedDirectional(
+              top: 4,
+              end: 4,
+              child: IconButton.filled(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black54,
+                  foregroundColor: Colors.white,
+                ),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.close),
+                onPressed: widget.onClose,
+              ),
+            ),
           ],
         ),
       ),

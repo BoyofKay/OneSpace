@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/account_content_scope.dart';
@@ -258,16 +259,27 @@ class _NewActivityScreenState extends State<NewActivityScreen>
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
           children: [
-            TextField(
-              controller: title,
-              autofocus: true,
-              maxLength: 120,
-              textCapitalization: TextCapitalization.sentences,
-              style: theme.textTheme.headlineSmall,
-              decoration: InputDecoration(
-                hintText: tt('What is this about? *'),
-                border: InputBorder.none,
-                counterText: '',
+            PlanTitleField(
+              icon: Icons.auto_awesome_outlined,
+              child: TextField(
+                controller: title,
+                autofocus: true,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                style: theme.textTheme.headlineSmall,
+                decoration: InputDecoration(
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  labelText: tt('What is this about? *'),
+                  border: InputBorder.none,
+                  counterText: '',
+                ),
               ),
             ),
             const SizedBox(height: 18),

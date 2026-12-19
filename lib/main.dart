@@ -18,6 +18,7 @@ import 'core/voice_assistant.dart';
 import 'features/coordinate/coordinate_hub.dart';
 import 'features/coordinate/coordinate_screen.dart';
 import 'features/hubs/experience.dart';
+import 'features/hubs/illustrated_hub.dart';
 import 'features/quick_add/quick_add_sheet.dart';
 import 'features/trips/trips_screen.dart';
 import 'features/profile/me_screen.dart';
@@ -32,7 +33,11 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     as sdk
     show GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    as cupertino
+    show GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:onespace/theme/petal_canvas.dart';
 import 'package:flutter_quill/flutter_quill.dart'
     show FlutterQuillLocalizations;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -346,6 +351,14 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
 
 class OneSpaceApp extends StatelessWidget {
   const OneSpaceApp({super.key});
+  static const localizationDelegates = const [
+    GlobalMaterialLocalizations.delegate,
+    sdk.GlobalMaterialLocalizations.delegate,
+    sdk.GlobalCupertinoLocalizations.delegate,
+    cupertino.GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    FlutterQuillLocalizations.delegate,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -364,13 +377,7 @@ class OneSpaceApp extends StatelessWidget {
             title: tt('OneSpace'),
             locale: currentLocale,
             supportedLocales: const [Locale('en'), Locale('ar')],
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              sdk.GlobalMaterialLocalizations.delegate,
-              sdk.GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              FlutterQuillLocalizations.delegate,
-            ],
+            localizationsDelegates: localizationDelegates,
             debugShowCheckedModeBanner: false,
             theme: OneSpaceTheme.build(
               palette: appearance.palette,
@@ -647,6 +654,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     builder: (context, hasSpace, _) => hasSpace == true
         ? FloatingActionButton(
             key: const Key('globalQuickAdd'),
+            shape: const CircleBorder(),
+            elevation: 0,
             heroTag: 'quick-add',
             tooltip: tt('Quick add'),
             onPressed: _add,
@@ -768,88 +777,83 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         if (!didPop) _handleAndroidBack();
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: overlay
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => setState(() {
-                    showProfile = false;
-                    showMe = false;
-                    refreshToken++;
-                  }),
-                  tooltip: tr(context, 'backHome'),
-                )
-              : null,
-          titleSpacing: 12,
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                OneSpaceEnv.brandMark,
-                width: 34,
-                height: 34,
-                semanticLabel: compact ? tr(context, 'tagline') : null,
-                excludeFromSemantics: !compact,
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (screen.width >= 350 && !largeText)
-                      Text(
-                        tt('OneSpace'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontWeight: FontWeight.w800),
+        appBar: !overlay && destination != HomeDestination.today
+            ? null
+            : AppBar(
+                automaticallyImplyLeading: false,
+                toolbarHeight: 64,
+                leading: overlay
+                    ? IconButton(
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () => setState(() {
+                          showProfile = false;
+                          showMe = false;
+                          refreshToken++;
+                        }),
+                        tooltip: tr(context, 'backHome'),
+                      )
+                    : IconButton(
+                        key: const Key('openMe'),
+                        tooltip: tr(context, 'meTab'),
+                        onPressed: openMe,
+                        icon: ClipOval(
+                          child: Image.asset(
+                            OneSpaceEnv.brandMark,
+                            width: 38,
+                            height: 38,
+                          ),
+                        ),
                       ),
-                    if (!compact)
-                      Text(
-                        tr(context, 'tagline'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
+                titleSpacing: 0,
+                title: Text(
+                  tt('OneSpace'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Editorial',
+                    fontSize: compact ? 20 : 24,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -.8,
+                  ),
+                ),
+                actions: [
+                  if (!showProfile) const NotificationBell(),
+                  IconButton(
+                    key: const Key('globalSearch'),
+                    tooltip: tt('Search our space'),
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: () => open(const GlobalSearchScreen()),
+                  ),
+                  PopupMenuButton<String>(
+                    onSelected: (v) {
+                      if (v == 'voice') {
+                        VoiceAssistant.start(
+                          context,
+                          goToday: () => navigate(HomeDestination.today),
+                        );
+                      }
+                      if (v == 'sort') open(const ItemsToSortScreen());
+                      if (v == 'me') openMe();
+                    },
+                    itemBuilder: (ctx) => [
+                      if (!overlay)
+                        PopupMenuItem(
+                          value: 'me',
+                          child: Text(tr(context, 'meTab')),
+                        ),
+                      PopupMenuItem(
+                        value: 'sort',
+                        child: Text(tt('Items to sort')),
                       ),
-                  ],
-                ),
+                      if (Voice.enabled)
+                        PopupMenuItem(
+                          value: 'voice',
+                          child: Text(tt('Voice command')),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-          actions: [
-            // R60: voice commands ("Remind me…", "What's on today?", "Open notes").
-            if (Voice.enabled)
-              IconButton(
-                tooltip: tt('Voice command'),
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.mic_none_rounded),
-                onPressed: () => VoiceAssistant.start(
-                  context,
-                  goToday: () => navigate(HomeDestination.today),
-                ),
-              ),
-            IconButton(
-              key: const Key('globalSearch'),
-              tooltip: tt('Search our space'),
-              icon: const Icon(Icons.search_rounded),
-              onPressed: () => open(const GlobalSearchScreen()),
-            ),
-            IconButton(
-              tooltip: tt('Items to sort'),
-              icon: const Icon(Icons.inbox_outlined),
-              onPressed: () => open(const ItemsToSortScreen()),
-            ),
-            if (!showProfile) const NotificationBell(),
-            if (!overlay)
-              IconButton(
-                key: const Key('openMe'),
-                tooltip: tr(context, 'meTab'),
-                icon: const Icon(Icons.person_outline),
-                onPressed: openMe,
-              ),
-          ],
-        ),
-        floatingActionButton: overlay || wide ? null : _addButton(),
         body: SafeArea(
           child: Row(
             children: [
@@ -890,7 +894,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                     child: HomeFold(
                       startWidth: startWidth,
                       gap: hinge?.width ?? 0,
-                      child: pages,
+                      child: PageArrival(destination: visible, child: pages),
                     ),
                   ),
                 ),
@@ -900,22 +904,13 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         ),
         bottomNavigationBar: overlay || wide
             ? null
-            : NavigationBar(
-                labelBehavior: largeText
-                    ? NavigationDestinationLabelBehavior.onlyShowSelected
-                    : NavigationDestinationLabelBehavior.alwaysShow,
-                selectedIndex: selected,
-                onDestinationSelected: (i) =>
-                    navigate(HomeDestination.values[i]),
-                destinations: [
-                  for (final tab in HomeDestination.values)
-                    NavigationDestination(
-                      key: ValueKey(tab),
-                      icon: Icon(tab.icon),
-                      selectedIcon: Icon(tab.selectedIcon),
-                      label: tt(tab.title),
-                    ),
-                ],
+            : ValueListenableBuilder<bool?>(
+                valueListenable: CurrentSpaceCache.hasSpace,
+                builder: (context, hasSpace, _) => HomeDock(
+                  current: destination,
+                  onSelect: navigate,
+                  create: hasSpace == true ? _addButton() : null,
+                ),
               ),
       ),
     );

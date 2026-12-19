@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
@@ -190,7 +192,6 @@ class _FaqScreenState extends State<FaqScreen> {
   Widget build(BuildContext context) {
     final ar = OneSpacePhrases.arabic;
     final q = search.text.trim().toLowerCase();
-    final theme = Theme.of(context);
     final groups = <String, List<FaqEntry>>{};
     for (final f in faqEntries) {
       final text = '${f.q(ar)} ${f.a(ar)}'.toLowerCase();
@@ -208,7 +209,6 @@ class _FaqScreenState extends State<FaqScreen> {
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
               labelText: tt('Search questions'),
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -221,17 +221,9 @@ class _FaqScreenState extends State<FaqScreen> {
               ),
             ),
           for (final g in groups.entries) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
-              child: Text(
-                g.key,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
-            Card(
-              elevation: 0,
+            AccountSectionTitle(g.key),
+            Material(
+              type: MaterialType.transparency,
               child: Column(
                 children: [
                   for (final f in g.value)
@@ -503,13 +495,17 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          Text(
-            tt(
+          AccountCover(
+            emblem: AccountGlyph(
+              issue ? Icons.bug_report_outlined : Icons.mail_outline,
+              inverted: true,
+            ),
+            title: tt(issue ? 'Report a technical issue' : 'Contact us'),
+            detail: tt(
               issue
                   ? 'Tell us what happened and we will fix it. Your notes, photos and messages are never included.'
                   : 'Questions, feedback or ideas — we read everything and reply by email.',
             ),
-            style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
           ChoiceRow<String>(
@@ -953,38 +949,38 @@ class AboutPrivacyScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          Center(
-            child: Image.asset(
-              OneSpaceEnv.brandMark,
-              width: 84,
-              height: 84,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(child: Text('OneSpace', style: theme.textTheme.titleLarge)),
-          Center(
-            child: Text(
-              '${tr(context, 'tagline')} · ${AppInfo.version}',
-              style: theme.textTheme.bodySmall,
+          AccountCover(
+            title: 'OneSpace',
+            detail: "${tr(context, 'tagline')} · ${AppInfo.version}",
+            emblem: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.asset(OneSpaceEnv.brandMark, width: 52, height: 52),
             ),
           ),
           const SizedBox(height: 16),
           for (final (title, body) in items)
-            Card(
-              elevation: 0,
+            Material(
+              type: MaterialType.transparency,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 3,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(body, style: theme.textTheme.bodyMedium),
+                    Text(
+                      body,
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                    ),
                   ],
                 ),
               ),

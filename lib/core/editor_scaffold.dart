@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/theme/petal_canvas.dart';
 
 /// R55 (Ahmed, 15 Nov): every "Add new …" / "Edit …" page looks and behaves
 /// the same way.
@@ -88,63 +89,124 @@ class EditorScaffold extends StatelessWidget {
           }
         },
         child: Scaffold(
-          appBar: AppBar(title: Text(tt(title)), actions: actions),
-          body: body,
-          bottomNavigationBar: SafeArea(
-            child: Material(
-              elevation: 6,
-              color: theme.colorScheme.surface,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (meta != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: meta!,
-                      ),
-                    if (missingHint != null && !complete)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          tt(missingHint!),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: saving
-                                ? null
-                                : () => Navigator.of(context).maybePop(),
-                            child: Text(tt('Cancel')),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: canSave ? onSave : null,
-                            child: saving
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(tt(saveLabel)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            title: Text(
+              tt(title),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontFamily: 'Editorial',
+                fontWeight: FontWeight.bold,
               ),
             ),
+            actions: actions,
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                child: PageArrival(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                    child: body,
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 720,
+                      maxHeight:
+                          (MediaQuery.sizeOf(context).height -
+                                  MediaQuery.viewInsetsOf(context).bottom -
+                                  kToolbarHeight -
+                                  MediaQuery.paddingOf(context).vertical)
+                              .clamp(0.0, double.infinity) *
+                          .42,
+                    ),
+                    child: SingleChildScrollView(
+                      reverse: true,
+                      child: Material(
+                        elevation: 5,
+                        shadowColor: theme.colorScheme.shadow.withValues(
+                          alpha: .16,
+                        ),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
+                        ),
+                        color: theme.colorScheme.surface,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            18,
+                            10,
+                            18,
+                            10,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (meta != null)
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: meta!,
+                                ),
+                              if (missingHint != null && !complete)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: Text(
+                                    tt(missingHint!),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextButton(
+                                      onPressed: saving
+                                          ? null
+                                          : () =>
+                                                Navigator.of(context)
+                                                    .maybePop(),
+                                      child: Text(tt('Cancel')),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    flex: 2,
+                                    child: FilledButton(
+                                      style: FilledButton.styleFrom(
+                                        shape: const StadiumBorder(),
+                                        minimumSize: const Size(48, 50),
+                                      ),
+                                      onPressed: canSave ? onSave : null,
+                                      child: saving
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Text(tt(saveLabel)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

@@ -5,10 +5,22 @@ import 'package:onespace/l10n/phrases.dart';
 
 /// Visual order is independent of existing IndexedStack slots and event keys.
 enum HomeDestination {
-  today(0, 'today', 'Today', Icons.today_outlined, Icons.today),
-  plan(2, 'coordinate', 'Plan', Icons.hub_outlined, Icons.hub),
+  today(0, 'today', 'Today', Icons.home_outlined, Icons.home_rounded),
+  plan(
+    2,
+    'coordinate',
+    'Plan',
+    Icons.calendar_today_outlined,
+    Icons.calendar_today,
+  ),
   connect(3, 'connect', 'Connect', Icons.favorite_border, Icons.favorite),
-  library(1, 'remember', 'Library', Icons.bookmark_border, Icons.bookmark);
+  library(
+    1,
+    'remember',
+    'Library',
+    Icons.photo_library_outlined,
+    Icons.photo_library,
+  );
 
   const HomeDestination(
     this.slot,

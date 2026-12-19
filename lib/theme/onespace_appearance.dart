@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum OneSpacePalette {
+  porcelain,
   oneSpaceIndigo,
   midnightBlue,
   monochrome,
@@ -15,7 +16,7 @@ enum OneSpacePalette {
 }
 
 /// R64: the background pattern behind every screen (seasons override it while active).
-enum BackgroundStyle { calm, hearts, stars, waves, pattern, plain }
+enum BackgroundStyle { calm, hearts, stars, waves, pattern, petals, plain }
 
 /// 26 Nov 2026 (global app): Eid, Ramadan and Saudi National Day themes removed; a saved
 /// choice of one of them falls back to Automatic when the app loads.
@@ -47,8 +48,8 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   static const _modeKey = 'appearance.mode.v1';
   static const _seasonKey = 'appearance.season.v1';
   static const _backgroundKey = 'appearance.background.v1';
-  BackgroundStyle background = BackgroundStyle.plain;
-  OneSpacePalette palette = OneSpacePalette.oneSpaceIndigo;
+  BackgroundStyle background = BackgroundStyle.petals;
+  OneSpacePalette palette = OneSpacePalette.porcelain;
   ThemeMode mode = ThemeMode.system;
   SeasonChoice season = SeasonChoice.off;
   bool loaded = false;
@@ -73,7 +74,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
       palette = _enumOf(
         OneSpacePalette.values,
         migrated,
-        OneSpacePalette.oneSpaceIndigo,
+        OneSpacePalette.porcelain,
       );
       mode = _enumOf(
         ThemeMode.values,
@@ -89,7 +90,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
       background = _enumOf(
         BackgroundStyle.values,
         prefs.getString(_backgroundKey),
-        BackgroundStyle.plain,
+        BackgroundStyle.petals,
       );
     } catch (_) {
       /* Default theme must remain available offline. */
@@ -105,15 +106,59 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     return fallback;
   }
 
+  static ThemeMode signatureMode(OneSpacePalette p) =>
+      p == OneSpacePalette.midnightBlue || p == OneSpacePalette.monochrome
+      ? ThemeMode.dark
+      : ThemeMode.light;
+
+  /// A preview never writes to disk. Apply emits one rebuild for the entire look.
+  Future<bool> saveLook(
+    OneSpacePalette p,
+    ThemeMode m,
+    BackgroundStyle b,
+    SeasonChoice s,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final next = {
+        _paletteKey: p.name,
+        _modeKey: m.name,
+        _backgroundKey: b.name,
+        _seasonKey: s.name,
+      };
+      final old = {for (final key in next.keys) key: prefs.getString(key)};
+      try {
+        for (final e in next.entries) {
+          if (!await prefs.setString(e.key, e.value)) {
+            throw StateError('preferences');
+          }
+        }
+      } catch (_) {
+        for (final e in old.entries) {
+          if (e.value == null) {
+            await prefs.remove(e.key);
+          } else {
+            await prefs.setString(e.key, e.value!);
+          }
+        }
+        return false;
+      }
+      palette = p;
+      mode = m;
+      background = b;
+      season = s;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> setPalette(OneSpacePalette value) async {
     palette = value;
     // A named concept should initially look like its preview; brightness can
     // still be overridden independently afterward, including Follow Phone.
-    mode =
-        (value == OneSpacePalette.midnightBlue ||
-            value == OneSpacePalette.monochrome)
-        ? ThemeMode.dark
-        : ThemeMode.light;
+    mode = signatureMode(value);
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -147,6 +192,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     BackgroundStyle.stars => 'Starry night',
     BackgroundStyle.waves => 'Soft waves',
     BackgroundStyle.pattern => 'Arabesque',
+    BackgroundStyle.petals => 'Watercolor leaves',
     BackgroundStyle.plain => 'Plain',
   };
   Future<void> setSeason(SeasonChoice value) async {
@@ -158,6 +204,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   static String paletteName(OneSpacePalette value) => switch (value) {
+    OneSpacePalette.porcelain => 'Porcelain',
     OneSpacePalette.oneSpaceIndigo => 'OneSpace Indigo',
     OneSpacePalette.midnightBlue => 'Midnight Blue',
     OneSpacePalette.monochrome => 'Monochrome',
@@ -170,7 +217,8 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     OneSpacePalette.desertSand => 'Desert Sand',
   };
   static Color paletteSeed(OneSpacePalette value) => switch (value) {
-    OneSpacePalette.oneSpaceIndigo => const Color(0xFF4C48BC),
+    OneSpacePalette.porcelain => const Color(0xFF783853),
+    OneSpacePalette.oneSpaceIndigo => const Color(0xFF5D50BE),
     OneSpacePalette.midnightBlue => const Color(0xFF4A80D8),
     OneSpacePalette.monochrome => const Color(0xFF62646B),
     OneSpacePalette.cleanLight => const Color(0xFF3768BA),
@@ -185,10 +233,14 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   /// Background and card colours per palette (light, dark).
   static (Color, Color) paletteCanvas(OneSpacePalette p, bool dark) =>
       switch (p) {
+        OneSpacePalette.porcelain =>
+          dark
+              ? (const Color(0xFF1D151B), const Color(0xFF30232A))
+              : (const Color(0xFFFCF9F6), const Color(0xFFFFFDFC)),
         OneSpacePalette.oneSpaceIndigo =>
           dark
               ? (const Color(0xFF101329), const Color(0xFF1C2039))
-              : (const Color(0xFFFAF9F5), Colors.white),
+              : (const Color(0xFFF7F6F2), Colors.white),
         OneSpacePalette.midnightBlue =>
           dark
               ? (const Color(0xFF080F20), const Color(0xFF16213B))
@@ -367,7 +419,29 @@ class OneSpaceTheme {
     final (bg, surface) = OneSpaceAppearance.paletteCanvas(palette, dark);
     // Keep all named palettes and seasonal overlays independent. These
     // semantic pairs are the brand defaults, including their dark variants.
-    final scheme = palette == OneSpacePalette.oneSpaceIndigo && holiday == null
+    final porcelain = palette == OneSpacePalette.porcelain;
+    final scheme = porcelain && holiday == null
+        ? generated.copyWith(
+            primary: dark ? const Color(0xffffbad3) : seed,
+            onPrimary: dark ? const Color(0xff42132a) : Colors.white,
+            primaryContainer: dark
+                ? const Color(0xff592740)
+                : const Color(0xfff6e2e9),
+            onPrimaryContainer: dark
+                ? const Color(0xffffebf3)
+                : const Color(0xff57132f),
+            surface: surface,
+            onSurface: dark ? const Color(0xfffff4ed) : const Color(0xff2b101d),
+            onSurfaceVariant: dark
+                ? const Color(0xffddc7cd)
+                : const Color(0xff654f58),
+            outlineVariant: dark
+                ? const Color(0xff5d4650)
+                : const Color(0xffe6d8d5),
+            secondary: dark ? const Color(0xffbad8cd) : const Color(0xff385f52),
+            onSecondary: dark ? const Color(0xff132e26) : Colors.white,
+          )
+        : palette == OneSpacePalette.oneSpaceIndigo && holiday == null
         ? generated.copyWith(
             primary: dark ? const Color(0xFFC3BFFF) : seed,
             onPrimary: dark ? const Color(0xFF201A67) : Colors.white,
@@ -382,7 +456,7 @@ class OneSpaceTheme {
             tertiary: dark ? const Color(0xFFFFB2C6) : const Color(0xFF9F375F),
             onTertiary: dark ? const Color(0xFF53132C) : Colors.white,
             surface: surface,
-            onSurface: dark ? const Color(0xFFF3F1FF) : const Color(0xFF171D40),
+            onSurface: dark ? const Color(0xFFF3F1FF) : const Color(0xFF25254B),
             onSurfaceVariant: dark
                 ? const Color(0xFFC4C4DE)
                 : const Color(0xFF545972),
@@ -415,9 +489,10 @@ class OneSpaceTheme {
       ),
       heroEnd: Color.alphaBlend(seed.withValues(alpha: dark ? .10 : .045), bg),
     );
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(18);
     return ThemeData(
       useMaterial3: true,
+      fontFamilyFallback: const ["OneSpaceArabic"],
       brightness: brightness,
       colorScheme: scheme,
       extensions: [tokens],
@@ -427,14 +502,16 @@ class OneSpaceTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: Color.alphaBlend(
           accent.withValues(alpha: holiday == null ? 0 : .09),
-          surface,
+          bg,
         ),
         foregroundColor: accentText,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 21,
+          fontFamily: "Editorial",
+          fontFamilyFallback: const ["OneSpaceArabic"],
+          fontSize: 22,
           fontWeight: FontWeight.w800,
           letterSpacing: -.3,
           color: accentText,
@@ -442,15 +519,21 @@ class OneSpaceTheme {
       ),
       cardTheme: CardThemeData(
         color: card,
-        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: const Color(0x2425254B),
+        elevation: dark || porcelain ? 0 : 1.5,
         margin: const EdgeInsets.symmetric(vertical: 6),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: border, width: 1),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: radius),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: card,
+        titleTextStyle: TextStyle(
+          fontFamily: "Editorial",
+          fontFamilyFallback: const ["OneSpaceArabic"],
+          fontWeight: FontWeight.bold,
+          fontSize: 23,
+          color: scheme.onSurface,
+        ),
         surfaceTintColor: accent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
@@ -484,7 +567,13 @@ class OneSpaceTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surface,
+        fillColor: card.withValues(alpha: .94),
+        floatingLabelStyle: TextStyle(
+          color: scheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        prefixIconColor: scheme.primary,
+        errorMaxLines: 4,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 17,
           vertical: 15,
@@ -492,7 +581,7 @@ class OneSpaceTheme {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide(color: scheme.primary.withValues(alpha: .18)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
@@ -515,11 +604,12 @@ class OneSpaceTheme {
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
-        elevation: 2,
+        elevation: 0,
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        side: BorderSide(color: border),
+        shape: const StadiumBorder(),
+        backgroundColor: card,
+        side: BorderSide(color: scheme.primary.withValues(alpha: .16)),
         selectedColor: scheme.primaryContainer,
       ),
       listTileTheme: ListTileThemeData(
@@ -545,15 +635,41 @@ class OneSpaceTheme {
         ),
       ),
       textTheme: ThemeData(brightness: brightness).textTheme
-          .apply(bodyColor: accentText, displayColor: accentText)
+          .apply(
+            bodyColor: accentText,
+            displayColor: accentText,
+            fontFamilyFallback: const ["OneSpaceArabic"],
+          )
           .copyWith(
-            headlineMedium: TextStyle(
+            headlineLarge: TextStyle(
+              fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
+              fontWeight: FontWeight.w700,
+              fontSize: 40,
+              height: 1.16,
+              letterSpacing: -1,
               color: accentText,
-              fontSize: 29,
+            ),
+            titleLarge: TextStyle(
+              fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
+              fontWeight: FontWeight.w700,
+              fontSize: 22,
+              height: 1.25,
+              color: accentText,
+            ),
+            headlineMedium: TextStyle(
+              fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
+              color: accentText,
+              fontSize: 32,
+              letterSpacing: -.75,
               height: 1.25,
               fontWeight: FontWeight.w800,
             ),
             headlineSmall: TextStyle(
+              fontFamily: "Editorial",
+              fontFamilyFallback: const ["OneSpaceArabic"],
               color: accentText,
               fontSize: 23,
               height: 1.3,

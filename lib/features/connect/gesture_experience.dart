@@ -311,11 +311,27 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
                             item['kind']?.toString(),
                           );
                           return Card(
+                            color: Color.alphaBlend(
+                              style.color.withValues(alpha: .10),
+                              Theme.of(context).colorScheme.surface,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadiusDirectional.only(
+                                topStart: const Radius.circular(22),
+                                topEnd: const Radius.circular(22),
+                                bottomStart: Radius.circular(
+                                  tab == 'sent' ? 22 : 4,
+                                ),
+                                bottomEnd: Radius.circular(
+                                  tab == 'sent' ? 4 : 22,
+                                ),
+                              ),
+                            ),
                             elevation: 0,
-                            margin: const EdgeInsetsDirectional.fromSTEB(
-                              12,
+                            margin: EdgeInsetsDirectional.fromSTEB(
+                              tab == 'sent' ? 36 : 12,
                               4,
-                              12,
+                              tab == 'sent' ? 12 : 36,
                               6,
                             ),
                             child: ListTile(
@@ -330,6 +346,8 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
                               ),
                               title: Text(
                                 tt(item['message']?.toString() ?? ''),
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(height: 1.4),
                               ),
                               subtitle: Text(
                                 tt(

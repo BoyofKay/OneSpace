@@ -18,7 +18,9 @@ class HomeOverview extends StatefulWidget {
     required this.title,
     required this.preview,
     required this.tools,
+    required this.cover,
   });
+  final Widget cover;
   final bool active;
   final int refreshToken;
   final String title;
@@ -121,16 +123,23 @@ class _HomeOverviewState extends State<HomeOverview>
       children: [
         HomeHeading(widget.title),
         HomePanes(
-          lead: _failed
-              ? HomeAction(
-                  icon: Icons.refresh,
-                  title: tt('Retry'),
-                  detail: tt('Could not load the preview.'),
-                  onTap: _reset,
-                )
-              : _data == null
-              ? const LinearProgressIndicator()
-              : widget.preview(_data!),
+          lead: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              widget.cover,
+              const SizedBox(height: 20),
+              _failed
+                  ? HomeAction(
+                      icon: Icons.refresh,
+                      title: tt('Retry'),
+                      detail: tt('Could not load the preview.'),
+                      onTap: _reset,
+                    )
+                  : _data == null
+                  ? const LinearProgressIndicator()
+                  : widget.preview(_data!),
+            ],
+          ),
           support: widget.tools(_data),
         ),
       ],

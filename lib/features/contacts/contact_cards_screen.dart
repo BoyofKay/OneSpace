@@ -1,3 +1,4 @@
+import '../notes/library_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/editor_scaffold.dart';
 
@@ -422,21 +423,28 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            leading: Icon(
-              item.direct ? Icons.person_outline : Icons.contacts_outlined,
-            ),
+            leading: ContactMonogram(name: item.label),
+            contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 5, 4, 5),
             title: Text(
-              tt(item.label),
+              item.label,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            subtitle: Text(
-              tt(
-                deleted
-                    ? 'Recently deleted'
-                    : item.direct
-                    ? 'Saved contact'
-                    : 'From shared Activity',
-              ),
+            subtitle: Row(
+              children: [
+                Icon(isOpen ? Icons.expand_less : Icons.expand_more, size: 16),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    deleted
+                        ? tt('Recently deleted')
+                        : item.direct
+                        ? (item.visibility == 'private'
+                              ? tt('Only me')
+                              : tt('Saved directly'))
+                        : tt('From shared Activity'),
+                  ),
+                ),
+              ],
             ),
             onTap: () => setState(() {
               if (isOpen) {
@@ -585,18 +593,6 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 96),
           children: [
-            Text(
-              tt('Contact cards'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 5),
-            Text(
-              tt(
-                'Save people directly, or find contacts linked to our Activities.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
             TextField(
               controller: query,
               decoration: InputDecoration(
@@ -613,7 +609,11 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                       ),
               ),
             ),
-            const SizedBox(height: 8),
+            LibraryFilter(
+              options: _filterGroups().first.options,
+              value: sourceFilter,
+              onChanged: (v) => setState(() => sourceFilter = v),
+            ),
             if (showDeleted)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -640,7 +640,28 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                 ),
               )
             else
-              for (final item in visible) card(item),
+              for (var i = 0; i < visible.length; i++) ...[
+                if (i == 0 ||
+                    contactInitial(visible[i - 1].label) !=
+                        contactInitial(visible[i].label))
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 14, 8, 6),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        contactInitial(visible[i].label),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontFamily: 'Editorial',
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                  ),
+                card(visible[i]),
+              ],
           ],
         ),
       ),

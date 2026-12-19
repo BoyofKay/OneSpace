@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import '../settings/special_dates.dart';
 import '../counters/counter_sources.dart';
 import '../counters/counter_source_actions.dart';
@@ -44,9 +45,11 @@ class CalendarScreen extends StatefulWidget {
     this.onOpenPlans,
     this.active = true,
     this.initialEventId,
+    this.initialDay,
   });
   final VoidCallback? onOpenPlans;
   final String? initialEventId;
+  final DateTime? initialDay;
   final bool active;
 
   @override
@@ -96,6 +99,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialDay != null) {
+      _selected = CalendarRules.day(widget.initialDay!);
+      _month = DateTime(_selected.year, _selected.month);
+    }
     if (widget.active) _load();
   }
 
@@ -920,9 +927,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
             for (final label in weekdays)
               Expanded(
                 child: Center(
-                  child: Text(
-                    tt(label),
-                    style: Theme.of(context).textTheme.labelSmall,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tt(label),
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                   ),
                 ),
               ),
@@ -935,7 +945,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
           itemCount: 42,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
-            childAspectRatio: _couple.isEmpty ? 0.96 : 0.8,
+            mainAxisExtent:
+                MediaQuery.textScalerOf(context).scale(16) * 1.6 +
+                (_couple.isEmpty ? 24 : 38),
           ),
           itemBuilder: (context, index) {
             final date = DateTime(
@@ -972,76 +984,86 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      '${date.day}',
-                      style: TextStyle(
-                        fontWeight: today || selected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: selected
-                            ? Theme.of(context).colorScheme.onPrimaryContainer
-                            : currentMonth
-                            ? null
-                            : Theme.of(context).colorScheme.outline,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        MaterialLocalizations.of(context)
+                            .formatDecimal(date.day),
+                        style: TextStyle(
+                          fontWeight: today || selected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: selected
+                              ? Theme.of(context).colorScheme.onPrimaryContainer
+                              : currentMonth
+                              ? null
+                              : Theme.of(context).colorScheme.outline,
+                        ),
                       ),
                     ),
                     if (_couple.isNotEmpty)
-                      CoupleDayMarkers(
-                        people: _couple,
-                        day: date,
-                        daysOff: _daysOff,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CoupleDayMarkers(
+                          people: _couple,
+                          day: date,
+                          daysOff: _daysOff,
+                        ),
                       ),
                     if (hasEvent ||
                         hasTask ||
                         (hasOff && _couple.isEmpty) ||
                         hasHoliday ||
                         hasOccasion)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (hasHoliday)
-                            Icon(
-                              Icons.circle,
-                              size: 7,
-                              color: Theme.of(context).colorScheme.tertiary,
-                            ),
-                          if (hasOccasion)
-                            Icon(
-                              Icons.circle,
-                              size: 7,
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                          if (hasEvent)
-                            Icon(
-                              Icons.circle,
-                              size: 7,
-                              color: selected
-                                  ? Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer
-                                  : Theme.of(context).colorScheme.primary,
-                            ),
-                          if (hasOff)
-                            Icon(
-                              Icons.circle,
-                              size: 7,
-                              color: selected
-                                  ? Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer
-                                  : Theme.of(context).colorScheme.tertiary,
-                            ),
-                          if (hasTask)
-                            Icon(
-                              Icons.circle,
-                              size: 7,
-                              color: selected
-                                  ? Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer
-                                  : Theme.of(context).colorScheme.secondary,
-                            ),
-                        ],
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (hasHoliday)
+                              Icon(
+                                Icons.circle,
+                                size: 7,
+                                color: Theme.of(context).colorScheme.tertiary,
+                              ),
+                            if (hasOccasion)
+                              Icon(
+                                Icons.circle,
+                                size: 7,
+                                color: Theme.of(context).colorScheme.secondary,
+                              ),
+                            if (hasEvent)
+                              Icon(
+                                Icons.circle,
+                                size: 7,
+                                color: selected
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                    : Theme.of(context).colorScheme.primary,
+                              ),
+                            if (hasOff)
+                              Icon(
+                                Icons.circle,
+                                size: 7,
+                                color: selected
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                    : Theme.of(context).colorScheme.tertiary,
+                              ),
+                            if (hasTask)
+                              Icon(
+                                Icons.circle,
+                                size: 7,
+                                color: selected
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer
+                                    : Theme.of(context).colorScheme.secondary,
+                              ),
+                          ],
+                        ),
                       ),
                   ],
                 ),
@@ -1218,11 +1240,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          tt(CalendarRules.sqlDate(_selected)),
-          style: Theme.of(context).textTheme.titleLarge,
+        Row(
+          children: [
+            PlanDateStamp(
+              _selected,
+              accent: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                OneSpacePhrases.weekdaysLong[_selected.weekday - 1],
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            IconButton(
+              tooltip: tt('Add event'),
+              onPressed: () => _openEditor(),
+              icon: const Icon(Icons.add_circle_outline),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 14),
         if (events.isEmpty &&
             tasks.isEmpty &&
             off.isEmpty &&
@@ -1415,15 +1454,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     body: RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 96),
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Text(
-            tr(context, 'calendar'),
-            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 5),
-          Text(tr(context, 'calendarSubtitle')),
-          const SizedBox(height: 12),
           const SeasonalThemePreview(compact: true),
           const SizedBox(height: 12),
           if (_error != null) ...[
@@ -1455,35 +1488,76 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            const SizedBox(height: 12),
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'month', label: Text(tt('Month'))),
-                ButtonSegment(value: 'week', label: Text(tt('Week'))),
-                ButtonSegment(value: 'day', label: Text(tt('Day'))),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runSpacing: 4,
+              children: [
+                PlanTabs(
+                  options: const {
+                    'month': 'Month',
+                    'week': 'Week',
+                    'day': 'Day',
+                  },
+                  value: _view,
+                  onChanged: (value) {
+                    setState(() {
+                      _view = value;
+                      if (_view == 'month') {
+                        _month = DateTime(_selected.year, _selected.month);
+                      }
+                    });
+                    _refreshExtras();
+                  },
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.today_outlined, size: 18),
+                  label: Text(tt('Today')),
+                  onPressed: () {
+                    final current = CalendarRules.day(DateTime.now());
+                    setState(() {
+                      _selected = current;
+                      _month = DateTime(current.year, current.month);
+                    });
+                    _refreshExtras();
+                  },
+                ),
               ],
-              selected: {_view},
-              onSelectionChanged: (value) {
-                setState(() {
-                  _view = value.first;
-                  if (_view == 'month') {
-                    _month = DateTime(_selected.year, _selected.month);
-                  }
-                });
-                _refreshExtras();
-              },
             ),
             if (_view == 'month')
-              Card(
-                elevation: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(9),
-                  child: _monthGrid(),
-                ),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final grid = Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 12,
+                      ),
+                      child: _monthGrid(),
+                    ),
+                  );
+                  if (box.maxWidth >= 680 &&
+                      MediaQuery.textScalerOf(context).scale(16) <= 24) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 11, child: grid),
+                        const SizedBox(width: 20),
+                        Expanded(flex: 10, child: _selectedDay()),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      grid,
+                      const SizedBox(height: 22),
+                      _selectedDay(),
+                    ],
+                  );
+                },
               ),
             if (_view == 'week') _weekAgenda(),
-            const SizedBox(height: 12),
-            if (_view == 'month') _selectedDay(),
             if (_view == 'day') _dayTimeline(),
             const SizedBox(height: 24),
 

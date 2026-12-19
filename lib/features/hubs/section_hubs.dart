@@ -8,6 +8,11 @@ import '../connect/partner_gestures_screen.dart';
 import '../connect/shared_experiences_screen.dart';
 import '../quick_add/quick_add_sheet.dart';
 import 'experience.dart';
+import '../connect/connect_surfaces.dart';
+import '../../core/account_content_scope.dart';
+
+import 'dart:ui' show ImageFilter;
+
 import '../../core/current_space_cache.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -26,95 +31,198 @@ class SectionHub extends StatelessWidget {
   final ValueChanged<Widget> onOpen;
   final ValueChanged<QuickAddKind> onAdd;
 
+  Future<void> _record(BuildContext context, int value) async {
+    try {
+      final db = Supabase.instance.client;
+      final owner = db.auth.currentUser?.id;
+      final id = await CurrentSpaceCache.instance.get();
+      if (owner == null || id == null || !context.mounted) return;
+      final scope = await AccountContentScope.load(db, legacySpaceId: id);
+      if (!context.mounted ||
+          db.auth.currentUser?.id != owner ||
+          CurrentSpaceCache.hasSpace.value != true) {
+        return;
+      }
+      final target = quickAddEditorSpace(scope, membershipId: id);
+      onOpen(CheckinEditor(spaceId: target, initialMood: value));
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(tt('Could not open the editor. Please try again.')),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ar = OneSpacePhrases.arabic;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final headline = theme.textTheme.headlineSmall?.copyWith(
+      fontFamily: ar ? null : 'Editorial',
+      fontSize: 26,
+      fontWeight: FontWeight.w600,
+      height: 1.13,
+    );
+    Widget row(IconData icon, String label, VoidCallback action) => Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 3),
+          minLeadingWidth: 24,
+          horizontalTitleGap: 14,
+          visualDensity: VisualDensity.compact,
+          title: Text(label, style: theme.textTheme.bodyLarge),
+          leading: Icon(icon, size: 23, color: scheme.onSurface),
+          trailing: Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 14,
+            color: scheme.onSurface,
+          ),
+          onTap: action,
+        ),
+        Divider(
+          indent: 40,
+          thickness: .6,
+          height: 1,
+          color: scheme.onSurface.withValues(alpha: .18),
+        ),
+      ],
+    );
     return ValueListenableBuilder<bool?>(
       valueListenable: CurrentSpaceCache.paired,
       builder: (context, paired, _) {
         final request = paired == true ? summary?.requestId : null;
         final unread = paired == true ? summary?.unread ?? 0 : 0;
         return ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 104),
+          padding: const EdgeInsetsDirectional.fromSTEB(17, 10, 17, 108),
           children: [
-            HomeHeading(tt('Connect')),
             HomePanes(
-              lead: HomeSection(
-                heading: tt('Daily check-in'),
-                emphasis: colors.tertiary,
+              lead: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeCallToAction(
-                    icon: request == null ? Icons.mood_outlined : Icons.reply,
-                    title: request == null
-                        ? tt('How are you feeling today?')
-                        : tt('Your partner asked how you are feeling'),
-                    action: request == null ? 'Log a feeling' : 'Respond',
-                    color: colors.tertiary,
-                    onPressed: () {
-                      if (request != null) {
-                        onOpen(CheckinsScreen(initialRequestId: request));
-                      } else {
-                        onAdd(QuickAddKind.feeling);
-                      }
-                    },
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      tt('Connect'),
+                      style: theme.textTheme.headlineLarge?.copyWith(
+                        fontSize: 48,
+                        fontFamily: ar ? null : 'Editorial',
+                        height: 1.1,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: ar ? 0 : -1.3,
+                      ),
+                    ),
                   ),
-                  const Divider(indent: 16, endIndent: 16),
-                  HomeAction(
-                    title: tt('Daily check-ins'),
-                    icon: Icons.history_rounded,
-                    detail: tt('Journal and conversations'),
-                    onTap: () => onOpen(const CheckinsScreen()),
+                  const SizedBox(height: 6),
+                  Text(
+                    paired == true
+                        ? (ar
+                              ? 'ابقيا قريبين، وشاركا المزيد'
+                              : 'STAY CLOSE, SHARE MORE')
+                        : (ar ? 'لحظة لنفسك' : 'A MOMENT FOR YOU'),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.primary,
+                      letterSpacing: ar ? 0 : 2.2,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  HomeAction(
-                    title: tt('Write a letter'),
-                    icon: Icons.edit_outlined,
-                    detail: tt('Save a private draft'),
-                    onTap: () => onAdd(QuickAddKind.letter),
+                  const SizedBox(height: 14),
+                  _EnvelopePreview(
+                    unread: unread,
+                    onTap: unread > 0
+                        ? () => onOpen(const CoupleLettersScreen())
+                        : () => onAdd(QuickAddKind.letter),
                   ),
-                  HomeAction(
-                    icon: Icons.volunteer_activism_outlined,
-                    title: tt('A little love'),
-                    detail: paired == true
-                        ? tt('Choose a gesture')
-                        : tt('Send gestures once your partner joins.'),
-                    color: colors.tertiary,
-                    onTap: () => onOpen(const PartnerGesturesScreen()),
+                  const SizedBox(height: 15),
+                  if (request != null)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(tt('Your partner asked how you are feeling')),
+                      trailing: FilledButton(
+                        onPressed: () =>
+                            onOpen(CheckinsScreen(initialRequestId: request)),
+                        child: Text(tt('Respond')),
+                      ),
+                    ),
+                  Text(
+                    ar ? 'كيف تشعر؟' : 'How are you feeling?',
+                    style: headline,
                   ),
+                  const SizedBox(height: 12),
+                  MoodFaces(onChanged: (value) => _record(context, value)),
+                  if (paired != true)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: () => onAdd(QuickAddKind.feeling),
+                        child: Text(tt('Log a feeling')),
+                      ),
+                    ),
                 ],
               ),
-              support: HomeSection(
-                heading: tt('Letters and experiences'),
+              support: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeAction(
-                    icon: Icons.mark_email_unread_outlined,
-                    title: tt('Letters'),
-                    detail: unread > 0
-                        ? tt('{} unread').replaceFirst(
-                            '{}',
-                            MaterialLocalizations.of(context)
-                                .formatDecimal(unread),
-                          )
-                        : tt(
-                            'Private drafts, sent letters, replies and read status',
-                          ),
-                    onTap: () => onOpen(const CoupleLettersScreen()),
+                  Divider(
+                    height: 1,
+                    thickness: .6,
+                    color: scheme.onSurface.withValues(alpha: .2),
                   ),
-                  HomeAction(
-                    icon: Icons.movie_filter_outlined,
-                    title: tt('Shared experiences'),
-                    detail: tt(
-                      'Movies, shows, music, books and games to enjoy together',
+                  const SizedBox(height: 12),
+                  Text(
+                    paired == true
+                        ? (ar ? 'لكما معًا' : 'For the two of you')
+                        : tt('Letters and experiences'),
+                    style: headline,
+                  ),
+                  const SizedBox(height: 4),
+                  if (paired == true)
+                    row(
+                      Icons.favorite_border_rounded,
+                      ar ? 'أرسل بعض الحب' : 'Send a little love',
+                      () => onOpen(const PartnerGesturesScreen()),
                     ),
-                    color: colors.secondary,
-                    onTap: () => onOpen(const SharedExperiencesScreen()),
+                  row(
+                    Icons.theaters_outlined,
+                    tt('Shared experiences'),
+                    () => onOpen(const SharedExperiencesScreen()),
                   ),
-                  HomeAction(
-                    icon: Icons.photo_library_outlined,
-                    title: tt('Revisit memories'),
-                    detail: tt('Open Memories in Library'),
-                    color: colors.tertiary,
-                    onTap: () => onOpen(const MemoriesScreen()),
+                  row(
+                    Icons.history_rounded,
+                    tt('Daily check-ins'),
+                    () => onOpen(const CheckinsScreen()),
                   ),
+                  row(
+                    Icons.mail_outline_rounded,
+                    tt('Letters'),
+                    () => onOpen(const CoupleLettersScreen()),
+                  ),
+                  if (unread > 0)
+                    row(
+                      Icons.edit_outlined,
+                      tt('Write a letter'),
+                      () => onAdd(QuickAddKind.letter),
+                    ),
+                  if (paired == true)
+                    row(
+                      Icons.mood_outlined,
+                      tt('Log a feeling'),
+                      () => onAdd(QuickAddKind.feeling),
+                    ),
+                  row(
+                    Icons.photo_library_outlined,
+                    tt('Revisit memories'),
+                    () => onOpen(const MemoriesScreen()),
+                  ),
+                  if (paired != true)
+                    row(
+                      Icons.favorite_border_rounded,
+                      tt('A little love'),
+                      () => onOpen(const PartnerGesturesScreen()),
+                    ),
                 ],
               ),
             ),
@@ -124,6 +232,108 @@ class SectionHub extends StatelessWidget {
     );
   }
 }
+
+class _EnvelopePreview extends StatelessWidget {
+  const _EnvelopePreview({required this.unread, required this.onTap});
+  final int unread;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final ar = OneSpacePhrases.arabic;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(19);
+    final title = unread > 0
+        ? tt('{} unread').replaceFirst(
+            '{}',
+            MaterialLocalizations.of(context).formatDecimal(unread),
+          )
+        : tt('Write a letter');
+    return Semantics(
+      button: true,
+      child: Material(
+        clipBehavior: Clip.antiAlias,
+        borderRadius: radius,
+        color: theme.colorScheme.surfaceContainerHigh,
+        child: InkWell(
+          onTap: onTap,
+          child: LayoutBuilder(
+            builder: (context, box) => Container(
+              constraints: BoxConstraints(
+                minHeight: (box.maxWidth * .69).clamp(158.0, 300.0),
+              ),
+              alignment: AlignmentDirectional.bottomStart,
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage('assets/editorial/letter.jpg'),
+                  fit: BoxFit.cover,
+                  onError: _ignoreMissingImage,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          (dark
+                                  ? const Color(0xff251a20)
+                                  : const Color(0xfffff8f3))
+                              .withValues(alpha: .86),
+                      border: Border.all(color: Colors.white54, width: .7),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Row(
+                      children: [
+                        if (unread > 0) ...[
+                          CircleAvatar(
+                            radius: 5,
+                            backgroundColor: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 9),
+                        ],
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontFamily: ar ? null : 'Editorial',
+                              fontStyle: ar ? null : FontStyle.italic,
+                              fontSize: 20,
+                            ),
+                          ),
+                        ),
+                        if (unread > 0 &&
+                            box.maxWidth >= 300 &&
+                            MediaQuery.textScalerOf(context).scale(14) <
+                                19) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            tt('Letters'),
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ],
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward_rounded, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _ignoreMissingImage(Object error, StackTrace? stack) {}
 
 class RelationshipSettings extends StatefulWidget {
   const RelationshipSettings({super.key, this.compact = false});

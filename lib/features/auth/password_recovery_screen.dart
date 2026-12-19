@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -73,17 +75,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               padding: const EdgeInsets.all(24),
               shrinkWrap: true,
               children: [
-                const Icon(
-                  Icons.mark_email_read_outlined,
-                  size: 54,
-                  color: Color(0xFF167E81),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  tt(_sent ? 'Check your email' : 'Forgot your password?'),
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
+                AccountCover(
+                  title: tt(
+                    _sent ? 'Check your email' : 'Forgot your password?',
+                  ),
+                  emblem: const AccountGlyph(
+                    Icons.mark_email_read_outlined,
+                    inverted: true,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -224,19 +222,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               padding: const EdgeInsets.all(24),
               shrinkWrap: true,
               children: [
-                Text(
-                  tt('Secure your OneSpace account'),
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                AccountCover(
+                  title: tt('Secure your OneSpace account'),
+                  detail: tt(
+                    'Choose a new password to finish account recovery.',
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Text(tt('Choose a new password to finish account recovery.')),
                 const SizedBox(height: 10),
                 Text(
                   tt(
                     'Your current password remains valid until the new one is successfully saved.',
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _password,
                   obscureText: true,

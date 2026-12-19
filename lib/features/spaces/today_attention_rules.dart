@@ -171,6 +171,7 @@ class TodayCalendarEntry {
     required this.title,
     required this.date,
     required this.kind,
+    this.id,
     this.source = 'calendar',
     this.activityId,
     this.experienceId,
@@ -183,6 +184,7 @@ class TodayCalendarEntry {
   final String kind;
   final String source;
   final String? activityId;
+  final String? id;
   final String? experienceId;
   final String? tripId;
   final String? occasionId;
