@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -264,7 +268,7 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
               tooltip: tt('Previous week'),
               visualDensity: VisualDensity.compact,
               onPressed: canGoBack ? () => setState(() => _weeksBack++) : null,
-              icon: const Icon(Icons.chevron_left),
+              icon: const SpaceIcon(Icons.chevron_left),
             ),
             IconButton(
               tooltip: tt('Next week'),
@@ -272,7 +276,7 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
               onPressed: _weeksBack > 0
                   ? () => setState(() => _weeksBack--)
                   : null,
-              icon: const Icon(Icons.chevron_right),
+              icon: const SpaceIcon(Icons.chevron_right),
             ),
           ],
         ),
@@ -357,7 +361,7 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
               elevation: 0,
               color: scheme.secondaryContainer,
               child: ListTile(
-                leading: const Icon(Icons.favorite_outline),
+                leading: const SpaceIcon(Icons.favorite_outline),
                 title: Text(tt('Add yours to today’s selfie')),
                 subtitle: Text(
                   tt(
@@ -387,19 +391,27 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: _bytes == null
-                      ? Container(
-                          color: scheme.surfaceContainerHighest,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.photo_camera_front_outlined,
-                                size: 54,
-                                color: scheme.primary,
+                      ? PaperSky(
+                          tint: scheme.tertiary,
+                          child: Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SpaceIcon(
+                                    Icons.photo_camera_front_outlined,
+                                    size: 54,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    tt('Tap to take today’s selfie'),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 8),
-                              Text(tt('Tap to take today’s selfie')),
-                            ],
+                            ),
                           ),
                         )
                       : Image.memory(_bytes!, fit: BoxFit.cover),
@@ -408,18 +420,19 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 8,
             children: [
               FilledButton.tonalIcon(
                 onPressed: _saving ? null : () => _take(ImageSource.camera),
-                icon: const Icon(Icons.photo_camera_front_outlined),
+                icon: const SpaceIcon(Icons.photo_camera_front_outlined),
                 label: Text(tt(_photo == null ? tt('Camera') : tt('Retake'))),
               ),
-              const SizedBox(width: 10),
               OutlinedButton.icon(
                 onPressed: _saving ? null : () => _take(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_outlined),
+                icon: const SpaceIcon(Icons.photo_library_outlined),
                 label: Text(tt('Gallery')),
               ),
             ],

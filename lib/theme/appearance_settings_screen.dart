@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'onespace_appearance.dart';
@@ -72,6 +73,56 @@ class _StudioState extends State<AppearanceSettingsScreen> {
   late BackgroundStyle paper = store.background;
   late SeasonChoice season = store.season;
   late ThemeMode mode = store.mode;
+  static const curated = [
+    (
+      OneSpacePalette.oceanTeal,
+      BackgroundStyle.waves,
+      ThemeMode.light,
+      'Coastline',
+      'شاطئ البحر',
+      Icons.waves_rounded,
+    ),
+    (
+      OneSpacePalette.midnightBlue,
+      BackgroundStyle.stars,
+      ThemeMode.dark,
+      'After hours',
+      'بعد الغروب',
+      Icons.nights_stay_outlined,
+    ),
+    (
+      OneSpacePalette.sageGarden,
+      BackgroundStyle.petals,
+      ThemeMode.light,
+      'Olive grove',
+      'بستان الزيتون',
+      Icons.spa_outlined,
+    ),
+    (
+      OneSpacePalette.desertSand,
+      BackgroundStyle.pattern,
+      ThemeMode.light,
+      'Old Cairo',
+      'القاهرة القديمة',
+      Icons.star_border_purple500_outlined,
+    ),
+    (
+      OneSpacePalette.lavenderDusk,
+      BackgroundStyle.calm,
+      ThemeMode.dark,
+      'Northern lights',
+      'الشفق القطبي',
+      Icons.auto_awesome_outlined,
+    ),
+    (
+      OneSpacePalette.softRose,
+      BackgroundStyle.hearts,
+      ThemeMode.light,
+      'Love notes',
+      'رسائل حب',
+      Icons.favorite_outline,
+    ),
+  ];
   int tab = 0;
   bool saving = false;
   bool manualMode = false;
@@ -163,7 +214,7 @@ class _StudioState extends State<AppearanceSettingsScreen> {
               IconButton(
                 tooltip: tt('Restore default look'),
                 onPressed: saving ? null : reset,
-                icon: const Icon(Icons.restart_alt_rounded),
+                icon: const SpaceIcon(Icons.restart_alt_rounded),
               ),
             ],
           ),
@@ -212,270 +263,334 @@ class _StudioState extends State<AppearanceSettingsScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(25),
-                        child: AnimatedSwitcher(
-                          duration: duration,
-                          child: Horizon(
-                            key: ValueKey((palette, dark)),
-                            palette: palette,
-                            dark: dark,
-                            child: Container(
-                              alignment: AlignmentDirectional.bottomStart,
-                              constraints: const BoxConstraints(minHeight: 165),
-                              padding: const EdgeInsets.all(20),
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Color(0x12000000),
-                                    Color(0xd7120812),
-                                  ],
-                                  stops: [0, .35, 1],
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    style: theme.textTheme.headlineMedium
-                                        ?.copyWith(
-                                          fontFamily: OneSpacePhrases.arabic
-                                              ? null
-                                              : 'Editorial',
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                  ),
-                                  Text(
-                                    active == SeasonChoice.off
-                                        ? tt(
-                                            OneSpaceAppearance.backgroundName(
-                                              paper,
-                                            ),
-                                          )
-                                        : AppearanceSettingsScreen.seasonLabel(
-                                            context,
-                                            active,
-                                          ),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      LayoutBuilder(
-                        builder: (ctx, box) =>
-                            box.maxWidth >= 320 &&
-                                MediaQuery.textScalerOf(ctx).scale(14) < 18
-                            ? SegmentedButton<ThemeMode>(
-                                showSelectedIcon: false,
-                                segments: [
-                                  for (final item in ThemeMode.values)
-                                    ButtonSegment(
-                                      value: item,
-                                      label: Text(modeLabels[item.index]),
-                                      icon: Icon(
-                                        [
-                                          Icons.brightness_auto_outlined,
-                                          Icons.light_mode_outlined,
-                                          Icons.dark_mode_outlined,
-                                        ][item.index],
-                                        size: 17,
-                                      ),
-                                    ),
-                                ],
-                                selected: {mode},
-                                onSelectionChanged: (v) => chooseMode(v.first),
-                              )
-                            : Wrap(
-                                spacing: 7,
-                                children: [
-                                  for (final item in ThemeMode.values)
-                                    ChoiceChip(
-                                      label: Text(modeLabels[item.index]),
-                                      selected: mode == item,
-                                      onSelected: (_) => chooseMode(item),
-                                    ),
-                                ],
-                              ),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 6,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (int i = 0; i < 3; i++)
-                            Semantics(
-                              selected: i == tab,
-                              child: TextButton(
-                                key: ValueKey('lookTab$i'),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
+                          // The colors, background, typography and foreground ink
+                          // preview the real rendered composition, before applying.
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(27),
+                            child: AnimatedSwitcher(
+                              duration: duration,
+                              child: OneSpaceCanvas(
+                                key: ValueKey((palette, dark, paper, active)),
+                                season: active,
+                                style: paper,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 182,
                                   ),
-                                  foregroundColor: i == tab
-                                      ? scheme.primary
-                                      : scheme.onSurfaceVariant,
-                                ),
-                                onPressed: () => setState(() => tab = i),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      labels[i],
-                                      style: TextStyle(
-                                        fontWeight: tab == i
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                      ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 22,
+                                      vertical: 21,
                                     ),
-                                    const SizedBox(height: 6),
-                                    AnimatedContainer(
-                                      duration: duration,
-                                      width: i == tab ? 30 : 0,
-                                      height: 3,
-                                      color: scheme.primary,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        SpaceIcon(
+                                          dark
+                                              ? Icons.nightlight_round
+                                              : Icons.wb_sunny_rounded,
+                                          color: scheme.primary,
+                                          size: 23,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          name,
+                                          style: theme.textTheme.headlineMedium,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          active == SeasonChoice.off
+                                              ? tt(
+                                                  OneSpaceAppearance.backgroundName(
+                                                    paper,
+                                                  ),
+                                                )
+                                              : AppearanceSettingsScreen.seasonLabel(
+                                                  context,
+                                                  active,
+                                                ),
+                                          style: theme.textTheme.titleSmall,
+                                        ),
+                                        const SizedBox(height: 11),
+                                        Row(
+                                          children: [
+                                            for (final pigment in [
+                                              scheme.primary,
+                                              scheme.secondary,
+                                              scheme.tertiary,
+                                              scheme.primaryContainer,
+                                            ])
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsetsDirectional.only(
+                                                      end: 5,
+                                                    ),
+                                                child: CircleAvatar(
+                                                  backgroundColor: pigment,
+                                                  radius: 8,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (tab == 0)
-                        grid(
-                          [
-                            for (final p in OneSpacePalette.values)
-                              ThemeConceptCard(
-                                key: ValueKey(p),
-                                palette: p,
-                                label: AppearanceSettingsScreen.paletteLabel(
-                                  context,
-                                  p,
-                                ),
-                                selected: p == palette,
-                                dark: p == palette || manualMode
-                                    ? dark
-                                    : darkFor(
-                                        OneSpaceAppearance.signatureMode(p),
-                                      ),
-                                onTap: () {
-                                  if (p == palette) return;
-                                  setState(() {
-                                    palette = p;
-                                    if (!manualMode) {
-                                      mode = OneSpaceAppearance.signatureMode(
-                                        p,
-                                      );
-                                    }
-                                  });
-                                },
-                              ),
-                          ],
-                          MediaQuery.textScalerOf(context).scale(14) > 18
-                              ? 162
-                              : 111,
-                        ),
-                      if (tab == 1) ...[
-                        if (active != SeasonChoice.off)
-                          Text(
-                            tt(
-                              'Seasonal decorations are on. Turn them off to see your background.',
                             ),
                           ),
-                        const SizedBox(height: 6),
-                        grid([
-                          for (final b in BackgroundStyle.values)
-                            Semantics(
-                              selected: b == paper,
-                              button: true,
-                              child: InkWell(
-                                key: ValueKey(b),
-                                onTap: () => setState(() => paper = b),
-                                borderRadius: BorderRadius.circular(18),
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      height: 92,
-                                      clipBehavior: Clip.antiAlias,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(18),
-                                        border: Border.all(
-                                          color: b == paper
-                                              ? scheme.primary
-                                              : scheme.outlineVariant,
-                                          width: 2,
-                                        ),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final item in ThemeMode.values)
+                                Semantics(
+                                  selected: mode == item,
+                                  child: TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: mode == item
+                                          ? scheme.onPrimary
+                                          : scheme.onSurfaceVariant,
+                                      backgroundColor: mode == item
+                                          ? scheme.primary
+                                          : scheme.primaryContainer.withValues(
+                                              alpha: .36,
+                                            ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 13,
+                                        vertical: 11,
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(3),
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            13,
-                                          ),
+                                    ),
+                                    icon: SpaceIcon(
+                                      [
+                                        Icons.brightness_auto_outlined,
+                                        Icons.light_mode_outlined,
+                                        Icons.dark_mode_outlined,
+                                      ][item.index],
+                                      size: 17,
+                                    ),
+                                    label: Text(modeLabels[item.index]),
+                                    onPressed: () => chooseMode(item),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            OneSpacePhrases.arabic
+                                ? 'إطلالات جاهزة'
+                                : 'Complete looks',
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 9),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final look in curated)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      end: 10,
+                                    ),
+                                    child: SizedBox(
+                                      width: 144,
+                                      child: Theme(
+                                        data: OneSpaceTheme.build(
+                                          palette: look.$1,
+                                          brightness: look.$3 == ThemeMode.dark
+                                              ? Brightness.dark
+                                              : Brightness.light,
+                                        ),
+                                        child: _StudioPrint(
+                                          key: ValueKey(look.$4),
+                                          title: OneSpacePhrases.arabic
+                                              ? look.$5
+                                              : look.$4,
+                                          active:
+                                              look.$1 == palette &&
+                                              look.$2 == paper &&
+                                              mode == look.$3 &&
+                                              season == SeasonChoice.off,
+                                          onTap: () => setState(() {
+                                            palette = look.$1;
+                                            paper = look.$2;
+                                            mode = look.$3;
+                                            manualMode = true;
+                                            season = SeasonChoice.off;
+                                          }),
                                           child: OneSpaceCanvas(
-                                            style: b,
                                             season: SeasonChoice.off,
-                                            child: Center(
-                                              child: Icon(
-                                                b == paper
-                                                    ? Icons.check_circle
-                                                    : AppearanceSettingsScreen.backgroundIcon(
-                                                        b,
-                                                      ),
-                                                color: scheme.primary,
+                                            style: look.$2,
+                                            child: Builder(
+                                              builder: (ctx) => Center(
+                                                child: SpaceIcon(
+                                                  look.$6,
+                                                  color: Theme.of(ctx)
+                                                      .colorScheme
+                                                      .primary,
+                                                  size: 34,
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      tt(OneSpaceAppearance.backgroundName(b)),
-                                      textAlign: TextAlign.center,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              for (int i = 0; i < labels.length; i++)
+                                Semantics(
+                                  selected: i == tab,
+                                  child: TextButton(
+                                    key: ValueKey('lookTab$i'),
+                                    onPressed: () => setState(() => tab = i),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: i == tab
+                                          ? scheme.primary
+                                          : scheme.onSurfaceVariant,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                      ),
                                     ),
-                                  ],
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          labels[i],
+                                          style: TextStyle(
+                                            fontWeight: i == tab
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        AnimatedContainer(
+                                          duration: duration,
+                                          width: i == tab ? 32 : 0,
+                                          height: 3,
+                                          color: scheme.primary,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          if (tab == 0)
+                            grid(
+                              [
+                                for (final p in OneSpacePalette.values)
+                                  ThemeConceptCard(
+                                    key: ValueKey(p),
+                                    palette: p,
+                                    label:
+                                        AppearanceSettingsScreen.paletteLabel(
+                                          context,
+                                          p,
+                                        ),
+                                    selected: p == palette,
+                                    dark: p == palette || manualMode
+                                        ? dark
+                                        : darkFor(
+                                            OneSpaceAppearance.signatureMode(p),
+                                          ),
+                                    onTap: () {
+                                      if (p == palette) return;
+                                      setState(() {
+                                        palette = p;
+                                        if (!manualMode) {
+                                          mode =
+                                              OneSpaceAppearance.signatureMode(
+                                                p,
+                                              );
+                                        }
+                                      });
+                                    },
+                                  ),
+                              ],
+                              MediaQuery.textScalerOf(context).scale(14) > 18
+                                  ? 162
+                                  : 111,
+                            ),
+                          if (tab == 1) ...[
+                            if (active != SeasonChoice.off)
+                              Text(
+                                tt(
+                                  'Seasonal decorations are on. Turn them off to see your background.',
                                 ),
                               ),
-                            ),
-                        ], 146),
-                      ],
-                      if (tab == 2) ...[
-                        Text(tr(context, 'themeSeasonHint')),
-                        const SizedBox(height: 8),
-                        for (final s in SeasonChoice.values)
-                          ListTile(
-                            key: ValueKey(s),
-                            selected: season == s,
-                            selectedTileColor: scheme.primaryContainer,
-                            selectedColor: scheme.onPrimaryContainer,
-                            leading: Icon(
-                              AppearanceSettingsScreen.seasonIcon(s),
-                            ),
-                            title: Text(
-                              AppearanceSettingsScreen.seasonLabel(context, s),
-                            ),
-                            trailing: season == s
-                                ? const Icon(Icons.check)
-                                : null,
-                            onTap: () => setState(() => season = s),
+                            const SizedBox(height: 6),
+                            grid([
+                              for (final b in BackgroundStyle.values)
+                                _StudioPrint(
+                                  key: ValueKey(b),
+                                  title: tt(
+                                    OneSpaceAppearance.backgroundName(b),
+                                  ),
+                                  active: b == paper,
+                                  onTap: () => setState(() => paper = b),
+                                  child: OneSpaceCanvas(
+                                    style: b,
+                                    season: SeasonChoice.off,
+                                    child: const SizedBox.expand(),
+                                  ),
+                                ),
+                            ], 145),
+                          ],
+                          if (tab == 2) ...[
+                            Text(tr(context, 'themeSeasonHint')),
+                            const SizedBox(height: 13),
+                            grid([
+                              for (final s in SeasonChoice.values)
+                                _StudioPrint(
+                                  key: ValueKey(s),
+                                  title: AppearanceSettingsScreen.seasonLabel(
+                                    context,
+                                    s,
+                                  ),
+                                  active: s == season,
+                                  onTap: () => setState(() => season = s),
+                                  child: OneSpaceCanvas(
+                                    style: paper,
+                                    season: s,
+                                    child:
+                                        s == SeasonChoice.off ||
+                                            s == SeasonChoice.automatic
+                                        ? Center(
+                                            child: SpaceIcon(
+                                              AppearanceSettingsScreen.seasonIcon(
+                                                s,
+                                              ),
+                                              size: 31,
+                                              color: scheme.primary,
+                                            ),
+                                          )
+                                        : const SizedBox.expand(),
+                                  ),
+                                ),
+                            ], 145),
+                          ],
+                          const SizedBox(height: 18),
+                          Text(
+                            tr(context, 'themeDeviceHint'),
+                            style: theme.textTheme.bodySmall,
                           ),
-                      ],
-                      const SizedBox(height: 18),
-                      Text(
-                        tr(context, 'themeDeviceHint'),
-                        style: theme.textTheme.bodySmall,
+                        ],
                       ),
                     ],
                   ),
@@ -574,14 +689,13 @@ class SeasonalThemePreview extends StatelessWidget {
                 ),
               ],
             ),
-            border: Border.all(color: accent.withValues(alpha: .32)),
           ),
           child: Row(
             children: [
               CircleAvatar(
                 radius: compact ? 21 : 25,
                 backgroundColor: accent.withValues(alpha: .17),
-                child: Icon(icon, color: accent, size: compact ? 23 : 27),
+                child: SpaceIcon(icon, color: accent, size: compact ? 23 : 27),
               ),
               const SizedBox(width: 13),
               Expanded(
@@ -604,6 +718,83 @@ class SeasonalThemePreview extends StatelessWidget {
           child: KeyedSubtree(key: ValueKey(effective), child: card),
         );
       },
+    );
+  }
+}
+
+class _StudioPrint extends StatelessWidget {
+  const _StudioPrint({
+    super.key,
+    required this.title,
+    required this.active,
+    required this.onTap,
+    required this.child,
+  });
+  final String title;
+  final bool active;
+  final VoidCallback onTap;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: SizedBox(
+                height: 112,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    child,
+                    if (active)
+                      PositionedDirectional(
+                        top: 7,
+                        end: 8,
+                        child: CircleAvatar(
+                          radius: 13,
+                          backgroundColor: c.primary,
+                          child: SpaceIcon(
+                            Icons.check_rounded,
+                            color: c.onPrimary,
+                            size: 17,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.surface.withValues(alpha: .97),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: c.onSurface,
+                    fontWeight: active ? FontWeight.bold : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../plans/plan_surfaces.dart';
 
 import 'dart:async';
@@ -132,7 +136,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   String updated(Object? raw) {
     final d = DateTime.tryParse(raw?.toString() ?? '')?.toLocal();
     if (d == null) return '';
-    return '${d.day}/${d.month}';
+    return MaterialLocalizations.of(context).formatShortMonthDay(d);
   }
 
   String label(CoordinateActivityView view) => switch (view) {
@@ -145,7 +149,11 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   Widget activityTile(Map<String, dynamic> item) {
     final priority = item['priority']?.toString() ?? 'normal';
     final stage = item['stage']?.toString() ?? 'exploring';
-    final due = item['due_on']?.toString();
+    final dueValue = item['due_on']?.toString();
+    final dueDate = DateTime.tryParse(dueValue ?? '');
+    final due = dueDate == null
+        ? dueValue
+        : MaterialLocalizations.of(context).formatShortDate(dueDate);
     final body = item['body']?.toString() ?? '';
     final emphasis = priority == 'urgent' || priority == 'high';
     final archived = item['archived_at'] != null;
@@ -156,7 +164,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
             : Theme.of(context).colorScheme.primary,
         child:
             (archived ? null : StatusLook.mark(item['stage']?.toString())) ??
-            Icon(
+            SpaceIcon(
               archived
                   ? Icons.inventory_2_outlined
                   : CoordinateActivityFilters.finished(item)
@@ -172,7 +180,8 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
         style: StatusLook.title(
           context,
           item['stage']?.toString(),
-          const TextStyle(fontWeight: FontWeight.w600),
+          Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       subtitle: Column(
@@ -192,7 +201,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
               padding: const EdgeInsets.only(top: 5),
               child: Row(
                 children: [
-                  Icon(
+                  SpaceIcon(
                     Icons.hourglass_bottom_outlined,
                     size: 15,
                     color: Theme.of(context).colorScheme.primary,
@@ -223,8 +232,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
             '${emphasis ? ' · ${tt('Priority')}: ${ActivityScreenWords.word(priority)}' : ''}'
             '${due == null ? '' : ' · ${tt('Due {}').replaceFirst('{}', due)}'}'
             '${item['updated_at'] == null ? '' : ' · ${updated(item['updated_at'])}'}',
-            maxLines: 2,
-            style: Theme.of(context).textTheme.labelSmall,
+            style: Theme.of(context).textTheme.labelMedium,
           ),
         ],
       ),
@@ -266,6 +274,14 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SceneHeader(
+          mode: SceneMode.plan,
+          icon: Icons.hub_outlined,
+          title: tt('Activities'),
+          detail: showArchived
+              ? tt('Removed')
+              : '${tt(label(view))} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
+        ),
         if (showArchived)
           Text(
             tt('Removed Activities · Open one to restore it.'),
@@ -294,7 +310,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
         TextField(
           decoration: InputDecoration(
             isDense: true,
-            prefixIcon: Icon(Icons.search),
+            prefixIcon: SpaceIcon(Icons.search),
             labelText: tt('Search activities'),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -338,7 +354,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(tt('Activities')),
+      title: Text(tt('Plan')),
       actions: [
         RecordListTopActions(
           historyKinds: const ['activity'],
@@ -371,25 +387,47 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 96),
         children: [
-          if (error != null) ...[
-            Text(
-              tt(error!),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+          if (contentScope == null ||
+              (OneSpaceEnv.usesLegacyBackend && space == null))
+            SceneHeader(
+              mode: SceneMode.plan,
+              icon: Icons.hub_outlined,
+              title: tt('Activities'),
             ),
-            const SizedBox(height: 8),
-          ],
+          if (error != null) PlanNotice(message: tt(error!), onRetry: load),
           if (loading)
-            const Center(child: CircularProgressIndicator())
+            const Padding(
+              padding: EdgeInsets.all(28),
+              child: Center(child: CircularProgressIndicator()),
+            )
           else if (contentScope == null ||
               (OneSpaceEnv.usesLegacyBackend && space == null))
-            Text(tt('Connect your shared space to start coordinating.'))
+            if (error == null)
+              PlanNotice(
+                message: tt('Connect your shared space to start coordinating.'),
+                icon: Icons.people_outline_rounded,
+              )
+            else
+              const SizedBox.shrink()
           else if (items != null)
             StreamBuilder<List<Map<String, dynamic>>>(
               stream: items,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Text(
-                    tt('Could not load Activities. Pull down to retry.'),
+                  return Column(
+                    children: [
+                      SceneHeader(
+                        mode: SceneMode.plan,
+                        icon: Icons.hub_outlined,
+                        title: tt('Activities'),
+                      ),
+                      PlanNotice(
+                        message: tt(
+                          'Could not load Activities. Pull down to retry.',
+                        ),
+                        onRetry: load,
+                      ),
+                    ],
                   );
                 }
                 if (!snapshot.hasData) {

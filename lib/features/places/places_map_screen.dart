@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -93,7 +97,9 @@ class PlaceMapPin extends StatelessWidget {
         child: Stack(
           alignment: Alignment.topCenter,
           children: [
-            Container(
+            AnimatedContainer(
+              duration: folioMotion(context),
+              curve: Curves.easeOutCubic,
               width: selected ? 50 : 46,
               height: selected ? 50 : 46,
               margin: const EdgeInsets.only(top: 2),
@@ -112,7 +118,7 @@ class PlaceMapPin extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(
+              child: SpaceIcon(
                 PlaceCategories.icon(place['category']),
                 color: Colors.white,
                 size: selected ? 28 : 25,
@@ -225,7 +231,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: tt('A place, street or city'),
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const SpaceIcon(Icons.search),
           ),
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
@@ -408,7 +414,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
         actions: [
           IconButton(
             tooltip: tt('Search the map'),
-            icon: const Icon(Icons.search),
+            icon: const SpaceIcon(Icons.search),
             onPressed: _search,
           ),
         ],
@@ -417,7 +423,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: () => setState(() => pinMode = !pinMode),
-              icon: Icon(
+              icon: SpaceIcon(
                 pinMode ? Icons.close : Icons.add_location_alt_outlined,
               ),
               label: Text(tt(pinMode ? 'Cancel' : 'Pin a place')),
@@ -475,7 +481,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                       width: 48,
                       height: 48,
                       alignment: Alignment.topCenter,
-                      child: Icon(
+                      child: SpaceIcon(
                         Icons.location_on,
                         size: 46,
                         color: theme.colorScheme.primary,
@@ -500,121 +506,110 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
           ),
           Positioned(
             top: 8,
-            left: 8,
-            right: 8,
-            child: Wrap(
-              spacing: 6,
-              children: [
-                for (final e in const {
-                  'all': 'All',
-                  'visited': 'Been there',
-                  'wishlist': 'Bucket list',
-                }.entries)
-                  ChoiceChip(
-                    label: Text(tt(e.value)),
-                    selected: filter == e.key,
-                    onSelected: (_) => setState(() {
-                      filter = e.key;
-                      selected = null;
-                      _map = MapController();
-                      _rotation = 0;
-                    }),
-                  ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: 53,
-            left: 8,
-            right: 8,
-            child: IgnorePointer(
-              child: Center(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface.withValues(alpha: .94),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+            left: 10,
+            right: 10,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 530),
+                child: FolioSheet(
+                  kind: FolioKind.map,
+                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
                           children: [
-                            const Icon(
-                              Icons.check_circle,
-                              size: 15,
-                              color: PlaceMapPin.visitedColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              tt('Been there'),
-                              style: theme.textTheme.labelSmall,
-                            ),
+                            for (final e in const {
+                              'all': 'All',
+                              'visited': 'Been there',
+                              'wishlist': 'Bucket list',
+                            }.entries)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 5,
+                                ),
+                                child: ChoiceChip(
+                                  showCheckmark: false,
+                                  shape: const StadiumBorder(),
+                                  avatar: e.key == 'all'
+                                      ? null
+                                      : SpaceIcon(
+                                          e.key == 'visited'
+                                              ? Icons.check_circle
+                                              : Icons.bookmark,
+                                          size: 16,
+                                          color: e.key == 'visited'
+                                              ? PlaceMapPin.visitedColor
+                                              : PlaceMapPin.wishlistColor,
+                                        ),
+                                  label: Text(tt(e.value)),
+                                  selected: filter == e.key,
+                                  onSelected: (_) => setState(() {
+                                    filter = e.key;
+                                    selected = null;
+                                    _map = MapController();
+                                    _rotation = 0;
+                                  }),
+                                ),
+                              ),
                           ],
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.bookmark,
-                              size: 15,
-                              color: PlaceMapPin.wishlistColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              tt('Bucket list'),
-                              style: theme.textTheme.labelSmall,
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.people_outline, size: 15),
-                            const SizedBox(width: 4),
-                            Text(
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SpaceIcon(Icons.people_outline, size: 16),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
                               tt('Initials = who can see it'),
                               style: theme.textTheme.labelSmall,
                             ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      if (pinMode)
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(
+                            tt(
+                              'Tap the map where the place is. Tip: you can also press and hold anywhere.',
+                            ),
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ),
-                      ],
-                    ),
+                      ValueListenableBuilder<int>(
+                        valueListenable: OsmTiles.failures,
+                        builder: (context, n, _) => n < 3
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Text(
+                                  tt(
+                                    'The map pictures could not load. Check your internet connection and try again.',
+                                  ),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-          if (pinMode)
-            Positioned(
-              top: 102,
-              left: 12,
-              right: 12,
-              child: Card(
-                color: theme.colorScheme.primaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    tt(
-                      'Tap the map where the place is. Tip: you can also press and hold anywhere.',
-                    ),
-                  ),
-                ),
-              ),
-            ),
           if (pin != null)
             Positioned(
               bottom: 16,
               left: 12,
               right: 12,
-              child: Card(
+              child: FolioSheet(
+                kind: FolioKind.map,
+                padding: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
                   child: Column(
@@ -644,7 +639,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                           ),
                           IconButton(
                             tooltip: tt('Remove pin'),
-                            icon: const Icon(Icons.close),
+                            icon: const SpaceIcon(Icons.close),
                             onPressed: () => setState(() {
                               pin = null;
                               pinInfo = null;
@@ -663,12 +658,12 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                         children: [
                           FilledButton.icon(
                             onPressed: () => _addPinned('visited'),
-                            icon: const Icon(Icons.favorite),
+                            icon: const SpaceIcon(Icons.favorite),
                             label: Text(tt('Been here')),
                           ),
                           FilledButton.tonalIcon(
                             onPressed: () => _addPinned('wishlist'),
-                            icon: const Icon(Icons.explore),
+                            icon: const SpaceIcon(Icons.explore),
                             label: Text(tt('Add to bucket list')),
                           ),
                         ],
@@ -696,27 +691,6 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                 ),
               ),
             ),
-          ValueListenableBuilder<int>(
-            valueListenable: OsmTiles.failures,
-            builder: (context, n, _) => n < 3
-                ? const SizedBox.shrink()
-                : Positioned(
-                    top: 102,
-                    left: 12,
-                    right: 12,
-                    child: Card(
-                      color: theme.colorScheme.errorContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(
-                          tt(
-                            'The map pictures could not load. Check your internet connection and try again.',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-          ),
           // Map controls: north up and my location.
           Positioned(
             right: 12,
@@ -733,7 +707,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                   },
                   child: Transform.rotate(
                     angle: -_rotation * 3.1415926535 / 180,
-                    child: const Icon(Icons.navigation_outlined),
+                    child: const SpaceIcon(Icons.navigation_outlined),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -747,7 +721,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.my_location),
+                      : const SpaceIcon(Icons.my_location),
                 ),
               ],
             ),
@@ -757,18 +731,28 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
               bottom: 16,
               left: 12,
               right: 12,
-              child: Card(
+              child: FolioSheet(
+                kind: FolioKind.map,
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: Theme.of(context)
                         .colorScheme
                         .secondaryContainer,
-                    child: Icon(
+                    child: SpaceIcon(
                       PlaceCategories.icon(selected!['category']),
                       color: Theme.of(context).colorScheme.onSecondaryContainer,
                     ),
                   ),
-                  title: Text(selected!['name'].toString()),
+                  title: Text(
+                    selected!['name'].toString(),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontFamily: 'Editorial',
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   subtitle: Text(
                     [
                       tt(
@@ -787,7 +771,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                         ),
                     ].join(' · '),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const SpaceIcon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => PlaceDetail(
@@ -821,9 +805,9 @@ class PlaceMiniMap extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(19),
     child: SizedBox(
-      height: 170,
+      height: 208,
       child: FlutterMap(
         options: MapOptions(
           initialCenter: LatLng(latitude, longitude),

@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../profile/account_surfaces.dart';
 
 import 'dart:io' show Platform;
@@ -90,15 +92,24 @@ Future<void> showTroubleshooting(BuildContext context) async {
     context: context,
     builder: (ctx) => AlertDialog(
       scrollable: true,
+      icon: const SpaceIcon(Icons.speed_outlined, size: 32),
       title: Text(tt('Troubleshooting')),
-      content: SingleChildScrollView(child: SelectableText(report)),
+      content: SingleChildScrollView(
+        child: AccountPanel(
+          padding: const EdgeInsets.all(12),
+          child: SelectableText(
+            report,
+            style: Theme.of(ctx).textTheme.bodySmall?.copyWith(height: 1.55),
+          ),
+        ),
+      ),
       actions: [
         TextButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: report));
             Navigator.of(ctx).pop();
           },
-          icon: const Icon(Icons.copy_outlined),
+          icon: const SpaceIcon(Icons.copy_outlined),
           label: Text(tr(context, 'copyDiagnostics')),
         ),
         TextButton(
@@ -162,7 +173,7 @@ class FaqAnswer extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            icon: const Icon(Icons.open_in_new, size: 18),
+            icon: const SpaceIcon(Icons.open_in_new, size: 18),
             label: Text(tt('Step-by-step tutorial')),
             onPressed: () => launchUrl(
               Uri.parse(faqTutorialUrl),
@@ -181,6 +192,7 @@ class FaqAnswer extends StatelessWidget {
 
 class _FaqScreenState extends State<FaqScreen> {
   final search = TextEditingController();
+  String? topic;
 
   @override
   void dispose() {
@@ -193,9 +205,16 @@ class _FaqScreenState extends State<FaqScreen> {
     final ar = OneSpacePhrases.arabic;
     final q = search.text.trim().toLowerCase();
     final groups = <String, List<FaqEntry>>{};
+    final topics = faqEntries.map((f) => f.topic(ar)).toSet();
     for (final f in faqEntries) {
       final text = '${f.q(ar)} ${f.a(ar)}'.toLowerCase();
       if (q.isNotEmpty && !text.contains(q)) continue;
+      if (q.isEmpty &&
+          topic != null &&
+          topics.contains(topic) &&
+          f.topic(ar) != topic) {
+        continue;
+      }
       groups.putIfAbsent(f.topic(ar), () => []).add(f);
     }
     return Scaffold(
@@ -203,14 +222,65 @@ class _FaqScreenState extends State<FaqScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          TextField(
-            controller: search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
-              labelText: tt('Search questions'),
+          AccountOrbit(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AccountSectionTitle(
+                    ar ? 'كيف يمكننا مساعدتك؟' : 'How can we help?',
+                  ),
+                  TextField(
+                    controller: search,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() => topic = null),
+                    decoration: InputDecoration(
+                      prefixIcon: const SpaceIcon(Icons.search),
+                      labelText: tt('Search questions'),
+                      suffixIcon: search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: MaterialLocalizations.of(context)
+                                  .clearButtonTooltip,
+                              onPressed: () => setState(search.clear),
+                              icon: const SpaceIcon(Icons.close_rounded),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+          if (q.isEmpty) ...[
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    side: BorderSide.none,
+                    backgroundColor: Colors.transparent,
+                    shape: const StadiumBorder(),
+                    label: Text(ar ? 'الكل' : 'All'),
+                    selected: topic == null || !topics.contains(topic),
+                    onSelected: (_) => setState(() => topic = null),
+                  ),
+                  for (final t in topics) ...[
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      side: BorderSide.none,
+                      backgroundColor: Colors.transparent,
+                      shape: const StadiumBorder(),
+                      label: Text(t),
+                      selected: topic == t,
+                      onSelected: (on) => setState(() => topic = on ? t : null),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           if (groups.isEmpty)
             Padding(
@@ -222,13 +292,20 @@ class _FaqScreenState extends State<FaqScreen> {
             ),
           for (final g in groups.entries) ...[
             AccountSectionTitle(g.key),
-            Material(
-              type: MaterialType.transparency,
+            AccountPanel(
+              padding: EdgeInsets.zero,
               child: Column(
                 children: [
                   for (final f in g.value)
                     ExpansionTile(
-                      title: Text(f.q(ar)),
+                      key: PageStorageKey(f.q(ar)),
+                      title: Text(
+                        f.q(ar),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       childrenPadding: const EdgeInsetsDirectional.fromSTEB(
                         16,
                         0,
@@ -244,7 +321,7 @@ class _FaqScreenState extends State<FaqScreen> {
           ],
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            icon: const Icon(Icons.mail_outline),
+            icon: const SpaceIcon(Icons.mail_outline),
             label: Text(tt('Still need help? Contact us')),
             onPressed: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
@@ -371,7 +448,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
           context: context,
           builder: (ctx) => AlertDialog(
             scrollable: true,
-            icon: const Icon(Icons.favorite_outline),
+            icon: const SpaceIcon(Icons.mark_email_read_outlined, size: 36),
             title: Text(tt('Thank you — we got it')),
             content: Text(
               tt('We will reply to {} as soon as we can.')
@@ -412,7 +489,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          icon: const Icon(Icons.favorite_outline),
+          icon: const SpaceIcon(Icons.mark_email_read_outlined, size: 36),
           title: Text(tt('Thank you — we got it')),
           content: Text(
             tt(
@@ -457,7 +534,6 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final topics = issue
         ? const {
             'Crash or freeze': 'Crash or freeze',
@@ -500,7 +576,9 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
               issue ? Icons.bug_report_outlined : Icons.mail_outline,
               inverted: true,
             ),
-            title: tt(issue ? 'Report a technical issue' : 'Contact us'),
+            title: issue
+                ? (OneSpacePhrases.arabic ? 'ما الذي حدث؟' : 'What happened?')
+                : (OneSpacePhrases.arabic ? 'اكتب لنا' : 'Write to us'),
             detail: tt(
               issue
                   ? 'Tell us what happened and we will fix it. Your notes, photos and messages are never included.'
@@ -515,46 +593,60 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
             allowNone: true,
             onSelected: (v) => setState(() => topic = v ?? ''),
           ),
-          TextField(
-            controller: subject,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt(issue ? 'Short summary *' : 'Subject *'),
-              hintText: tt(
-                issue
-                    ? 'The calendar does not open'
-                    : 'How do I invite my partner?',
-              ),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: message,
-            maxLength: 4000,
-            minLines: 5,
-            maxLines: 12,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt(issue ? 'What happened? *' : 'Your message *'),
-              hintText: tt(
-                issue
-                    ? 'What you tapped, what you expected and what you saw instead.'
-                    : 'Write as much as you like.',
-              ),
-              alignLabelWithHint: true,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              labelText: tt(signedOut ? 'Your email *' : 'Reply to (email)'),
-              helperText: tt('We only use it to answer you.'),
-              border: const OutlineInputBorder(),
+          const SizedBox(height: 12),
+          AccountPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: subject,
+                  textInputAction: TextInputAction.next,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: tt(issue ? 'Short summary *' : 'Subject *'),
+                    hintText: tt(
+                      issue
+                          ? 'The calendar does not open'
+                          : 'How do I invite my partner?',
+                    ),
+                    prefixIcon: const SpaceIcon(Icons.short_text_rounded),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: message,
+                  maxLength: 4000,
+                  minLines: 5,
+                  maxLines: 12,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: tt(
+                      issue ? 'What happened? *' : 'Your message *',
+                    ),
+                    hintText: tt(
+                      issue
+                          ? 'What you tapped, what you expected and what you saw instead.'
+                          : 'Write as much as you like.',
+                    ),
+                    alignLabelWithHint: true,
+                    hintMaxLines: 4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: tt(
+                      signedOut ? 'Your email *' : 'Reply to (email)',
+                    ),
+                    helperText: tt('We only use it to answer you.'),
+                    helperMaxLines: 3,
+                    prefixIcon: const SpaceIcon(Icons.alternate_email),
+                  ),
+                ),
+              ],
             ),
           ),
           if (issue) ...[
@@ -571,7 +663,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
               const SizedBox.shrink()
             else if (screenshotBytes == null)
               OutlinedButton.icon(
-                icon: const Icon(Icons.add_photo_alternate_outlined),
+                icon: const SpaceIcon(Icons.add_photo_alternate_outlined),
                 label: Text(tt('Add a screenshot')),
                 onPressed: saving
                     ? null
@@ -621,7 +713,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
                   ),
                   trailing: IconButton(
                     tooltip: tt('Remove'),
-                    icon: const Icon(Icons.close),
+                    icon: const SpaceIcon(Icons.close),
                     onPressed: () => setState(() {
                       screenshot = null;
                       screenshotBytes = null;
@@ -633,10 +725,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                error!,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+              child: AccountNotice(error!, error: true),
             ),
         ],
       ),
@@ -696,16 +785,19 @@ class _MySupportRequestsScreenState extends State<MySupportRequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(tt('Your messages'))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
             if (failed)
-              Text(tt('Could not load your messages. Pull down to retry.'))
+              AccountNotice(
+                tt('Could not load your messages. Pull down to retry.'),
+                error: true,
+              )
             else if (rows == null)
               const Center(
                 child: Padding(
@@ -714,16 +806,25 @@ class _MySupportRequestsScreenState extends State<MySupportRequestsScreen> {
                 ),
               )
             else if (rows!.isEmpty)
-              Text(tt('You have not sent anything yet.'))
+              AccountCover(
+                title: tt('You have not sent anything yet.'),
+                emblem: const AccountGlyph(
+                  Icons.forum_outlined,
+                  inverted: true,
+                ),
+              )
             else ...[
-              Text(
+              AccountNotice(
                 tt(
                   'Replies from OneSpace support appear here. Pull down to refresh.',
                 ),
-                style: theme.textTheme.bodySmall,
+                icon: Icons.forum_outlined,
               ),
               const SizedBox(height: 8),
-              for (final r in rows!) SupportRequestCard(row: r),
+              for (final r in rows!) ...[
+                SupportRequestCard(row: r),
+                const SizedBox(height: 11),
+              ],
             ],
           ],
         ),
@@ -773,8 +874,8 @@ class SupportRequestCard extends StatelessWidget {
     final reply = row['support_reply']?.toString().trim() ?? '';
     final outcome = outcomeLabel(row['outcome']?.toString());
     final closed = row['status'] == 'closed';
-    return Card(
-      elevation: 0,
+    return AccountPanel(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -782,25 +883,31 @@ class SupportRequestCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
+                AccountGlyph(
                   row['kind'] == 'issue'
                       ? Icons.bug_report_outlined
                       : Icons.mail_outline,
-                  size: 20,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    '${tt(kindLabel(row['kind']?.toString()))} · ${date(row['created_at'])}',
-                    style: theme.textTheme.bodySmall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${tt(kindLabel(row['kind']?.toString()))} · ${date(row['created_at'])}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        tt(statusLabel(row['status']?.toString())),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: closed
+                              ? theme.colorScheme.onSurfaceVariant
+                              : theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Chip(
-                  visualDensity: VisualDensity.compact,
-                  label: Text(tt(statusLabel(row['status']?.toString()))),
-                  backgroundColor: closed
-                      ? theme.colorScheme.surfaceContainerHighest
-                      : theme.colorScheme.secondaryContainer,
                 ),
               ],
             ),
@@ -819,7 +926,7 @@ class SupportRequestCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Icon(
+                  SpaceIcon(
                     Icons.check_circle_outline,
                     size: 18,
                     color: theme.colorScheme.primary,
@@ -951,6 +1058,8 @@ class AboutPrivacyScreen extends StatelessWidget {
         children: [
           AccountCover(
             title: 'OneSpace',
+            brand: true,
+            photograph: 'assets/editorial/coast.jpg',
             detail: "${tr(context, 'tagline')} · ${AppInfo.version}",
             emblem: ClipRRect(
               borderRadius: BorderRadius.circular(16),

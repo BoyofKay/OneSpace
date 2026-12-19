@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
+import 'counter_dial.dart';
 import '../notes/library_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -351,17 +355,20 @@ class _CountersScreenState extends State<CountersScreen> {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Icon(
+          SpaceIcon(
             Icons.radio_button_checked,
             size: 16,
             color: theme.colorScheme.primary,
           ),
           const SizedBox(width: 6),
-          Text(
-            '${tt('Today')} · ${loc.formatMediumDate(today)}',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            flex: 5,
+            child: Text(
+              '${tt('Today')} · ${loc.formatMediumDate(today)}',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -378,7 +385,7 @@ class _CountersScreenState extends State<CountersScreen> {
           // 26 Nov 2026 (D100): named timelines, several per counter.
           IconButton(
             tooltip: tt('Timelines'),
-            icon: const Icon(Icons.linear_scale),
+            icon: const SpaceIcon(Icons.linear_scale),
             onPressed: space == null && scope == null
                 ? null
                 : () async {
@@ -401,7 +408,9 @@ class _CountersScreenState extends State<CountersScreen> {
           ),
           IconButton(
             tooltip: tt(timeline ? 'Show as cards' : 'Show as a timeline'),
-            icon: Icon(timeline ? Icons.view_agenda_outlined : Icons.timeline),
+            icon: SpaceIcon(
+              timeline ? Icons.view_agenda_outlined : Icons.timeline,
+            ),
             onPressed: () => setState(() => timeline = !timeline),
           ),
         ],
@@ -435,7 +444,7 @@ class _CountersScreenState extends State<CountersScreen> {
                       padding: const EdgeInsets.all(32),
                       child: Column(
                         children: [
-                          const Text('⏳', style: TextStyle(fontSize: 48)),
+                          const FolioMark(FolioKind.time, size: 112),
                           const SizedBox(height: 8),
                           Text(
                             tt(
@@ -449,21 +458,36 @@ class _CountersScreenState extends State<CountersScreen> {
                   else if (timeline)
                     CounterTimeline(points: shown, onTap: _open)
                   else ...[
-                    for (final p in pinned)
-                      CounterHeroCard(point: p, onTap: () => _open(p)),
+                    if (pinned.isNotEmpty)
+                      LibraryShelf(
+                        minWidth: 350,
+                        children: [
+                          for (final p in pinned)
+                            CounterHeroCard(point: p, onTap: () => _open(p)),
+                        ],
+                      ),
                     if (upcoming.isNotEmpty && filter != 'past')
                       Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 2),
                         child: Text(
                           tt('Coming up'),
-                          style: theme.textTheme.titleSmall,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontFamily: 'Editorial',
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    for (final p in upcoming)
-                      if (pinned.isEmpty && identical(p, upcoming.first))
-                        CounterHeroCard(point: p, onTap: () => _open(p))
-                      else
-                        CounterCard(point: p, onTap: () => _open(p)),
+                    if (upcoming.isNotEmpty)
+                      LibraryShelf(
+                        minWidth: 350,
+                        children: [
+                          for (final p in upcoming)
+                            if (pinned.isEmpty && identical(p, upcoming.first))
+                              CounterHeroCard(point: p, onTap: () => _open(p))
+                            else
+                              CounterCard(point: p, onTap: () => _open(p)),
+                        ],
+                      ),
                     // R78: the line between what is coming and what is behind us.
                     if (filter == 'all' &&
                         (upcoming.isNotEmpty || pinned.isNotEmpty) &&
@@ -474,20 +498,33 @@ class _CountersScreenState extends State<CountersScreen> {
                         padding: const EdgeInsets.only(top: 8, bottom: 2),
                         child: Text(
                           tt('Looking back'),
-                          style: theme.textTheme.titleSmall,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontFamily: 'Editorial',
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    for (final p in past)
-                      if (pinned.isEmpty &&
-                          upcoming.isEmpty &&
-                          identical(p, past.first))
-                        CounterHeroCard(point: p, onTap: () => _open(p))
-                      else
-                        CounterCard(
-                          point: p,
-                          onTap: () => _open(p),
-                          ageShare: CountersRules.ageShare(p.date, oldest, t),
-                        ),
+                    if (past.isNotEmpty)
+                      LibraryShelf(
+                        minWidth: 350,
+                        children: [
+                          for (final p in past)
+                            if (pinned.isEmpty &&
+                                upcoming.isEmpty &&
+                                identical(p, past.first))
+                              CounterHeroCard(point: p, onTap: () => _open(p))
+                            else
+                              CounterCard(
+                                point: p,
+                                onTap: () => _open(p),
+                                ageShare: CountersRules.ageShare(
+                                  p.date,
+                                  oldest,
+                                  t,
+                                ),
+                              ),
+                        ],
+                      ),
                   ],
                 ],
               ),
@@ -496,8 +533,9 @@ class _CountersScreenState extends State<CountersScreen> {
   }
 }
 
-Widget _emoji(CounterPoint p, {double size = 22}) =>
-    Text(p.emoji.isEmpty ? '📌' : p.emoji, style: TextStyle(fontSize: size));
+Widget _emoji(CounterPoint p, {double size = 22}) => p.emoji.isEmpty
+    ? SpaceIcon(Icons.push_pin_rounded, size: size)
+    : Text(p.emoji, style: TextStyle(fontSize: size));
 
 /// The small line under a title: which date it is and where it comes from.
 String _subtitle(BuildContext context, CounterPoint point) {
@@ -543,117 +581,118 @@ class CounterCard extends StatelessWidget {
         ? theme.colorScheme.primary
         : theme.colorScheme.tertiary;
     final progress = point.progress(now);
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          children: [
-            if (ageShare != null && ageShare! > 0)
-              Positioned.fill(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FractionallySizedBox(
-                    widthFactor: ageShare,
-                    heightFactor: 1,
-                    child: ColoredBox(
-                      color: theme.colorScheme.tertiary.withValues(alpha: .13),
-                    ),
+    return FolioSheet(
+      kind: span.future || span.isToday ? FolioKind.time : FolioKind.page,
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: Stack(
+        children: [
+          if (ageShare != null && ageShare! > 0)
+            Positioned.fill(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FractionallySizedBox(
+                  widthFactor: ageShare,
+                  heightFactor: 1,
+                  child: ColoredBox(
+                    color: theme.colorScheme.tertiary.withValues(alpha: .13),
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: color.withValues(alpha: .12),
-                        child: _emoji(point),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              point.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _subtitle(context, point),
-                              style: theme.textTheme.bodySmall,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              major,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: color,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (minor.isNotEmpty)
-                              Text(
-                                minor,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: color,
-                                ),
-                              ),
-                            if (span.caption.isNotEmpty)
-                              Text(
-                                span.caption,
-                                style: theme.textTheme.labelSmall,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  // R78: how much of the wait is already behind us.
-                  if (progress != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Row(
+            ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    CounterDial(
+                      progress: progress,
+                      size: 48,
+                      child: _emoji(point),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                minHeight: 7,
-                                color: color,
-                                backgroundColor: color.withValues(alpha: .15),
-                              ),
+                          Text(
+                            point.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontFamily: 'Editorial',
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(height: 2),
                           Text(
-                            '${(progress * 100).round()}%',
-                            style: theme.textTheme.labelSmall,
+                            _subtitle(context, point),
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
-                ],
-              ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            major,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (minor.isNotEmpty)
+                            Text(
+                              minor,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: color,
+                              ),
+                            ),
+                          if (span.caption.isNotEmpty)
+                            Text(
+                              span.caption,
+                              style: theme.textTheme.labelSmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                // R78: how much of the wait is already behind us.
+                if (progress != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 7,
+                              color: color,
+                              backgroundColor: color.withValues(alpha: .15),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${(progress * 100).round()}%',
+                          style: theme.textTheme.labelSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -670,120 +709,99 @@ class CounterHeroCard extends StatelessWidget {
     final span = SmartSpan.between(now, point.target(now));
     final (major, minor) = span.parts();
     final progress = point.progress(now);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Material(
-        borderRadius: BorderRadius.circular(26),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(
-                span.future || span.isToday
-                    ? 'assets/editorial/coast.jpg'
-                    : 'assets/editorial/cairo.jpg',
-              ),
-              fit: BoxFit.cover,
-              colorFilter: const ColorFilter.mode(
-                Color(0x98251721),
-                BlendMode.srcOver,
-              ),
-              onError: (_, _) {},
-            ),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: span.future || span.isToday
-                  ? const [Color(0xff32202b), Color(0xff69304a)]
-                  : const [Color(0xff32202b), Color(0xff885440)],
-            ),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _emoji(point, size: 26),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          point.title,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      if (point.pinned)
-                        const Icon(
-                          Icons.push_pin_rounded,
-                          size: 18,
-                          color: Colors.white,
-                        ),
-                    ],
+    final colors = theme.colorScheme;
+    final large = MediaQuery.textScalerOf(context).scale(16) > 21;
+    return FolioSheet(
+      kind: span.future || span.isToday ? FolioKind.time : FolioKind.page,
+      emphasis: true,
+      onTap: onTap,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  point.title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontFamily: 'Editorial',
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 2,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
+                ),
+              ),
+              if (point.pinned)
+                SpaceIcon(
+                  Icons.push_pin_rounded,
+                  size: 18,
+                  color: colors.primary,
+                  semanticLabel: tt('Pinned'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Flex(
+            direction: large ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: large
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            children: [
+              CounterDial(
+                progress: progress,
+                size: large ? 70 : 82,
+                child: _emoji(point, size: 34),
+              ),
+              const SizedBox(width: 15, height: 10),
+              Flexible(
+                flex: large ? 0 : 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      major,
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontFamily: 'Editorial',
+                        fontSize: 38,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                        color: colors.primary,
+                      ),
+                    ),
+                    if (minor.isNotEmpty)
+                      Text(minor, style: theme.textTheme.titleMedium),
+                    if (span.caption.isNotEmpty)
                       Text(
-                        major,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontFamily: 'Editorial',
-                          fontSize: 42,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                        span.caption,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
-                      if (minor.isNotEmpty)
-                        Text(
-                          minor,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                      if (span.caption.isNotEmpty)
-                        Text(
-                          span.caption,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (progress != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        color: const Color(0xffdf8ca2),
-                        backgroundColor: Colors.white24,
-                        minHeight: 7,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  Text(
-                    [
-                      _subtitle(context, point),
-                      if (span.totalDays > 13)
-                        SmartUnits.format(span.totalDays, 'day'),
-                    ].join(' · '),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xffffefeb),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (progress != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                tt('{}% of the wait is behind us')
+                    .replaceFirst('{}', '${(progress * 100).round()}'),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.primary,
+                ),
               ),
             ),
+          const Divider(height: 24),
+          Text(
+            [
+              _subtitle(context, point),
+              if (span.totalDays > 13) SmartUnits.format(span.totalDays, 'day'),
+            ].join(' · '),
+            style: theme.textTheme.bodyMedium,
           ),
-        ),
+        ],
       ),
     );
   }
@@ -807,45 +825,58 @@ class CounterTimeline extends StatelessWidget {
       ..sort((a, b) => b.date.compareTo(a.date));
     Widget row(CounterPoint p) {
       final span = SmartSpan.between(now, p.target(now));
-      return InkWell(
-        onTap: () => onTap(p),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              SizedBox(
-                width: 44,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    VerticalDivider(
-                      width: 2,
-                      thickness: 2,
-                      color: theme.colorScheme.outlineVariant,
-                    ),
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: theme.colorScheme.surface,
-                      child: _emoji(p, size: 16),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      return MergeSemantics(
+        child: InkWell(
+          onTap: () => onTap(p),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
-                      Text(p.title, style: theme.textTheme.titleSmall),
-                      Text(
-                        '${loc.formatMediumDate(p.target(now))} · ${span.sentence}',
-                        style: theme.textTheme.bodySmall,
+                      VerticalDivider(
+                        width: 2,
+                        thickness: 2,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor: theme.colorScheme.surface,
+                        child: _emoji(p, size: 16),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: FolioSheet(
+                    kind: span.future || span.isToday
+                        ? FolioKind.time
+                        : FolioKind.page,
+                    margin: const EdgeInsets.symmetric(vertical: 5),
+                    onTap: () => onTap(p),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p.title,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontFamily: 'Editorial',
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '${loc.formatMediumDate(p.target(now))} · ${span.sentence}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -861,12 +892,15 @@ class CounterTimeline extends StatelessWidget {
               Expanded(
                 child: Divider(color: theme.colorScheme.primary, thickness: 2),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  '${tt('Today')} · ${loc.formatMediumDate(now)}',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
+              Flexible(
+                flex: 5,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    '${tt('Today')} · ${loc.formatMediumDate(now)}',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                 ),
               ),
@@ -1135,7 +1169,7 @@ class _CounterDetailState extends State<CounterDetail> {
         : List<String>.from(r['people'] as List? ?? const []);
     final at = (r?['at_time'] ?? '').toString();
     Widget fact(IconData icon, String text) =>
-        ListTile(dense: true, leading: Icon(icon), title: Text(text));
+        ListTile(dense: true, leading: SpaceIcon(icon), title: Text(text));
     return Scaffold(
       appBar: AppBar(
         title: Text(tt('Counter')),
@@ -1174,262 +1208,282 @@ class _CounterDetailState extends State<CounterDetail> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: CircleAvatar(
-              radius: 38,
-              backgroundColor: theme.colorScheme.tertiaryContainer,
-              child: _emoji(point, size: 36),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            point.title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall,
-          ),
-          Text(
-            [
-              loc.formatFullDate(point.yearly ? target : point.date),
-              if (point.occasionLabel(now) != null) point.occasionLabel(now)!,
-              if (at.length >= 5) at.substring(0, 5),
-            ].join(' · '),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
-          ),
-          // R78: the day itself and its anniversary, side by side and clearly named.
-          if (point.yearly && point.yearKnown || point.original != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Row(
+          FolioSpread(
+            main: [
+              FolioSection(
+                kind: FolioKind.time,
                 children: [
-                  Expanded(
-                    child: _dayCard(
-                      theme,
-                      loc,
-                      tt('The day itself'),
-                      point.date,
-                      SmartSpan.between(now, point.date),
-                      highlighted: !point.yearly,
+                  Center(
+                    child: CounterDial(
+                      size: 112,
+                      progress: point.progress(now),
+                      child: _emoji(point, size: 42),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _dayCard(
-                      theme,
-                      loc,
-                      point.occasionLabel(now) ?? tt('Next anniversary'),
-                      CounterPoint(
-                        id: '',
-                        title: '',
-                        date: point.date,
-                        yearly: true,
-                      ).target(now),
-                      SmartSpan.between(
-                        now,
-                        CounterPoint(
-                          id: '',
-                          title: '',
-                          date: point.date,
-                          yearly: true,
-                        ).target(now),
-                      ),
-                      highlighted: point.yearly,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            color: theme.colorScheme.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  if (point.yearly)
-                    Text(
-                      tt('Next time: {}')
-                          .replaceFirst('{}', loc.formatMediumDate(target)),
-                      style: theme.textTheme.labelLarge,
-                    ),
+                  const SizedBox(height: 12),
                   Text(
-                    major,
-                    style: theme.textTheme.displaySmall?.copyWith(
+                    point.title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium?.copyWith(
                       fontFamily: 'Editorial',
-                      fontSize: 42,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (minor.isNotEmpty)
-                    Text(minor, style: theme.textTheme.titleMedium),
-                  if (span.caption.isNotEmpty) Text(span.caption),
-                  const Divider(height: 24),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 16,
-                    runSpacing: 4,
-                    children: [
-                      if (span.years > 0)
-                        Text(
-                          SmartUnits.format(
-                            span.years * 12 + span.months,
-                            'month',
-                          ),
-                        ),
-                      if (span.totalDays >= 7)
-                        Text(SmartUnits.format(span.weeks, 'week')),
-                      Text(SmartUnits.format(span.totalDays, 'day')),
-                      if (span.totalDays < 60)
-                        Text(SmartUnits.format(span.totalDays * 24, 'hour')),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (point.progress(now) != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Column(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: point.progress(now),
-                      minHeight: 10,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Text(
-                    tt('{}% of the wait is behind us').replaceFirst(
-                      '{}',
-                      '${(point.progress(now)! * 100).round()}',
-                    ),
-                    style: theme.textTheme.bodySmall,
+                    [
+                      loc.formatFullDate(point.yearly ? target : point.date),
+                      if (point.occasionLabel(now) != null)
+                        point.occasionLabel(now)!,
+                      if (at.length >= 5) at.substring(0, 5),
+                    ].join(' · '),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium,
                   ),
-                ],
-              ),
-            ),
-          if (milestone != null)
-            Card(
-              elevation: 0,
-              child: ListTile(
-                leading: const Text('🎉', style: TextStyle(fontSize: 24)),
-                title: Text(
-                  tt('Next milestone: {}').replaceFirst('{}', milestone.label),
-                ),
-                subtitle: Text(
-                  '${loc.formatMediumDate(milestone.on)} · '
-                  '${SmartSpan.between(now, milestone.on).sentence}',
-                ),
-              ),
-            ),
-          if ((r?['description'] ?? '').toString().trim().isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                r!['description'].toString(),
-                style: theme.textTheme.bodyLarge,
-              ),
-            ),
-          if (placeName != null ||
-              (r?['place_text'] ?? '').toString().isNotEmpty)
-            fact(
-              Icons.place_outlined,
-              placeName ?? r!['place_text'].toString(),
-            ),
-          if (people.isNotEmpty) fact(Icons.people_outline, people.join(', ')),
-          if (r?['category'] != null)
-            fact(
-              Icons.label_outline,
-              tt(CounterCategories.labels[r!['category']] ?? 'Other'),
-            ),
-          if (point.source != null)
-            fact(
-              Icons.info_outline,
-              tt('From {}. Change it there.')
-                  .replaceFirst('{}', tt(point.source!)),
-            ),
-          const SizedBox(height: 8),
-          if (r != null)
-            OutlinedButton.icon(
-              onPressed: _photos,
-              icon: Icon(
-                r['memory_id'] == null
-                    ? Icons.add_a_photo_outlined
-                    : Icons.photo_library_outlined,
-              ),
-              label: Text(
-                tt(
-                  r['memory_id'] == null
-                      ? 'Add photos and the story'
-                      : 'Open the photos and story',
-                ),
-              ),
-            ),
-          const SizedBox(height: 8),
-          // 26 Nov 2026 (D100): named timelines; this counter can be on several.
-          if (r != null && timelines != null)
-            Card(
-              elevation: 0,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.timeline),
-                    title: Text(tt('Timelines')),
-                    subtitle: Text(
-                      tt(
-                        'See the time between this and other counters on a named timeline.',
-                      ),
-                    ),
-                  ),
-                  for (final t in timelines!.where(
-                    (t) => t.counterIds.contains(r['id'].toString()),
-                  ))
-                    ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsetsDirectional.only(
-                        start: 56,
-                        end: 16,
-                      ),
-                      title: Text(t.title),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () async {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => TimelineScreen(
-                              timeline: t,
-                              counters: _counterRows,
+                  // R78: the day itself and its anniversary, side by side and clearly named.
+                  if (point.yearly && point.yearKnown || point.original != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _dayCard(
+                              theme,
+                              loc,
+                              tt('The day itself'),
+                              point.date,
+                              SmartSpan.between(now, point.date),
+                              highlighted: !point.yearly,
                             ),
                           ),
-                        );
-                        await _loadTimelines();
-                      },
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.add_link),
-                        label: Text(tt('Add to a timeline')),
-                        onPressed: () async {
-                          if (await addCounterToTimeline(
-                            context,
-                            r,
-                            timelines!,
-                          )) {
-                            await _loadTimelines();
-                          }
-                        },
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _dayCard(
+                              theme,
+                              loc,
+                              point.occasionLabel(now) ??
+                                  tt('Next anniversary'),
+                              CounterPoint(
+                                id: '',
+                                title: '',
+                                date: point.date,
+                                yearly: true,
+                              ).target(now),
+                              SmartSpan.between(
+                                now,
+                                CounterPoint(
+                                  id: '',
+                                  title: '',
+                                  date: point.date,
+                                  yearly: true,
+                                ).target(now),
+                              ),
+                              highlighted: point.yearly,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Column(
+                      children: [
+                        if (point.yearly)
+                          Text(
+                            tt(
+                              'Next time: {}',
+                            ).replaceFirst('{}', loc.formatMediumDate(target)),
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        Text(
+                          major,
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            fontFamily: 'Editorial',
+                            fontSize: 42,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (minor.isNotEmpty)
+                          Text(minor, style: theme.textTheme.titleMedium),
+                        if (span.caption.isNotEmpty) Text(span.caption),
+                        const Divider(height: 24),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 16,
+                          runSpacing: 4,
+                          children: [
+                            if (span.years > 0)
+                              Text(
+                                SmartUnits.format(
+                                  span.years * 12 + span.months,
+                                  'month',
+                                ),
+                              ),
+                            if (span.totalDays >= 7)
+                              Text(SmartUnits.format(span.weeks, 'week')),
+                            Text(SmartUnits.format(span.totalDays, 'day')),
+                            if (span.totalDays < 60)
+                              Text(
+                                SmartUnits.format(span.totalDays * 24, 'hour'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
+                  if (point.progress(now) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Column(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: point.progress(now),
+                              minHeight: 10,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            tt('{}% of the wait is behind us').replaceFirst(
+                              '{}',
+                              '${(point.progress(now)! * 100).round()}',
+                            ),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
-            ),
+            ],
+            side: [
+              if (milestone != null)
+                FolioSheet(
+                  kind: FolioKind.page,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: ListTile(
+                    leading: const Text('🎉', style: TextStyle(fontSize: 24)),
+                    title: Text(
+                      tt('Next milestone: {}')
+                          .replaceFirst('{}', milestone.label),
+                    ),
+                    subtitle: Text(
+                      '${loc.formatMediumDate(milestone.on)} · '
+                      '${SmartSpan.between(now, milestone.on).sentence}',
+                    ),
+                  ),
+                ),
+              if ((r?['description'] ?? '').toString().trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    r!['description'].toString(),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              if (placeName != null ||
+                  (r?['place_text'] ?? '').toString().isNotEmpty)
+                fact(
+                  Icons.place_outlined,
+                  placeName ?? r!['place_text'].toString(),
+                ),
+              if (people.isNotEmpty)
+                fact(Icons.people_outline, people.join(', ')),
+              if (r?['category'] != null)
+                fact(
+                  Icons.label_outline,
+                  tt(CounterCategories.labels[r!['category']] ?? 'Other'),
+                ),
+              if (point.source != null)
+                fact(
+                  Icons.info_outline,
+                  tt('From {}. Change it there.')
+                      .replaceFirst('{}', tt(point.source!)),
+                ),
+              const SizedBox(height: 8),
+              if (r != null)
+                OutlinedButton.icon(
+                  onPressed: _photos,
+                  icon: SpaceIcon(
+                    r['memory_id'] == null
+                        ? Icons.add_a_photo_outlined
+                        : Icons.photo_library_outlined,
+                  ),
+                  label: Text(
+                    tt(
+                      r['memory_id'] == null
+                          ? 'Add photos and the story'
+                          : 'Open the photos and story',
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              // 26 Nov 2026 (D100): named timelines; this counter can be on several.
+              if (r != null && timelines != null)
+                FolioSheet(
+                  kind: FolioKind.time,
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        leading: const SpaceIcon(Icons.timeline),
+                        title: Text(tt('Timelines')),
+                        subtitle: Text(
+                          tt(
+                            'See the time between this and other counters on a named timeline.',
+                          ),
+                        ),
+                      ),
+                      for (final t in timelines!.where(
+                        (t) => t.counterIds.contains(r['id'].toString()),
+                      ))
+                        ListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsetsDirectional.only(
+                            start: 56,
+                            end: 16,
+                          ),
+                          title: Text(t.title),
+                          trailing: const SpaceIcon(Icons.chevron_right),
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TimelineScreen(
+                                  timeline: t,
+                                  counters: _counterRows,
+                                ),
+                              ),
+                            );
+                            await _loadTimelines();
+                          },
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            icon: const SpaceIcon(Icons.add_link),
+                            label: Text(tt('Add to a timeline')),
+                            onPressed: () async {
+                              if (await addCounterToTimeline(
+                                context,
+                                r,
+                                timelines!,
+                              )) {
+                                await _loadTimelines();
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -1695,221 +1749,280 @@ class _CounterEditorState extends State<CounterEditor>
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (widget.existing == null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: OutlinedButton.icon(
-                onPressed: _chooseSource,
-                icon: const Icon(Icons.library_add_outlined),
-                label: Text(
-                  tt(
-                    'Choose from calendar, dates, occasions, flights or trips',
+          FolioSpread(
+            main: [
+              FolioSection(
+                kind: FolioKind.time,
+                intro: Row(
+                  children: [
+                    CounterDial(
+                      progress: null,
+                      size: 58,
+                      child: AnimatedSwitcher(
+                        duration: folioMotion(context),
+                        child: emoji.isEmpty
+                            ? const SpaceIcon(Icons.push_pin_rounded)
+                            : Text(
+                                emoji,
+                                key: ValueKey(emoji),
+                                style: const TextStyle(fontSize: 25),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        span == null
+                            ? tt('Counter')
+                            : span.isToday
+                            ? tt('Today')
+                            : span.sentence,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontFamily: 'Editorial',
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                children: [
+                  if (widget.existing == null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: OutlinedButton.icon(
+                        onPressed: _chooseSource,
+                        icon: const SpaceIcon(Icons.library_add_outlined),
+                        label: Text(
+                          tt(
+                            'Choose from calendar, dates, occasions, flights or trips',
+                          ),
+                        ),
+                      ),
+                    ),
+                  TextField(
+                    controller: title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontFamily: 'Editorial',
+                      fontSize: 27,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    minLines: 1,
+                    maxLines: 3,
+                    textInputAction: TextInputAction.next,
+                    maxLength: 120,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: tt(
+                        requiredLabel('What happened or is coming'),
+                      ),
+                      hintText: tt('Our first date, the wedding, moving in…'),
+                      filled: false,
+                      border: const UnderlineInputBorder(),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                          width: 2,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
-          TextField(
-            controller: title,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
-            minLines: 1,
-            maxLines: 3,
-            textInputAction: TextInputAction.next,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt(requiredLabel('What happened or is coming')),
-              hintText: tt('Our first date, the wedding, moving in…'),
-              filled: false,
-              border: const UnderlineInputBorder(),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
-                ),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _pickDate,
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text(
-                    date == null
-                        ? tt(requiredLabel('Date'))
-                        : loc.formatMediumDate(date!),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _pickDate,
+                        icon: const SpaceIcon(Icons.event_outlined),
+                        label: Text(
+                          date == null
+                              ? tt(requiredLabel('Date'))
+                              : loc.formatMediumDate(date!),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        icon: const SpaceIcon(Icons.schedule),
+                        label: Text(
+                          time == null ? tt('Time') : time!.format(context),
+                        ),
+                        onPressed: () async {
+                          final t = await showTimePicker(
+                            context: context,
+                            initialTime:
+                                time ?? const TimeOfDay(hour: 19, minute: 0),
+                          );
+                          if (t != null) setState(() => time = t);
+                        },
+                      ),
+                      if (time != null)
+                        IconButton(
+                          icon: const SpaceIcon(Icons.close),
+                          tooltip: tt('Clear'),
+                          onPressed: () => setState(() => time = null),
+                        ),
+                    ],
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.schedule),
-                label: Text(time == null ? tt('Time') : time!.format(context)),
-                onPressed: () async {
-                  final t = await showTimePicker(
-                    context: context,
-                    initialTime: time ?? const TimeOfDay(hour: 19, minute: 0),
-                  );
-                  if (t != null) setState(() => time = t);
-                },
+              FolioSection(
+                kind: FolioKind.time,
+                title: tt('Look'),
+                children: [
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final e in CounterCategories.suggestions)
+                        ChoiceChip(
+                          label: Text(e, style: const TextStyle(fontSize: 18)),
+                          selected: emoji == e,
+                          onSelected: (_) =>
+                              setState(() => emoji = emoji == e ? '' : e),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ChoiceRow<String>(
+                    label: 'Kind',
+                    selected: category,
+                    options: CounterCategories.labels,
+                    onSelected: (v) => setState(() {
+                      if (v == null) return;
+                      category = v;
+                      if (emoji.isEmpty)
+                        emoji = CounterCategories.emoji[v] ?? '';
+                    }),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: yearly,
+                    onChanged: (v) => setState(() => yearly = v),
+                    title: Text(tt('Every year')),
+                    subtitle: Text(
+                      tt('Count down to the next time it comes round'),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: pinned,
+                    onChanged: (v) => setState(() => pinned = v),
+                    title: Text(tt('Pin to the top')),
+                    subtitle: Text(tt('Shown big at the top of Counters')),
+                  ),
+                ],
               ),
-              if (time != null)
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: tt('Clear'),
-                  onPressed: () => setState(() => time = null),
-                ),
             ],
-          ),
-          if (span != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                span.isToday ? tt('Today') : span.sentence,
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
-            ),
-          const SizedBox(height: 12),
-          FormSection(tt('Look')),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final e in CounterCategories.suggestions)
-                ChoiceChip(
-                  label: Text(e, style: const TextStyle(fontSize: 18)),
-                  selected: emoji == e,
-                  onSelected: (_) =>
-                      setState(() => emoji = emoji == e ? '' : e),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ChoiceRow<String>(
-            label: 'Kind',
-            selected: category,
-            options: CounterCategories.labels,
-            onSelected: (v) => setState(() {
-              if (v == null) return;
-              category = v;
-              if (emoji.isEmpty) emoji = CounterCategories.emoji[v] ?? '';
-            }),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: yearly,
-            onChanged: (v) => setState(() => yearly = v),
-            title: Text(tt('Every year')),
-            subtitle: Text(tt('Count down to the next time it comes round')),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: pinned,
-            onChanged: (v) => setState(() => pinned = v),
-            title: Text(tt('Pin to the top')),
-            subtitle: Text(tt('Shown big at the top of Counters')),
-          ),
-          FormSection(tt('The story')),
-          TextField(
-            controller: description,
-            minLines: 2,
-            maxLines: 6,
-            maxLength: 4000,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('Description'),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          if (_places.isNotEmpty)
-            DropdownButtonFormField<String?>(
-              key: ValueKey('counter-places-$shared'),
-              initialValue: _places.any((p) => p['id'] == placeId)
-                  ? placeId
-                  : null,
-              decoration: InputDecoration(
-                labelText: tt('One of our places'),
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                DropdownMenuItem<String?>(value: null, child: Text(tt('None'))),
-                for (final p in _places)
-                  DropdownMenuItem<String?>(
-                    value: p['id'].toString(),
-                    child: Text(p['name'].toString()),
+            side: [
+              FolioSection(
+                kind: FolioKind.page,
+                title: tt('The story'),
+                children: [
+                  TextField(
+                    controller: description,
+                    minLines: 2,
+                    maxLines: 6,
+                    maxLength: 4000,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: tt('Description'),
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
-              ],
-              onChanged: (v) => setState(() => placeId = v),
-            ),
-          if (placeId == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: TextField(
-                controller: placeText,
-                maxLength: 200,
-                decoration: InputDecoration(
-                  labelText: tt('Place'),
-                  prefixIcon: const Icon(Icons.place_outlined),
-                  border: const OutlineInputBorder(),
-                ),
+                  if (_places.isNotEmpty)
+                    DropdownButtonFormField<String?>(
+                      key: ValueKey('counter-places-$shared'),
+                      initialValue: _places.any((p) => p['id'] == placeId)
+                          ? placeId
+                          : null,
+                      decoration: InputDecoration(
+                        labelText: tt('One of our places'),
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(tt('None')),
+                        ),
+                        for (final p in _places)
+                          DropdownMenuItem<String?>(
+                            value: p['id'].toString(),
+                            child: Text(p['name'].toString()),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => placeId = v),
+                    ),
+                  if (placeId == null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: TextField(
+                        controller: placeText,
+                        maxLength: 200,
+                        decoration: InputDecoration(
+                          labelText: tt('Place'),
+                          prefixIcon: const SpaceIcon(Icons.place_outlined),
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            ),
-          Text(
-            tt('Who was there'),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              for (final name in {
-                if (me != null) tt('Me'),
-                if (partnerName != null) partnerName,
-                ...people,
-              })
-                FilterChip(
-                  label: Text(name),
-                  selected: people.contains(name),
-                  onSelected: (on) => setState(
-                    () => on ? people.add(name) : people.remove(name),
+              FolioSection(
+                kind: FolioKind.people,
+                title: tt('Who was there'),
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final name in {
+                        if (me != null) tt('Me'),
+                        if (partnerName != null) partnerName,
+                        ...people,
+                      })
+                        FilterChip(
+                          label: Text(name),
+                          selected: people.contains(name),
+                          onSelected: (on) => setState(
+                            () => on ? people.add(name) : people.remove(name),
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-            ],
-          ),
-          TextField(
-            controller: personName,
-            decoration: InputDecoration(
-              hintText: tt('Add someone else'),
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.add),
-                onPressed: () {
-                  final n = personName.text.trim();
-                  if (n.isNotEmpty &&
-                      !people.contains(n) &&
-                      people.length < 20) {
-                    setState(() {
-                      people.add(n);
-                      personName.clear();
-                    });
-                  }
-                },
+                  TextField(
+                    controller: personName,
+                    decoration: InputDecoration(
+                      hintText: tt('Add someone else'),
+                      suffixIcon: IconButton(
+                        icon: const SpaceIcon(Icons.add),
+                        onPressed: () {
+                          final n = personName.text.trim();
+                          if (n.isNotEmpty &&
+                              !people.contains(n) &&
+                              people.length < 20) {
+                            setState(() {
+                              people.add(n);
+                              personName.clear();
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                    onSubmitted: (n) {
+                      if (n.trim().isNotEmpty && !people.contains(n.trim())) {
+                        setState(() {
+                          people.add(n.trim());
+                          personName.clear();
+                        });
+                      }
+                    },
+                  ),
+                ],
               ),
-            ),
-            onSubmitted: (n) {
-              if (n.trim().isNotEmpty && !people.contains(n.trim())) {
-                setState(() {
-                  people.add(n.trim());
-                  personName.clear();
-                });
-              }
-            },
+            ],
           ),
           if (error != null)
             Padding(

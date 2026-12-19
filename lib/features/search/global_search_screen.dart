@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import '../profile/account_surfaces.dart';
 import '../contacts/contact_cards_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
@@ -234,7 +238,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             tooltip: tt('Filter search results'),
             icon: Badge(
               isLabelVisible: section != 'All',
-              child: const Icon(Icons.tune_rounded),
+              child: const SpaceIcon(Icons.tune_rounded),
             ),
             initialValue: section,
             onSelected: _filter,
@@ -255,6 +259,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
                 TextField(
+                  style: theme.textTheme.titleMedium,
                   controller: query,
                   autofocus: true,
                   maxLength: GlobalSearchRules.maxQueryLength,
@@ -268,7 +273,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     filled: true,
                     fillColor:
                         theme.cardTheme.color ?? theme.colorScheme.surface,
-                    prefixIcon: const Icon(Icons.search_rounded),
+                    prefixIcon: const SpaceIcon(Icons.search_rounded),
                     counterText: '',
                     hintText: tt(
                       'Reminders, activities, trips, notes and more',
@@ -278,7 +283,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         ? null
                         : IconButton(
                             tooltip: tt('Clear search'),
-                            icon: const Icon(Icons.close_rounded),
+                            icon: const SpaceIcon(Icons.close_rounded),
                             onPressed: () {
                               query.clear();
                               debounce?.cancel();
@@ -296,20 +301,25 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  AccountSectionTitle(tt('Filter search results')),
+                  ChapterLabel(tt('Filter search results'), Icons.tune_rounded),
                   fields,
                 ] else ...[
                   Row(
                     children: [
                       Expanded(
                         child: Text(
-                          tt(section),
+                          [
+                            tt(section),
+                            if (!waiting && !busy && error == null)
+                              MaterialLocalizations.of(context)
+                                  .formatDecimal(filtered.length),
+                          ].join(' · '),
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       if (section != 'All')
                         TextButton.icon(
-                          icon: const Icon(Icons.close, size: 16),
+                          icon: const SpaceIcon(Icons.close, size: 16),
                           label: Text(tt('All')),
                           onPressed: () => _filter('All'),
                         ),
@@ -342,25 +352,24 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       ),
                     ),
                   if (filtered.isNotEmpty)
-                    Material(
-                      type: MaterialType.transparency,
-                      clipBehavior: Clip.antiAlias,
+                    SceneSurface(
                       child: Column(
                         children: [
                           for (final (index, hit) in filtered.indexed) ...[
-                            if (index > 0) const Divider(indent: 72),
+                            if (index > 0) const Divider(indent: 72, height: 1),
                             ListTile(
                               leading: AccountGlyph(
                                 SearchCategories.icon(hit.kind),
                               ),
                               title: Text(
                                 hit.title,
+                                style: theme.textTheme.titleMedium,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               subtitle: Text(tt(hit.kind)),
-                              trailing: const Icon(
-                                Icons.arrow_forward_ios_rounded,
+                              trailing: const SpaceIcon(
+                                Icons.arrow_forward_rounded,
                                 size: 15,
                               ),
                               onTap: () => openHit(hit),
@@ -424,70 +433,19 @@ class SearchCategories extends StatelessWidget {
     _ => Icons.mail_outline,
   };
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final theme = Theme.of(context);
-      final columns =
-          (box.maxWidth /
-                  (MediaQuery.textScalerOf(context).scale(16) > 22 ? 230 : 142))
-              .floor()
-              .clamp(1, 4);
-      return Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          for (final kind in kinds)
-            SizedBox(
-              width: (box.maxWidth - (columns - 1) * 10) / columns,
-              child: Semantics(
-                selected: kind == selected,
-                button: true,
-                child: Material(
-                  clipBehavior: Clip.antiAlias,
-                  borderRadius: BorderRadius.circular(50),
-                  color: kind == selected
-                      ? theme.colorScheme.primary
-                      : Color.alphaBlend(
-                          theme.colorScheme.primary.withValues(alpha: .04),
-                          theme.colorScheme.surface,
-                        ),
-                  child: InkWell(
-                    onTap: () => onSelected(kind),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 15,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            icon(kind),
-                            size: 20,
-                            color: kind == selected
-                                ? theme.colorScheme.onPrimary
-                                : theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              tt(kind),
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: kind == selected
-                                    ? theme.colorScheme.onPrimary
-                                    : theme.colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      );
-    },
+  Widget build(BuildContext context) => PlanPalette(
+    columns: 4,
+    children: [
+      for (final (index, kind) in kinds.indexed)
+        PaletteTile(
+          icon: icon(kind),
+          label: tt(kind),
+          tone: index,
+          selected: kind == selected,
+          compact: true,
+          onTap: () => onSelected(kind),
+        ),
+    ],
   );
 }
 

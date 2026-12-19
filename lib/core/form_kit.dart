@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -302,7 +303,7 @@ class MetaStrip extends StatelessWidget {
         ),
       if (showDate)
         InputChip(
-          avatar: const Icon(Icons.event_outlined, size: 18),
+          avatar: const SpaceIcon(Icons.event_outlined, size: 18),
           label: Text(
             value.date == null
                 ? (OneSpacePhrases.arabic
@@ -327,16 +328,11 @@ class MetaStrip extends StatelessWidget {
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (var i = 0; i < chips.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              chips[i],
-            ],
-          ],
-        ),
+      child: Wrap(
+        spacing: 7,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: chips,
       ),
     );
   }
@@ -368,7 +364,10 @@ class _MenuChip<T> extends StatelessWidget {
   Widget build(BuildContext context) => !enabled
       ? Tooltip(
           message: '$tooltip (${tt('set when it was created')})',
-          child: Chip(avatar: Icon(icon, size: 18), label: Text(tt(label))),
+          child: Chip(
+            avatar: SpaceIcon(icon, size: 18),
+            label: Text(tt(label)),
+          ),
         )
       : PopupMenuButton<T>(
           tooltip: tooltip,
@@ -383,22 +382,22 @@ class _MenuChip<T> extends StatelessWidget {
                 child: Row(
                   children: [
                     if (icons[e.key] != null) ...[
-                      Icon(icons[e.key], size: 20),
+                      SpaceIcon(icons[e.key], size: 20),
                       const SizedBox(width: 10),
                     ],
-                    Text(tt(e.value)),
+                    Flexible(child: Text(tt(e.value))),
                   ],
                 ),
               ),
           ],
           child: Chip(
-            avatar: Icon(icon, size: 18),
+            avatar: SpaceIcon(icon, size: 18),
             label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(tt(label)),
+                Flexible(child: Text(tt(label))),
                 const SizedBox(width: 2),
-                const Icon(Icons.arrow_drop_down, size: 18),
+                const SpaceIcon(Icons.arrow_drop_down, size: 18),
               ],
             ),
           ),
@@ -442,7 +441,7 @@ class ChoiceRow<T> extends StatelessWidget {
               ChoiceChip(
                 avatar: icons[e.key] == null
                     ? null
-                    : Icon(icons[e.key], size: 18),
+                    : SpaceIcon(icons[e.key], size: 18),
                 showCheckmark: false,
                 label: Text(tt(e.value)),
                 selected: selected == e.key,
@@ -514,16 +513,16 @@ class ChoicePickerField<T> extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(19),
         onTap: enabled ? () => _open(context) : null,
         child: InputDecorator(
           decoration: InputDecoration(
             enabled: enabled,
             labelText: required ? '$label *' : label,
-            prefixIcon: Icon(
+            prefixIcon: SpaceIcon(
               icons[selected] ?? icon ?? Icons.list_alt_outlined,
             ),
-            suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+            suffixIcon: const SpaceIcon(Icons.keyboard_arrow_down_rounded),
           ),
           child: Text(tt(text), style: theme.textTheme.bodyLarge),
         ),
@@ -589,7 +588,7 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
                         autofocus: false,
                         onChanged: (v) => setState(() => q = v),
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.search),
+                          prefixIcon: SpaceIcon(Icons.search),
                           hintText: tt('Search'),
                           isDense: true,
                           border: OutlineInputBorder(),
@@ -604,21 +603,21 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
                 children: [
                   if (widget.noneLabel != null && q.isEmpty)
                     ListTile(
-                      leading: const Icon(Icons.remove_circle_outline),
+                      leading: const SpaceIcon(Icons.remove_circle_outline),
                       title: Text(tt(widget.noneLabel!)),
                       trailing: widget.selected == null
-                          ? const Icon(Icons.check)
+                          ? const SpaceIcon(Icons.check)
                           : null,
                       onTap: () => Navigator.pop(context, _Pick<T>(null)),
                     ),
                   for (final e in entries)
                     ListTile(
-                      leading: Icon(
+                      leading: SpaceIcon(
                         widget.icons[e.key] ?? Icons.circle_outlined,
                       ),
                       title: Text(tt(e.value)),
                       trailing: e.key == widget.selected
-                          ? const Icon(Icons.check)
+                          ? const SpaceIcon(Icons.check)
                           : null,
                       onTap: () => Navigator.pop(context, _Pick<T>(e.key)),
                     ),
@@ -662,7 +661,7 @@ class DateField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(19),
         onTap: () async {
           final d = await showDatePicker(
             context: context,
@@ -686,15 +685,16 @@ class DateField extends StatelessWidget {
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: required ? '$label *' : label,
-            prefixIcon: Icon(withTime ? Icons.schedule : Icons.event_outlined),
+            prefixIcon: SpaceIcon(
+              withTime ? Icons.schedule : Icons.event_outlined,
+            ),
             suffixIcon: !required && value != null
                 ? IconButton(
                     tooltip: tt('Clear'),
-                    icon: const Icon(Icons.close),
+                    icon: const SpaceIcon(Icons.close),
                     onPressed: () => onChanged(null),
                   )
                 : null,
-            border: const OutlineInputBorder(),
           ),
           child: Text(tt(text)),
         ),
@@ -712,13 +712,25 @@ class FormSection extends StatelessWidget {
     padding: const EdgeInsets.only(top: 20, bottom: 10),
     child: Semantics(
       header: true,
-      child: Text(
-        tt(title),
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontFamily: 'Editorial',
-          fontSize: 21,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        children: [
+          Container(
+            width: 5,
+            height: 20,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              tt(title),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -743,7 +755,7 @@ class OptionChip extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
     message: help ?? label,
     child: FilterChip(
-      avatar: icon == null ? null : Icon(icon, size: 18),
+      avatar: icon == null ? null : SpaceIcon(icon, size: 18),
       label: Text(tt(label)),
       selected: value,
       onSelected: onChanged,
@@ -791,7 +803,7 @@ class MoodPicker extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     key: Key('mood-$m'),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(19),
                     onTap: onChanged == null ? null : () => onChanged!(m),
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -803,11 +815,11 @@ class MoodPicker extends StatelessWidget {
                         border: Border.all(
                           color: value == m ? tone(m) : scheme.outlineVariant,
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(19),
                       ),
                       child: Column(
                         children: [
-                          Icon(
+                          SpaceIcon(
                             icons[m - 1],
                             color: value == m
                                 ? tone(m)
@@ -865,7 +877,7 @@ class StarRating extends StatelessWidget {
                     : () => onChanged!(value == i ? null : i),
                 child: Tooltip(
                   message: '$i ${tt('of')} 5',
-                  child: Icon(
+                  child: SpaceIcon(
                     (value ?? 0) >= i
                         ? Icons.star_rounded
                         : Icons.star_outline_rounded,

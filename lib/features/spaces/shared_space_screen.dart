@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -15,14 +17,11 @@ import '../../core/usage_events.dart';
 import '../notifications/push_registration_gate.dart';
 import 'account_notice_banner.dart';
 import 'invitation_qr.dart';
-import '../places/places_screen.dart';
-import '../counters/counters_screen.dart';
 import '../../core/phone_calendar_sync.dart';
 import 'space_task_summary.dart';
 import 'today_attention_rules.dart';
 import 'today_journal.dart';
 import 'today_scope.dart';
-import '../quick_add/quick_add_sheet.dart';
 import '../checkins/checkins_screen.dart';
 import '../calendar/calendar_screen.dart';
 import '../plans/plans_screen.dart';
@@ -39,8 +38,6 @@ import '../trips/trips_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../notifications/notifications_screen.dart';
-import '../search/global_search_screen.dart';
-import '../contacts/contact_cards_screen.dart';
 import 'today_talk_window.dart';
 import 'love_nudge_rules.dart';
 import '../hubs/experience.dart';
@@ -172,15 +169,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         client.auth.currentUser?.id != user)
       return;
     setState(() => _visibility = result);
-  }
-
-  Future<void> _addToday(QuickAddKind kind) async {
-    await showQuickAdd(
-      context,
-      destination: HomeDestination.today,
-      direct: kind,
-    );
-    if (mounted) await _load();
   }
 
   DateTime? _lastDeviceContextSync;
@@ -1129,7 +1117,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: const Icon(Icons.auto_awesome_outlined),
+      leading: const SpaceIcon(Icons.auto_awesome_outlined),
       title: Text(tt(memory['title']?.toString() ?? 'A memory')),
       subtitle: Text(
         tt('On this day · $years year${years == 1 ? '' : 's'} ago'),
@@ -1137,7 +1125,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       onTap: () => _push(MemoriesScreen(initialMemoryId: id)),
       trailing: IconButton(
         tooltip: tt('Hide this memory from Today'),
-        icon: const Icon(Icons.close, size: 18),
+        icon: const SpaceIcon(Icons.close, size: 18),
         onPressed: () async {
           final next = {...hiddenOnThisDay, id};
           setState(() => hiddenOnThisDay = next);
@@ -1193,7 +1181,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     return 'Your space with your $bare';
   }
 
-  // ---- Hero (spec 3.2) ------------------------------------------------------
+  // Shared cover and clocks use the existing membership and visibility checks.
   Widget _hero() {
     final until = _dayDistance(nextMeetOn);
     final planned = !_together && until != null && until >= 0;
@@ -1277,7 +1265,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
                 child: Row(
                   children: [
-                    Icon(
+                    SpaceIcon(
                       Icons.luggage_outlined,
                       size: 18,
                       color: colors.primary,
@@ -1311,7 +1299,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
                 child: Row(
                   children: [
-                    Icon(
+                    SpaceIcon(
                       Icons.phone_in_talk_outlined,
                       size: 18,
                       color: colors.primary,
@@ -1354,7 +1342,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       _openFocusActivity(countdown['activity_id'].toString()),
                   child: Row(
                     children: [
-                      Icon(
+                      SpaceIcon(
                         Icons.hourglass_bottom_outlined,
                         size: 18,
                         color: colors.primary,
@@ -1452,18 +1440,18 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.home_rounded),
+                leading: const SpaceIcon(Icons.home_rounded),
                 title: Text(tt('Together')),
                 subtitle: Text(tt('We share one home')),
-                trailing: _together ? const Icon(Icons.check) : null,
+                trailing: _together ? const SpaceIcon(Icons.check) : null,
                 onTap: () => Navigator.pop(ctx, true),
               ),
               ListTile(
-                leading: const Icon(Icons.flight_rounded),
+                leading: const SpaceIcon(Icons.flight_rounded),
                 title: Text(tt('Apart')),
                 subtitle: Text(tt('We live in different places for now')),
                 trailing: !_together && relationshipMode != 'not_set'
-                    ? const Icon(Icons.check)
+                    ? const SpaceIcon(Icons.check)
                     : null,
                 onTap: () => Navigator.pop(ctx, false),
               ),
@@ -1601,7 +1589,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     : '{} updates you have already seen',
               ).replaceFirst('{}', '$sinceAwayTotal'),
             ),
-            trailing: const Icon(Icons.expand_more),
+            trailing: const SpaceIcon(Icons.expand_more),
             onTap: () => setState(() => sinceAwayCollapsed = false),
           )
         else ...[
@@ -1609,7 +1597,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
             ListTile(
               dense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: Icon(notificationIcon(item)),
+              leading: SpaceIcon(notificationIcon(item)),
               title: Text(
                 tt(item['title']?.toString() ?? 'Update'),
                 maxLines: 2,
@@ -1657,186 +1645,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   }
 
   // ---- Our space shortcuts (spec 3.7) ---------------------------------------
-  Widget _shortcuts() {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final dueReminders = focusItems.where((i) => i.isReminder).length;
-    Widget group(String label, Color color, List<_Shortcut> tiles) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(2, 10, 2, 6),
-          child: Text(
-            tt(label).toUpperCase(),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-              letterSpacing: .8,
-            ),
-          ),
-        ),
-        LayoutBuilder(
-          builder: (context, box) {
-            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-            final count = scale > 1.65
-                ? 1
-                : scale > 1.15 || box.maxWidth < 284
-                ? 2
-                : shortcutColumns(box.maxWidth);
-            return Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final tile in tiles)
-                  SizedBox(
-                    width: (box.maxWidth - 8 * (count - 1)) / count,
-                    child: _shortcutTile(tile, color),
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        group('Plan', colors.primary, [
-          _Shortcut(
-            tt('Calendar'),
-            Icons.calendar_month_outlined,
-            widget.onOpenCalendar,
-          ),
-          _Shortcut(
-            tt('To-do lists'),
-            Icons.checklist_outlined,
-            widget.onOpenPlans,
-          ),
-          _Shortcut(
-            tt('Reminders'),
-            Icons.alarm_outlined,
-            () => _push(const RemindersScreen()),
-            badge: dueReminders,
-          ),
-          _Shortcut(
-            tt('Activities'),
-            Icons.hub_outlined,
-            widget.onOpenCoordinate,
-          ),
-          _Shortcut(
-            tt('Trips'),
-            Icons.flight_takeoff_outlined,
-            widget.onOpenWorld ?? () => _push(const TripsScreen()),
-          ),
-          _Shortcut(
-            tt('Occasions'),
-            Icons.card_giftcard_outlined,
-            () => _push(const OccasionsScreen()),
-          ),
-        ]),
-        group('Connect', colors.tertiary, [
-          _Shortcut(
-            tt('Letters'),
-            Icons.mark_email_unread_outlined,
-            widget.onOpenLetters,
-            badge: lettersBadge,
-          ),
-          _Shortcut(
-            tt('A little love'),
-            Icons.volunteer_activism_outlined,
-            () => _push(const PartnerGesturesScreen()),
-          ),
-          _Shortcut(
-            tt('Daily connection'),
-            Icons.favorite_outline,
-            widget.onOpenCheckins,
-          ),
-          _Shortcut(
-            tt('Shared experiences'),
-            Icons.movie_outlined,
-            () => _push(const SharedExperiencesScreen()),
-          ),
-        ]),
-        group('Library', colors.secondary, [
-          _Shortcut(
-            tt('Notes'),
-            Icons.sticky_note_2_outlined,
-            widget.onOpenNotes,
-          ),
-          _Shortcut(
-            tt('Contact cards'),
-            Icons.contacts_outlined,
-            () => _push(const ContactCardsScreen()),
-          ),
-          ..._extraTools(),
-          _Shortcut(
-            tt('Memories'),
-            Icons.auto_stories_outlined,
-            widget.onOpenMemories,
-          ),
-          // R78: our places and counters.
-          _Shortcut(
-            tt('Our places'),
-            Icons.place_outlined,
-            () => _push(const PlacesScreen()),
-          ),
-          _Shortcut(
-            tt('Counters'),
-            Icons.hourglass_bottom_rounded,
-            () => _push(const CountersScreen()),
-          ),
-          _Shortcut(
-            tt('Search our space'),
-            Icons.search,
-            () => _push(const GlobalSearchScreen()),
-          ),
-        ]),
-      ],
-    );
-  }
-
-  /// R52: the share-in tray, with a count when something waits.
-  List<_Shortcut> _extraTools() => [
-    _Shortcut(
-      tt('Items to sort'),
-      Icons.inbox_outlined,
-      () => _push(const ItemsToSortScreen()),
-      badge: itemsToSort,
-    ),
-  ];
-
-  Widget _shortcutTile(_Shortcut tile, Color color) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      color: Color.alphaBlend(color.withValues(alpha: .10), colors.surface),
-      child: InkWell(
-        onTap: tile.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Badge(
-                isLabelVisible: tile.badge > 0,
-                label: Text(tt(tile.badge > 99 ? '99+' : '${tile.badge}')),
-                child: Icon(tile.icon, color: color, size: 26),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                tile.label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1867,7 +1675,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
-                  Icon(
+                  SpaceIcon(
                     offline ? Icons.cloud_off_outlined : Icons.sync,
                     size: 16,
                     color: theme.colorScheme.onSurfaceVariant,
@@ -1913,7 +1721,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
             Text(tr(context, 'loadedError')),
             TextButton.icon(
               onPressed: _load,
-              icon: const Icon(Icons.refresh),
+              icon: const SpaceIcon(Icons.refresh),
               label: Text(tr(context, 'retry')),
             ),
           ] else if (spaceId == null &&
@@ -1960,7 +1768,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     onPressed: working
                         ? null
                         : () => _autoJoinPending(retry: true),
-                    icon: Icon(
+                    icon: SpaceIcon(
                       issue == null ? Icons.people_alt_outlined : Icons.refresh,
                     ),
                     label: Text(
@@ -1978,7 +1786,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     OutlinedButton.icon(
                       key: const Key('declinePendingInvitation'),
                       onPressed: working ? null : _declinePending,
-                      icon: const Icon(Icons.close),
+                      icon: const SpaceIcon(Icons.close),
                       label: Text(tt('Decline')),
                     ),
                   ],
@@ -1994,7 +1802,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                             await disableCurrentPushDevice();
                             await client.auth.signOut();
                           },
-                    icon: const Icon(Icons.logout),
+                    icon: const SpaceIcon(Icons.logout),
                     label: Text(tt('Sign in with the invited email')),
                   ),
                   const SizedBox(height: 8),
@@ -2044,7 +1852,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     const SizedBox(height: 10),
                     FilledButton.icon(
                       onPressed: _discoverAddressedInvite,
-                      icon: const Icon(Icons.refresh),
+                      icon: const SpaceIcon(Icons.refresh),
                       label: Text(tt('Retry invitation lookup')),
                     ),
                     const SizedBox(height: 8),
@@ -2084,7 +1892,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         tooltip: tr(context, 'pasteCode'),
-                        icon: const Icon(Icons.content_paste),
+                        icon: const SpaceIcon(Icons.content_paste),
                         onPressed: working
                             ? null
                             : () async {
@@ -2104,12 +1912,12 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                   FilledButton.icon(
                     key: const Key('joinSpaceSingleAction'),
                     onPressed: working ? null : _accept,
-                    icon: const Icon(Icons.people_outline),
+                    icon: const SpaceIcon(Icons.people_outline),
                     label: Text(tt('Join my partner’s space')),
                   ),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.qr_code_scanner),
+                    icon: const SpaceIcon(Icons.qr_code_scanner),
                     label: Text(tt('Scan invitation QR code')),
                     onPressed: working
                         ? null
@@ -2125,7 +1933,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: working ? null : _openInvitation,
-                    icon: const Icon(Icons.mail_outline),
+                    icon: const SpaceIcon(Icons.mail_outline),
                     label: Text(tt('Invite my partner')),
                   ),
                   // The existing direct-create fallback remains available
@@ -2160,7 +1968,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       padding: const EdgeInsets.only(bottom: 12),
                       child: TextButton.icon(
                         onPressed: _loadVisibility,
-                        icon: const Icon(Icons.refresh),
+                        icon: const SpaceIcon(Icons.refresh),
                         label: Text(
                           todayCopy(
                             'Some items are only shown in All. Retry the visibility check.',
@@ -2210,13 +2018,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               support: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TodayActions(
-                    onLove: memberCount >= 2 && !personal
-                        ? () => _push(const PartnerGesturesScreen())
-                        : null,
-                    onCheckIn: () => _addToday(QuickAddKind.feeling),
-                    onPlan: () => _addToday(QuickAddKind.event),
-                  ),
                   if (!loadingScope)
                     TodayAttentionSection(
                       key: ValueKey(_scope),
@@ -2241,7 +2042,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 4,
                               ),
-                              leading: const Icon(
+                              leading: const SpaceIcon(
                                 Icons.volunteer_activism_outlined,
                               ),
                               title: Text(tt(text)),
@@ -2269,12 +2070,12 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4,
                             ),
-                            leading: const Icon(Icons.inbox_outlined),
+                            leading: const SpaceIcon(Icons.inbox_outlined),
                             title: Text(
                               '${tt('Items to sort')} · ${MaterialLocalizations.of(context).formatDecimal(itemsToSort)}',
                             ),
                             subtitle: Text(tt('Saved from other apps')),
-                            trailing: const Icon(Icons.chevron_right),
+                            trailing: const SpaceIcon(Icons.chevron_right),
                             onTap: () => _push(const ItemsToSortScreen()),
                           ),
                       ],
@@ -2283,22 +2084,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     if (_onThisDayTile() case final Widget tile) tile,
                   if (memberCount >= 2 && !personal) _relationshipDetails(),
                   if (all) _sinceAwaySection(),
-                  if (all)
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: ExpansionTile(
-                        key: const PageStorageKey('todayShortcuts'),
-                        leading: const Icon(Icons.grid_view_rounded),
-                        title: Text(tt('Shortcuts')),
-                        childrenPadding: const EdgeInsetsDirectional.fromSTEB(
-                          12,
-                          0,
-                          12,
-                          16,
-                        ),
-                        children: [_shortcuts()],
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -2313,7 +2098,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     final colors = theme.colorScheme;
     return Card(
       elevation: 0,
-      color: colors.primaryContainer,
+      color: colors.primaryContainer.withValues(alpha: .48),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Column(
@@ -2326,7 +2111,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    Icon(
+                    SpaceIcon(
                       Icons.favorite_rounded,
                       color: colors.onPrimaryContainer,
                       size: 24,
@@ -2354,7 +2139,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                         ],
                       ),
                     ),
-                    Icon(
+                    SpaceIcon(
                       inviteCollapsed ? Icons.expand_more : Icons.expand_less,
                       color: colors.onPrimaryContainer,
                     ),
@@ -2367,7 +2152,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: working ? null : _openInvitation,
-                icon: Icon(
+                icon: SpaceIcon(
                   _hasActiveInvite
                       ? Icons.send_outlined
                       : Icons.person_add_alt_1,
@@ -2392,7 +2177,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Row(
                     children: [
-                      Icon(
+                      SpaceIcon(
                         Icons.person_outline,
                         size: 18,
                         color: colors.onPrimaryContainer,
@@ -2421,7 +2206,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               Center(
                 child: TextButton.icon(
                   onPressed: working ? null : _load,
-                  icon: const Icon(Icons.refresh),
+                  icon: const SpaceIcon(Icons.refresh),
                   label: Text(tr(context, 'refreshStatus')),
                 ),
               ),
@@ -2440,13 +2225,14 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   ) {
     return Card(
       elevation: 0,
-      color: Theme.of(context).colorScheme.primaryContainer,
+      color: Theme.of(context).colorScheme.primaryContainer
+          .withValues(alpha: .52),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
+            SpaceIcon(
               icon,
               size: 30,
               color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -2476,14 +2262,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   }
 }
 
-class _Shortcut {
-  const _Shortcut(this.label, this.icon, this.onTap, {this.badge = 0});
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-  final int badge;
-}
-
-/// Columns for the Today shortcut grid: about 130 px per tile, at least 3.
+/// Retain the previous grid-size calculation for compatibility with older
+/// callers. The Today page no longer includes the destination directory.
+@Deprecated('Today now links to upcoming items directly')
 int shortcutColumns(double width) =>
     width.isFinite ? (width / 130).floor().clamp(3, 8) : 3;

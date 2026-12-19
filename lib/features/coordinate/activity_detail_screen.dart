@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../../core/editor_scaffold.dart';
 import '../../core/item_menu.dart';
 import '../../core/form_kit.dart';
@@ -44,6 +48,7 @@ class ActivityScreenWords {
     'normal': ('Normal', 'عادية'),
     'high': ('High', 'عالية'),
     'urgent': ('Urgent', 'عاجلة'),
+    'open': ('Open', 'مفتوح'),
     'exploring': ('Exploring', 'استكشاف'),
     'comparing': ('Comparing', 'مقارنة'),
     'decided': ('Decided', 'تم القرار'),
@@ -79,7 +84,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   final db = Supabase.instance.client;
   final composer = TextEditingController();
   final composerFocus = FocusNode();
-  late final Stream<List<Map<String, dynamic>>> activity;
+  late Stream<List<Map<String, dynamic>>> activity;
   late final Stream<List<Map<String, dynamic>>> components;
   late final Stream<List<Map<String, dynamic>>> comments;
 
@@ -293,12 +298,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   tt('Which option did we choose?'),
-                  style: Theme.of(ctx).textTheme.titleMedium,
+                  style: Theme.of(ctx).textTheme.titleLarge,
                 ),
               ),
               for (final item in results)
                 ListTile(
-                  leading: const Icon(Icons.check_circle_outline),
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(ctx).colorScheme.primaryContainer,
+                    child: SpaceIcon(
+                      Icons.check_rounded,
+                      color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+                    ),
+                  ),
                   title: Text(tt(item['label']?.toString() ?? '')),
                   onTap: () => Navigator.pop(ctx, item['id'] as String),
                 ),
@@ -334,17 +345,17 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 Expanded(
                   child: Text(
                     tt('Decision & outcome'),
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
                 IconButton(
                   tooltip: tt('Choose an option'),
-                  icon: const Icon(Icons.fact_check_outlined),
+                  icon: const SpaceIcon(Icons.fact_check_outlined),
                   onPressed: chooseDecisionOption,
                 ),
                 AnchoredMenuButton<String>(
                   tooltip: tt('Record an outcome'),
-                  icon: const Icon(Icons.more_horiz),
+                  icon: const SpaceIcon(Icons.more_horiz),
                   onSelected: (action) => recordDecision(action),
                   itemBuilder: (_) => [
                     for (final action in ActivityDecisionRules.actions.where(
@@ -368,11 +379,19 @@ class _ActivityScreenState extends State<ActivityScreen> {
             else
               Card(
                 elevation: 0,
+                color: Theme.of(context).colorScheme.secondaryContainer,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      SpaceIcon(
+                        Icons.fact_check_outlined,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSecondaryContainer,
+                      ),
+                      const SizedBox(height: 9),
                       Text(
                         tt(
                           ActivityDecisionRules.titleFor(
@@ -520,15 +539,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   style: Theme.of(ctx).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 7,
-                  runSpacing: 7,
+                PlanPalette(
                   children: [
-                    for (final choice in choices)
-                      ActionChip(
-                        avatar: Icon(choice.$2, size: 17),
-                        label: Text(tt(choice.$3)),
-                        onPressed: () => Navigator.pop(ctx, choice.$1),
+                    for (final (i, choice) in choices.indexed)
+                      PaletteTile(
+                        icon: choice.$2,
+                        tone: i,
+                        compact: true,
+                        label: tt(choice.$3),
+                        onTap: () => Navigator.pop(ctx, choice.$1),
                       ),
                   ],
                 ),
@@ -1025,19 +1044,19 @@ class _ActivityScreenState extends State<ActivityScreen> {
               children: [
                 if (kind == 'link')
                   ListTile(
-                    leading: const Icon(Icons.open_in_new),
+                    leading: const SpaceIcon(Icons.open_in_new),
                     title: Text(tt('Open website')),
                     onTap: () => Navigator.pop(ctx, 'open-link'),
                   ),
                 if (kind == 'location')
                   ListTile(
-                    leading: const Icon(Icons.map_outlined),
+                    leading: const SpaceIcon(Icons.map_outlined),
                     title: Text(tt('Open in Maps')),
                     onTap: () => Navigator.pop(ctx, 'open-location'),
                   ),
                 if (kind == 'reminder')
                   ListTile(
-                    leading: Icon(
+                    leading: SpaceIcon(
                       payload['status'] == 'done'
                           ? Icons.restart_alt
                           : Icons.done_all,
@@ -1053,7 +1072,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   ),
                 if (kind == 'step')
                   ListTile(
-                    leading: Icon(
+                    leading: SpaceIcon(
                       payload['status'] == 'done'
                           ? Icons.restart_alt
                           : Icons.check_circle_outline,
@@ -1069,78 +1088,82 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   ),
                 if (kind == 'option') ...[
                   ListTile(
-                    leading: const Icon(Icons.fact_check_outlined),
+                    leading: const SpaceIcon(Icons.fact_check_outlined),
                     title: Text(tt('Choose this option')),
                     onTap: () => Navigator.pop(ctx, 'choose'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.tune_outlined),
+                    leading: const SpaceIcon(Icons.tune_outlined),
                     title: Text(tt('Add a specification')),
                     onTap: () => Navigator.pop(ctx, 'add-spec'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.payments_outlined),
+                    leading: const SpaceIcon(Icons.payments_outlined),
                     title: Text(tt('Add or update a price observation')),
                     onTap: () => Navigator.pop(ctx, 'add-price'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.note_add_outlined),
+                    leading: const SpaceIcon(Icons.note_add_outlined),
                     title: Text(tt('Add a note or response')),
                     onTap: () => Navigator.pop(ctx, 'add-note'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.link),
+                    leading: const SpaceIcon(Icons.link),
                     title: Text(tt('Attach another source link')),
                     onTap: () => Navigator.pop(ctx, 'add-link'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.mic_none_outlined),
+                    leading: const SpaceIcon(Icons.mic_none_outlined),
                     title: Text(tt('Attach voice note')),
                     onTap: () => Navigator.pop(ctx, 'add-voice'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.contact_phone_outlined),
+                    leading: const SpaceIcon(Icons.contact_phone_outlined),
                     title: Text(tt('Attach contact information')),
                     onTap: () => Navigator.pop(ctx, 'add-contact'),
                   ),
                 ],
                 if (!_personalActivity)
                   ListTile(
-                    leading: const Icon(Icons.chat_bubble_outline),
+                    leading: const SpaceIcon(Icons.chat_bubble_outline),
                     title: Text(tt('Discuss this item')),
                     onTap: () => Navigator.pop(ctx, 'comment'),
                   ),
                 if (kind != 'step') ...[
                   ListTile(
-                    leading: const Icon(Icons.thumb_up_outlined),
+                    leading: const SpaceIcon(Icons.thumb_up_outlined),
                     title: Text(tt('Like')),
-                    trailing: current == 1 ? const Icon(Icons.check) : null,
+                    trailing: current == 1
+                        ? const SpaceIcon(Icons.check)
+                        : null,
                     onTap: () => Navigator.pop(ctx, 'like'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.thumb_down_outlined),
+                    leading: const SpaceIcon(Icons.thumb_down_outlined),
                     title: Text(tt('Dislike')),
-                    trailing: current == -1 ? const Icon(Icons.check) : null,
+                    trailing: current == -1
+                        ? const SpaceIcon(Icons.check)
+                        : null,
                     onTap: () => Navigator.pop(ctx, 'dislike'),
                   ),
                 ],
                 ListTile(
-                  leading: const Icon(Icons.add_outlined),
+                  leading: const SpaceIcon(Icons.add_outlined),
                   title: Text(tt('Attach another component')),
                   onTap: () => Navigator.pop(ctx, 'child'),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.edit_outlined),
+                  leading: const SpaceIcon(Icons.edit_outlined),
                   title: Text(tt('Edit')),
                   onTap: () => Navigator.pop(ctx, 'edit'),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.history),
+                  leading: const SpaceIcon(Icons.history),
                   title: Text(tt('Edit & removal history')),
                   onTap: () => Navigator.pop(ctx, 'history'),
                 ),
                 ListTile(
-                  leading: Icon(
+                  leading: SpaceIcon(
                     item['archived_at'] == null
                         ? Icons.remove_circle_outline
                         : Icons.restore_outlined,
@@ -1416,12 +1439,21 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
 
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: isNested ? 16 : 0, bottom: 5),
+      padding: EdgeInsetsDirectional.only(start: isNested ? 14 : 0, bottom: 9),
       child: Card(
         elevation: 0,
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        color: done
+            ? Theme.of(context).colorScheme.surfaceContainerLow
+            : kind == 'option'
+            ? Color.alphaBlend(
+                Theme.of(context).colorScheme.tertiary.withValues(alpha: .09),
+                Theme.of(context).colorScheme.surface,
+              )
+            : null,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
           // Voice content is controlled by its player, not by a card tap.
           onTap: kind == 'voice' || removed ? null : primaryAction,
           onLongPress: () => componentMenu(item, allVotes),
@@ -1451,7 +1483,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 else
                   Padding(
                     padding: const EdgeInsetsDirectional.only(top: 4, end: 8),
-                    child: Icon(
+                    child: SpaceIcon(
                       typeIcon(kind),
                       size: 19,
                       color: Theme.of(context).colorScheme.secondary,
@@ -1537,7 +1569,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                       if (url.isNotEmpty)
                         TextButton.icon(
                           onPressed: () => openExternal(url),
-                          icon: const Icon(Icons.open_in_new, size: 15),
+                          icon: const SpaceIcon(Icons.open_in_new, size: 15),
                           label: Text(tt('Open link')),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 0),
@@ -1546,7 +1578,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                       if (location.isNotEmpty)
                         TextButton.icon(
                           onPressed: () => openMap(location),
-                          icon: const Icon(Icons.map_outlined, size: 15),
+                          icon: const SpaceIcon(Icons.map_outlined, size: 15),
                           label: Text(tt('Open in Maps')),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 0),
@@ -1563,7 +1595,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                               option: item,
                             ),
                           ),
-                          icon: const Icon(
+                          icon: const SpaceIcon(
                             Icons.card_giftcard_outlined,
                             size: 16,
                           ),
@@ -1594,7 +1626,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     padding: EdgeInsets.zero,
                     iconSize: 19,
                     onPressed: () => componentMenu(item, allVotes),
-                    icon: const Icon(Icons.more_horiz),
+                    icon: const SpaceIcon(Icons.more_horiz),
                   ),
                 ),
               ],
@@ -1652,7 +1684,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     onPressed: () => setState(
                       () => showRemovedComponents = !showRemovedComponents,
                     ),
-                    icon: Icon(
+                    icon: SpaceIcon(
                       showRemovedComponents
                           ? Icons.visibility_off_outlined
                           : Icons.history_toggle_off,
@@ -1678,7 +1710,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     IconButton(
                       tooltip: tt('Add a component'),
                       onPressed: chooseAdd,
-                      icon: const Icon(Icons.add_circle_outline),
+                      icon: const SpaceIcon(Icons.add_circle_outline),
                     ),
                   ],
                 ),
@@ -1702,12 +1734,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
                       IconButton(
                         tooltip: tt('Compare options'),
                         onPressed: () => compare(items, votes),
-                        icon: const Icon(Icons.compare_arrows),
+                        icon: const SpaceIcon(Icons.compare_arrows),
                       ),
                     IconButton(
                       tooltip: tt('Add option'),
                       onPressed: () => openEditor('option'),
-                      icon: const Icon(Icons.add),
+                      icon: const SpaceIcon(Icons.add),
                     ),
                   ],
                 ),
@@ -1729,9 +1761,24 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     IconButton(
                       tooltip: tt('Add step'),
                       onPressed: () => openEditor('step'),
-                      icon: const Icon(Icons.add),
+                      icon: const SpaceIcon(Icons.add),
                     ),
                   ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: LinearProgressIndicator(
+                    value:
+                        steps
+                            .where(
+                              (i) =>
+                                  (i['payload'] as Map?)?['status'] == 'done',
+                            )
+                            .length /
+                        steps.length,
+                    borderRadius: BorderRadius.circular(6),
+                    minHeight: 6,
+                  ),
                 ),
                 for (final step in steps) ...attachedTree(step, visible, votes),
                 const SizedBox(height: 10),
@@ -1748,7 +1795,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     IconButton(
                       tooltip: tt('Add reference'),
                       onPressed: chooseAdd,
-                      icon: const Icon(Icons.add),
+                      icon: const SpaceIcon(Icons.add),
                     ),
                   ],
                 ),
@@ -1859,13 +1906,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.reply_outlined),
+                      leading: const SpaceIcon(Icons.reply_outlined),
                       title: Text(tt('Reply')),
                       onTap: () => Navigator.pop(ctx, 'reply'),
                     ),
                     if (!isVoice)
                       ListTile(
-                        leading: const Icon(Icons.copy_outlined),
+                        leading: const SpaceIcon(Icons.copy_outlined),
                         title: Text(tt('Copy message')),
                         onTap: () => Navigator.pop(ctx, 'copy'),
                       ),
@@ -1971,12 +2018,17 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Widget bottomComposer() => SafeArea(
     top: false,
     child: Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(9, 5, 9, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).colorScheme.shadow.withValues(alpha: .08),
+            blurRadius: 22,
+            offset: const Offset(0, -3),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1998,7 +2050,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 16),
+                  icon: const SpaceIcon(Icons.close, size: 16),
                   tooltip: tt('Cancel reply'),
                   onPressed: () => setState(() {
                     replyingTo = null;
@@ -2021,9 +2073,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.alternate_email, size: 18),
+                        const SpaceIcon(Icons.alternate_email, size: 18),
                         const SizedBox(width: 8),
-                        Text(tt(mentionSuggestion!)),
+                        Flexible(child: Text(tt(mentionSuggestion!))),
                       ],
                     ),
                   ),
@@ -2057,7 +2109,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                           FocusScope.of(context).unfocus();
                           setState(() => voiceMode = true);
                         },
-                  icon: const Icon(Icons.mic_none_outlined),
+                  icon: const SpaceIcon(Icons.mic_none_outlined),
                 ),
                 Expanded(
                   child: TextField(
@@ -2077,14 +2129,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
                         horizontal: 12,
                         vertical: 10,
                       ),
-                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
-                IconButton(
+                IconButton.filled(
                   tooltip: tt('Send message'),
                   onPressed: sending ? null : send,
-                  icon: const Icon(Icons.send_rounded),
+                  icon: const SpaceIcon(Icons.send_rounded),
                 ),
               ],
             ),
@@ -2115,7 +2166,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
             children: [
               AnchoredMenuButton<String>(
                 tooltip: '${tt('Priority')}: ${activityWord(priority)}',
-                icon: Icon(
+                icon: SpaceIcon(
                   Icons.flag_outlined,
                   size: 22,
                   color: priority == 'high' || priority == 'urgent'
@@ -2133,7 +2184,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               ),
               AnchoredMenuButton<String>(
                 tooltip: '${tt('Status')}: ${activityWord(stage)}',
-                icon: const Icon(Icons.task_alt, size: 22),
+                icon: const SpaceIcon(Icons.task_alt, size: 22),
                 onSelected: (value) {
                   if (value == 'decision') {
                     chooseDecisionOption();
@@ -2162,7 +2213,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               if (people != null && item['visibility'] != 'private')
                 AnchoredMenuButton<String>(
                   tooltip: tt('Belongs to'),
-                  icon: Icon(
+                  icon: SpaceIcon(
                     item['for_user_id'] == null
                         ? Icons.group_outlined
                         : Icons.person_outline,
@@ -2182,18 +2233,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 ),
               IconButton(
                 tooltip: tt('Set due date'),
-                icon: const Icon(Icons.event_outlined),
+                icon: const SpaceIcon(Icons.event_outlined),
                 onPressed: () => pickDueDate(item),
               ),
               if (due != null)
                 IconButton(
                   tooltip: tt('Remove due date'),
-                  icon: const Icon(Icons.event_busy_outlined),
+                  icon: const SpaceIcon(Icons.event_busy_outlined),
                   onPressed: () => changeField(item, 'due_on', null),
                 ),
-              IconButton(
-                tooltip: tt('Add an item'),
-                icon: const Icon(Icons.add_circle_outline),
+              FilledButton.tonalIcon(
+                label: Text(tt('Add')),
+                icon: const SpaceIcon(Icons.add_rounded),
                 onPressed: chooseAdd,
               ),
             ],
@@ -2295,7 +2346,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
       if (s.hasError) {
         return Scaffold(
           appBar: AppBar(title: Text(tt('Activity'))),
-          body: Center(child: Text(tt('This Activity could not be loaded.'))),
+          body: PlanNotice(
+            message: tt('This Activity could not be loaded.'),
+            mode: SceneMode.plan,
+            onRetry: () async => setState(() {
+              activity = db
+                  .from('activities')
+                  .stream(primaryKey: ['id'])
+                  .eq('id', widget.id);
+            }),
+          ),
         );
       }
       if (!s.hasData) {
@@ -2307,7 +2367,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
       if (s.data!.isEmpty) {
         return Scaffold(
           appBar: AppBar(title: Text(tt('Activity'))),
-          body: Center(child: Text(tt('Activity not available.'))),
+          body: PlanNotice(
+            message: tt('Activity not available.'),
+            icon: Icons.hub_outlined,
+            mode: SceneMode.plan,
+          ),
         );
       }
       final item = s.data!.first;
@@ -2318,11 +2382,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       return Scaffold(
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
-          title: Text(
-            tt(item['title']?.toString() ?? 'Activity'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: Text(tt('Activity')),
           actions: [
             Builder(
               builder: (_) {
@@ -2385,6 +2445,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 15),
                 children: [
+                  SceneHeader(
+                    title: tt(item['title']?.toString() ?? 'Activity'),
+                    icon: _personalActivity
+                        ? Icons.lock_outline
+                        : Icons.hub_outlined,
+                    mode: SceneMode.plan,
+                    detail: _personalActivity ? tt('Only me') : tt('Shared'),
+                  ),
+                  const SizedBox(height: 12),
                   LinkedItemsStrip(
                     key: _links,
                     kind: LinkKind.activity,

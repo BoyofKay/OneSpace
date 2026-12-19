@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import 'paper_sky.dart';
+
 import 'dart:async';
 
 import 'package:onespace/features/connect/connect_surfaces.dart';
@@ -139,7 +143,7 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
         ? null
         : FloatingActionButton.extended(
             heroTag: 'fab-couple-letters',
-            icon: const Icon(Icons.edit_outlined),
+            icon: const SpaceIcon(Icons.edit_outlined),
             label: Text(tt('Write')),
             onPressed: compose,
           ),
@@ -168,6 +172,11 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                 ('drafts', 'Drafts'),
               ])
                 ChoiceChip(
+                  avatar: SpaceIcon(switch (mailbox.$1) {
+                    'inbox' => Icons.mark_email_unread_outlined,
+                    'sent' => Icons.outgoing_mail,
+                    _ => Icons.draw_outlined,
+                  }, size: 18),
                   showCheckmark: false,
                   selected: view == mailbox.$1,
                   label: Text(tt(mailbox.$2)),
@@ -191,17 +200,26 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                   db.auth.currentUser?.id ?? '',
                 );
                 if (data.isEmpty && !(view == 'inbox' && sealed.isNotEmpty)) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 35),
-                    child: Text(
-                      tt(
-                        view == 'inbox'
-                            ? 'No letters received yet.'
-                            : view == 'drafts'
-                            ? 'No private drafts yet.'
-                            : 'No letters sent yet.',
+                  return PaperSky(
+                    post: true,
+                    tint: rose,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        18,
+                        42,
+                        128,
+                        42,
                       ),
-                      textAlign: TextAlign.center,
+                      child: Text(
+                        tt(
+                          view == 'inbox'
+                              ? 'No letters received yet.'
+                              : view == 'drafts'
+                              ? 'No private drafts yet.'
+                              : 'No letters sent yet.',
+                        ),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
                   );
                 }
@@ -216,7 +234,7 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                               .colorScheme
                               .tertiaryContainer,
                           child: ListTile(
-                            leading: const Icon(
+                            leading: const SpaceIcon(
                               Icons.mark_email_unread_outlined,
                             ),
                             title: Text(tt('A letter is waiting for you')),
@@ -226,7 +244,9 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                                     DateTime.parse(s['open_on'].toString()),
                                   ),
                             ),
-                            trailing: const Icon(Icons.lock_clock_outlined),
+                            trailing: const SpaceIcon(
+                              Icons.lock_clock_outlined,
+                            ),
                           ),
                         ),
                     for (final letter in data)
@@ -482,8 +502,11 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
                 filled: false,
                 border: const UnderlineInputBorder(),
                 enabledBorder: const UnderlineInputBorder(),
-                focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: violet, width: 2),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  ),
                 ),
               ),
             ),
@@ -496,7 +519,7 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
                 fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
               ),
               maxLength: 16000,
-              minLines: 8,
+              minLines: 6,
               maxLines: 20,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
@@ -506,8 +529,11 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
                 filled: false,
                 border: const UnderlineInputBorder(),
                 enabledBorder: const UnderlineInputBorder(),
-                focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: violet, width: 2),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  ),
                 ),
               ),
             ),
@@ -517,7 +543,7 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
         Card(
           elevation: 0,
           child: ListTile(
-            leading: Icon(
+            leading: SpaceIcon(
               openOn == null
                   ? Icons.schedule_send_outlined
                   : Icons.lock_clock_outlined,
@@ -537,10 +563,10 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
               ),
             ),
             trailing: openOn == null
-                ? const Icon(Icons.chevron_right)
+                ? const SpaceIcon(Icons.chevron_right)
                 : IconButton(
                     tooltip: tt('Clear'),
-                    icon: const Icon(Icons.close),
+                    icon: const SpaceIcon(Icons.close),
                     onPressed: () => setState(() => openOn = null),
                   ),
             onTap: () async {
@@ -562,7 +588,7 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
           ),
         const SizedBox(height: 12),
         FilledButton.icon(
-          icon: Icon(
+          icon: SpaceIcon(
             openOn == null ? Icons.send_outlined : Icons.schedule_send_outlined,
           ),
           onPressed:
@@ -586,13 +612,13 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
         ),
         const SizedBox(height: 7),
         OutlinedButton.icon(
-          icon: const Icon(Icons.save_outlined),
+          icon: const SpaceIcon(Icons.save_outlined),
           onPressed: saving ? null : () => save(send: false),
           label: Text(tt('Save privately as draft')),
         ),
         if (widget.existing != null)
           TextButton.icon(
-            icon: const Icon(Icons.delete_outline),
+            icon: const SpaceIcon(Icons.delete_outline),
             onPressed: saving ? null : deleteDraft,
             label: Text(tt('Delete draft')),
           ),
@@ -769,7 +795,7 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
           IconButton(
             onPressed: reading ? null : load,
             tooltip: tt('Refresh'),
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const SpaceIcon(Icons.refresh_rounded),
           ),
         ],
       ),
@@ -794,23 +820,31 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
               ),
               TextButton.icon(
                 onPressed: load,
-                icon: const Icon(Icons.refresh),
+                icon: const SpaceIcon(Icons.refresh),
                 label: Text(tt('Retry opening letter')),
               ),
             ],
             if (letter != null && error == null) ...[
-              LetterStationery(
-                author: address,
-                title: letter['title']?.toString() ?? tt('Letter'),
-                body: letter['body']?.toString() ?? '',
-                sent: DateTime.tryParse(letter['sent_at']?.toString() ?? '')
-                    ?.toLocal(),
+              WritingSheet(
+                tint: rose,
+                children: [
+                  LetterStationery(
+                    author: address,
+                    title: letter['title']?.toString() ?? tt('Letter'),
+                    body: letter['body']?.toString() ?? '',
+                    sent: DateTime.tryParse(letter['sent_at']?.toString() ?? '')
+                        ?.toLocal(),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               if (mine && partnerRead != null)
                 Row(
                   children: [
-                    Icon(partnerRead! ? Icons.done_all : Icons.done, size: 17),
+                    SpaceIcon(
+                      partnerRead! ? Icons.done_all : Icons.done,
+                      size: 17,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -826,7 +860,7 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
               const Divider(height: 40),
               FilledButton.icon(
                 onPressed: reading ? null : reply,
-                icon: const Icon(Icons.edit_outlined),
+                icon: const SpaceIcon(Icons.edit_outlined),
                 label: Text(
                   mine || _author == null
                       ? tt('Write a reply')
@@ -906,12 +940,14 @@ class LetterStationery extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 30,
-              backgroundColor: const Color(0xffe8d0ca),
+              backgroundColor: theme.colorScheme.tertiaryContainer,
               child: Text(
                 author.trim().isEmpty
                     ? ''
                     : author.trim().characters.first.toUpperCase(),
-                style: topStyle?.copyWith(color: midnight),
+                style: topStyle?.copyWith(
+                  color: theme.colorScheme.onTertiaryContainer,
+                ),
               ),
             ),
             const SizedBox(width: 14),

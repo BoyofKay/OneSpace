@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -191,7 +195,14 @@ class _AccountHolidayCountriesPanelState
           controller: search,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const SpaceIcon(Icons.travel_explore_rounded),
+            suffixIcon: search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: tt('Clear search'),
+                    icon: const SpaceIcon(Icons.close_rounded),
+                    onPressed: () => setState(search.clear),
+                  ),
             labelText: tt('Search for a country'),
             border: const OutlineInputBorder(),
           ),
@@ -213,18 +224,30 @@ class _AccountHolidayCountriesPanelState
               ),
             ),
           for (final e in shown)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tt(e.value)),
-              subtitle: Text(
-                tt(
-                  HolidayCatalog.builtIn.contains(e.key)
-                      ? 'Built in: national days, Ramadan and the Eids (expected dates)'
-                      : 'National public holidays · from Nager.Date, when available',
+            PlanPanel(
+              accent: mine.contains(e.key) ? theme.colorScheme.primary : null,
+              child: CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                checkboxShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(7),
                 ),
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                  6,
+                  4,
+                  14,
+                  4,
+                ),
+                title: Text(tt(e.value)),
+                subtitle: Text(
+                  tt(
+                    HolidayCatalog.builtIn.contains(e.key)
+                        ? 'Built in: national days, Ramadan and the Eids (expected dates)'
+                        : 'National public holidays · from Nager.Date, when available',
+                  ),
+                ),
+                value: mine.contains(e.key),
+                onChanged: busy ? null : (v) => toggle(e.key, v ?? false),
               ),
-              value: mine.contains(e.key),
-              onChanged: busy ? null : (v) => toggle(e.key, v ?? false),
             ),
           if (q.isNotEmpty && shown.isEmpty) Text(tt('No country matches.')),
           if (partner.isNotEmpty) ...[

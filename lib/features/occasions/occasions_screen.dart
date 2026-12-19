@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../plans/plan_surfaces.dart';
 import '../../core/preferred_currency.dart';
 import '../counters/counter_sources.dart';
@@ -301,7 +304,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
           : FloatingActionButton.extended(
               heroTag: 'fab-occasions',
               onPressed: () => edit(),
-              icon: const Icon(Icons.add),
+              icon: const SpaceIcon(Icons.add),
               label: Text(tt('Add occasion')),
             ),
       body: RefreshIndicator(
@@ -310,29 +313,35 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 90),
           children: [
+            SceneHeader(
+              mode: SceneMode.plan,
+              icon: archived
+                  ? Icons.restore_rounded
+                  : Icons.celebration_outlined,
+              title: archived
+                  ? tt('Removed')
+                  : OneSpacePhrases.arabic
+                  ? 'لحظات تستحق الاحتفال'
+                  : 'Days to celebrate',
+              detail: loading
+                  ? null
+                  : [
+                      if (!archived) tt(_filterGroups().first.options[filter]!),
+                      '${tt('Occasions')} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
+                    ].join('   /   '),
+            ),
+            const SizedBox(height: 12),
             if (!archived)
               PlanTabs(
                 options: _filterGroups().first.options,
                 value: filter,
                 onChanged: (v) => setState(() => filter = v),
               ),
-            TextField(
+            PlanSearch(
+              key: const ValueKey('occasions-query'),
               onChanged: (value) => setState(() => query = value),
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                labelText: tt('Search occasions'),
-                hintText: tt('Title, person, occasion type or notes'),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-                border: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-              ),
+              label: tt('Search occasions'),
+              hint: tt('Title, person, occasion type or notes'),
             ),
             const SizedBox(height: 10),
             if (archived)
@@ -358,14 +367,10 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
             else if (space == null && !personalReady)
               Text(tt('Connect your shared space first.'))
             else if (shown.isEmpty)
-              Card(
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text(
-                    tt(
-                      'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.',
-                    ),
-                  ),
+              PlanEmpty(
+                Icons.celebration_outlined,
+                tt(
+                  'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.',
                 ),
               )
             else
@@ -382,7 +387,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                   footer: Row(
                     children: [
                       if (p['visibility'] == 'private') ...[
-                        Icon(
+                        SpaceIcon(
                           Icons.lock_outline,
                           size: 15,
                           color: Theme.of(context).colorScheme.tertiary,
@@ -795,11 +800,10 @@ class _OccasionEditorState extends State<OccasionEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Card(
-            elevation: 0,
+          PlanPanel(
             color: theme.colorScheme.secondaryContainer.withValues(alpha: .5),
             child: ListTile(
-              leading: Icon(
+              leading: SpaceIcon(
                 sourceKind == null
                     ? Icons.event_available_outlined
                     : Icons.link,
@@ -822,10 +826,10 @@ class _OccasionEditorState extends State<OccasionEditor>
                 ),
               ),
               trailing: sourceKind == null
-                  ? const Icon(Icons.chevron_right)
+                  ? const SpaceIcon(Icons.chevron_right)
                   : IconButton(
                       tooltip: tt('Unlink'),
-                      icon: const Icon(Icons.close),
+                      icon: const SpaceIcon(Icons.close),
                       onPressed: () => setState(() {
                         sourceKind = null;
                         sourceRef = null;
@@ -859,7 +863,7 @@ class _OccasionEditorState extends State<OccasionEditor>
               ),
             ),
           ),
-          Text(tt('For whom'), style: theme.textTheme.labelLarge),
+          PlanChapter(Icons.people_outline_rounded, tt('For whom')),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -900,12 +904,12 @@ class _OccasionEditorState extends State<OccasionEditor>
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   labelText: tt('Name'),
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const SpaceIcon(Icons.person_outline),
                   border: const OutlineInputBorder(),
                 ),
               ),
             ),
-          const SizedBox(height: 12),
+          PlanChapter(Icons.event_available_outlined, tt('When')),
           DateField(
             label: tt('Date'),
             required: true,
@@ -933,38 +937,31 @@ class _OccasionEditorState extends State<OccasionEditor>
             tt('A reminder is set for that day.'),
             style: theme.textTheme.bodySmall,
           ),
-          FormSection(tt('Budget')),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          PlanChapter(Icons.account_balance_wallet_outlined, tt('Budget')),
+          PlanFields(
             children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: budget,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: tt('Budget'),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: budget,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: tt('Budget'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: currency,
-                  maxLength: 3,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    labelText: tt('Currency'),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: currency,
+                maxLength: 3,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: tt('Currency'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
           ),
+          PlanChapter(Icons.lightbulb_outline, tt('First ideas')),
           TextField(
             controller: notes,
             maxLength: 5000,
@@ -1163,6 +1160,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
+          icon: const SpaceIcon(Icons.delete_outline_rounded),
           title: Text(tt('Remove this occasion?')),
           content: Text(
             tt(
@@ -1209,25 +1207,37 @@ class _OccasionDetailState extends State<OccasionDetail> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        color: colors.tertiaryContainer.withValues(alpha: .6),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            colors.tertiaryContainer.withValues(alpha: .65),
+            colors.surface,
+          ],
+        ),
         border: Border.all(color: colors.tertiary.withValues(alpha: .3)),
       ),
       child: Row(
         children: [
           Container(
-            width: 86,
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width < 360 ? 64 : 90,
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             decoration: BoxDecoration(
               color: colors.surface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               children: [
-                Text(
-                  days == null ? '—' : days.toString(),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colors.tertiary,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    days == null ? '—' : loc.formatDecimal(days),
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: colors.tertiary,
+                    ),
                   ),
                 ),
                 Text(
@@ -1258,7 +1268,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(
+                      SpaceIcon(
                         prepReminder
                             ? Icons.notifications_active_outlined
                             : Icons.flag_outlined,
@@ -1369,19 +1379,13 @@ class _OccasionDetailState extends State<OccasionDetail> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 35),
                 children: [
-                  Text(
-                    tt(p['title'].toString()),
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  if (OneSpaceEnv.usesLegacyBackend ||
-                      p['private_space_id'] == null)
-                    LinkedItemsStrip(
-                      key: _links,
-                      kind: LinkKind.occasion,
-                      id: widget.id,
-                    ),
-                  Text(
-                    tt(
+                  SceneHeader(
+                    title: tt(p['title'].toString()),
+                    mode: SceneMode.plan,
+                    icon: p['visibility'] == 'private'
+                        ? Icons.lock_outline_rounded
+                        : Icons.celebration_outlined,
+                    detail: tt(
                       [
                         occasionKinds[p['kind']] ?? 'Occasion',
                         if ((p['honoree_name'] ?? '').toString().isNotEmpty)
@@ -1390,11 +1394,19 @@ class _OccasionDetailState extends State<OccasionDetail> {
                         occasionStages[status] ?? 'Planning',
                       ].map(tt).join(' · '),
                     ),
-                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  const SizedBox(height: 12),
+                  dateCard(p, upcoming),
+                  const SizedBox(height: 8),
+                  if (OneSpaceEnv.usesLegacyBackend ||
+                      p['private_space_id'] == null)
+                    LinkedItemsStrip(
+                      key: _links,
+                      kind: LinkKind.occasion,
+                      id: widget.id,
+                    ),
                   if ((p['notes'] ?? '').toString().isNotEmpty)
-                    Card(
-                      elevation: 0,
+                    PlanPanel(
                       margin: const EdgeInsets.only(top: 10),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -1403,7 +1415,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
                           children: [
                             Row(
                               children: [
-                                Icon(
+                                SpaceIcon(
                                   Icons.lightbulb_outline,
                                   size: 18,
                                   color: Theme.of(context).colorScheme.primary,
@@ -1422,8 +1434,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
                       ),
                     ),
                   const SizedBox(height: 12),
-                  dateCard(p, upcoming),
-                  const SizedBox(height: 14),
+
                   OccasionBudgetWorkspace(plan: p, onEditPlan: editPlan),
                   if (error != null)
                     Padding(

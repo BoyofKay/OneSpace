@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -311,7 +312,7 @@ Future<CounterSource?> pickCounterSource(
                                   '${s.yearly ? ' · ${tt('Every year')}' : ''}'
                                   '${s.shared ? '' : ' · ${tt('Only me')}'}',
                                 ),
-                                trailing: const Icon(Icons.chevron_right),
+                                trailing: const SpaceIcon(Icons.chevron_right),
                                 onTap: () => Navigator.pop(ctx, s),
                               ),
                           ],

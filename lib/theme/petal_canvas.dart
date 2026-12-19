@@ -23,7 +23,9 @@ class _PageArrivalState extends State<PageArrival>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final first = reduced == null;
-    reduced = MediaQuery.disableAnimationsOf(context);
+    reduced =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
     if (reduced!) {
       _motion.value = 1;
     } else if (first) {
@@ -52,7 +54,12 @@ class _PageArrivalState extends State<PageArrival>
     builder: (context, child) {
       final t = Curves.easeOutCubic.transform(_motion.value);
       return Transform.translate(
-        offset: Offset(0, 10 * (1 - t)),
+        offset: Offset(
+          (Directionality.of(context) == TextDirection.rtl ? -1 : 1) *
+              12 *
+              (1 - t),
+          12 * (1 - t),
+        ),
         child: Opacity(opacity: .72 + .28 * t, child: child),
       );
     },
@@ -67,7 +74,8 @@ class PetalCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     final still =
         MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.highContrastOf(context);
+        MediaQuery.highContrastOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
     if (MediaQuery.highContrastOf(context)) return ColoredBox(color: paper);
     return RepaintBoundary(
       child: TweenAnimationBuilder<double>(
@@ -99,6 +107,51 @@ class _Petals extends CustomPainter {
       canvas.translate(size.width, 0);
       canvas.scale(-1, 1);
     }
+    // Three pools of color follow a shallow, asymmetrical silk ribbon.
+    final dark = ThemeData.estimateBrightnessForColor(paper) == Brightness.dark;
+    final sweep = 1 - t;
+    final w = size.width, h = size.height;
+    for (final mark in [
+      (.27, .13, .66, ink),
+      (.94, .38, .73, Color.lerp(ink, const Color(0xff9785fd), .6)!),
+      (.09, .87, .77, const Color(0xffffaf69)),
+    ]) {
+      final pivot = Offset(
+        (mark.$1 - sweep * .1) * w,
+        (mark.$2 + sweep * .08) * h,
+      );
+      final radius = mark.$3 * size.shortestSide;
+      canvas.drawCircle(
+        pivot,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              mark.$4.withValues(alpha: dark ? .176 : .107),
+              mark.$4.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: pivot, radius: radius)),
+      );
+    }
+    for (var i = 0; i < 7; i++) {
+      final y = (.24 + .01 * i) * h + 22 * sweep;
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * 1.1, y - h * .25)
+          ..cubicTo(
+            w * .6,
+            y - h * .12,
+            w * 1.1,
+            y + h * .19,
+            -20,
+            y + h * .16,
+          ),
+        Paint()
+          ..color = ink.withValues(alpha: .044)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .9,
+      );
+    }
     final unit = math.min(480.0, size.shortestSide) / 390;
     for (final lower in [false, true]) {
       canvas.save();
@@ -114,17 +167,17 @@ class _Petals extends CustomPainter {
         ..shader =
             RadialGradient(
               colors: [
-                shade.withValues(alpha: .16),
+                shade.withValues(alpha: .10),
                 shade.withValues(alpha: 0),
               ],
             ).createShader(
               Rect.fromCircle(center: Offset(-24, 103 + 22 * t), radius: 280),
             );
       canvas.drawRect(const Rect.fromLTWH(-320, -200, 640, 640), wash);
-      canvas.translate(10, 230);
+      canvas.translate(36, 177);
       canvas.rotate(.1 * (1 - t));
       final stem = Paint()
-        ..color = shade.withValues(alpha: .16)
+        ..color = shade.withValues(alpha: .10)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.1;
       canvas.drawPath(
@@ -153,7 +206,7 @@ class _Petals extends CustomPainter {
             ..shader = LinearGradient(
               colors: [
                 shade.withValues(alpha: .015),
-                shade.withValues(alpha: .105),
+                shade.withValues(alpha: .09),
               ],
             ).createShader(blade.getBounds()),
         );

@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -385,7 +389,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                 ListTile(
                   leading: CircleAvatar(
                     backgroundColor: d.paper,
-                    child: Icon(d.icon, color: d.accent),
+                    child: SpaceIcon(d.icon, color: d.accent),
                   ),
                   title: Text(tt(d.name)),
                   subtitle: Text(
@@ -395,7 +399,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                         tt(' photos'),
                   ),
                   trailing: _merged(page)['template_key'] == d.key
-                      ? const Icon(Icons.check)
+                      ? const SpaceIcon(Icons.check)
                       : null,
                   onTap: () => Navigator.pop(ctx, d.key),
                 ),
@@ -435,27 +439,37 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
           16,
           MediaQuery.viewInsetsOf(ctx).bottom + 16,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: ctl,
-              autofocus: true,
-              maxLength: limits[field],
-              minLines: field == 'story_text' ? 4 : 1,
-              maxLines: field == 'story_text' ? 8 : 2,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt(labels[field]!),
-                border: const OutlineInputBorder(),
+        child: SingleChildScrollView(
+          child: WritingSheet(
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: ctl,
+                    style: field == 'title'
+                        ? Theme.of(ctx).textTheme.titleLarge
+                        : Theme.of(ctx).textTheme.bodyLarge
+                              ?.copyWith(height: 1.5),
+                    autofocus: true,
+                    maxLength: limits[field],
+                    minLines: field == 'story_text' ? 4 : 1,
+                    maxLines: field == 'story_text' ? 8 : 2,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: tt(labels[field]!),
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(ctx, ctl.text.trim()),
+                    child: Text(tt('Done')),
+                  ),
+                ],
               ),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, ctl.text.trim()),
-              child: Text(tt('Done')),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -475,24 +489,24 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.photo_camera_outlined),
+                leading: const SpaceIcon(Icons.photo_camera_outlined),
                 title: Text(tt('Take a photo')),
                 onTap: () => Navigator.pop(ctx, 'camera'),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined),
+                leading: const SpaceIcon(Icons.photo_library_outlined),
                 title: Text(tt('Choose from gallery')),
                 onTap: () => Navigator.pop(ctx, 'gallery'),
               ),
               if (photoRows.isNotEmpty)
                 ListTile(
-                  leading: const Icon(Icons.collections_outlined),
+                  leading: const SpaceIcon(Icons.collections_outlined),
                   title: Text(tt('Use a photo already in this scrapbook')),
                   onTap: () => Navigator.pop(ctx, 'existing'),
                 ),
               if (has)
                 ListTile(
-                  leading: const Icon(Icons.remove_circle_outline),
+                  leading: const SpaceIcon(Icons.remove_circle_outline),
                   title: Text(tt('Empty this spot')),
                   onTap: () => Navigator.pop(ctx, 'clear'),
                 ),
@@ -525,7 +539,9 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                     child: signed[p['id'].toString()] == null
                         ? const ColoredBox(
                             color: Color(0x11000000),
-                            child: Center(child: Icon(Icons.photo_outlined)),
+                            child: Center(
+                              child: SpaceIcon(Icons.photo_outlined),
+                            ),
                           )
                         : Image.network(
                             signed[p['id'].toString()]!,
@@ -707,24 +723,24 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
-        Text(
-          tt(
+        PhotoCaption(
+          title: tt('Scrapbook studio'),
+          detail: tt(
             'Pick a design to start. You can name it and fill it right on the page.',
           ),
         ),
-        const SizedBox(height: 10),
         if (canShare)
           Wrap(
             spacing: 8,
             children: [
               ChoiceChip(
-                avatar: const Icon(Icons.people_outline, size: 18),
+                avatar: const SpaceIcon(Icons.people_outline, size: 18),
                 label: Text(tt('Both of us')),
                 selected: shared,
                 onSelected: (_) => setState(() => shared = true),
               ),
               ChoiceChip(
-                avatar: const Icon(Icons.lock_outline, size: 18),
+                avatar: const SpaceIcon(Icons.lock_outline, size: 18),
                 label: Text(tt('Only me')),
                 selected: !shared,
                 onSelected: (_) => setState(() => shared = false),
@@ -735,7 +751,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         for (final group in ScrapbookTemplates.groups) ...[
           Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 6),
-            child: Text(tt(group), style: theme.textTheme.titleMedium),
+            child: Text(tt(group), style: theme.textTheme.titleLarge),
           ),
           SizedBox(
             height: 236,
@@ -809,14 +825,14 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     if (!isShared) {
       return ListTile(
         contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.lock_outline),
+        leading: const SpaceIcon(Icons.lock_outline),
         title: Text(tt('Private scrapbook')),
         subtitle: Text(tt('Only you can view and edit it.')),
       );
     }
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.people_outline),
+      leading: const SpaceIcon(Icons.people_outline),
       title: Text(tt('Shared scrapbook')),
       subtitle: Text(
         tt(
@@ -847,13 +863,13 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 24),
       children: [
-        _collaboration(),
+        PaperSky(child: _collaboration()),
         if (justCreated)
           Card(
             elevation: 0,
             color: Theme.of(context).colorScheme.secondaryContainer,
             child: ListTile(
-              leading: const Icon(Icons.touch_app_outlined),
+              leading: const SpaceIcon(Icons.touch_app_outlined),
               title: Text(
                 tt('Tap the title on the page to name your scrapbook.'),
               ),
@@ -887,7 +903,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                 ),
               if (canEdit && pages.length < 30)
                 ActionChip(
-                  avatar: const Icon(Icons.add, size: 18),
+                  avatar: const SpaceIcon(Icons.add, size: 18),
                   label: Text(tt('New page')),
                   onPressed: busy ? null : _addPage,
                 ),
@@ -933,12 +949,14 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),
-            child: ScrapbookPageCanvas(
-              page: page,
-              photos: pics,
-              signedUrls: signed,
-              onPhotoTap: canEdit ? (n) => _pickPhoto(raw, n) : null,
-              onTextTap: canEdit ? (f) => _editText(raw, f) : null,
+            child: AlbumMat(
+              child: ScrapbookPageCanvas(
+                page: page,
+                photos: pics,
+                signedUrls: signed,
+                onPhotoTap: canEdit ? (n) => _pickPhoto(raw, n) : null,
+                onTextTap: canEdit ? (f) => _editText(raw, f) : null,
+              ),
             ),
           ),
         ),
@@ -991,7 +1009,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
             IconButton(
               tooltip: tt('View'),
               onPressed: busy ? null : _view,
-              icon: const Icon(Icons.visibility_outlined),
+              icon: const SpaceIcon(Icons.visibility_outlined),
             ),
         ],
       ),
@@ -1023,7 +1041,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: busy ? null : _view,
-                        icon: const Icon(Icons.auto_stories_outlined),
+                        icon: const SpaceIcon(Icons.auto_stories_outlined),
                         label: Text(tt('View')),
                       ),
                     ),
@@ -1031,7 +1049,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: busy || !dirty ? null : _save,
-                        icon: const Icon(Icons.save_outlined),
+                        icon: const SpaceIcon(Icons.save_outlined),
                         label: Text(tt(dirty ? 'Save' : 'Saved')),
                       ),
                     ),

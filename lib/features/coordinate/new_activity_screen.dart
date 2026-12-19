@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -282,23 +285,64 @@ class _NewActivityScreenState extends State<NewActivityScreen>
                 ),
               ),
             ),
-            const SizedBox(height: 18),
-            Text(tt('What is it for?'), style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            ChapterLabel(tt('What is it for?'), Icons.explore_outlined),
+            PlanPalette(
+              columns: 2,
               children: [
                 for (final p in ActivityPurpose.values)
                   if (p != ActivityPurpose.note)
-                    ChoiceChip(
-                      avatar: Icon(p.icon, size: 18),
-                      label: Text(tt(p.label)),
+                    PaletteTile(
+                      icon: p.icon,
+                      label: tt(p.label),
+                      tone: p.index,
                       selected: purpose == p,
-                      onSelected: (_) =>
+                      onTap: () =>
                           setState(() => purpose = purpose == p ? null : p),
                     ),
               ],
+            ),
+            AnimatedSize(
+              alignment: AlignmentDirectional.topStart,
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 210),
+              child: purpose == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            OneSpacePhrases.arabic
+                                ? 'الخطوات المقترحة'
+                                : 'Suggested steps',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          for (final step in purpose!.steps)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SpaceIcon(
+                                    Icons.checklist_rounded,
+                                    size: 18,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      tt(step),
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -313,7 +357,6 @@ class _NewActivityScreenState extends State<NewActivityScreen>
                 hintText: purpose?.outline == null || purpose!.outline.isEmpty
                     ? null
                     : tt(purpose!.outline),
-                border: const OutlineInputBorder(),
               ),
             ),
             if (error != null)

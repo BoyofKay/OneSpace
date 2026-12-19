@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -99,7 +103,7 @@ class _NoteReferencesPanelState extends State<NoteReferencesPanel> {
               for (final entry in NoteReferenceRules.labels.entries)
                 ListTile(
                   title: Text(tt(entry.value)),
-                  leading: Icon(switch (entry.key) {
+                  leading: SpaceIcon(switch (entry.key) {
                     'task' => Icons.checklist_outlined,
                     'event' => Icons.event_outlined,
                     'occasion' => Icons.card_giftcard_outlined,
@@ -166,7 +170,7 @@ class _NoteReferencesPanelState extends State<NoteReferencesPanel> {
                       final item = options[index];
                       return ListTile(
                         title: Text(tt(item['title'].toString())),
-                        trailing: const Icon(Icons.add_link_outlined),
+                        trailing: const SpaceIcon(Icons.add_link_outlined),
                         onTap: () => Navigator.pop(ctx, item),
                       );
                     },
@@ -262,27 +266,16 @@ class _NoteReferencesPanelState extends State<NoteReferencesPanel> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FolioSection(
+      kind: FolioKind.inbox,
+      title: tt('Linked OneSpace items'),
       children: [
-        Row(
-          children: [
-            Icon(Icons.hub_outlined, color: colors.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                tt('Linked OneSpace items'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            if (widget.canEdit)
-              TextButton.icon(
-                onPressed: busy ? null : _link,
-                icon: const Icon(Icons.add_link),
-                label: Text(tt('Link item')),
-              ),
-          ],
-        ),
+        if (widget.canEdit)
+          TextButton.icon(
+            onPressed: busy ? null : _link,
+            icon: const SpaceIcon(Icons.add_link),
+            label: Text(tt('Link item')),
+          ),
         Text(
           tt(
             'Keep the original item up to date. Links are checked against its visibility before opening.',
@@ -321,7 +314,7 @@ class _NoteReferencesPanelState extends State<NoteReferencesPanel> {
                           if (source == null) return const SizedBox.shrink();
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: Icon(switch (kind) {
+                            leading: SpaceIcon(switch (kind) {
                               'task' => Icons.checklist_outlined,
                               'event' => Icons.event_outlined,
                               'occasion' => Icons.card_giftcard_outlined,
@@ -347,9 +340,11 @@ class _NoteReferencesPanelState extends State<NoteReferencesPanel> {
                                     onPressed: busy
                                         ? null
                                         : () => _unlink(link['id'].toString()),
-                                    icon: const Icon(Icons.link_off_outlined),
+                                    icon: const SpaceIcon(
+                                      Icons.link_off_outlined,
+                                    ),
                                   )
-                                : const Icon(Icons.chevron_right),
+                                : const SpaceIcon(Icons.chevron_right),
                           );
                         },
                       ),

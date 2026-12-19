@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../plans/plan_surfaces.dart';
 import '../settings/special_dates.dart';
 import '../counters/counter_sources.dart';
@@ -512,10 +515,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }).toList();
   }
 
-  Widget _holidayTile(HolidayDay day) => Card(
-    elevation: 0,
+  Widget _holidayTile(HolidayDay day) => PlanPanel(
     child: ListTile(
-      leading: Icon(
+      leading: SpaceIcon(
         Icons.celebration_outlined,
         color: Theme.of(context).colorScheme.tertiary,
       ),
@@ -530,10 +532,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     ),
   );
   Widget _occasionTile(Map<String, dynamic> row) => row['special'] == true
-      ? Card(
-          elevation: 0,
+      ? PlanPanel(
           child: ListTile(
-            leading: Icon(
+            leading: SpaceIcon(
               row['kind'] == 'birthday'
                   ? Icons.cake_outlined
                   : row['kind'] == 'anniversary'
@@ -543,16 +544,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             title: Text(tt(row['title'].toString())),
             subtitle: Text(tt('Special date')),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const SpaceIcon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push<void>(
               MaterialPageRoute(builder: (_) => const SpecialDatesScreen()),
             ),
           ),
         )
-      : Card(
-          elevation: 0,
+      : PlanPanel(
           child: ListTile(
-            leading: Icon(
+            leading: SpaceIcon(
               Icons.cake_outlined,
               color: Theme.of(context).colorScheme.primary,
             ),
@@ -565,7 +565,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   (row['visibility'] == 'private' ? 'Only me' : 'Both of us') +
                   (row['annual'] == true ? ' · Annual' : ''),
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const SpaceIcon(Icons.chevron_right),
             onTap: () async {
               await Navigator.of(context).push<void>(
                 MaterialPageRoute(
@@ -628,10 +628,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return _daysOff.where((row) => row['off_date'] == date).toList();
   }
 
-  Widget _offTile(Map<String, dynamic> item) => Card(
-    elevation: 0,
+  Widget _offTile(Map<String, dynamic> item) => PlanPanel(
     child: ListTile(
-      leading: const Icon(Icons.weekend_outlined),
+      leading: const PlanSymbol(child: SpaceIcon(Icons.weekend_outlined)),
       title: Text(tt(item['label']?.toString() ?? 'Day off')),
       subtitle: Text(
         tt('Day off · ') + (_people[item['user_id']?.toString()] ?? 'Partner'),
@@ -668,46 +667,75 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
     return Column(
       children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: tt('Previous week'),
-              icon: const Icon(Icons.chevron_left),
-              onPressed: () {
-                setState(
-                  () => _selected = _selected.subtract(const Duration(days: 7)),
-                );
-                _refreshExtras();
-              },
-            ),
-            Expanded(
-              child: Text(
-                tt(
-                  CalendarRules.sqlDate(days.first) +
-                      ' — ' +
-                      CalendarRules.sqlDate(days.last),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(child: SceneArt(mode: SceneMode.plan)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: tt('Previous week'),
+                        icon: const SpaceIcon(Icons.chevron_left),
+                        onPressed: () {
+                          setState(
+                            () => _selected = _selected.subtract(
+                              const Duration(days: 7),
+                            ),
+                          );
+                          _refreshExtras();
+                        },
+                      ),
+                      Expanded(
+                        child: Text(
+                          tt(
+                            MaterialLocalizations.of(context)
+                                    .formatMediumDate(days.first) +
+                                ' — ' +
+                                MaterialLocalizations.of(context)
+                                    .formatMediumDate(days.last),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: tt('Next week'),
+                        icon: const SpaceIcon(Icons.chevron_right),
+                        onPressed: () {
+                          setState(
+                            () => _selected = _selected.add(
+                              const Duration(days: 7),
+                            ),
+                          );
+                          _refreshExtras();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                textAlign: TextAlign.center,
-              ),
+              ],
             ),
-            IconButton(
-              tooltip: tt('Next week'),
-              icon: const Icon(Icons.chevron_right),
-              onPressed: () {
-                setState(
-                  () => _selected = _selected.add(const Duration(days: 7)),
-                );
-                _refreshExtras();
-              },
-            ),
-          ],
+          ),
         ),
         for (final date in days)
-          Card(
-            elevation: 0,
+          PlanPanel(
+            accent: CalendarRules.day(date) == CalendarRules.day(DateTime.now())
+                ? Theme.of(context).colorScheme.tertiary
+                : null,
             child: Column(
               children: [
                 ListTile(
+                  leading: PlanSymbol(
+                    child: Text(
+                      MaterialLocalizations.of(context).formatDecimal(date.day),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
                   title: Text(
                     tt(
                       MaterialLocalizations.of(context).formatMediumDate(date),
@@ -723,7 +751,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ' shared calendar items and due dates',
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const SpaceIcon(Icons.chevron_right),
                   onTap: () {
                     setState(() {
                       _selected = date;
@@ -740,7 +768,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 for (final task in _tasksOn(date))
                   ListTile(
                     dense: true,
-                    leading: const Icon(Icons.checklist),
+                    leading: const SpaceIcon(Icons.checklist),
                     title: Text(tt(task['title']?.toString() ?? 'To-do')),
                     subtitle: Text(tt('Due date')),
                     onTap: widget.onOpenPlans,
@@ -816,9 +844,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tt(event['title']?.toString() ?? 'Event'),
-                    style: Theme.of(ctx).textTheme.titleMedium,
+                  SceneHeader(
+                    title: tt(event['title']?.toString() ?? 'Event'),
+                    icon: Icons.link_rounded,
+                    mode: SceneMode.plan,
+                    detail: tt('Linked items'),
                   ),
                   const SizedBox(height: 8),
                   LinkedItemsStrip(
@@ -892,35 +922,51 @@ class _CalendarScreenState extends State<CalendarScreen> {
     ];
     return Column(
       children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: tr(context, 'previousMonth'),
-              onPressed: () => setState(() {
-                _month = DateTime(_month.year, _month.month - 1);
-                _refreshExtras();
-              }),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                tt(MaterialLocalizations.of(context).formatMonthYear(_month)),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(child: SceneArt(mode: SceneMode.plan)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: tr(context, 'previousMonth'),
+                        onPressed: () => setState(() {
+                          _month = DateTime(_month.year, _month.month - 1);
+                          _refreshExtras();
+                        }),
+                        icon: const SpaceIcon(Icons.chevron_left),
+                      ),
+                      Expanded(
+                        child: Text(
+                          tt(
+                            MaterialLocalizations.of(context)
+                                .formatMonthYear(_month),
+                          ),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: tr(context, 'nextMonth'),
+                        onPressed: () => setState(() {
+                          _month = DateTime(_month.year, _month.month + 1);
+                          _refreshExtras();
+                        }),
+                        icon: const SpaceIcon(Icons.chevron_right),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-            IconButton(
-              tooltip: tr(context, 'nextMonth'),
-              onPressed: () => setState(() {
-                _month = DateTime(_month.year, _month.month + 1);
-                _refreshExtras();
-              }),
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+          ),
         ),
         Row(
           children: [
@@ -966,106 +1012,118 @@ class _CalendarScreenState extends State<CalendarScreen> {
             final hasOff = _offOn(date).isNotEmpty;
             final hasHoliday = _holidaysOn(date).isNotEmpty;
             final hasOccasion = _occasionsOn(date).isNotEmpty;
-            return InkWell(
-              key: Key('day-${CalendarRules.sqlDate(date)}'),
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => setState(() => _selected = CalendarRules.day(date)),
-              child: Container(
-                margin: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : null,
-                  border: today && !selected
-                      ? Border.all(color: Theme.of(context).colorScheme.primary)
-                      : null,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        MaterialLocalizations.of(context)
-                            .formatDecimal(date.day),
-                        style: TextStyle(
-                          fontWeight: today || selected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: selected
-                              ? Theme.of(context).colorScheme.onPrimaryContainer
-                              : currentMonth
-                              ? null
-                              : Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                    ),
-                    if (_couple.isNotEmpty)
+            return Semantics(
+              selected: selected,
+              label: MaterialLocalizations.of(context).formatFullDate(date),
+              child: InkWell(
+                key: Key('day-${CalendarRules.sqlDate(date)}'),
+                borderRadius: BorderRadius.circular(17),
+                onTap: () =>
+                    setState(() => _selected = CalendarRules.day(date)),
+                child: AnimatedContainer(
+                  curve: Curves.easeOutCubic,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.all(1.5),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? Theme.of(context).colorScheme.primary
+                        : today
+                        ? Theme.of(context).colorScheme.primaryContainer
+                              .withValues(alpha: .3)
+                        : Colors.transparent,
+                    border: today && !selected
+                        ? Border.all(
+                            color: Theme.of(context).colorScheme.primary,
+                          )
+                        : null,
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: CoupleDayMarkers(
-                          people: _couple,
-                          day: date,
-                          daysOff: _daysOff,
+                        child: Text(
+                          MaterialLocalizations.of(context)
+                              .formatDecimal(date.day),
+                          style: TextStyle(
+                            fontWeight: today || selected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: selected
+                                ? Theme.of(context).colorScheme.onPrimary
+                                : currentMonth
+                                ? null
+                                : Theme.of(context).colorScheme.outline,
+                          ),
                         ),
                       ),
-                    if (hasEvent ||
-                        hasTask ||
-                        (hasOff && _couple.isEmpty) ||
-                        hasHoliday ||
-                        hasOccasion)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (hasHoliday)
-                              Icon(
-                                Icons.circle,
-                                size: 7,
-                                color: Theme.of(context).colorScheme.tertiary,
-                              ),
-                            if (hasOccasion)
-                              Icon(
-                                Icons.circle,
-                                size: 7,
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                            if (hasEvent)
-                              Icon(
-                                Icons.circle,
-                                size: 7,
-                                color: selected
-                                    ? Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer
-                                    : Theme.of(context).colorScheme.primary,
-                              ),
-                            if (hasOff)
-                              Icon(
-                                Icons.circle,
-                                size: 7,
-                                color: selected
-                                    ? Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer
-                                    : Theme.of(context).colorScheme.tertiary,
-                              ),
-                            if (hasTask)
-                              Icon(
-                                Icons.circle,
-                                size: 7,
-                                color: selected
-                                    ? Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer
-                                    : Theme.of(context).colorScheme.secondary,
-                              ),
-                          ],
+                      if (_couple.isNotEmpty)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: CoupleDayMarkers(
+                            people: _couple,
+                            day: date,
+                            daysOff: _daysOff,
+                          ),
                         ),
-                      ),
-                  ],
+                      if (hasEvent ||
+                          hasTask ||
+                          (hasOff && _couple.isEmpty) ||
+                          hasHoliday ||
+                          hasOccasion)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (hasHoliday)
+                                SpaceIcon(
+                                  Icons.circle,
+                                  size: 7,
+                                  color: selected
+                                      ? Theme.of(context).colorScheme.onPrimary
+                                      : Theme.of(context).colorScheme.tertiary,
+                                ),
+                              if (hasOccasion)
+                                SpaceIcon(
+                                  Icons.circle,
+                                  size: 7,
+                                  color: selected
+                                      ? Theme.of(context).colorScheme.onPrimary
+                                      : Theme.of(context).colorScheme.secondary,
+                                ),
+                              if (hasEvent)
+                                SpaceIcon(
+                                  Icons.circle,
+                                  size: 7,
+                                  color: selected
+                                      ? Theme.of(context).colorScheme.onPrimary
+                                      : Theme.of(context).colorScheme.primary,
+                                ),
+                              if (hasOff)
+                                SpaceIcon(
+                                  Icons.circle,
+                                  size: 7,
+                                  color: selected
+                                      ? Theme.of(context).colorScheme.onPrimary
+                                      : Theme.of(context).colorScheme.tertiary,
+                                ),
+                              if (hasTask)
+                                SpaceIcon(
+                                  Icons.circle,
+                                  size: 7,
+                                  color: selected
+                                      ? Theme.of(context).colorScheme.onPrimary
+                                      : Theme.of(context).colorScheme.secondary,
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -1105,26 +1163,42 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ? ''
         : '${CalendarRules.calendarDaysUntil(DateTime.now(), next)} '
               '${tr(context, 'daysAway')}';
-    return Card(
-      elevation: 0,
+    return PlanPanel(
       child: Column(
         children: [
           ListTile(
-            leading: CircleAvatar(
-              radius: 17,
-              backgroundColor: event['for_user_id'] == null
-                  ? Theme.of(context).colorScheme.tertiaryContainer
+            leading: PlanSymbol(
+              color: event['for_user_id'] == null
+                  ? Theme.of(context).colorScheme.tertiary
                   : event['for_user_id'] == id
-                  ? Theme.of(context).colorScheme.primaryContainer
-                  : Theme.of(context).colorScheme.secondaryContainer,
-              child: Icon(
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.secondary,
+              child: SpaceIcon(
                 event['kind'] == 'occasion'
                     ? Icons.celebration_outlined
                     : Icons.event_outlined,
-                size: 19,
               ),
             ),
-            title: Text(tt(event['title'] as String? ?? '')),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (event['starts_at'] != null)
+                  Text(
+                    TimeOfDay.fromDateTime(
+                      DateTime.parse(event['starts_at'].toString()).toLocal(),
+                    ).format(context),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                Text(
+                  tt(event['title'] as String? ?? ''),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
             subtitle: Text(
               tt(
                 [
@@ -1145,10 +1219,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       : event['for_user_id'] == id
                       ? 'Me'
                       : (_people[event['for_user_id']] ?? 'Partner'),
-                  if (event['starts_at'] != null)
-                    TimeOfDay.fromDateTime(
-                      DateTime.parse(event['starts_at'].toString()).toLocal(),
-                    ).format(context),
                   if (visibility == 'private') tr(context, 'private'),
                   if (!canEdit) tr(context, 'viewOnly'),
                   if (event['archived_at'] != null) tr(context, 'archived'),
@@ -1254,10 +1324,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            IconButton(
+            IconButton.filledTonal(
               tooltip: tt('Add event'),
               onPressed: () => _openEditor(),
-              icon: const Icon(Icons.add_circle_outline),
+              icon: const SpaceIcon(Icons.add_circle_outline),
             ),
           ],
         ),
@@ -1267,19 +1337,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
             off.isEmpty &&
             holiday.isEmpty &&
             occasion.isEmpty)
-          Text(tr(context, 'noEventsOnDay')),
+          PlanEmpty(
+            Icons.event_available_outlined,
+            tr(context, 'noEventsOnDay'),
+          ),
         ...off.map(_offTile),
         ...holiday.map(_holidayTile),
         ...occasion.map(_occasionTile),
         ...events.map((e) => _eventTile(e)),
         ...tasks.map(
-          (task) => Card(
-            elevation: 0,
+          (task) => PlanPanel(
             child: ListTile(
-              leading: const Icon(Icons.checklist_outlined),
+              leading: const PlanSymbol(
+                child: SpaceIcon(Icons.checklist_outlined),
+              ),
               title: Text(tt(task['title'] as String? ?? '')),
               subtitle: Text(tr(context, 'taskDue')),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const SpaceIcon(Icons.chevron_right),
               onTap: widget.onOpenPlans,
             ),
           ),
@@ -1303,38 +1377,58 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            IconButton(
-              tooltip: tt('Previous day'),
-              icon: const Icon(Icons.chevron_left),
-              onPressed: () {
-                setState(
-                  () => _selected = _selected.subtract(const Duration(days: 1)),
-                );
-                _refreshExtras();
-              },
-            ),
-            Expanded(
-              child: Text(
-                tt(
-                  MaterialLocalizations.of(context).formatMediumDate(_selected),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(child: SceneArt(mode: SceneMode.plan)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: tt('Previous day'),
+                        icon: const SpaceIcon(Icons.chevron_left),
+                        onPressed: () {
+                          setState(
+                            () => _selected = _selected.subtract(
+                              const Duration(days: 1),
+                            ),
+                          );
+                          _refreshExtras();
+                        },
+                      ),
+                      Expanded(
+                        child: Text(
+                          tt(
+                            MaterialLocalizations.of(context)
+                                .formatMediumDate(_selected),
+                          ),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: tt('Next day'),
+                        icon: const SpaceIcon(Icons.chevron_right),
+                        onPressed: () {
+                          setState(
+                            () => _selected = _selected.add(
+                              const Duration(days: 1),
+                            ),
+                          );
+                          _refreshExtras();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              ],
             ),
-            IconButton(
-              tooltip: tt('Next day'),
-              icon: const Icon(Icons.chevron_right),
-              onPressed: () {
-                setState(
-                  () => _selected = _selected.add(const Duration(days: 1)),
-                );
-                _refreshExtras();
-              },
-            ),
-          ],
+          ),
         ),
         if (allDay.isNotEmpty ||
             tasks.isNotEmpty ||
@@ -1350,10 +1444,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           for (final event in allDay) _eventTile(event),
           for (final task in tasks)
-            Card(
-              elevation: 0,
+            PlanPanel(
               child: ListTile(
-                leading: const Icon(Icons.checklist_outlined),
+                leading: const PlanSymbol(
+                  child: SpaceIcon(Icons.checklist_outlined),
+                ),
                 title: Text(tt(task['title']?.toString() ?? 'To-do')),
                 subtitle: Text(tt('Due date')),
                 onTap: widget.onOpenPlans,
@@ -1458,7 +1553,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SeasonalThemePreview(compact: true),
-          const SizedBox(height: 12),
           if (_error != null) ...[
             Text(
               tt(_error!),
@@ -1466,7 +1560,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             TextButton.icon(
               onPressed: _load,
-              icon: const Icon(Icons.refresh),
+              icon: const SpaceIcon(Icons.refresh),
               label: Text(tr(context, 'retry')),
             ),
           ],
@@ -1510,7 +1604,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   },
                 ),
                 TextButton.icon(
-                  icon: const Icon(Icons.today_outlined, size: 18),
+                  icon: const SpaceIcon(Icons.today_outlined, size: 18),
                   label: Text(tt('Today')),
                   onPressed: () {
                     final current = CalendarRules.day(DateTime.now());
@@ -1526,7 +1620,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             if (_view == 'month')
               LayoutBuilder(
                 builder: (context, box) {
-                  final grid = Card(
+                  final grid = PlanPanel(
                     margin: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(

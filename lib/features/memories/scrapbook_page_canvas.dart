@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'scrapbook_templates.dart';
@@ -42,7 +43,11 @@ class ScrapbookPageCanvas extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, color: d.accent, size: 30),
+            SpaceIcon(
+              Icons.add_photo_alternate_outlined,
+              color: d.accent,
+              size: 30,
+            ),
             const SizedBox(height: 3),
             Text(
               tt(editing ? 'Tap to add a photo' : 'PHOTO ') +
@@ -64,7 +69,7 @@ class ScrapbookPageCanvas extends StatelessWidget {
             url,
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Center(
-              child: Icon(Icons.broken_image_outlined, color: d.accent),
+              child: SpaceIcon(Icons.broken_image_outlined, color: d.accent),
             ),
             loadingBuilder: (ctx, child, progress) => progress == null
                 ? child
@@ -112,7 +117,11 @@ class ScrapbookPageCanvas extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 12,
                   backgroundColor: Colors.black45,
-                  child: const Icon(Icons.edit, size: 13, color: Colors.white),
+                  child: const SpaceIcon(
+                    Icons.edit,
+                    size: 13,
+                    color: Colors.white,
+                  ),
                 ),
               ),
           ],
@@ -252,7 +261,7 @@ class ScrapbookPageCanvas extends StatelessWidget {
                       margin: const EdgeInsets.symmetric(vertical: 3),
                       color: d.accent.withAlpha(150),
                     ),
-                  Icon(Icons.flight, color: d.accent, size: 18),
+                  SpaceIcon(Icons.flight, color: d.accent, size: 18),
                   for (var i = 0; i < 5; i++)
                     Container(
                       width: 2,
@@ -298,7 +307,7 @@ class ScrapbookPageCanvas extends StatelessWidget {
                     border: Border.all(color: d.accent, width: 2),
                     borderRadius: BorderRadius.circular(3),
                   ),
-                  child: Icon(Icons.favorite, color: d.accent, size: 22),
+                  child: SpaceIcon(Icons.favorite, color: d.accent, size: 22),
                 ),
               ),
             ),
@@ -349,7 +358,7 @@ class ScrapbookPageCanvas extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(d.icon, color: d.accent, size: 19),
+                SpaceIcon(d.icon, color: d.accent, size: 19),
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
@@ -443,7 +452,7 @@ class ScrapbookPageCanvas extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Icon(Icons.favorite, color: d.accent, size: 9),
+                SpaceIcon(Icons.favorite, color: d.accent, size: 9),
                 const SizedBox(width: 4),
                 Text(
                   tt('ONE SPACE · OUR STORY'),

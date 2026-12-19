@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -80,9 +81,9 @@ class _RichNoteMentionButtonState extends State<RichNoteMentionButton> {
   }
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
     onPressed: widget.enabled && partner != null ? insert : null,
-    icon: const Icon(Icons.alternate_email, size: 18),
+    icon: const SpaceIcon(Icons.alternate_email, size: 18),
     label: Text(
       tt(partner == null ? 'Mention partner' : 'Mention ' + partner!),
     ),

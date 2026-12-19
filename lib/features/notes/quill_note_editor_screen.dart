@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 
@@ -318,7 +321,7 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
             setState(() => visibility = v.shared ? 'shared' : 'private'),
         extras: [
           FilterChip(
-            avatar: Icon(
+            avatar: SpaceIcon(
               pinned ? Icons.push_pin : Icons.push_pin_outlined,
               size: 18,
             ),
@@ -336,142 +339,168 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 36),
           children: [
-            if (!isEditingAllowed)
-              Text(
-                tt('Read-only note'),
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            TextField(
-              controller: title,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
-              minLines: 1,
-              maxLines: 3,
-              textInputAction: TextInputAction.next,
-              maxLength: 120,
-              autofocus: !editing,
-              readOnly: !isEditingAllowed,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt('Title *'),
-                filled: false,
-                border: const UnderlineInputBorder(),
-                enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant,
+            FolioSpread(
+              main: [
+                FolioSheet(
+                  kind: FolioKind.page,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!isEditingAllowed)
+                        Text(
+                          tt('Read-only note'),
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      TextField(
+                        controller: title,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              fontFamily: 'Editorial',
+                              fontSize: 30,
+                              fontWeight: FontWeight.w700,
+                            ),
+                        minLines: 1,
+                        maxLines: 3,
+                        textInputAction: TextInputAction.next,
+                        maxLength: 120,
+                        autofocus: !editing,
+                        readOnly: !isEditingAllowed,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: tt('Title *'),
+                          filled: false,
+                          border: const UnderlineInputBorder(),
+                          enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant,
+                            ),
+                          ),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (isEditingAllowed) ...[
+                        if (visibility == 'shared')
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: RichNoteMentionButton(
+                              spaceId: widget.spaceId,
+                              controller: editor,
+                            ),
+                          ),
+                        // R68: friendly formatting bar (words under every button).
+                        NoteFormatBar(controller: editor),
+                      ],
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(context).shadowColor
+                                  .withValues(alpha: .06),
+                              blurRadius: 24,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: SizedBox(
+                          height: MediaQuery.sizeOf(context).height * .42,
+                          child: quill.QuillEditor.basic(
+                            controller: editor,
+                            config: const quill.QuillEditorConfig(),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            if (isEditingAllowed) ...[
-              if (visibility == 'shared')
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: RichNoteMentionButton(
-                    spaceId: widget.spaceId,
-                    controller: editor,
-                  ),
-                ),
-              // R68: friendly formatting bar (words under every button).
-              NoteFormatBar(controller: editor),
-            ],
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context).shadowColor.withValues(alpha: .06),
-                    blurRadius: 24,
-                    offset: const Offset(0, 6),
-                  ),
+                const SizedBox(height: 12),
+              ],
+              side: [
+                // QA: personal notes keep photos in the account's private bucket.
+                // Links to other items stay shared-only.
+                if (!OneSpaceEnv.usesLegacyBackend &&
+                    visibility != 'shared') ...[
+                  if (editing) ...[
+                    NotePhotosPanel(
+                      noteId: record!['id'].toString(),
+                      canEdit: isEditingAllowed,
+                    ),
+                    const SizedBox(height: 12),
+                  ] else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        ActionChip(
+                          avatar: const SpaceIcon(
+                            Icons.add_photo_alternate_outlined,
+                            size: 18,
+                          ),
+                          label: Text(tt('Add photos')),
+                          onPressed: busy ? null : ensureSaved,
+                        ),
+                      ],
+                    ),
                 ],
-              ),
-              child: SizedBox(
-                height: MediaQuery.sizeOf(context).height * .42,
-                child: quill.QuillEditor.basic(
-                  controller: editor,
-                  config: const quill.QuillEditorConfig(),
-                ),
-              ),
+                if (OneSpaceEnv.usesLegacyBackend ||
+                    visibility == 'shared') ...[
+                  if (editing) ...[
+                    NotePhotosPanel(
+                      noteId: record!['id'].toString(),
+                      canEdit: isEditingAllowed,
+                    ),
+                    const SizedBox(height: 12),
+                    NoteReferencesPanel(
+                      noteId: record!['id'].toString(),
+                      spaceId: widget.spaceId,
+                      noteVisibility: visibility,
+                      canEdit: isEditingAllowed,
+                    ),
+                  ] else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        ActionChip(
+                          avatar: const SpaceIcon(
+                            Icons.add_photo_alternate_outlined,
+                            size: 18,
+                          ),
+                          label: Text(tt('Add photos')),
+                          onPressed: busy ? null : ensureSaved,
+                        ),
+                        ActionChip(
+                          avatar: const SpaceIcon(Icons.link, size: 18),
+                          label: Text(tt('Link an item')),
+                          onPressed: busy ? null : ensureSaved,
+                        ),
+                      ],
+                    ),
+                ],
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(
+                      tt(error!),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 12),
-            // QA: personal notes keep photos in the account's private bucket.
-            // Links to other items stay shared-only.
-            if (!OneSpaceEnv.usesLegacyBackend && visibility != 'shared') ...[
-              if (editing) ...[
-                NotePhotosPanel(
-                  noteId: record!['id'].toString(),
-                  canEdit: isEditingAllowed,
-                ),
-                const SizedBox(height: 12),
-              ] else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.add_photo_alternate_outlined,
-                        size: 18,
-                      ),
-                      label: Text(tt('Add photos')),
-                      onPressed: busy ? null : ensureSaved,
-                    ),
-                  ],
-                ),
-            ],
-            if (OneSpaceEnv.usesLegacyBackend || visibility == 'shared') ...[
-              if (editing) ...[
-                NotePhotosPanel(
-                  noteId: record!['id'].toString(),
-                  canEdit: isEditingAllowed,
-                ),
-                const SizedBox(height: 12),
-                NoteReferencesPanel(
-                  noteId: record!['id'].toString(),
-                  spaceId: widget.spaceId,
-                  noteVisibility: visibility,
-                  canEdit: isEditingAllowed,
-                ),
-              ] else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.add_photo_alternate_outlined,
-                        size: 18,
-                      ),
-                      label: Text(tt('Add photos')),
-                      onPressed: busy ? null : ensureSaved,
-                    ),
-                    ActionChip(
-                      avatar: const Icon(Icons.link, size: 18),
-                      label: Text(tt('Link an item')),
-                      onPressed: busy ? null : ensureSaved,
-                    ),
-                  ],
-                ),
-            ],
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(
-                  tt(error!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
           ],
         ),
       ),

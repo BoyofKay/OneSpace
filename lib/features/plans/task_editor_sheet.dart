@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../plans/plan_surfaces.dart';
 import '../../core/current_space_cache.dart';
 import '../../core/form_kit.dart';
@@ -382,6 +384,49 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
                   border: OutlineInputBorder(),
                 ),
               ),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _items,
+                builder: (context, value, _) {
+                  final count = value.text
+                      .split('\n')
+                      .where((line) => line.trim().isNotEmpty)
+                      .length;
+                  return AnimatedSize(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    child: count == 0
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              children: [
+                                SpaceIcon(
+                                  Icons.checklist_rounded,
+                                  size: 18,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    [
+                                      OneSpacePhrases.arabic
+                                          ? 'العناصر'
+                                          : 'Items',
+                                      MaterialLocalizations.of(context)
+                                          .formatDecimal(count),
+                                    ].join(' · '),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                  );
+                },
+              ),
               if (shared)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -393,6 +438,10 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
                 ),
               const SizedBox(height: 12),
             ],
+            PlanChapter(
+              Icons.tune_rounded,
+              OneSpacePhrases.arabic ? 'تنظيم القائمة' : 'List details',
+            ),
             ChoiceRow<TaskPriority>(
               label: tt('Priority'),
               options: {
@@ -411,7 +460,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
             if (_repeat == null)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.repeat),
+                leading: const SpaceIcon(Icons.repeat),
                 title: Text(tt('Custom repeat (kept as it is)')),
                 subtitle: Text(
                   tt(

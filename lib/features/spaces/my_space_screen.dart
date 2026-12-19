@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../profile/account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -146,6 +148,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.undo_rounded, size: 30),
         title: Text(tt('Cancel previous preparation request?')),
         content: Text(
           tt(
@@ -264,6 +267,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     String title,
     RelationshipExitAction action,
   ) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: Theme.of(context).colorScheme.error,
+    ),
     onPressed:
         !_qaRelationshipActionsApproved ||
             OneSpaceEnv.usesLegacyBackend ||
@@ -271,7 +277,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             _spaceId == null
         ? null
         : () => _endRelationship(action),
-    icon: Icon(icon),
+    icon: SpaceIcon(icon),
     label: Text(tt(title)),
   );
 
@@ -285,7 +291,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           IconButton(
             onPressed: _loading || _busy ? null : _load,
             tooltip: tt('Refresh status'),
-            icon: const Icon(Icons.refresh),
+            icon: const SpaceIcon(Icons.refresh),
           ),
         ],
       ),
@@ -321,12 +327,29 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                                   : 'Shared with your partner')
                             : 'Not currently paired',
                       ),
-                      footer: Text(
-                        _memberNames.isEmpty
-                            ? tt('Current members: $_members / 2')
-                            : _memberNames.join(' · '),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.primary,
+                      footer: AccountPanel(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        child: Row(
+                          children: [
+                            SpaceIcon(
+                              Icons.people_outline,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _memberNames.isEmpty
+                                    ? tt('Current members: $_members / 2')
+                                    : _memberNames.join(' · '),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -356,7 +379,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                             if (_legacyPending!['requested_by_me'] == true)
                               TextButton.icon(
                                 onPressed: _busy ? null : _cancelOldRequest,
-                                icon: const Icon(Icons.close),
+                                icon: const SpaceIcon(Icons.close),
                                 label: Text(tt('Cancel old request')),
                               ),
                           ],
@@ -366,12 +389,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   ],
                   if (_spaceName != null) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      tt('Relationship actions'),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
+                    AccountSectionTitle(tt('Relationship actions')),
+                    AccountNotice(
+                      error: true,
+                      icon: Icons.warning_amber_rounded,
                       tt(
                         'Leaving, removing a partner or deleting a space will '
                         'permanently erase the shared content and its attachments. '
@@ -403,15 +424,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   if (_message != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Text(_message!),
+                      child: AccountNotice(_message!),
                     ),
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                        _error!,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
+                      child: AccountNotice(_error!, error: true),
                     ),
                 ],
               ),

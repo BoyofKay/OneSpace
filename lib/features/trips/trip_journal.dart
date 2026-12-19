@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -90,6 +92,8 @@ class JourneyBackdrop extends StatelessWidget {
             ),
           ),
         ),
+        if (art == null)
+          const Positioned.fill(child: SceneArt(mode: SceneMode.travel)),
         if (art != null)
           Positioned.fill(
             child: Image.asset(
@@ -99,22 +103,41 @@ class JourneyBackdrop extends StatelessWidget {
               errorBuilder: (context, error, stack) => const SizedBox.shrink(),
             ),
           ),
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0, .35, 1],
-                colors: [
-                  Color(0x720f0811),
-                  Color(0x100f0811),
-                  Color(0xd20f0811),
-                ],
+        if (art == null)
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.bottomStart,
+                  end: AlignmentDirectional.topEnd,
+                  colors: [
+                    Color(0xff072c42),
+                    Color(0xe2154a5a),
+                    Color(0x8c115868),
+                    Color(0x67207881),
+                  ],
+                  stops: [0, .46, .83, 1],
+                ),
+              ),
+            ),
+          )
+        else
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0, .35, 1],
+                  colors: [
+                    Color(0xad051421),
+                    Color(0x95051421),
+                    Color(0xe7051421),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         child,
       ],
     );
@@ -132,7 +155,7 @@ class JourneyMasthead extends StatelessWidget {
     final title = journeyValue(trip['title']);
     Widget control(Widget child) => Material(
       color: const Color(0x5c241923),
-      shape: const CircleBorder(side: BorderSide(color: Color(0x77ffffff))),
+      shape: const CircleBorder(),
       child: IconTheme(
         data: const IconThemeData(color: Colors.white),
         child: IconButtonTheme(
@@ -182,7 +205,7 @@ class JourneyMasthead extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (trip['visibility'] == 'private')
-                  Icon(
+                  SpaceIcon(
                     Icons.lock_outline_rounded,
                     color: Colors.white,
                     size: 17,
@@ -245,22 +268,21 @@ class JourneyTabs extends StatelessWidget {
                 button: true,
                 child: InkWell(
                   onTap: () => onChanged(i),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 48),
+                  child: AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    constraints: const BoxConstraints(minHeight: 52),
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
                       vertical: 9,
                       horizontal: 3,
                     ),
                     decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          width: 3,
-                          color: selected == i
-                              ? scheme.primary
-                              : Colors.transparent,
-                        ),
-                      ),
+                      color: selected == i
+                          ? scheme.primaryContainer
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       labels[i],
@@ -271,7 +293,7 @@ class JourneyTabs extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w400,
                         color: selected == i
-                            ? scheme.primary
+                            ? scheme.onPrimaryContainer
                             : scheme.onSurface,
                       ),
                     ),
@@ -389,55 +411,68 @@ class JourneyStop extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 23, bottom: 5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LayoutBuilder(
-                builder: (context, box) {
-                  final stacked =
-                      box.maxWidth < 278 ||
-                      MediaQuery.textScalerOf(context).scale(16) > 19;
-                  final clock = Text(
-                    time,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  );
-                  return Row(
-                    children: [
-                      if (!stacked && time.isNotEmpty)
-                        SizedBox(width: 78, child: clock),
-                      Icon(icon, size: 22, color: scheme.onSurface),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (stacked && time.isNotEmpty) clock,
-                              Text(
-                                title,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  decoration: removed
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
-                              ),
-                            ],
-                          ),
+          padding: const EdgeInsetsDirectional.only(start: 23, bottom: 10),
+          child: SceneSurface(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 7, 7),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      final stacked =
+                          box.maxWidth < 278 ||
+                          MediaQuery.textScalerOf(context).scale(16) > 19;
+                      final clock = Text(
+                        time,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
-                      ),
-                      actions,
-                    ],
-                  );
-                },
+                      );
+                      return Row(
+                        children: [
+                          if (!stacked && time.isNotEmpty)
+                            SizedBox(width: 78, child: clock),
+                          CircleAvatar(
+                            radius: 17,
+                            backgroundColor: scheme.primaryContainer,
+                            child: SpaceIcon(
+                              icon,
+                              size: 19,
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (stacked && time.isNotEmpty) clock,
+                                  Text(
+                                    title,
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      decoration: removed
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          actions,
+                        ],
+                      );
+                    },
+                  ),
+                  ...details,
+                  if (details.isNotEmpty) const SizedBox(height: 12),
+                ],
               ),
-              ...details,
-              if (details.isNotEmpty) const SizedBox(height: 12),
-            ],
+            ),
           ),
         ),
       ],

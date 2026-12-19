@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../profile/account_surfaces.dart';
 
 import 'dart:convert';
@@ -142,6 +144,11 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, refresh) => AlertDialog(
             scrollable: true,
+            icon: SpaceIcon(
+              Icons.warning_amber_rounded,
+              color: Theme.of(dialogContext).colorScheme.error,
+              size: 34,
+            ),
             title: Text(tt('Delete your account?')),
             content: SingleChildScrollView(
               child: Column(
@@ -166,6 +173,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                   TextField(
                     key: const Key('qaAccountDeletionTypedConfirmation'),
                     controller: phrase,
+                    textDirection: TextDirection.ltr,
                     autocorrect: false,
                     enableSuggestions: false,
                     onChanged: (_) => refresh(() {}),
@@ -181,6 +189,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
               ),
               FilledButton(
                 key: const Key('qaConfirmAccountDeletionRequest'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                  foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+                ),
                 onPressed: AccountDataRules.confirmed(phrase.text)
                     ? () => Navigator.pop(dialogContext, true)
                     : null,
@@ -264,7 +276,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                           const SizedBox(height: 10),
                           FilledButton.icon(
                             onPressed: busy ? null : _cancelDeletion,
-                            icon: const Icon(Icons.undo),
+                            icon: const SpaceIcon(Icons.undo),
                             label: Text(tt('Keep my account')),
                           ),
                         ],
@@ -272,26 +284,17 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     ),
                   ),
                 const SizedBox(height: 8),
-                Card(
-                  elevation: 0,
+                AccountOrbit(
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(19),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            const AccountGlyph(Icons.download_outlined),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                tt('Download my data'),
-                                style: theme.textTheme.titleLarge,
-                              ),
-                            ),
-                          ],
+                        const AccountGlyph(
+                          Icons.download_outlined,
+                          inverted: true,
                         ),
-                        const SizedBox(height: 6),
+                        AccountSectionTitle(tt('Download my data')),
                         Text(
                           tt(
                             'This exports available account information as an unencrypted '
@@ -311,7 +314,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Icon(Icons.download_outlined),
+                              : const SpaceIcon(Icons.download_outlined),
                           label: Text(
                             tt(exporting ? tt('Preparing…') : tt('Download')),
                           ),
@@ -320,10 +323,11 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 18),
                 if (!pending)
-                  Card(
-                    elevation: 0,
+                  AccountPanel(
+                    padding: const EdgeInsets.all(4),
+                    warning: true,
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Column(
@@ -331,7 +335,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              SpaceIcon(
                                 Icons.person_remove_outlined,
                                 color: theme.colorScheme.error,
                               ),
@@ -359,12 +363,15 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                           ),
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: theme.colorScheme.error,
+                            ),
                             onPressed:
                                 AccountDataRules.qaDeletionControlsApproved &&
                                     !busy
                                 ? _requestDeletion
                                 : null,
-                            icon: const Icon(Icons.person_remove_outlined),
+                            icon: const SpaceIcon(Icons.person_remove_outlined),
                             label: Text(
                               tt(
                                 AccountDataRules.qaDeletionControlsApproved
@@ -380,18 +387,12 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                 if (message != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      tt(message!),
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                    child: AccountNotice(tt(message!)),
                   ),
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      tt(error!),
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
+                    child: AccountNotice(tt(error!), error: true),
                   ),
               ],
             ),

@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
 import 'library_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/editor_scaffold.dart';
@@ -223,24 +226,35 @@ class _NotesScreenState extends State<NotesScreen> {
             else if (_spaceId == null && OneSpaceEnv.usesLegacyBackend)
               Text(tr(context, 'noSpace'))
             else ...[
-              TextField(
-                controller: _search,
-                onChanged: (value) => setState(() => _query = value),
-                decoration: InputDecoration(
-                  labelText: tt('Search notes'),
-                  hintText: tt('Titles and note text'),
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: tt('Clear search'),
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            _search.clear();
-                            setState(() => _query = '');
-                          },
+              FolioSheet(
+                kind: FolioKind.page,
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
+                child: Row(
+                  children: [
+                    const FolioMark(FolioKind.page, size: 60),
+                    Expanded(
+                      child: TextField(
+                        controller: _search,
+                        onChanged: (value) => setState(() => _query = value),
+                        decoration: InputDecoration(
+                          labelText: tt('Search notes'),
+                          hintText: tt('Titles and note text'),
+                          prefixIcon: const SpaceIcon(Icons.search),
+                          suffixIcon: _query.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: tt('Clear search'),
+                                  icon: const SpaceIcon(Icons.clear),
+                                  onPressed: () {
+                                    _search.clear();
+                                    setState(() => _query = '');
+                                  },
+                                ),
+                          border: const OutlineInputBorder(),
                         ),
-                  border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               LibraryFilter(
@@ -264,14 +278,19 @@ class _NotesScreenState extends State<NotesScreen> {
                   if (shown.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.all(44),
-                      child: Text(
-                        tr(context, 'noNotes'),
-                        textAlign: TextAlign.center,
+                      child: Column(
+                        children: [
+                          const FolioMark(FolioKind.page, size: 112),
+                          Text(
+                            tr(context, 'noNotes'),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     );
                   }
                   return LibraryShelf(
-                    minWidth: 180,
+                    minWidth: 225,
                     children: shown.map((note) {
                       final archived = note['archived_at'] != null;
                       final body = note['body'] as String? ?? '';
@@ -502,56 +521,56 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       children: [
         TextButton.icon(
           onPressed: () => _insertFormatting('## ', placeholder: tt('Heading')),
-          icon: const Icon(Icons.title),
+          icon: const SpaceIcon(Icons.title),
           label: Text(tt('Heading')),
         ),
         IconButton(
           tooltip: tt('Heading (compact)'),
-          icon: const Icon(Icons.title),
+          icon: const SpaceIcon(Icons.title),
           onPressed: () => _insertFormatting('## ', placeholder: tt('Heading')),
         ),
         TextButton.icon(
           onPressed: () => _insertFormatting('**', after: '**'),
-          icon: const Icon(Icons.format_bold),
+          icon: const SpaceIcon(Icons.format_bold),
           label: Text(tt('Bold')),
         ),
         IconButton(
           tooltip: tt('Bold (compact)'),
-          icon: const Icon(Icons.format_bold),
+          icon: const SpaceIcon(Icons.format_bold),
           onPressed: () => _insertFormatting('**', after: '**'),
         ),
         IconButton(
           tooltip: tt('Italic'),
-          icon: const Icon(Icons.format_italic),
+          icon: const SpaceIcon(Icons.format_italic),
           onPressed: () => _insertFormatting('*', after: '*'),
         ),
         TextButton.icon(
           onPressed: () =>
               _insertFormatting('- [ ] ', placeholder: tt('To-do')),
-          icon: const Icon(Icons.check_box_outlined),
+          icon: const SpaceIcon(Icons.check_box_outlined),
           label: Text(tt('Checklist')),
         ),
         IconButton(
           tooltip: tt('Checklist (compact)'),
-          icon: const Icon(Icons.check_box_outlined),
+          icon: const SpaceIcon(Icons.check_box_outlined),
           onPressed: () =>
               _insertFormatting('- [ ] ', placeholder: tt('To-do')),
         ),
         IconButton(
           tooltip: tt('Bullets'),
-          icon: const Icon(Icons.format_list_bulleted),
+          icon: const SpaceIcon(Icons.format_list_bulleted),
           onPressed: () =>
               _insertFormatting('- ', placeholder: tt('List item')),
         ),
         IconButton(
           tooltip: tt('Numbers'),
-          icon: const Icon(Icons.format_list_numbered),
+          icon: const SpaceIcon(Icons.format_list_numbered),
           onPressed: () =>
               _insertFormatting('1. ', placeholder: tt('List item')),
         ),
         IconButton(
           tooltip: tt('Link'),
-          icon: const Icon(Icons.link),
+          icon: const SpaceIcon(Icons.link),
           onPressed: () => _insertFormatting(
             '[',
             after: '](https://)',
@@ -763,175 +782,205 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                 tr(context, 'archived'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _title,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
-              minLines: 1,
-              maxLines: 3,
-              textInputAction: TextInputAction.next,
-              maxLength: 120,
-              readOnly: !_canEdit,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tr(context, 'noteTitle'),
-                filled: false,
-                border: const UnderlineInputBorder(),
-                enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                  ),
-                ),
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tt('Content'),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => setState(() => _preview = !_preview),
-                  icon: Icon(
-                    _preview ? Icons.edit_outlined : Icons.visibility_outlined,
-                  ),
-                  label: Text(tt(_preview ? tt('Edit') : tt('Preview'))),
-                ),
-              ],
-            ),
-            if (!_preview && _canEdit) _formattingToolbar(),
-            if (_preview)
-              Card(
-                elevation: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final line in _body.text.split('\n').indexed)
-                        _previewRow(line.$2, line.$1),
-                    ],
-                  ),
-                ),
-              )
-            else
-              TextField(
-                controller: _body,
-                onChanged: _onNoteText,
-                readOnly: !_canEdit,
-                maxLength: 30000,
-                maxLines: 18,
-                minLines: 7,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: tr(context, 'noteBody'),
-                  hintText: tt(
-                    'Write your thoughts. Select text then tap a formatting action above.',
-                  ),
-                  border: const OutlineInputBorder(),
-                  alignLabelWithHint: true,
-                ),
-              ),
-            PartnerMentionButton(
-              spaceId: widget.spaceId,
-              controller: _body,
-              enabled: _canEdit && _visibility == 'shared',
-            ),
-            if (_noteMention != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionChip(
-                  avatar: const Icon(Icons.alternate_email, size: 17),
-                  label: Text(tt(_noteMention!)),
-                  onPressed: _acceptNoteMention,
-                ),
-              ),
-            const SizedBox(height: 14),
-            if (_editing) ...[
-              NotePhotosPanel(
-                noteId: widget.existing!['id'].toString(),
-                canEdit: _canEdit && !_archived,
-              ),
-              const SizedBox(height: 10),
-            ] else
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.add_photo_alternate_outlined),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          tt('Save this note to attach pictures securely.'),
+            FolioSpread(
+              main: [
+                FolioSection(
+                  kind: FolioKind.page,
+                  children: [
+                    TextField(
+                      controller: _title,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontFamily: 'Editorial',
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                          ),
+                      minLines: 1,
+                      maxLines: 3,
+                      textInputAction: TextInputAction.next,
+                      maxLength: 120,
+                      readOnly: !_canEdit,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'noteTitle'),
+                        filled: false,
+                        border: const UnderlineInputBorder(),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            const SizedBox(height: 10),
-            Text(tr(context, 'visibility')),
-            Wrap(
-              spacing: 8,
-              children: ['shared', 'private']
-                  .map(
-                    (scope) => ChoiceChip(
-                      selected: _visibility == scope,
-                      label: Text(tr(context, scope)),
-                      onSelected: _busy || _editing
-                          ? null
-                          : (_) => setState(() => _visibility = scope),
                     ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              tr(context, _editing ? 'privacyAlreadyFixed' : 'privacyFixed'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(context, 'pinNote')),
-              value: _pinned,
-              onChanged: _busy || !_canEdit
-                  ? null
-                  : (value) => setState(() => _pinned = value),
-            ),
-            if (_error != null)
-              Text(
-                tt(_error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            const SizedBox(height: 12),
-            if (_canEdit)
-              FilledButton.icon(
-                onPressed: _busy || _archived ? null : _save,
-                icon: const Icon(Icons.save_outlined),
-                label: Text(tr(context, 'saveNote')),
-              ),
-            if (_editing && _canEdit) ...[
-              const SizedBox(height: 14),
-              OutlinedButton(
-                onPressed: _busy ? null : _archiveOrRestore,
-                child: Text(tr(context, _archived ? 'restore' : 'archive')),
-              ),
-            ],
-            const SizedBox(height: 12),
-            Text(
-              tr(context, 'notesEditingInfo'),
-              style: Theme.of(context).textTheme.bodySmall,
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tt('Content'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => setState(() => _preview = !_preview),
+                          icon: SpaceIcon(
+                            _preview
+                                ? Icons.edit_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          label: Text(
+                            tt(_preview ? tt('Edit') : tt('Preview')),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!_preview && _canEdit) _formattingToolbar(),
+                    if (_preview)
+                      Card(
+                        elevation: 0,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final line in _body.text.split('\n').indexed)
+                                _previewRow(line.$2, line.$1),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      TextField(
+                        controller: _body,
+                        onChanged: _onNoteText,
+                        readOnly: !_canEdit,
+                        maxLength: 30000,
+                        maxLines: 18,
+                        minLines: 7,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'noteBody'),
+                          hintText: tt(
+                            'Write your thoughts. Select text then tap a formatting action above.',
+                          ),
+                          border: const OutlineInputBorder(),
+                          alignLabelWithHint: true,
+                        ),
+                      ),
+                    PartnerMentionButton(
+                      spaceId: widget.spaceId,
+                      controller: _body,
+                      enabled: _canEdit && _visibility == 'shared',
+                    ),
+                    if (_noteMention != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: ActionChip(
+                          avatar: const SpaceIcon(
+                            Icons.alternate_email,
+                            size: 17,
+                          ),
+                          label: Text(tt(_noteMention!)),
+                          onPressed: _acceptNoteMention,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              side: [
+                if (_editing) ...[
+                  NotePhotosPanel(
+                    noteId: widget.existing!['id'].toString(),
+                    canEdit: _canEdit && !_archived,
+                  ),
+                  const SizedBox(height: 10),
+                ] else
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          const SpaceIcon(Icons.add_photo_alternate_outlined),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              tt('Save this note to attach pictures securely.'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 10),
+                FolioSection(
+                  kind: FolioKind.people,
+                  title: tr(context, 'visibility'),
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      children: ['shared', 'private']
+                          .map(
+                            (scope) => ChoiceChip(
+                              selected: _visibility == scope,
+                              label: Text(tr(context, scope)),
+                              onSelected: _busy || _editing
+                                  ? null
+                                  : (_) => setState(() => _visibility = scope),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      tr(
+                        context,
+                        _editing ? 'privacyAlreadyFixed' : 'privacyFixed',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(tr(context, 'pinNote')),
+                      value: _pinned,
+                      onChanged: _busy || !_canEdit
+                          ? null
+                          : (value) => setState(() => _pinned = value),
+                    ),
+                  ],
+                ),
+                if (_error != null)
+                  Text(
+                    tt(_error!),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                if (_canEdit)
+                  FilledButton.icon(
+                    onPressed: _busy || _archived ? null : _save,
+                    icon: const SpaceIcon(Icons.save_outlined),
+                    label: Text(tr(context, 'saveNote')),
+                  ),
+                if (_editing && _canEdit) ...[
+                  const SizedBox(height: 14),
+                  OutlinedButton(
+                    onPressed: _busy ? null : _archiveOrRestore,
+                    child: Text(tr(context, _archived ? 'restore' : 'archive')),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Text(
+                  tr(context, 'notesEditingInfo'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ),
           ],
         ),

@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -83,53 +87,51 @@ class _AccountNoticeBannerState extends State<AccountNoticeBanner>
     return Column(
       children: [
         for (final n in notices)
-          Card(
+          Padding(
             key: ValueKey('notice-${n['id']}'),
-            color: theme.colorScheme.secondaryContainer,
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 6, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: theme.colorScheme.onSecondaryContainer,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tt(n['title']?.toString() ?? ''),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: theme.colorScheme.onSecondaryContainer,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              tt(n['body']?.toString() ?? ''),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSecondaryContainer,
-                              ),
-                            ),
-                          ],
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Semantics(
+              liveRegion: true,
+              child: AccountPanel(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        AccountGlyph(
+                          Icons.notifications_none_rounded,
+                          tone: theme.colorScheme.secondary,
                         ),
-                      ),
-                    ],
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      onPressed: () => _dismiss(n['id'].toString()),
-                      child: Text(tt('Dismiss')),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              tt(n['title']?.toString() ?? ''),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 9),
+                    Text(
+                      tt(n['body']?.toString() ?? ''),
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        onPressed: () => _dismiss(n['id'].toString()),
+                        icon: const SpaceIcon(Icons.check_rounded, size: 18),
+                        label: Text(tt('Dismiss')),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

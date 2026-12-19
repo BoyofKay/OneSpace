@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -215,7 +217,7 @@ class ThemeConceptCard extends StatelessWidget {
                           child: CircleAvatar(
                             radius: 11,
                             backgroundColor: scheme.primary,
-                            child: Icon(
+                            child: SpaceIcon(
                               Icons.check_rounded,
                               size: 16,
                               color: scheme.onPrimary,

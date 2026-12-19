@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../plans/plan_surfaces.dart';
 import '../../core/preferred_currency.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/form_kit.dart';
@@ -173,14 +177,24 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          TextField(
-            controller: title,
-            maxLength: 200,
-            autofocus: widget.existing == null,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('Gift, item or experience *'),
-              border: const OutlineInputBorder(),
+          PlanTitleField(
+            icon: Icons.card_giftcard_outlined,
+            child: TextField(
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              controller: title,
+              maxLength: 200,
+              autofocus: widget.existing == null,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: tt('Gift, item or experience *'),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+              ),
             ),
           ),
           if (idea)
@@ -208,59 +222,47 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
                 style: theme.textTheme.bodySmall,
               ),
             ),
-          FormSection(tt('Cost')),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          PlanChapter(Icons.payments_outlined, tt('Cost')),
+          PlanFields(
             children: [
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: qty,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: tt('Quantity'),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: qty,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: tt('Quantity'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 4,
-                child: TextField(
-                  controller: price,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: tt('Price'),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: price,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: tt('Price'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: currency,
-                  maxLength: 3,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    labelText: tt('Currency'),
-                    counterText: '',
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: currency,
+                maxLength: 3,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: tt('Currency'),
+                  counterText: '',
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
           ),
-          FormSection(tt('Where to get it')),
+          PlanChapter(Icons.storefront_outlined, tt('Where to get it')),
           TextField(
             controller: merchant,
             maxLength: 140,
             decoration: InputDecoration(
               labelText: tt('Shop'),
               hintText: tt('An online shop or a store'),
-              prefixIcon: const Icon(Icons.storefront_outlined),
+              prefixIcon: const SpaceIcon(Icons.storefront_outlined),
               border: const OutlineInputBorder(),
             ),
           ),
@@ -271,7 +273,7 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
             keyboardType: TextInputType.url,
             decoration: InputDecoration(
               labelText: tt('Product link'),
-              prefixIcon: const Icon(Icons.link),
+              prefixIcon: const SpaceIcon(Icons.link),
               border: const OutlineInputBorder(),
             ),
           ),
@@ -299,7 +301,7 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
             tt('Useful when you compare similar gifts.'),
             style: theme.textTheme.bodySmall,
           ),
-          FormSection(tt('Notes')),
+          PlanChapter(Icons.edit_note_rounded, tt('Notes')),
           TextField(
             controller: notes,
             maxLength: 2500,
@@ -448,16 +450,14 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Text(
-            tt(widget.item['title'].toString()),
-            style: theme.textTheme.titleLarge,
+          SceneHeader(
+            mode: SceneMode.plan,
+            icon: Icons.shopping_bag_outlined,
+            title: tt(widget.item['title'].toString()),
+            detail: buying
+                ? tt('The cost moves from Reserved to Spent.')
+                : null,
           ),
-          const SizedBox(height: 4),
-          if (buying)
-            Text(
-              tt('The cost moves from Reserved to Spent.'),
-              style: theme.textTheme.bodySmall,
-            ),
           const SizedBox(height: 14),
           TextField(
             controller: paid,
@@ -469,7 +469,7 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
               border: const OutlineInputBorder(),
             ),
           ),
-          FormSection(tt('Order and delivery')),
+          PlanChapter(Icons.local_shipping_outlined, tt('Order and delivery')),
           ChoicePickerField<String>(
             label: tt('Order status'),
             icon: Icons.local_shipping_outlined,
@@ -489,7 +489,7 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
             maxLength: 160,
             decoration: InputDecoration(
               labelText: tt('Order number'),
-              prefixIcon: const Icon(Icons.tag),
+              prefixIcon: const SpaceIcon(Icons.tag),
               border: const OutlineInputBorder(),
             ),
           ),
@@ -500,7 +500,7 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
             keyboardType: TextInputType.url,
             decoration: InputDecoration(
               labelText: tt('Tracking link'),
-              prefixIcon: const Icon(Icons.link),
+              prefixIcon: const SpaceIcon(Icons.link),
               border: const OutlineInputBorder(),
             ),
           ),

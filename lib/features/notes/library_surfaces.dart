@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -90,76 +94,72 @@ class NotePaper extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final c = t.colorScheme;
-    final accent = pinned ? c.primary : const Color(0xffc8904d);
-    return Material(
-      color: Color.alphaBlend(
-        accent.withValues(alpha: pinned ? .15 : .12),
-        c.surface,
-      ),
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+
+    return FolioSheet(
+      kind: FolioKind.page,
+      emphasis: pinned,
+      onTap: onTap,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Icon(
-                    pinned ? Icons.push_pin_rounded : Icons.notes_rounded,
-                    size: 18,
-                    color: c.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      scope,
-                      style: t.textTheme.labelMedium?.copyWith(
-                        color: c.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  menu,
-                ],
-              ),
-              Text(
-                title,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: t.textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Editorial',
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (body.trim().isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  body.trim(),
-                  maxLines: 5,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.bodyMedium?.copyWith(
-                    height: 1.45,
+              if (pinned)
+                SpaceIcon(
+                  Icons.push_pin_rounded,
+                  size: 20,
+                  color: c.primary,
+                  semanticLabel: tt('Pinned'),
+                )
+              else
+                const FolioMark(FolioKind.page, size: 34),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  scope,
+                  style: t.textTheme.labelMedium?.copyWith(
                     color: c.onSurfaceVariant,
                   ),
                 ),
-              ],
-              if (updated != null) ...[
-                const SizedBox(height: 16),
-                Text(
-                  MaterialLocalizations.of(context)
-                      .formatMediumDate(updated!.toLocal()),
-                  style: t.textTheme.labelSmall?.copyWith(
-                    color: c.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (share != null)
-                Align(alignment: AlignmentDirectional.centerEnd, child: share),
+              ),
+              menu,
             ],
           ),
-        ),
+          Text(
+            title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: t.textTheme.titleLarge?.copyWith(
+              fontFamily: 'Editorial',
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (body.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              body.trim(),
+              maxLines: 5,
+              overflow: TextOverflow.ellipsis,
+              style: t.textTheme.bodyMedium?.copyWith(
+                height: 1.45,
+                color: c.onSurfaceVariant,
+              ),
+            ),
+          ],
+          if (updated != null) ...[
+            Divider(height: 24, color: c.outlineVariant),
+            Text(
+              MaterialLocalizations.of(context)
+                  .formatMediumDate(updated!.toLocal()),
+              style: t.textTheme.labelSmall?.copyWith(
+                color: c.onSurfaceVariant,
+              ),
+            ),
+          ],
+          if (share != null)
+            Align(alignment: AlignmentDirectional.centerEnd, child: share),
+        ],
       ),
     );
   }

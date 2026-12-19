@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -65,6 +66,11 @@ class _RelationshipExitConfirmationState
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
+      icon: SpaceIcon(
+        Icons.warning_amber_rounded,
+        color: Theme.of(context).colorScheme.error,
+        size: 34,
+      ),
       title: Text(tt(_title)),
       content: SingleChildScrollView(
         child: Column(
@@ -108,12 +114,17 @@ class _RelationshipExitConfirmationState
             const SizedBox(height: 6),
             const SelectableText(
               RelationshipExitConfirmation.requiredPhrase,
-              style: TextStyle(fontWeight: FontWeight.bold),
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontFamily: 'monospace',
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
               key: const Key('relationshipDeleteConfirmationPhrase'),
               controller: _confirmation,
+              textDirection: TextDirection.ltr,
               maxLength: 64,
               autocorrect: false,
               enableSuggestions: false,
@@ -134,6 +145,10 @@ class _RelationshipExitConfirmationState
         ),
         FilledButton(
           key: const Key('relationshipDeleteConfirm'),
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
+          ),
           onPressed: _matches ? () => Navigator.pop(context, true) : null,
           child: Text(tt('Delete shared content permanently')),
         ),

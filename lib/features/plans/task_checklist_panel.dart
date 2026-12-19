@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import 'plan_surfaces.dart';
 import '../../core/linked_items.dart';
 
 import 'dart:async';
@@ -371,47 +374,24 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
-                    if (items.isNotEmpty)
-                      SizedBox.square(
-                        dimension: 42,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Positioned.fill(
-                              child: CircularProgressIndicator(
-                                value: done / items.length,
-                                color: colors.primary,
-                                backgroundColor: colors.surfaceContainerHighest,
-                                strokeCap: StrokeCap.round,
-                                strokeWidth: 4,
-                              ),
-                            ),
-                            Icon(
-                              done == items.length
-                                  ? Icons.done_all_rounded
-                                  : Icons.checklist_rounded,
-                              color: colors.primary,
-                              size: 21,
-                            ),
-                          ],
-                        ),
+                    Text(
+                      tt(
+                        items.isEmpty
+                            ? tt('No items yet')
+                            : '$done of ${items.length} done',
                       ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        tt(
-                          items.isEmpty
-                              ? tt('No items yet')
-                              : '$done of ${items.length} done',
-                        ),
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     if (widget.recurrence != 'none')
                       Chip(
-                        avatar: const Icon(Icons.repeat, size: 15),
+                        avatar: const SpaceIcon(Icons.repeat, size: 15),
                         label: Text(
                           tt(
                             ChecklistSchedule.mode(
@@ -423,6 +403,13 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                       ),
                   ],
                 ),
+                if (items.isNotEmpty)
+                  PlanProgress(
+                    done / items.length,
+                    color: done == items.length
+                        ? colors.tertiary
+                        : colors.primary,
+                  ),
                 if (!contextLoaded) const LinearProgressIndicator(),
                 if (contextLoaded && !scheduled)
                   Text(
@@ -440,7 +427,10 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                   ),
                 for (final item in items)
                   CheckboxListTile(
-                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    checkboxShape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(7),
+                    ),
                     contentPadding: EdgeInsets.zero,
                     value:
                         checkMap[item['id'].toString()]?['completed'] == true,
@@ -468,7 +458,7 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                     secondary: widget.canManage
                         ? IconButton(
                             tooltip: tt('Remove item'),
-                            icon: const Icon(Icons.close, size: 18),
+                            icon: const SpaceIcon(Icons.close, size: 18),
                             onPressed: busy ? null : () => archive(item),
                           )
                         : null,
@@ -485,14 +475,15 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                           decoration: InputDecoration(
                             hintText: tt('Add an item'),
                             counterText: '',
-                            prefixIcon: Icon(Icons.add_task_outlined),
+                            prefixIcon: SpaceIcon(Icons.add_task_outlined),
                           ),
                         ),
                       ),
-                      IconButton(
+                      const SizedBox(width: 6),
+                      IconButton.filledTonal(
                         tooltip: tt('Add item'),
                         onPressed: busy ? null : add,
-                        icon: const Icon(Icons.add_circle_outline),
+                        icon: const SpaceIcon(Icons.add_circle_outline),
                       ),
                     ],
                   ),

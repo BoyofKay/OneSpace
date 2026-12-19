@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'trip_journal.dart';
 import '../../core/item_menu.dart';
 import '../../core/form_kit.dart';
@@ -213,10 +215,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                       initialValue: title,
                       maxLength: 160,
                       onChanged: (value) => title = value,
-                      decoration: InputDecoration(
-                        labelText: tt('Title *'),
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: tt('Title *')),
                     ),
                     const SizedBox(height: 10),
                     ChoiceRow<String>(
@@ -325,10 +324,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                     initialValue: title,
                     maxLength: 160,
                     onChanged: (v) => title = v,
-                    decoration: InputDecoration(
-                      labelText: tt('Title *'),
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: tt('Title *')),
                   ),
                   const SizedBox(height: 10),
                   ChoiceRow<String>(
@@ -456,7 +452,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                   right: 0,
                   child: IconButton(
                     tooltip: tt('Close'),
-                    icon: const Icon(Icons.close),
+                    icon: const SpaceIcon(Icons.close),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ),
@@ -488,9 +484,12 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
     // their own tinted card near the top, with Attach as the main button.
     return Card(
       elevation: 0,
-      color: scheme.tertiaryContainer.withValues(alpha: .20),
+      color: Color.alphaBlend(
+        scheme.tertiary.withValues(alpha: .075),
+        scheme.surface,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
@@ -506,9 +505,13 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.folder_special_outlined,
-                      color: scheme.secondary,
+                    CircleAvatar(
+                      radius: 19,
+                      backgroundColor: scheme.tertiaryContainer,
+                      child: SpaceIcon(
+                        Icons.folder_special_outlined,
+                        color: scheme.onTertiaryContainer,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -517,12 +520,18 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                         style: journeyHeading(context, 24),
                       ),
                     ),
-                    Icon(
-                      collapsed ? Icons.expand_more : Icons.expand_less,
-                      semanticLabel: tt(
-                        collapsed
-                            ? 'Show travel documents'
-                            : 'Hide travel documents',
+                    AnimatedRotation(
+                      turns: collapsed ? 0 : .5,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 190),
+                      child: SpaceIcon(
+                        Icons.expand_more,
+                        semanticLabel: tt(
+                          collapsed
+                              ? 'Show travel documents'
+                              : 'Hide travel documents',
+                        ),
                       ),
                     ),
                   ],
@@ -579,7 +588,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                           child: ListTile(
                             leading: CircleAvatar(
                               backgroundColor: scheme.surface,
-                              child: Icon(
+                              child: SpaceIcon(
                                 doc['mime_type'] == 'application/pdf'
                                     ? Icons.picture_as_pdf_outlined
                                     : Icons.image_outlined,
@@ -664,7 +673,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                   TextButton.icon(
                     onPressed: () =>
                         setState(() => showArchived = !showArchived),
-                    icon: Icon(
+                    icon: SpaceIcon(
                       showArchived ? Icons.delete : Icons.delete_outline,
                     ),
                     label: Text(
@@ -673,7 +682,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                   ),
                   FilledButton.tonalIcon(
                     onPressed: busy ? null : add,
-                    icon: const Icon(Icons.attach_file),
+                    icon: const SpaceIcon(Icons.attach_file),
                     label: Text(tt('Attach')),
                   ),
                 ],
@@ -763,7 +772,7 @@ class _TripPhotoPreviewState extends State<TripPhotoPreview> {
                   foregroundColor: Colors.white,
                 ),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                icon: const Icon(Icons.close),
+                icon: const SpaceIcon(Icons.close),
                 onPressed: widget.onClose,
               ),
             ),

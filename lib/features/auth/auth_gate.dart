@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../profile/account_surfaces.dart';
 
 import 'dart:async';
@@ -298,7 +300,23 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           Positioned.fill(
             child: ColoredBox(
               color: Theme.of(context).colorScheme.surface,
-              child: Center(child: Icon(Icons.lock_outline, size: 48)),
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(19),
+                    child: AccountGlyph(
+                      Icons.lock_outline_rounded,
+                      inverted: true,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
       ],
@@ -581,7 +599,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   title: tt('OneSpace'),
                   detail: tr(context, 'tagline'),
                   brand: true,
-                  photograph: 'assets/editorial/coast.jpg',
+                  photograph: registering
+                      ? 'assets/editorial/letter.jpg'
+                      : 'assets/editorial/coast.jpg',
                   emblem: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Image.asset(
@@ -594,12 +614,13 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 if (InvitationLinkInbox.instance.pendingCode != null) ...[
                   const SizedBox(height: 16),
-                  Card(
+                  AccountPanel(
+                    padding: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
-                          const Icon(Icons.mark_email_read_outlined),
+                          const AccountGlyph(Icons.mark_email_read_outlined),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -620,10 +641,16 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Material(
-                  type: MaterialType.transparency,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(3, 6, 3, 18),
+                AccountPanel(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 19, 16, 7),
+                  child: AnimatedSize(
+                    alignment: Alignment.topCenter,
+                    duration:
+                        MediaQuery.disableAnimationsOf(context) ||
+                            MediaQuery.accessibleNavigationOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -665,10 +692,14 @@ class _SignInScreenState extends State<SignInScreen> {
                                 if (registering) ...[
                                   TextFormField(
                                     controller: nameController,
+                                    textInputAction: TextInputAction.next,
+                                    autofillHints: const [AutofillHints.name],
+                                    textCapitalization:
+                                        TextCapitalization.words,
                                     maxLength: 80,
                                     decoration: InputDecoration(
                                       labelText: tr(context, 'yourName'),
-                                      prefixIcon: const Icon(
+                                      prefixIcon: const SpaceIcon(
                                         Icons.person_outline,
                                         size: 20,
                                       ),
@@ -684,6 +715,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                   key: const Key('loginEmail'),
                                   onChanged: (_) => setState(() {}),
                                   controller: emailController,
+                                  textInputAction: TextInputAction.next,
+                                  autocorrect: false,
                                   readOnly: widget.activeSessionEmail != null,
                                   keyboardType: TextInputType.emailAddress,
                                   autofillHints: const [
@@ -692,7 +725,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ],
                                   decoration: InputDecoration(
                                     labelText: tr(context, 'email'),
-                                    prefixIcon: const Icon(
+                                    prefixIcon: const SpaceIcon(
                                       Icons.alternate_email,
                                       size: 20,
                                     ),
@@ -710,6 +743,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                       child: TextFormField(
                                         key: const Key('loginPassword'),
                                         controller: passwordController,
+                                        autocorrect: false,
+                                        enableSuggestions: false,
                                         obscureText: hidePassword,
                                         autofillHints: [
                                           registering
@@ -718,15 +753,28 @@ class _SignInScreenState extends State<SignInScreen> {
                                         ],
                                         decoration: InputDecoration(
                                           labelText: tr(context, 'password'),
-                                          prefixIcon: const Icon(
-                                            Icons.lock_outline,
-                                            size: 20,
-                                          ),
+                                          prefixIcon:
+                                              MediaQuery.sizeOf(context).width <
+                                                      370 ||
+                                                  MediaQuery.textScalerOf(
+                                                        context,
+                                                      ).scale(16) >
+                                                      20
+                                              ? null
+                                              : const SpaceIcon(
+                                                  Icons.lock_outline,
+                                                  size: 20,
+                                                ),
+                                          errorMaxLines: 4,
                                           suffixIcon: IconButton(
                                             tooltip: hidePassword
-                                                ? 'Show password'
-                                                : 'Hide password',
-                                            icon: Icon(
+                                                ? (OneSpacePhrases.arabic
+                                                      ? 'إظهار كلمة المرور'
+                                                      : 'Show password')
+                                                : (OneSpacePhrases.arabic
+                                                      ? 'إخفاء كلمة المرور'
+                                                      : 'Hide password'),
+                                            icon: SpaceIcon(
                                               hidePassword
                                                   ? Icons.visibility_outlined
                                                   : Icons
@@ -757,14 +805,25 @@ class _SignInScreenState extends State<SignInScreen> {
                                             padding: EdgeInsets.zero,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(12),
+                                                  BorderRadius.circular(19),
                                             ),
+                                            backgroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .primaryContainer,
+                                            foregroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .onPrimaryContainer,
+                                            side: BorderSide.none,
                                           ),
                                           onPressed: loading
                                               ? null
                                               : _deviceUnlock,
-                                          child: const Icon(
+                                          child: SpaceIcon(
                                             Icons.fingerprint,
+                                            semanticLabel: tr(
+                                              context,
+                                              'pinOrBiometric',
+                                            ),
                                             size: 30,
                                           ),
                                         ),
@@ -800,30 +859,32 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                         if (error != null) ...[
                           const SizedBox(height: 10),
-                          Text(
-                            tt(error!),
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
+                          AccountNotice(tt(error!), error: true),
                         ],
                         if (info != null) ...[
                           const SizedBox(height: 10),
-                          Text(
-                            tt(info!),
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
+                          AccountNotice(tt(info!)),
                         ],
                         const SizedBox(height: 18),
-                        FilledButton(
+                        FilledButton.icon(
                           key: const Key('loginSubmit'),
+                          icon: loading
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : SpaceIcon(
+                                  registering
+                                      ? Icons.person_add_alt_1_rounded
+                                      : Icons.arrow_forward_rounded,
+                                ),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 54),
                           ),
                           onPressed: loading ? null : _submit,
-                          child: Padding(
+                          label: Padding(
                             padding: const EdgeInsets.all(10),
                             child: Text(
                               tt(
@@ -868,7 +929,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             child: Text(tt('Sign out and use another account')),
                           ),
                         if (widget.onSessionUnlocked == null)
-                          TextButton(
+                          OutlinedButton(
                             onPressed: loading
                                 ? null
                                 : () => setState(() {
@@ -896,7 +957,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   alignment: WrapAlignment.center,
                   children: [
                     TextButton.icon(
-                      icon: const Icon(Icons.help_outline, size: 18),
+                      icon: const SpaceIcon(Icons.help_outline, size: 18),
                       label: Text(tt('Help')),
                       onPressed: () => Navigator.of(context).push<void>(
                         MaterialPageRoute<void>(
@@ -905,7 +966,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                     TextButton.icon(
-                      icon: const Icon(Icons.mail_outline, size: 18),
+                      icon: const SpaceIcon(Icons.mail_outline, size: 18),
                       label: Text(tt('Contact us')),
                       onPressed: () => Navigator.of(context).push<void>(
                         MaterialPageRoute<void>(
@@ -915,7 +976,10 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                     TextButton.icon(
-                      icon: const Icon(Icons.bug_report_outlined, size: 18),
+                      icon: const SpaceIcon(
+                        Icons.bug_report_outlined,
+                        size: 18,
+                      ),
                       label: Text(tt('Report a problem')),
                       onPressed: () => Navigator.of(context).push<void>(
                         MaterialPageRoute<void>(
@@ -970,6 +1034,7 @@ class ConfirmEmailStep extends StatelessWidget {
             children: [
               AccountCover(
                 title: tt('Confirm your email address'),
+                photograph: 'assets/editorial/letter.jpg',
                 emblem: const AccountGlyph(
                   Icons.mark_email_read_outlined,
                   inverted: true,
@@ -983,6 +1048,7 @@ class ConfirmEmailStep extends StatelessWidget {
               const SizedBox(height: 6),
               SelectableText(
                 email,
+                textDirection: TextDirection.ltr,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -995,7 +1061,8 @@ class ConfirmEmailStep extends StatelessWidget {
               ),
               if (pendingInvitation) ...[
                 const SizedBox(height: 16),
-                Card(
+                AccountPanel(
+                  padding: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(
@@ -1012,24 +1079,20 @@ class ConfirmEmailStep extends StatelessWidget {
               ],
               if (error != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  tt(error!),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
+                AccountNotice(tt(error!), error: true),
               ],
               const SizedBox(height: 24),
               FilledButton.icon(
                 key: const Key('confirmationContinueToSignIn'),
                 onPressed: loading ? null : onSignIn,
-                icon: const Icon(Icons.login),
+                icon: const SpaceIcon(Icons.login),
                 label: Text(tt('I confirmed my email — Sign in')),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 key: const Key('confirmationResend'),
                 onPressed: loading ? null : onResend,
-                icon: const Icon(Icons.refresh),
+                icon: const SpaceIcon(Icons.refresh),
                 label: Text(tt('Resend confirmation email')),
               ),
               const SizedBox(height: 12),

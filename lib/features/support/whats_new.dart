@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -107,6 +109,7 @@ class WhatsNew {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (ctx) {
         final theme = Theme.of(ctx);
         return SafeArea(
@@ -117,9 +120,12 @@ class WhatsNew {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    ar ? 'ما الجديد' : "What's new",
-                    style: theme.textTheme.headlineSmall,
+                  AccountCover(
+                    title: ar ? 'ما الجديد' : "What's new",
+                    emblem: const AccountGlyph(
+                      Icons.auto_awesome_rounded,
+                      inverted: true,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   for (final (icon, en, enBody, arTitle, arBody) in _items)
@@ -128,15 +134,7 @@ class WhatsNew {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
-                            radius: 18,
-                            backgroundColor: theme.colorScheme.primaryContainer,
-                            child: Icon(
-                              icon,
-                              size: 20,
-                              color: theme.colorScheme.onPrimaryContainer,
-                            ),
-                          ),
+                          AccountGlyph(icon),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

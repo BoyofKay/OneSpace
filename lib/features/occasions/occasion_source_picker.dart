@@ -1,3 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -213,24 +218,28 @@ class _SourceSheetState extends State<_SourceSheet> {
   Widget tile(OccasionSource s) {
     final loc = MaterialLocalizations.of(context);
     final days = OccasionRules.daysUntil(s.date, DateTime.now()) ?? 0;
-    return ListTile(
-      leading: CircleAvatar(
-        child: Icon(switch (s.occasionKind) {
-          'birthday' => Icons.cake_outlined,
-          'anniversary' => Icons.favorite_border,
-          'holiday' => Icons.celebration_outlined,
-          _ => Icons.star_outline,
-        }),
+    return PlanPanel(
+      margin: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
+      child: ListTile(
+        leading: PlanSymbol(
+          child: SpaceIcon(switch (s.occasionKind) {
+            'birthday' => Icons.cake_outlined,
+            'anniversary' => Icons.favorite_border,
+            'holiday' => Icons.celebration_outlined,
+            _ => Icons.star_outline,
+          }),
+        ),
+        title: Text(tt(s.title)),
+        subtitle: Text(
+          [
+            loc.formatMediumDate(s.date),
+            tt(days == 0 ? 'Today' : 'In $days days'),
+            if (s.detail.isNotEmpty) tt(s.detail),
+          ].join(' · '),
+        ),
+        trailing: const SpaceIcon(Icons.chevron_right_rounded),
+        onTap: () => Navigator.pop(context, s),
       ),
-      title: Text(tt(s.title)),
-      subtitle: Text(
-        [
-          loc.formatMediumDate(s.date),
-          tt(days == 0 ? 'Today' : 'In $days days'),
-          if (s.detail.isNotEmpty) tt(s.detail),
-        ].join(' · '),
-      ),
-      onTap: () => Navigator.pop(context, s),
     );
   }
 
@@ -245,19 +254,14 @@ class _SourceSheetState extends State<_SourceSheet> {
               padding: const EdgeInsets.only(bottom: 24),
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                  child: Text(
-                    tt('What are we planning for?'),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Text(
-                    tt(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                  child: SceneHeader(
+                    mode: SceneMode.plan,
+                    icon: Icons.event_available_outlined,
+                    title: tt('What are we planning for?'),
+                    detail: tt(
                       'Pick a special date or a holiday, or close this to type your own.',
                     ),
-                    style: theme.textTheme.bodySmall,
                   ),
                 ),
                 if (note != null)
@@ -268,9 +272,9 @@ class _SourceSheetState extends State<_SourceSheet> {
                 if (saved.isNotEmpty || special.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                    child: Text(
+                    child: PlanChapter(
+                      Icons.favorite_border,
                       tt('Special dates'),
-                      style: theme.textTheme.titleSmall,
                     ),
                   ),
                   for (final s in saved) tile(s),
@@ -279,10 +283,7 @@ class _SourceSheetState extends State<_SourceSheet> {
                 if (holidays.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                    child: Text(
-                      tt('Holidays'),
-                      style: theme.textTheme.titleSmall,
-                    ),
+                    child: PlanChapter(Icons.public_outlined, tt('Holidays')),
                   ),
                   for (final s in holidays.take(40)) tile(s),
                 ],

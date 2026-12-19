@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import 'paper_sky.dart';
+
 import 'package:onespace/features/connect/connect_surfaces.dart';
 
 import '../../core/form_kit.dart';
@@ -521,11 +525,13 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => EditorPage(
               title: Text(tt('Edit ') + option.title),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
+              content: WritingSheet(
+                tint: _tint(option.id),
                 children: [
                   TextField(
                     controller: message,
+                    style: Theme.of(ctx).textTheme.bodyLarge
+                        ?.copyWith(height: 1.5),
                     maxLength: 240,
                     minLines: 3,
                     maxLines: 6,
@@ -592,7 +598,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
       children: [
         FilledButton.tonalIcon(
           onPressed: () => _createCustom(),
-          icon: const Icon(Icons.add_reaction_outlined),
+          icon: const SpaceIcon(Icons.add_reaction_outlined),
           label: Text(tt('Create my own gesture')),
         ),
         const SizedBox(height: 12),
@@ -603,6 +609,11 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
         const SizedBox(height: 7),
         for (final option in _options)
           Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            color: Color.alphaBlend(
+              _tint(option.id).withValues(alpha: .085),
+              Theme.of(context).colorScheme.surface,
+            ),
             elevation: 0,
             clipBehavior: Clip.antiAlias,
             child: ExpansionTile(
@@ -654,7 +665,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
                     ),
                     trailing: IconButton(
                       tooltip: tt('Edit this message'),
-                      icon: const Icon(Icons.edit_outlined),
+                      icon: const SpaceIcon(Icons.edit_outlined),
                       onPressed: () => editPreset(option, index),
                     ),
                   ),
@@ -670,12 +681,12 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
                       children: [
                         IconButton(
                           tooltip: tt('Edit'),
-                          icon: const Icon(Icons.edit_outlined),
+                          icon: const SpaceIcon(Icons.edit_outlined),
                           onPressed: () => _createCustom(item),
                         ),
                         IconButton(
                           tooltip: tt('Remove'),
-                          icon: const Icon(Icons.delete_outline),
+                          icon: const SpaceIcon(Icons.delete_outline),
                           onPressed: () => _deleteCustom(item['id'].toString()),
                         ),
                       ],
@@ -841,7 +852,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
           if (!widget.manageOnly)
             IconButton(
               tooltip: tt('Sent and received history'),
-              icon: const Icon(Icons.history),
+              icon: const SpaceIcon(Icons.history),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const GestureHistoryScreen(),
@@ -871,7 +882,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
             if (!widget.manageOnly) ...[
               FilledButton.tonalIcon(
                 onPressed: _createCustom,
-                icon: const Icon(Icons.add_reaction_outlined),
+                icon: const SpaceIcon(Icons.add_reaction_outlined),
                 label: Text(tt('Create my own gesture')),
               ),
               if (LovePromptRules.lastSentSummary(lastSentAt, DateTime.now()) !=
@@ -988,32 +999,36 @@ class _GestureEditorPageState extends State<GestureEditorPage>
             accent: GestureTheme.forKind(kind).color,
           ),
         ),
-        TextField(
-          controller: name,
-          maxLength: 60,
-          autofocus: widget.original == null,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: tt('Gesture name *'),
-            hintText: tt('Morning coffee wish'),
-            border: OutlineInputBorder(),
-          ),
+        WritingSheet(
+          tint: GestureTheme.forKind(kind).color,
+          children: [
+            TextField(
+              controller: name,
+              style: Theme.of(context).textTheme.titleLarge,
+              maxLength: 60,
+              autofocus: widget.original == null,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: tt('Gesture name *'),
+                hintText: tt('Morning coffee wish'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: body,
+              maxLength: 240,
+              minLines: 3,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: tt('Your message *'),
+                alignLabelWithHint: true,
+                hintText: tt('What your partner will read'),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: body,
-          maxLength: 240,
-          minLines: 3,
-          maxLines: 6,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: tt('Your message *'),
-            alignLabelWithHint: true,
-            hintText: tt('What your partner will read'),
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 8),
         widget.options.length <= 6
             ? ChoiceRow<String>(
                 label: tt('Theme'),

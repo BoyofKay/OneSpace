@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -55,6 +56,7 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
         context: context,
         builder: (ctx) => Dialog(
           insetPadding: const EdgeInsets.all(12),
+          clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
               InteractiveViewer(
@@ -69,11 +71,15 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
                   ),
                 ),
               ),
-              Positioned(
-                right: 4,
-                top: 4,
-                child: IconButton(
-                  icon: const Icon(Icons.close),
+              PositionedDirectional(
+                end: 6,
+                top: 6,
+                child: IconButton.filled(
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black54,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const SpaceIcon(Icons.close),
                   tooltip: tt('Close photo'),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
@@ -101,20 +107,20 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
       if (snapshot.hasError) {
         return TextButton.icon(
           onPressed: () => setState(() => signedUrl = sign()),
-          icon: const Icon(Icons.refresh),
+          icon: const SpaceIcon(Icons.refresh),
           label: Text(tt('Retry private photo')),
         );
       }
       if (!snapshot.hasData) {
-        return const SizedBox(
-          height: 110,
-          child: Center(child: CircularProgressIndicator()),
+        return SizedBox(
+          height: widget.height,
+          child: const Center(child: CircularProgressIndicator()),
         );
       }
       return InkWell(
         onTap: openFullSize,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(18),
           child: Image.network(
             snapshot.data!,
             width: double.infinity,
@@ -122,7 +128,7 @@ class _ActivityImagePreviewState extends State<ActivityImagePreview> {
             fit: BoxFit.cover,
             semanticLabel: widget.label,
             errorBuilder: (ctx, error, stack) => SizedBox(
-              height: 110,
+              height: widget.height,
               child: Center(
                 child: Text(tt('Photo unavailable. Tap to retry.')),
               ),

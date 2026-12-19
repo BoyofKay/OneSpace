@@ -1,3 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import 'paper_sky.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -29,57 +34,80 @@ class ConnectCover extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final ar = OneSpacePhrases.arabic;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 0, 16),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: scheme.onSurface.withValues(alpha: .17),
-            width: .7,
-          ),
+    if (!compactPreview && child == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: SceneHeader(
+          title: title,
+          icon: icon,
+          detail: caption,
+          mode: SceneMode.connect,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: PaperSky(
+        tint: accent,
+        child: Padding(
+          padding: EdgeInsets.all(compactPreview ? 15 : 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  title,
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        maxLines: compactPreview ? 2 : null,
+                        overflow: compactPreview ? TextOverflow.ellipsis : null,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontFamily: ar ? null : 'Editorial',
+                          fontSize: compactPreview ? 23 : 27,
+                          fontWeight: FontWeight.w600,
+                          height: 1.15,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: scheme.surface.withValues(alpha: .9),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accent.withValues(alpha: .19),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: SpaceIcon(icon, color: scheme.onSurface, size: 23),
+                    ),
+                  ),
+                ],
+              ),
+              if (caption != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  caption!,
                   maxLines: compactPreview ? 2 : null,
                   overflow: compactPreview ? TextOverflow.ellipsis : null,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontFamily: ar ? null : 'Editorial',
-                    fontSize: compactPreview ? 23 : 27,
-                    fontWeight: FontWeight.w600,
-                    height: 1.18,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    height: 1.42,
+                    color: scheme.onSurface,
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: accent.withValues(alpha: .16),
-                child: Icon(icon, color: scheme.onSurface, size: 20),
-              ),
+              ],
+              if (child != null) ...[const SizedBox(height: 14), child!],
             ],
           ),
-          if (caption != null) ...[
-            const SizedBox(height: 9),
-            Text(
-              caption!,
-              maxLines: compactPreview ? 2 : null,
-              overflow: compactPreview ? TextOverflow.ellipsis : null,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                height: 1.4,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-          if (child != null) ...[const SizedBox(height: 16), child!],
-        ],
+        ),
       ),
     );
   }
@@ -119,73 +147,87 @@ class ConnectTile extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.busy = false,
+    this.navigate = false,
   });
   final Widget symbol;
   final Color accent;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
-  final bool busy;
+  final bool busy, navigate;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+
     final base = theme.colorScheme.surface;
     final ink = theme.colorScheme.onSurface;
     return Material(
-      color: Color.alphaBlend(accent.withValues(alpha: dark ? .18 : .12), base),
+      color: base,
       borderRadius: BorderRadius.circular(23),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      child: PaperSky(
+        tint: accent,
+        still: true,
+        radius: 23,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: base.withValues(alpha: .85),
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          color: Color.alphaBlend(
+                            accent.withValues(alpha: .14),
+                            base,
+                          ),
+                        ),
+                        child: busy
+                            ? const SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : symbol,
+                      ),
+                      const Spacer(),
+                      SpaceIcon(
+                        subtitle == null && !navigate
+                            ? Icons.send_rounded
+                            : Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: ink.withValues(alpha: .68),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
                     ),
-                    child: busy
-                        ? const SizedBox.square(
-                            dimension: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : symbol,
                   ),
-                  const Spacer(),
-                  Icon(
-                    subtitle == null
-                        ? Icons.send_rounded
-                        : Icons.arrow_forward_rounded,
-                    size: 18,
-                    color: ink.withValues(alpha: .68),
-                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle!,
+                      style: theme.textTheme.bodySmall?.copyWith(color: ink),
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 18),
-              Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  height: 1.3,
-                ),
-              ),
-              if (subtitle != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitle!,
-                  style: theme.textTheme.bodySmall?.copyWith(color: ink),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -205,16 +247,22 @@ class LetterPaper extends StatelessWidget {
   final bool draft;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: dark ? const Color(0xff30252a) : const Color(0xfffff9f4),
+        color: Color.alphaBlend(
+          (draft ? scheme.tertiary : rose).withValues(alpha: .075),
+          scheme.surface,
+        ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: (dark ? Colors.white : midnight).withValues(alpha: .10),
+          borderRadius: const BorderRadiusDirectional.only(
+            topStart: Radius.circular(6),
+            topEnd: Radius.circular(25),
+            bottomStart: Radius.circular(25),
+            bottomEnd: Radius.circular(25),
           ),
+          side: BorderSide(color: scheme.onSurface.withValues(alpha: .12)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -226,20 +274,53 @@ class LetterPaper extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
+                    SpaceIcon(
                       draft
                           ? Icons.draw_outlined
                           : Icons.mark_email_read_outlined,
-                      color: dark ? const Color(0xffeec1c8) : midnight,
                       size: 22,
+                      color: scheme.primary,
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: Divider(color: rose.withValues(alpha: .6))),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) => Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            for (int i = 0; i < box.maxWidth ~/ 9; i++)
+                              Container(
+                                width: 4,
+                                height: 1,
+                                color: scheme.onSurface.withValues(alpha: .33),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 12),
-                    const Icon(Icons.favorite_rounded, color: rose, size: 17),
+                    Transform.rotate(
+                      angle: -.12,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: scheme.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: scheme.tertiary.withValues(alpha: .32),
+                          ),
+                        ),
+                        child: SpaceIcon(
+                          draft
+                              ? Icons.lock_outline_rounded
+                              : Icons.favorite_rounded,
+                          size: 16,
+                          color: scheme.onTertiaryContainer,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 ...children,
               ],
             ),
@@ -320,7 +401,9 @@ class MoodFaces extends StatelessWidget {
                       child: Column(
                         children: [
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 180),
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
@@ -342,9 +425,33 @@ class MoodFaces extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: FeelingScale.tones[i],
+                                gradient: RadialGradient(
+                                  center: const Alignment(-.38, -.48),
+                                  radius: 1.15,
+                                  colors: [
+                                    Color.lerp(
+                                      FeelingScale.tones[i],
+                                      Colors.white,
+                                      .54,
+                                    )!,
+                                    FeelingScale.tones[i],
+                                    Color.lerp(
+                                      FeelingScale.tones[i],
+                                      rose,
+                                      .4,
+                                    )!,
+                                  ],
+                                ),
                               ),
-                              child: CustomPaint(painter: _MoodFace(i)),
+                              child: AnimatedRotation(
+                                turns: selected == i + 1 ? -.025 : 0,
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 240),
+                                curve: Curves.easeOutBack,
+                                child: CustomPaint(painter: _MoodFace(i)),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -369,6 +476,32 @@ class MoodFaces extends StatelessWidget {
       },
     );
   }
+}
+
+class JournalFace extends StatelessWidget {
+  const JournalFace({
+    super.key,
+    required this.mood,
+    required this.size,
+    this.label,
+  });
+  final int mood;
+  final double size;
+  final String? label;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    child: SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: FeelingScale.tones[mood - 1],
+        ),
+        child: CustomPaint(painter: _MoodFace(mood - 1)),
+      ),
+    ),
+  );
 }
 
 class _MoodFace extends CustomPainter {
@@ -400,6 +533,12 @@ class _MoodFace extends CustomPainter {
           paint,
         );
       }
+    }
+    for (final x in [13.0, 43.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, 30), width: 7, height: 4),
+        Paint()..color = rose.withValues(alpha: .46),
+      );
     }
     final extent = mood == 4 ? 11.0 : 8.0;
     canvas.drawPath(

@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../../theme/scene.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -75,74 +79,161 @@ class QuickAddSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final choices = quickAddChoices(destination);
     final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final still =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
+    final ar = OneSpacePhrases.arabic;
+    final heading = switch (destination) {
+      HomeDestination.today =>
+        ar ? 'ماذا يدور في بالك؟' : 'What’s on your mind?',
+      HomeDestination.library =>
+        ar ? 'ما الذي تود الاحتفاظ به؟' : 'What would you like to keep?',
+      HomeDestination.plan => ar ? 'ما خطتك؟' : 'What are you planning?',
+      HomeDestination.connect =>
+        ar ? 'ماذا تود أن تقول؟' : 'What would you like to say?',
+    };
+    SceneMode mode(QuickAddKind item) => switch (item) {
+      QuickAddKind.feeling ||
+      QuickAddKind.letter ||
+      QuickAddKind.gift => SceneMode.connect,
+      QuickAddKind.note || QuickAddKind.memory => SceneMode.library,
+      QuickAddKind.trip || QuickAddKind.research => SceneMode.travel,
+      QuickAddKind.todo => SceneMode.personal,
+      _ => SceneMode.plan,
+    };
+    Widget option(QuickAddKind item, bool featured) {
+      final ink = switch (mode(item)) {
+        SceneMode.library || SceneMode.personal => c.tertiary,
+        SceneMode.travel || SceneMode.plan => c.secondary,
+        _ => c.primary,
+      };
+      final label = tt(item.label);
+      return Semantics(
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(21),
+          child: Stack(
+            children: [
+              if (featured) Positioned.fill(child: SceneArt(mode: mode(item))),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: featured ? 16 : 10,
+                  horizontal: featured ? 14 : 5,
+                ),
+                child: featured
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SpaceIcon(item.icon, color: ink, size: 27),
+                          const SizedBox(height: 19),
+                          Text(label, style: theme.textTheme.titleMedium),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          SpaceIcon(item.icon, size: 23, color: ink),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    key: ValueKey(item),
+                    onTap: () => Navigator.pop(context, item),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                tt('Quick add'),
-                style: theme.textTheme.headlineMedium,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(heading, style: theme.textTheme.headlineSmall),
+                  ),
+                ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: const SpaceIcon(Icons.close_rounded),
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(tt('Review who can see each item before saving.')),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             LayoutBuilder(
               builder: (context, box) {
-                final two =
-                    box.maxWidth >= 340 &&
-                    MediaQuery.textScalerOf(context).scale(16) <= 21;
-                final width = two ? (box.maxWidth - 10) / 2 : box.maxWidth;
+                final columns =
+                    box.maxWidth >= 320 &&
+                        MediaQuery.textScalerOf(context).scale(16) < 21
+                    ? 2
+                    : 1;
                 return Wrap(
-                  spacing: 10,
-                  runSpacing: 5,
+                  spacing: 12,
+                  runSpacing: 8,
                   children: [
-                    for (final kind in choices)
-                      SizedBox(
-                        width: width,
-                        child: Material(
-                          color: choices.indexOf(kind) < 2
-                              ? theme.colorScheme.primaryContainer
-                              : theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          clipBehavior: Clip.antiAlias,
-                          child: Semantics(
-                            button: true,
-                            child: InkWell(
-                              key: ValueKey(kind),
-                              onTap: () => Navigator.pop(context, kind),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 16,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      kind.icon,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        tt(kind.label),
-                                        style: theme.textTheme.titleSmall,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                    for (int i = 0; i < choices.length; i++)
+                      TweenAnimationBuilder<double>(
+                        duration: still
+                            ? Duration.zero
+                            : Duration(milliseconds: 230 + 18 * i),
+                        tween: Tween(begin: still ? 1.0 : 0.0, end: 1),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, v, child) => Transform.translate(
+                          offset: Offset(0, 12 * (1 - v)),
+                          child: child,
+                        ),
+                        child: SizedBox(
+                          width: (box.maxWidth - 12 * (columns - 1)) / columns,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: option(choices[i], i < 2),
                           ),
                         ),
                       ),
                   ],
                 );
               },
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                SpaceIcon(
+                  Icons.visibility_outlined,
+                  size: 18,
+                  color: c.onSurfaceVariant,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    tt('Review who can see each item before saving.'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: c.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

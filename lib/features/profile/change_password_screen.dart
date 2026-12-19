@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -123,14 +125,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     InputDecoration inputDecoration(String label) => InputDecoration(
       labelText: tt(label),
-      border: const OutlineInputBorder(),
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      prefixIcon:
+          MediaQuery.sizeOf(context).width < 420 ||
+              MediaQuery.textScalerOf(context).scale(16) > 20
+          ? null
+          : const SpaceIcon(Icons.key_rounded),
       suffixIcon: IconButton(
         tooltip: tt(_showPasswords ? 'Hide passwords' : 'Show passwords'),
         onPressed: () => setState(() => _showPasswords = !_showPasswords),
-        icon: Icon(
+        icon: SpaceIcon(
           _showPasswords
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
@@ -150,41 +156,45 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               emblem: const AccountGlyph(Icons.lock_outline_rounded),
             ),
             const SizedBox(height: 22),
-            AutofillGroup(
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _current,
-                    onChanged: (_) => setState(() => _error = null),
-                    obscureText: !_showPasswords,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: TextInputAction.next,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: inputDecoration('Current password'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _next,
-                    onChanged: (_) => setState(() => _error = null),
-                    obscureText: !_showPasswords,
-                    autofillHints: const [AutofillHints.newPassword],
-                    textInputAction: TextInputAction.next,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: inputDecoration('New password (8+ characters)'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _confirm,
-                    onChanged: (_) => setState(() => _error = null),
-                    obscureText: !_showPasswords,
-                    textInputAction: TextInputAction.done,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    decoration: inputDecoration('Confirm new password'),
-                  ),
-                ],
+            AccountPanel(
+              child: AutofillGroup(
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _current,
+                      onChanged: (_) => setState(() => _error = null),
+                      obscureText: !_showPasswords,
+                      autofillHints: const [AutofillHints.password],
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: inputDecoration('Current password'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _next,
+                      onChanged: (_) => setState(() => _error = null),
+                      obscureText: !_showPasswords,
+                      autofillHints: const [AutofillHints.newPassword],
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: inputDecoration(
+                        'New password (8+ characters)',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _confirm,
+                      onChanged: (_) => setState(() => _error = null),
+                      obscureText: !_showPasswords,
+                      textInputAction: TextInputAction.done,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: inputDecoration('Confirm new password'),
+                    ),
+                  ],
+                ),
               ),
             ),
             Align(
@@ -197,10 +207,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
+                child: AccountNotice(_error!, error: true),
               ),
             const SizedBox(height: 18),
             Row(

@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -83,107 +87,115 @@ class _RelatedNotesPanelState extends State<RelatedNotesPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      child: Column(
-        children: [
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            leading: Icon(
-              Icons.sticky_note_2_outlined,
-              color: theme.colorScheme.primary,
-            ),
-            title: Text(tt('Related notes')),
-            subtitle: Text(tt('Notes linked to this item and visible to you')),
-            trailing: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-            onTap: () {
-              setState(() => expanded = !expanded);
-              if (expanded) _refresh();
-            },
-          ),
-          if (expanded) ...[
-            FutureBuilder<List<Map<String, dynamic>>>(
-              future: pending,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      children: [
-                        Text(tt('Could not load related notes.')),
-                        TextButton.icon(
-                          icon: const Icon(Icons.refresh),
-                          label: Text(tt('Retry')),
-                          onPressed: _refresh,
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                if (!snapshot.hasData) return const LinearProgressIndicator();
-                final notes = snapshot.data!;
-                if (notes.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Text(
-                      tt(
-                        'No linked notes visible here yet. Open a saved note and use Link item to connect it.',
-                      ),
-                    ),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final note in notes)
-                      ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-                        leading: Icon(
-                          note['pinned'] == true
-                              ? Icons.push_pin_outlined
-                              : Icons.notes_outlined,
-                        ),
-                        title: Text(
-                          tt(note['title'].toString()),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          tt(
-                            (note['visibility'] == 'private'
-                                    ? 'Only me'
-                                    : 'Shared') +
-                                (note['archived_at'] != null
-                                    ? ' · Removed'
-                                    : ''),
-                          ),
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _openNote(note['id'].toString()),
-                      ),
-                  ],
-                );
+    return FolioSheet(
+      kind: FolioKind.page,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: AnimatedSize(
+        duration: folioMotion(context),
+        alignment: Alignment.topCenter,
+        child: Column(
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              leading: const FolioMark(FolioKind.page, size: 44),
+              title: Text(tt('Related notes')),
+              subtitle: Text(
+                tt('Notes linked to this item and visible to you'),
+              ),
+              trailing: SpaceIcon(
+                expanded ? Icons.expand_less : Icons.expand_more,
+              ),
+              onTap: () {
+                setState(() => expanded = !expanded);
+                if (expanded) _refresh();
               },
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton.icon(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: _refresh,
-                  label: Text(tt('Refresh')),
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.open_in_new),
-                  onPressed: _openLibrary,
-                  label: Text(tt('Open Notes')),
-                ),
-              ],
-            ),
+            if (expanded) ...[
+              FutureBuilder<List<Map<String, dynamic>>>(
+                future: pending,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        children: [
+                          Text(tt('Could not load related notes.')),
+                          TextButton.icon(
+                            icon: const SpaceIcon(Icons.refresh),
+                            label: Text(tt('Retry')),
+                            onPressed: _refresh,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  if (!snapshot.hasData) return const LinearProgressIndicator();
+                  final notes = snapshot.data!;
+                  if (notes.isEmpty) {
+                    return Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        tt(
+                          'No linked notes visible here yet. Open a saved note and use Link item to connect it.',
+                        ),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      for (final note in notes)
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          leading: SpaceIcon(
+                            note['pinned'] == true
+                                ? Icons.push_pin_outlined
+                                : Icons.notes_outlined,
+                          ),
+                          title: Text(
+                            tt(note['title'].toString()),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            tt(
+                              (note['visibility'] == 'private'
+                                      ? 'Only me'
+                                      : 'Shared') +
+                                  (note['archived_at'] != null
+                                      ? ' · Removed'
+                                      : ''),
+                            ),
+                          ),
+                          trailing: const SpaceIcon(Icons.chevron_right),
+                          onTap: () => _openNote(note['id'].toString()),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              Wrap(
+                alignment: WrapAlignment.end,
+                children: [
+                  TextButton.icon(
+                    icon: const SpaceIcon(Icons.refresh),
+                    onPressed: _refresh,
+                    label: Text(tt('Refresh')),
+                  ),
+                  TextButton.icon(
+                    icon: const SpaceIcon(Icons.open_in_new),
+                    onPressed: _openLibrary,
+                    label: Text(tt('Open Notes')),
+                  ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -61,13 +62,14 @@ class TodayMasthead extends StatelessWidget {
         color: theme.colorScheme.onSurface,
       ),
     );
+    final c = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (compact)
-          Row(
-            children: [
-              Expanded(child: dateWidget),
+        Row(
+          children: [
+            Expanded(child: dateWidget),
+            if (compact)
               PopupMenuButton<TodayScope>(
                 tooltip: todayCopy('Filter Today', 'تصفية اليوم'),
                 initialValue: scope,
@@ -81,29 +83,52 @@ class TodayMasthead extends StatelessWidget {
                     ),
                 ],
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: 42,
-                    minWidth: 44,
+                  constraints: BoxConstraints(
+                    minHeight: 46,
+                    maxWidth: MediaQuery.sizeOf(context).width * .39,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (scope != TodayScope.all)
-                        Text(_label(scope), style: theme.textTheme.labelMedium),
-                      const SizedBox(width: 5),
-                      Icon(
-                        Icons.tune_rounded,
-                        size: 19,
-                        color: theme.colorScheme.primary,
+                  child: Center(
+                    widthFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                    ],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SpaceIcon(
+                              switch (scope) {
+                                TodayScope.all => Icons.layers_outlined,
+                                TodayScope.mine => Icons.lock_outline,
+                                TodayScope.together =>
+                                  Icons.people_alt_outlined,
+                              },
+                              color: c.primary,
+                              size: 17,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                _label(scope),
+                                style: theme.textTheme.labelLarge,
+                              ),
+                            ),
+                            const SpaceIcon(Icons.expand_more, size: 17),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ],
-          )
-        else
-          dateWidget,
+          ],
+        ),
         Semantics(
           header: true,
           label: greeting,
@@ -116,21 +141,20 @@ class TodayMasthead extends StatelessWidget {
                 ),
                 if (split >= 0)
                   TextSpan(
-                    text: '\n${greeting.substring(split + 2)}',
+                    text: ' ${greeting.substring(split + 2)}',
                     style: TextStyle(
+                      color: c.primary,
                       fontStyle: ar ? FontStyle.normal : FontStyle.italic,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
               ],
             ),
-            style: TextStyle(
+            style: theme.textTheme.headlineMedium?.copyWith(
               fontFamily: ar ? null : 'Editorial',
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurface,
-              fontSize: ar ? 36 : 41,
-              height: ar ? 1.28 : 1.09,
-              letterSpacing: ar ? 0 : -1.35,
+              fontSize: ar ? 30 : 31,
+              letterSpacing: ar ? 0 : -1.2,
+              height: 1.24,
             ),
           ),
         ),
@@ -169,113 +193,181 @@ class TodayPhotograph extends StatelessWidget {
   final VoidCallback onConfigure;
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final still =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
+    final contrast = MediaQuery.highContrastOf(context);
     final ar = OneSpacePhrases.arabic;
     return LayoutBuilder(
-      builder: (context, box) => ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: Stack(
+      builder: (context, box) {
+        final width = box.maxWidth;
+        return Stack(
+          clipBehavior: Clip.none,
           children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/editorial/coast.jpg',
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, .1),
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [Color(0xffd8a982), Color(0xff733f59)],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0, .42, 1],
-                    colors: [
-                      Color(0x0f140812),
-                      Color(0x11140812),
-                      Color(0xca1b0e15),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (box.maxWidth * .635).clamp(174.0, 318.0),
-                minWidth: box.maxWidth,
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(19, 54, 16, 16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      heading,
-                      style: TextStyle(
-                        fontFamily: ar ? null : 'Editorial',
-                        fontWeight: FontWeight.w500,
-                        fontSize: 18,
-                        height: 1.25,
-                        color: Colors.white,
-                        shadows: const [
-                          Shadow(color: Colors.black54, blurRadius: 6),
+            // Extend through the page gutters. The photo dissolves on all four
+            // sides so the same pigments continue under the title and clocks.
+            PositionedDirectional(
+              start: -16,
+              end: -16,
+              top: -17,
+              bottom: -15,
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black,
+                        Colors.black,
+                        Colors.transparent,
+                      ],
+                      stops: [0, .25, .68, 1],
+                    ).createShader(rect),
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (rect) => LinearGradient(
+                        begin: rtl
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        end: rtl ? Alignment.centerLeft : Alignment.centerRight,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black12,
+                          Colors.black,
+                          Colors.black,
+                          Colors.transparent,
                         ],
-                      ),
-                    ),
-                    if (value.isNotEmpty)
-                      Text(
-                        value,
-                        style: TextStyle(
-                          fontFamily: ar ? null : 'Editorial',
-                          fontSize: value.length > 16 ? 28 : 43,
-                          letterSpacing: ar ? 0 : -1,
-                          fontStyle: ar ? FontStyle.normal : FontStyle.italic,
-                          height: ar ? 1.3 : 1.13,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w400,
+                        stops: const [0, .17, .61, .88, 1],
+                      ).createShader(rect),
+                      child: TweenAnimationBuilder<double>(
+                        duration: still
+                            ? Duration.zero
+                            : const Duration(milliseconds: 1600),
+                        curve: Curves.easeOutQuart,
+                        tween: Tween(begin: still ? 1.0 : 1.085, end: 1),
+                        child: Image.asset(
+                          'assets/editorial/coast.jpg',
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(.36, .12),
+                          excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                        builder: (_, v, child) => Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.diagonal3Values(
+                            rtl ? -v : v,
+                            v,
+                            1,
+                          ),
+                          child: child,
                         ),
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
             Positioned.fill(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onConfigure,
-                  child: Align(
-                    alignment: AlignmentDirectional.topEnd,
-                    child: IconButton(
-                      tooltip: tt('How we live'),
-                      onPressed: onConfigure,
-                      icon: const CircleAvatar(
-                        backgroundColor: Color(0x770e0713),
-                        radius: 15,
-                        child: Icon(
-                          Icons.more_horiz_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: AlignmentDirectional(-.45, 0),
+                      radius: .64,
+                      colors: [
+                        c.surface.withValues(alpha: contrast ? .98 : .81),
+                        c.surface.withValues(alpha: contrast ? .70 : .42),
+                        c.surface.withValues(alpha: 0),
+                      ],
+                      stops: const [0, .55, 1],
                     ),
+                  ),
+                ),
+              ),
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onConfigure,
+                borderRadius: BorderRadius.circular(24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: width,
+                    minHeight: (width * .56).clamp(180.0, 288.0),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      top: 30,
+                      bottom: 30,
+                      end: width * .43,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SpaceIcon(
+                          Icons.favorite_rounded,
+                          size: 20,
+                          color: c.primary,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          heading,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: c.onSurface,
+                            fontWeight: FontWeight.w700,
+                            shadows: [Shadow(color: c.surface, blurRadius: 8)],
+                          ),
+                        ),
+                        if (value.isNotEmpty)
+                          Text(
+                            value,
+                            style: theme.textTheme.headlineLarge?.copyWith(
+                              fontSize: value.length > 16 ? 24 : 42,
+                              letterSpacing: ar ? 0 : -1.4,
+                              fontStyle: ar
+                                  ? FontStyle.normal
+                                  : FontStyle.italic,
+                              fontWeight: FontWeight.w500,
+                              color: c.onSurface,
+                              height: ar ? 1.38 : 1.18,
+                              shadows: [
+                                Shadow(color: c.surface, blurRadius: 8),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              child: IconButton(
+                tooltip: tt('How we live'),
+                onPressed: onConfigure,
+                icon: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: c.surface.withValues(alpha: .87),
+                  child: SpaceIcon(
+                    Icons.more_horiz,
+                    color: c.primary,
+                    size: 20,
                   ),
                 ),
               ),
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -406,37 +498,4 @@ class _Envelope extends CustomPainter {
 
   @override
   bool shouldRepaint(_Envelope oldDelegate) => false;
-}
-
-class TodayActions extends StatelessWidget {
-  const TodayActions({
-    super.key,
-    required this.onLove,
-    required this.onCheckIn,
-    required this.onPlan,
-  });
-  final VoidCallback? onLove;
-  final VoidCallback onCheckIn, onPlan;
-  @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.spaceEvenly,
-    children: [
-      if (onLove != null)
-        TextButton.icon(
-          onPressed: onLove,
-          icon: const Icon(Icons.favorite_border, size: 17),
-          label: Text(todayCopy('Send love', 'أرسل حبًا')),
-        ),
-      TextButton.icon(
-        onPressed: onCheckIn,
-        icon: const Icon(Icons.mood_outlined, size: 17),
-        label: Text(todayCopy('Check in', 'شارك شعورك')),
-      ),
-      TextButton.icon(
-        onPressed: onPlan,
-        icon: const Icon(Icons.add, size: 17),
-        label: Text(todayCopy('Plan', 'خطط')),
-      ),
-    ],
-  );
 }

@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -254,8 +256,9 @@ class _Polaroid extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 6, 14),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(4),
+      color: Theme.of(context).colorScheme.surface,
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      borderRadius: BorderRadius.circular(10),
       boxShadow: const [
         BoxShadow(
           color: Color(0x33000000),
@@ -275,7 +278,8 @@ class _Polaroid extends StatelessWidget {
               tt(caption),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF3B3533), fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontSize: 12, fontStyle: FontStyle.italic),
             ),
           ),
       ],
@@ -316,12 +320,22 @@ class _Dots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
+    final loc = MaterialLocalizations.of(context);
+    if (count > 7) {
+      return Text(
+        '${loc.formatDecimal(index + 1)} / ${loc.formatDecimal(count)}',
+        style: Theme.of(context).textTheme.labelLarge,
+      );
+    }
     return Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         for (var i = 0; i < count; i++)
           AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
             margin: const EdgeInsets.symmetric(horizontal: 3),
             width: i == index ? 16 : 7,
             height: 7,
@@ -366,7 +380,7 @@ class _SwipeDeckState extends State<_SwipeDeck> {
             go((v < 0) != rtl ? 1 : -1);
           },
           child: SizedBox(
-            height: 270,
+            height: 247 + MediaQuery.textScalerOf(context).scale(12) * 3.2,
             child: LayoutBuilder(
               builder: (ctx, box) {
                 final w = math.min(260.0, box.maxWidth * .78);
@@ -393,7 +407,9 @@ class _SwipeDeckState extends State<_SwipeDeck> {
                         ),
                       ),
                     AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 260),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 260),
                       transitionBuilder: (child, a) => FadeTransition(
                         opacity: a,
                         child: ScaleTransition(
@@ -425,13 +441,18 @@ class _SwipeDeckState extends State<_SwipeDeck> {
               IconButton(
                 tooltip: tt('Previous'),
                 onPressed: () => go(-1),
-                icon: const Icon(Icons.chevron_left),
+                icon: const SpaceIcon(Icons.chevron_left),
               ),
-              _Dots(count: n, index: i),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Dots(count: n, index: i),
+                ),
+              ),
               IconButton(
                 tooltip: tt('Next'),
                 onPressed: () => go(1),
-                icon: const Icon(Icons.chevron_right),
+                icon: const SpaceIcon(Icons.chevron_right),
               ),
             ],
           ),
@@ -486,7 +507,9 @@ class _SlideshowState extends State<_Slideshow> {
       if (widget.photos.length > 1)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: _Dots(count: widget.photos.length, index: index),
+          child: Center(
+            child: _Dots(count: widget.photos.length, index: index),
+          ),
         ),
     ],
   );

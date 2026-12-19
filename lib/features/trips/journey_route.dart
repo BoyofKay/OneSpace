@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'trip_journal.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -48,8 +50,8 @@ class JourneyRoute extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, box) {
-              final icon = Icon(mode, color: const Color(0xFFFFC9D8));
-              final arrow = Icon(
+              final icon = SpaceIcon(mode, color: const Color(0xFFFFC9D8));
+              final arrow = SpaceIcon(
                 oneWay ? Icons.arrow_forward : Icons.swap_horiz,
                 color: Colors.white,
                 size: 18,

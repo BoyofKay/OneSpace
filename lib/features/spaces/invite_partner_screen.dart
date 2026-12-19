@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../profile/account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -136,6 +138,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
+          icon: const SpaceIcon(Icons.autorenew_rounded, size: 30),
           title: Text(tt('Replace the current invitation?')),
           content: Text(
             tt(
@@ -207,6 +210,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.mark_email_unread_outlined, size: 30),
         title: Text(tt('Resend the invitation?')),
         content: Text(
           tt('Send another OneSpace invitation to') +
@@ -254,6 +258,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.link_off_rounded, size: 30),
         title: Text(tt('Revoke invitation?')),
         content: Text(
           tt('Your partner will no longer be able to use this code.'),
@@ -325,7 +330,9 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   AccountCover(
                     photograph: _hasActive
@@ -360,7 +367,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                     autofillHints: const [AutofillHints.email],
                     decoration: InputDecoration(
                       labelText: tt('Partner email'),
-                      prefixIcon: const Icon(Icons.alternate_email),
+                      prefixIcon: const SpaceIcon(Icons.alternate_email),
                       errorText: _emailHint,
                       errorMaxLines: 3,
                     ),
@@ -369,22 +376,24 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                   if (!_hasActive)
                     FilledButton.icon(
                       onPressed: _busy || !_validEmail ? null : () => _invite(),
-                      icon: const Icon(Icons.mail_outlined),
+                      icon: const SpaceIcon(Icons.mail_outlined),
                       label: Text(tt('Invite')),
                     )
                   else ...[
-                    Card(
+                    AccountPanel(
+                      padding: EdgeInsets.zero,
                       child: Padding(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(15),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              tt('Invitation status'),
-                              style: theme.textTheme.titleMedium,
-                            ),
+                            AccountSectionTitle(tt('Invitation status')),
                             const SizedBox(height: 6),
-                            Text(
+                            AccountNotice(
+                              error: _delivery == 'send_failed',
+                              icon: _delivery == 'sent'
+                                  ? Icons.mark_email_read_outlined
+                                  : Icons.mail_outline_rounded,
                               tt(
                                 _delivery == 'sent'
                                     ? 'Email submitted to delivery provider'
@@ -393,10 +402,12 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                                     : 'Invitation saved',
                               ),
                             ),
-                            if (_expiry != null)
+                            if (_expiry != null) ...[
+                              const SizedBox(height: 9),
                               Text(
                                 '${tt('Expires')}: ${_expiry!.toLocal().toString().split('.').first}',
                               ),
+                            ],
                             const SizedBox(height: 14),
                             InvitationQr(code: _token!),
                             const SizedBox(height: 12),
@@ -414,6 +425,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                                   Expanded(
                                     child: SelectableText(
                                       _token!,
+                                      textDirection: TextDirection.ltr,
                                       style: const TextStyle(
                                         fontFamily: 'monospace',
                                         fontSize: 13,
@@ -437,7 +449,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                                             );
                                       }
                                     },
-                                    icon: const Icon(Icons.copy),
+                                    icon: const SpaceIcon(Icons.copy),
                                   ),
                                 ],
                               ),
@@ -449,29 +461,27 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                     const SizedBox(height: 22),
                     FilledButton.icon(
                       onPressed: _busy || _recipient == null ? null : _resend,
-                      icon: const Icon(Icons.send_outlined),
+                      icon: const SpaceIcon(Icons.send_outlined),
                       label: Text(tt('Resend email — same code')),
                     ),
                     const SizedBox(height: 14),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _busy ? null : () => _share('whatsapp'),
-                            icon: const Icon(
-                              Icons.chat_bubble_outline,
-                              size: 19,
-                            ),
-                            label: const Text('WhatsApp', maxLines: 1),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : () => _share('whatsapp'),
+                          icon: const SpaceIcon(
+                            Icons.chat_bubble_outline,
+                            size: 19,
                           ),
+                          label: const Text('WhatsApp'),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _busy ? null : () => _share('sms'),
-                            icon: const Icon(Icons.sms_outlined, size: 19),
-                            label: Text(tt('Text message'), maxLines: 1),
-                          ),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : () => _share('sms'),
+                          icon: const SpaceIcon(Icons.sms_outlined, size: 19),
+                          label: Text(tt('Text message')),
                         ),
                       ],
                     ),
@@ -499,7 +509,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                                 setState(() => _editingRecipient = false);
                               }
                             },
-                      icon: const Icon(Icons.autorenew),
+                      icon: const SpaceIcon(Icons.autorenew),
                       label: Text(
                         tt(
                           _editingRecipient
@@ -511,8 +521,11 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                     const SizedBox(height: 10),
                     Center(
                       child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: theme.colorScheme.error,
+                        ),
                         onPressed: _busy ? null : _revoke,
-                        icon: const Icon(Icons.link_off),
+                        icon: const SpaceIcon(Icons.link_off),
                         label: Text(tt('Revoke invitation')),
                       ),
                     ),
@@ -520,10 +533,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                        _error!,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
+                      child: AccountNotice(_error!, error: true),
                     ),
                   if (_busy)
                     const Padding(

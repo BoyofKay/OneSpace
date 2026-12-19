@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -299,18 +301,39 @@ class _ActivityVoiceRecorderSheetState extends State<ActivityVoiceRecorderSheet>
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.mic_rounded, size: 22),
+                    AnimatedContainer(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(11),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: recording
+                            ? Theme.of(context).colorScheme.errorContainer
+                            : Theme.of(context).colorScheme.primaryContainer,
+                      ),
+                      child: SpaceIcon(
+                        recording
+                            ? Icons.graphic_eq_rounded
+                            : Icons.mic_rounded,
+                        size: 22,
+                        color: recording
+                            ? Theme.of(context).colorScheme.onErrorContainer
+                            : Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         tt(title),
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
                       tooltip: tt('Discard voice recording'),
                       onPressed: sending || busy ? null : discardAndClose,
-                      icon: const Icon(Icons.close),
+                      icon: const SpaceIcon(Icons.close),
                     ),
                   ],
                 ),
@@ -347,7 +370,7 @@ class _ActivityVoiceRecorderSheetState extends State<ActivityVoiceRecorderSheet>
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Icon(
+                    SpaceIcon(
                       recording
                           ? Icons.fiber_manual_record
                           : ready
@@ -367,7 +390,7 @@ class _ActivityVoiceRecorderSheetState extends State<ActivityVoiceRecorderSheet>
                     if (recording)
                       FilledButton.icon(
                         onPressed: busy ? null : stopRecording,
-                        icon: const Icon(Icons.stop_rounded),
+                        icon: const SpaceIcon(Icons.stop_rounded),
                         label: Text(tt('Stop')),
                       )
                     else if (ready)
@@ -381,13 +404,13 @@ class _ActivityVoiceRecorderSheetState extends State<ActivityVoiceRecorderSheet>
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Icon(Icons.send_rounded),
+                            : const SpaceIcon(Icons.send_rounded),
                         label: Text(tt(sending ? tt('Sending…') : tt('Send'))),
                       )
                     else
                       FilledButton.icon(
                         onPressed: busy ? null : startRecording,
-                        icon: const Icon(Icons.mic_rounded),
+                        icon: const SpaceIcon(Icons.mic_rounded),
                         label: Text(tt('Try again')),
                       ),
                   ],
@@ -398,9 +421,9 @@ class _ActivityVoiceRecorderSheetState extends State<ActivityVoiceRecorderSheet>
                     stream: preview.playerStateStream,
                     builder: (context, snapshot) => Row(
                       children: [
-                        OutlinedButton.icon(
+                        FilledButton.tonalIcon(
                           onPressed: sending ? null : togglePreview,
-                          icon: Icon(
+                          icon: SpaceIcon(
                             snapshot.data?.playing == true
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,

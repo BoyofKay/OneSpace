@@ -1,3 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -127,26 +132,18 @@ class _OccasionOptionLinkerState extends State<OccasionOptionLinker> {
   Widget build(BuildContext context) => SafeArea(
     child: SizedBox(
       height: MediaQuery.sizeOf(context).height * .7,
-      child: Column(
+      child: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 18, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tt('Connect a decision to this occasion'),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  tt(
-                    'Bring an option from Activities into your shopping plan. The source Activity remains unchanged.',
-                  ),
-                ),
-              ],
+          SceneHeader(
+            mode: SceneMode.plan,
+            icon: Icons.compare_arrows_rounded,
+            title: tt('Connect a decision to this occasion'),
+            detail: tt(
+              'Bring an option from Activities into your shopping plan. The source Activity remains unchanged.',
             ),
           ),
+          const SizedBox(height: 14),
           if (loading) const LinearProgressIndicator(),
           if (error != null)
             Padding(
@@ -156,25 +153,29 @@ class _OccasionOptionLinkerState extends State<OccasionOptionLinker> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
-          Expanded(
-            child: options.isEmpty
-                ? Center(
-                    child: Text(
-                      tt(
-                        'No eligible options. Compare choices in Activities first.',
-                      ),
-                      textAlign: TextAlign.center,
+          options.isEmpty
+              ? Center(
+                  child: Text(
+                    tt(
+                      'No eligible options. Compare choices in Activities first.',
                     ),
-                  )
-                : ListView.builder(
-                    itemCount: options.length,
-                    itemBuilder: (ctx, i) {
-                      final row = options[i],
-                          payload = row['payload'] is Map
-                              ? row['payload'] as Map
-                              : const {};
-                      return ListTile(
-                        leading: const Icon(Icons.compare_arrows_outlined),
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: options.length,
+                  itemBuilder: (ctx, i) {
+                    final row = options[i],
+                        payload = row['payload'] is Map
+                            ? row['payload'] as Map
+                            : const {};
+                    return PlanPanel(
+                      child: ListTile(
+                        leading: const PlanSymbol(
+                          child: SpaceIcon(Icons.compare_arrows_outlined),
+                        ),
                         title: Text(tt(row['label'].toString())),
                         subtitle: Text(
                           tt(
@@ -185,12 +186,12 @@ class _OccasionOptionLinkerState extends State<OccasionOptionLinker> {
                                       payload['price'].toString(),
                           ),
                         ),
-                        trailing: const Icon(Icons.add_circle_outline),
+                        trailing: const SpaceIcon(Icons.add_circle_outline),
                         onTap: busy ? null : () => add(row),
-                      );
-                    },
-                  ),
-          ),
+                      ),
+                    );
+                  },
+                ),
         ],
       ),
     ),
@@ -319,46 +320,41 @@ class _SendOptionToOccasionSheetState extends State<SendOptionToOccasionSheet> {
   Widget build(BuildContext context) => SafeArea(
     child: SizedBox(
       height: MediaQuery.sizeOf(context).height * .55,
-      child: Column(
+      child: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tt('Send this choice to an occasion'),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Text(
-                  tt(
-                    'Reserve the estimated cost and connect the original decision. Private ideas remain private.',
-                  ),
-                ),
-              ],
+          SceneHeader(
+            mode: SceneMode.plan,
+            icon: Icons.celebration_outlined,
+            title: tt('Send this choice to an occasion'),
+            detail: tt(
+              'Reserve the estimated cost and connect the original decision. Private ideas remain private.',
             ),
           ),
+          const SizedBox(height: 14),
           if (loading) const LinearProgressIndicator(),
           if (error != null)
             Text(
               tt(error!),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-          Expanded(
-            child: plans.isEmpty
-                ? Center(
-                    child: Text(
-                      tt('No eligible occasions yet. Create one in Plan.'),
-                    ),
-                  )
-                : ListView(
-                    children: [
-                      for (final p in plans)
-                        ListTile(
-                          leading: Icon(
-                            p['visibility'] == 'private'
-                                ? Icons.lock_outline
-                                : Icons.celebration_outlined,
+          plans.isEmpty
+              ? Center(
+                  child: Text(
+                    tt('No eligible occasions yet. Create one in Plan.'),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (final p in plans)
+                      PlanPanel(
+                        child: ListTile(
+                          leading: PlanSymbol(
+                            child: SpaceIcon(
+                              p['visibility'] == 'private'
+                                  ? Icons.lock_outline
+                                  : Icons.celebration_outlined,
+                            ),
                           ),
                           title: Text(tt(p['title'].toString())),
                           subtitle: Text(
@@ -370,15 +366,15 @@ class _SendOptionToOccasionSheetState extends State<SendOptionToOccasionSheet> {
                                   p['currency'].toString(),
                             ),
                           ),
-                          trailing: const Icon(
+                          trailing: const SpaceIcon(
                             Icons.arrow_forward_ios,
                             size: 16,
                           ),
                           onTap: busy ? null : () => send(p),
                         ),
-                    ],
-                  ),
-          ),
+                      ),
+                  ],
+                ),
         ],
       ),
     ),

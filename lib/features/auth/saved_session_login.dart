@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'remembered_accounts.dart';
 import '../profile/account_surfaces.dart';
 import '../../core/app_env.dart';
@@ -148,6 +150,7 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                 title: tt('OneSpace'),
                 detail: tr(context, 'tagline'),
                 brand: true,
+                photograph: 'assets/editorial/coast.jpg',
                 emblem: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: Image.asset(
@@ -158,9 +161,7 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              const Divider(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               Text(
                 tt(
                   _firstName == null || _firstName!.isEmpty
@@ -177,69 +178,88 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
-              AutofillGroup(
-                child: Column(
-                  children: [
-                    TextFormField(
-                      initialValue: widget.email,
-                      readOnly: true,
-                      autofillHints: const [
-                        AutofillHints.username,
-                        AutofillHints.email,
-                      ],
-                      decoration: InputDecoration(
-                        labelText: tr(context, 'email'),
-                        border: const OutlineInputBorder(),
+              AccountPanel(
+                child: AutofillGroup(
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        initialValue: widget.email,
+                        readOnly: true,
+                        autofillHints: const [
+                          AutofillHints.username,
+                          AutofillHints.email,
+                        ],
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'email'),
+                          prefixIcon: const SpaceIcon(Icons.alternate_email),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _password,
-                            obscureText: _obscure,
-                            autofillHints: const [AutofillHints.password],
-                            decoration: InputDecoration(
-                              labelText: tr(context, 'password'),
-                              border: const OutlineInputBorder(),
-                              suffixIcon: IconButton(
-                                onPressed: () =>
-                                    setState(() => _obscure = !_obscure),
-                                icon: Icon(
-                                  _obscure
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _password,
+                              obscureText: _obscure,
+                              autofillHints: const [AutofillHints.password],
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'password'),
+                                prefixIcon:
+                                    MediaQuery.sizeOf(context).width < 380 ||
+                                        MediaQuery.textScalerOf(context)
+                                                .scale(16) >
+                                            20
+                                    ? null
+                                    : const SpaceIcon(Icons.lock_outline),
+                                suffixIcon: IconButton(
+                                  tooltip: _obscure
+                                      ? (OneSpacePhrases.arabic
+                                            ? 'إظهار كلمة المرور'
+                                            : 'Show password')
+                                      : (OneSpacePhrases.arabic
+                                            ? 'إخفاء كلمة المرور'
+                                            : 'Hide password'),
+                                  onPressed: () =>
+                                      setState(() => _obscure = !_obscure),
+                                  icon: SpaceIcon(
+                                    _obscure
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
                                 ),
                               ),
+                              onSubmitted: (_) => _unlockWithPassword(),
                             ),
-                            onSubmitted: (_) => _unlockWithPassword(),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: OutlinedButton(
-                            key: const Key('savedSessionFingerprint'),
-                            onPressed: _busy ? null : _unlockWithDevice,
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                          const SizedBox(width: 10),
+                          SizedBox(
+                            width: 56,
+                            height: 56,
+                            child: OutlinedButton(
+                              key: const Key('savedSessionFingerprint'),
+                              onPressed: _busy ? null : _unlockWithDevice,
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                              ),
+                              child: SpaceIcon(
+                                Icons.fingerprint,
+                                size: 30,
+                                semanticLabel: tr(context, 'pinOrBiometric'),
                               ),
                             ),
-                            child: const Icon(Icons.fingerprint, size: 30),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(tt(_error!), style: const TextStyle(color: Colors.red)),
+                AccountNotice(tt(_error!), error: true),
               ],
               const SizedBox(height: 8),
               Text(

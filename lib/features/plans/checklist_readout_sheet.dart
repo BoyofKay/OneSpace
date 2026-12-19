@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import 'plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -126,7 +130,7 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
           children: [
             Row(
               children: [
-                const Icon(Icons.record_voice_over_outlined),
+                const PlanSymbol(child: SpaceIcon(Icons.graphic_eq_rounded)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -137,7 +141,7 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
                 IconButton(
                   tooltip: tt('Close voice readout'),
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
+                  icon: const SpaceIcon(Icons.close),
                 ),
               ],
             ),
@@ -199,7 +203,7 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
                         remainingOnly: remainingOnly,
                       ),
                     ),
-              icon: const Icon(Icons.play_arrow_outlined),
+              icon: const SpaceIcon(Icons.play_arrow_outlined),
               label: Text(tt('Read this checklist aloud')),
             ),
             if (stepsNow.isNotEmpty) ...[
@@ -208,12 +212,15 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
                 '${tt('Step')} ${safeIndex + 1} ${tt('of')} ${stepsNow.length}',
                 style: theme.textTheme.labelLarge,
               ),
-              Card(
+              PlanProgress((safeIndex + 1) / stepsNow.length),
+              PlanPanel(
+                margin: EdgeInsets.zero,
+                accent: theme.colorScheme.tertiary,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
                     tt(stepsNow[safeIndex]),
-                    style: theme.textTheme.titleMedium,
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
               ),
@@ -221,7 +228,7 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
                 children: [
                   IconButton(
                     tooltip: tt('Previous step'),
-                    icon: const Icon(Icons.skip_previous),
+                    icon: const SpaceIcon(Icons.skip_previous),
                     onPressed: working || safeIndex == 0
                         ? null
                         : () => move(safeIndex - 1),
@@ -229,13 +236,13 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: working ? null : () => move(safeIndex),
-                      icon: const Icon(Icons.replay_outlined),
+                      icon: const SpaceIcon(Icons.replay_outlined),
                       label: Text(tt('Read this step')),
                     ),
                   ),
                   IconButton(
                     tooltip: tt('Next step'),
-                    icon: const Icon(Icons.skip_next),
+                    icon: const SpaceIcon(Icons.skip_next),
                     onPressed: working || safeIndex >= stepsNow.length - 1
                         ? null
                         : () => move(safeIndex + 1),
@@ -246,7 +253,7 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
             if (reading)
               TextButton.icon(
                 onPressed: stop,
-                icon: const Icon(Icons.stop_circle_outlined),
+                icon: const SpaceIcon(Icons.stop_circle_outlined),
                 label: Text(tt('Stop reading')),
               ),
             if (error != null)

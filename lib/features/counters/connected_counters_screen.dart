@@ -1,3 +1,9 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../remember/folio.dart';
+import '../notes/library_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -32,7 +38,21 @@ Future<String?> askTimelineName(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => AlertDialog(
         scrollable: true,
-        title: Text(tt(rename ? 'Rename timeline' : 'New timeline')),
+        title: Row(
+          children: [
+            const FolioMark(FolioKind.time, size: 48),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                tt(rename ? 'Rename timeline' : 'New timeline'),
+                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Editorial',
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
         content: TextField(
           controller: c,
           autofocus: true,
@@ -85,15 +105,14 @@ Future<bool> addCounterToTimeline(
       child: ListView(
         shrinkWrap: true,
         children: [
-          ListTile(
-            title: Text(
-              tt('Add to a timeline'),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+          SceneHeader(
+            title: tt('Add to a timeline'),
+            icon: Icons.timeline,
+            mode: SceneMode.library,
           ),
           for (final t in candidates)
             ListTile(
-              leading: const Icon(Icons.timeline),
+              leading: const SpaceIcon(Icons.timeline),
               title: Text(t.title),
               subtitle: Text(
                 tt('{} counters').replaceFirst('{}', '${t.counterIds.length}'),
@@ -101,7 +120,7 @@ Future<bool> addCounterToTimeline(
               onTap: () => Navigator.pop(ctx, t),
             ),
           ListTile(
-            leading: const Icon(Icons.add),
+            leading: const SpaceIcon(Icons.add),
             title: Text(tt('New timeline…')),
             onTap: () => Navigator.pop(ctx, 'new'),
           ),
@@ -198,7 +217,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.people_outline),
+                  leading: const SpaceIcon(Icons.people_outline),
                   title: Text(tt('Shared')),
                   subtitle: Text(
                     tt('Both of you see it; it holds shared counters.'),
@@ -206,7 +225,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
                   onTap: () => Navigator.pop(ctx, true),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.lock_outline),
+                  leading: const SpaceIcon(Icons.lock_outline),
                   title: Text(tt('Only me')),
                   subtitle: Text(
                     tt('Only you see it; it holds your private counters.'),
@@ -252,7 +271,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
       appBar: AppBar(title: Text(tt('Timelines'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _new,
-        icon: const Icon(Icons.add),
+        icon: const SpaceIcon(Icons.add),
         label: Text(tt('New timeline')),
       ),
       body: RefreshIndicator(
@@ -273,56 +292,68 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
                 ),
               ),
             if (list != null && list.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(
-                  tt(
-                    'No timelines yet. Create one and add counters to see the time between them.',
-                  ),
+              SceneHeader(
+                icon: Icons.timeline,
+                mode: SceneMode.library,
+                title: tt('New timeline'),
+                detail: tt(
+                  'No timelines yet. Create one and add counters to see the time between them.',
                 ),
               ),
-            for (final t in list ?? const <NamedTimeline>[])
-              () {
-                final rows = [
-                  for (final id in t.counterIds)
-                    if (byId[id] != null) byId[id]!,
-                ]..sort((a, b) => _date(a).compareTo(_date(b)));
-                return Card(
-                  elevation: 0,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Theme.of(context)
-                          .colorScheme
-                          .primaryContainer,
-                      child: Icon(
-                        t.shared ? Icons.people_outline : Icons.lock_outline,
-                      ),
-                    ),
-                    title: Text(
-                      t.title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      rows.length < 2
-                          ? tt('{} counters')
-                                .replaceFirst('{}', '${rows.length}')
-                          : '${tt('{} counters').replaceFirst('{}', '${rows.length}')} · ${SmartSpan.between(_date(rows.first), _date(rows.last)).label}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => TimelineScreen(
-                            timeline: t,
-                            counters: widget.counters,
+            LibraryShelf(
+              minWidth: 320,
+              children: [
+                for (final t in list ?? const <NamedTimeline>[])
+                  () {
+                    final rows = [
+                      for (final id in t.counterIds)
+                        if (byId[id] != null) byId[id]!,
+                    ]..sort((a, b) => _date(a).compareTo(_date(b)));
+                    return FolioSheet(
+                      kind: FolioKind.time,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .primaryContainer,
+                          child: SpaceIcon(
+                            t.shared
+                                ? Icons.people_outline
+                                : Icons.lock_outline,
                           ),
                         ),
-                      );
-                      await _load();
-                    },
-                  ),
-                );
-              }(),
+                        title: Text(
+                          t.title,
+                          style: const TextStyle(
+                            fontFamily: 'Editorial',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 21,
+                          ),
+                        ),
+                        subtitle: Text(
+                          rows.length < 2
+                              ? tt('{} counters')
+                                    .replaceFirst('{}', '${rows.length}')
+                              : '${tt('{} counters').replaceFirst('{}', '${rows.length}')} · ${SmartSpan.between(_date(rows.first), _date(rows.last)).label}',
+                        ),
+                        trailing: const SpaceIcon(Icons.chevron_right),
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TimelineScreen(
+                                timeline: t,
+                                counters: widget.counters,
+                              ),
+                            ),
+                          );
+                          await _load();
+                        },
+                      ),
+                    );
+                  }(),
+              ],
+            ),
           ],
         ),
       ),
@@ -430,7 +461,11 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ListTile(
               title: Text(
                 tt('Add a counter to this timeline'),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontFamily: 'Editorial',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 21,
+                ),
               ),
             ),
             for (final c in options)
@@ -476,20 +511,25 @@ class _TimelineScreenState extends State<TimelineScreen> {
     ], today);
     final primary = theme.colorScheme.primary;
 
-    Widget point(Map<String, dynamic> c) => Card(
-      elevation: 0,
+    Widget point(Map<String, dynamic> c) => FolioSheet(
+      kind: FolioKind.time,
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
         leading: Text(_emoji(c), style: const TextStyle(fontSize: 26)),
         title: Text(
           (c['title'] ?? '').toString(),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(
+            fontFamily: 'Editorial',
+            fontWeight: FontWeight.w700,
+            fontSize: 21,
+          ),
         ),
         subtitle: Text(
           '${loc.formatMediumDate(_date(c))} · ${SmartSpan.between(now, _date(c)).sentence}',
         ),
         trailing: IconButton(
           tooltip: tt('Remove from this timeline'),
-          icon: const Icon(Icons.link_off),
+          icon: const SpaceIcon(Icons.link_off),
           onPressed: busy ? null : () => _remove(c),
         ),
       ),
@@ -565,68 +605,46 @@ class _TimelineScreenState extends State<TimelineScreen> {
         actions: [
           IconButton(
             tooltip: tt('Rename timeline'),
-            icon: const Icon(Icons.edit_outlined),
+            icon: const SpaceIcon(Icons.edit_outlined),
             onPressed: busy ? null : _rename,
           ),
           IconButton(
             tooltip: tt('Delete this timeline?'),
-            icon: const Icon(Icons.delete_outline),
+            icon: const SpaceIcon(Icons.delete_outline),
             onPressed: busy ? null : _delete,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: busy ? null : _add,
-        icon: const Icon(Icons.add_link),
+        icon: const SpaceIcon(Icons.add_link),
         label: Text(tt('Connect a counter')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (line.length > 1)
-            Card(
-              elevation: 0,
-              color: theme.colorScheme.primaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tt('{} counters').replaceFirst('{}', '${line.length}'),
-                      style: theme.textTheme.labelLarge,
-                    ),
-                    Text(
-                      SmartSpan.between(
-                        _date(line.first),
-                        _date(line.last),
-                      ).label,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      tt('From {} to {}')
-                          .replaceFirst(
-                            '{}',
-                            (line.first['title'] ?? '').toString(),
-                          )
-                          .replaceFirst(
-                            '{}',
-                            (line.last['title'] ?? '').toString(),
-                          ),
-                    ),
-                  ],
-                ),
+            SceneHeader(
+              icon: Icons.timeline,
+              mode: SceneMode.library,
+              trailing: Text(
+                tt('{} counters').replaceFirst('{}', '${line.length}'),
               ),
+              title: SmartSpan.between(
+                _date(line.first),
+                _date(line.last),
+              ).label,
+              detail: tt('From {} to {}')
+                  .replaceFirst('{}', (line.first['title'] ?? '').toString())
+                  .replaceFirst('{}', (line.last['title'] ?? '').toString()),
             ),
           if (line.length < 2)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                tt(
-                  'Connect counters to see the time between each of them on one timeline.',
-                ),
+            SceneHeader(
+              icon: Icons.timeline,
+              mode: SceneMode.library,
+              title: tt('{} counters').replaceFirst('{}', '${line.length}'),
+              detail: tt(
+                'Connect counters to see the time between each of them on one timeline.',
               ),
             ),
           const SizedBox(height: 8),

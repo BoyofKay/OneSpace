@@ -1,3 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -260,6 +265,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
+          icon: const SpaceIcon(Icons.calendar_month_outlined),
           title: Text(tt('Keep the year?')),
           content: Text(
             tt(
@@ -398,6 +404,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.auto_awesome_rounded),
         title: Text(tt(d == null ? 'Add your own special date' : 'Rename')),
         content: TextField(
           controller: name,
@@ -407,7 +414,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
           decoration: InputDecoration(
             labelText: tt('What is it?'),
             hintText: tt('First date, adoption day, moving-in day…'),
-            border: const OutlineInputBorder(),
+            prefixIcon: const SpaceIcon(Icons.edit_outlined),
           ),
         ),
         actions: [
@@ -476,15 +483,11 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
               : '${value.day} ${tt(OnespaceMonths.name(value.month))}') +
           (m == null ? '' : ' · ${tt('next:')} ${tt(m)}');
     }
-    return Card(
-      elevation: 0,
+    return Material(
+      type: MaterialType.transparency,
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: value == null
-              ? theme.colorScheme.surfaceContainerHighest
-              : theme.colorScheme.primaryContainer,
-          child: Icon(icon),
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+        leading: AccountGlyph(icon, inverted: value != null),
         title: Text(tt(title)),
         subtitle: Text(
           text,
@@ -493,9 +496,9 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
         trailing: readOnly
             ? null
             : value == null
-            ? const Icon(Icons.add_circle_outline)
+            ? const SpaceIcon(Icons.add_circle_outline)
             : onRemove == null
-            ? const Icon(Icons.edit_outlined)
+            ? const SpaceIcon(Icons.edit_outlined)
             : PopupMenuButton<String>(
                 tooltip: tt('More'),
                 onSelected: (v) {
@@ -517,7 +520,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                     value: 'counter',
                     child: Row(
                       children: [
-                        const Icon(Icons.hourglass_bottom_outlined),
+                        const SpaceIcon(Icons.hourglass_bottom_outlined),
                         const SizedBox(width: 8),
                         Text(tt('Add to counters')),
                       ],
@@ -540,18 +543,22 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
     final theirs = p?.partnerId == null ? null : find('birthday', p!.partnerId);
     final anniversary = find('anniversary');
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Birthdays, anniversary & special dates'))),
+      appBar: AppBar(
+        title: Text(OneSpacePhrases.arabic ? 'تواريخ مميزة' : 'Special dates'),
+      ),
       body: SafeArea(
         child: loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(
-                    tt(
+                  SceneHeader(
+                    mode: SceneMode.connect,
+                    title: tt('Birthdays, anniversary & special dates'),
+                    icon: Icons.auto_awesome_rounded,
+                    detail: tt(
                       'Fill these once. They show in the calendar every year, and you can start planning an occasion from any of them.',
                     ),
-                    style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 14),
                   if (!OneSpaceEnv.usesLegacyBackend && p != null)
@@ -566,7 +573,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                     )
                   else ...[
                     if (OneSpaceEnv.usesLegacyBackend) ...[
-                      Text(tt('Birthdays'), style: theme.textTheme.titleMedium),
+                      AccountSectionTitle(tt('Birthdays')),
                       if (p != null)
                         slot(
                           icon: Icons.cake_outlined,
@@ -595,7 +602,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                         ),
                     ],
                     const SizedBox(height: 12),
-                    Text(tt('Us'), style: theme.textTheme.titleMedium),
+                    AccountSectionTitle(tt('Us')),
                     slot(
                       icon: Icons.favorite_border,
                       title: 'Our anniversary',
@@ -609,14 +616,13 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AccountSectionTitle(
                             tt('Our own special dates'),
-                            style: theme.textTheme.titleMedium,
                           ),
                         ),
                         TextButton.icon(
                           onPressed: busy ? null : () => editCustom(),
-                          icon: const Icon(Icons.add),
+                          icon: const SpaceIcon(Icons.add),
                           label: Text(tt('Add')),
                         ),
                       ],
@@ -663,7 +669,7 @@ extension on _SpecialDatesScreenState {
     SpecialDate? mine,
     SpecialDate? theirs,
   ) => [
-    Text(tt('Birthdays'), style: theme.textTheme.titleMedium),
+    AccountSectionTitle(tt('Birthdays')),
     slot(
       icon: Icons.cake_outlined,
       title: 'Your birthday',
@@ -673,34 +679,42 @@ extension on _SpecialDatesScreenState {
     ),
     if (hasBirthday) ...[
       // Sharing only means something while a partner is here.
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        key: const Key('qaShareBirthday'),
-        title: Text(tt('Show my birthday to my partner')),
-        value: p.paired && shareBirthday,
-        onChanged: busy || !p.paired
-            ? null
-            : (v) => setBirthdaySharing(share: v),
-      ),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        key: const Key('qaShareBirthYear'),
-        title: Text(tt('Also show my birth year')),
-        subtitle: Text(
-          tt('Without the year, your partner sees the day only, not your age.'),
+      AccountPanel(
+        child: Column(
+          children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              key: const Key('qaShareBirthday'),
+              title: Text(tt('Show my birthday to my partner')),
+              value: p.paired && shareBirthday,
+              onChanged: busy || !p.paired
+                  ? null
+                  : (v) => setBirthdaySharing(share: v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              key: const Key('qaShareBirthYear'),
+              title: Text(tt('Also show my birth year')),
+              subtitle: Text(
+                tt(
+                  'Without the year, your partner sees the day only, not your age.',
+                ),
+              ),
+              value: p.paired && shareYear,
+              onChanged: busy || !p.paired || !shareBirthday
+                  ? null
+                  : (v) => setBirthdaySharing(year: v),
+            ),
+            Text(
+              tt(
+                p.paired
+                    ? 'Both are off by default, and switch off again whenever a partner joins or your space changes.'
+                    : 'You can choose these once a partner joins your space.',
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
         ),
-        value: p.paired && shareYear,
-        onChanged: busy || !p.paired || !shareBirthday
-            ? null
-            : (v) => setBirthdaySharing(year: v),
-      ),
-      Text(
-        tt(
-          p.paired
-              ? 'Both are off by default, and switch off again whenever a partner joins or your space changes.'
-              : 'You can choose these once a partner joins your space.',
-        ),
-        style: theme.textTheme.bodySmall,
       ),
     ],
     if (p.partnerId != null)

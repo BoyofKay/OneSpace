@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'package:flutter/services.dart';
 
 import 'dart:typed_data';
@@ -71,7 +75,7 @@ class _SignedMemoryPhotoState extends State<SignedMemoryPhoto> {
                     MediaCache.instance.forget('memory_photos', widget.path);
                     bytes = _load();
                   }),
-                  icon: const Icon(Icons.refresh),
+                  icon: const SpaceIcon(Icons.refresh),
                 )
               : const Center(child: CircularProgressIndicator(strokeWidth: 2)),
         );
@@ -108,7 +112,9 @@ class _SignedMemoryPhotoState extends State<SignedMemoryPhoto> {
                   .round(),
               errorBuilder: (_, __, ___) => SizedBox(
                 height: widget.height,
-                child: const Center(child: Icon(Icons.broken_image_outlined)),
+                child: const Center(
+                  child: SpaceIcon(Icons.broken_image_outlined),
+                ),
               ),
             ),
           ),
@@ -335,7 +341,7 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
+                              SpaceIcon(
                                 onAdd == null
                                     ? Icons.hourglass_empty
                                     : Icons.add_a_photo_outlined,
@@ -409,7 +415,7 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
             child: TextButton.icon(
               key: const Key('nudgePartnerSelfie'),
               onPressed: nudging ? null : nudge,
-              icon: const Icon(Icons.notifications_active_outlined),
+              icon: const SpaceIcon(Icons.notifications_active_outlined),
               label: Text(tt('Nudge ${people?.partnerName ?? 'partner'}')),
             ),
           ),
@@ -439,7 +445,7 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
           if (m != null && editable && !selfie && widget.onEdit != null)
             IconButton(
               tooltip: tt('Edit'),
-              icon: const Icon(Icons.edit_outlined),
+              icon: const SpaceIcon(Icons.edit_outlined),
               onPressed: () async {
                 await widget.onEdit!(m);
                 if (mounted) await load();
@@ -454,7 +460,7 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.ios_share_outlined),
+                  : const SpaceIcon(Icons.ios_share_outlined),
               onPressed: exporting ? null : export,
             ),
         ],
@@ -468,20 +474,10 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
                 children: [
-                  Text(
-                    dateLabel(),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.tertiary,
-                    ),
+                  PhotoCaption(
+                    title: m['title'].toString(),
+                    detail: dateLabel(),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    m['title'].toString(),
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
                   Text(
                     tt(
                       [

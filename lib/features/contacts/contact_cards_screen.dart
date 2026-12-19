@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
 import '../notes/library_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/editor_scaffold.dart';
@@ -365,10 +368,12 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                       final date = DateTime.tryParse(
                         x['changed_at']?.toString() ?? '',
                       )?.toLocal();
-                      return Card(
-                        elevation: 0,
+                      return FolioSheet(
+                        kind: FolioKind.people,
+                        padding: EdgeInsets.zero,
+                        margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
-                          leading: Icon(
+                          leading: SpaceIcon(
                             x['change_kind'] == 'removed'
                                 ? Icons.delete_outline
                                 : x['change_kind'] == 'restored'
@@ -416,102 +421,118 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
     final key = (item.direct ? 'direct:' : 'activity:') + item.id;
     final isOpen = expanded.contains(key);
     final deleted = item.isDeleted;
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: ContactMonogram(name: item.label),
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 5, 4, 5),
-            title: Text(
-              item.label,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            subtitle: Row(
-              children: [
-                Icon(isOpen ? Icons.expand_less : Icons.expand_more, size: 16),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    deleted
-                        ? tt('Recently deleted')
-                        : item.direct
-                        ? (item.visibility == 'private'
-                              ? tt('Only me')
-                              : tt('Saved directly'))
-                        : tt('From shared Activity'),
-                  ),
+    return FolioSheet(
+      key: ValueKey(key),
+      kind: FolioKind.people,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      emphasis: isOpen,
+      child: AnimatedSize(
+        duration: folioMotion(context),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: ContactMonogram(name: item.label),
+              contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 5, 4, 5),
+              title: Text(
+                item.label,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Editorial',
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ),
-            onTap: () => setState(() {
-              if (isOpen) {
-                expanded.remove(key);
-              } else {
-                expanded.add(key);
-              }
-            }),
-            trailing: ItemMenu(
-              kind: 'contact',
-              recordId: item.id,
-              title: item.label,
-              onOpen: deleted ? null : () => edit(item),
-              moreActions: [
-                if (!deleted)
-                  ItemMenuAction(
-                    tt('Save to phone'),
-                    Icons.contact_phone_outlined,
-                    () => saveToPhone(item),
-                  ),
-                if (!item.direct)
-                  ItemMenuAction(
-                    tt('Open the Activity'),
-                    Icons.open_in_new,
-                    () => openOrigin(item),
-                  ),
-              ],
-              removed: deleted,
-              onRemove: () => removal(item, !deleted),
-            ),
-          ),
-          if (isOpen)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(15, 2, 15, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              subtitle: Row(
                 children: [
-                  ActivityContactView(
-                    contact: item.contact,
-                    onPhone: openUri,
-                    onEmail: openUri,
-                    onMap: maps,
+                  AnimatedRotation(
+                    turns: isOpen ? .5 : 0,
+                    duration: folioMotion(context),
+                    child: const SpaceIcon(Icons.expand_more_rounded, size: 18),
                   ),
-                  if (item.contact.note.isNotEmpty) ...[
-                    const Divider(height: 20),
-                    Text(
-                      tt('Notes'),
-                      style: Theme.of(context).textTheme.labelLarge,
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      deleted
+                          ? tt('Recently deleted')
+                          : item.direct
+                          ? (item.visibility == 'private'
+                                ? tt('Only me')
+                                : tt('Saved directly'))
+                          : tt('From shared Activity'),
                     ),
-                    const SizedBox(height: 4),
-                    SelectableText(item.contact.note),
-                  ],
-                  const SizedBox(height: 10),
-                  if (item.direct)
-                    Text(
-                      tt('Created by ') + creator(item),
-                      style: Theme.of(context).textTheme.labelSmall,
-                    )
-                  else
-                    TextButton(
-                      onPressed: () => openOrigin(item),
-                      child: Text(tt('From: ') + item.activityTitle),
-                    ),
+                  ),
                 ],
               ),
+              onTap: () => setState(() {
+                if (isOpen) {
+                  expanded.remove(key);
+                } else {
+                  expanded.add(key);
+                }
+              }),
+              trailing: ItemMenu(
+                kind: 'contact',
+                recordId: item.id,
+                title: item.label,
+                onOpen: deleted ? null : () => edit(item),
+                moreActions: [
+                  if (!deleted)
+                    ItemMenuAction(
+                      tt('Save to phone'),
+                      Icons.contact_phone_outlined,
+                      () => saveToPhone(item),
+                    ),
+                  if (!item.direct)
+                    ItemMenuAction(
+                      tt('Open the Activity'),
+                      Icons.open_in_new,
+                      () => openOrigin(item),
+                    ),
+                ],
+                removed: deleted,
+                onRemove: () => removal(item, !deleted),
+              ),
             ),
-        ],
+            if (isOpen)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(15, 2, 15, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Divider(height: 20),
+                    ActivityContactView(
+                      contact: item.contact,
+                      onPhone: openUri,
+                      onEmail: openUri,
+                      onMap: maps,
+                    ),
+                    if (item.contact.note.isNotEmpty) ...[
+                      const Divider(height: 20),
+                      Text(
+                        tt('Notes'),
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 4),
+                      SelectableText(item.contact.note),
+                    ],
+                    const SizedBox(height: 10),
+                    if (item.direct)
+                      Text(
+                        tt('Created by ') + creator(item),
+                        style: Theme.of(context).textTheme.labelSmall,
+                      )
+                    else
+                      TextButton(
+                        onPressed: () => openOrigin(item),
+                        child: Text(tt('From: ') + item.activityTitle),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -544,6 +565,10 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
           .toList(),
       query.text,
     );
+    final groups = <String, List<ContactCardEntry>>{};
+    for (final item in visible) {
+      groups.putIfAbsent(contactInitial(item.label), () => []).add(item);
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(tt('Contact cards')),
@@ -593,20 +618,31 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 96),
           children: [
-            TextField(
-              controller: query,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                labelText: tt('Search contact cards'),
-                hintText: tt('Names, phones, places or notes'),
-                border: const OutlineInputBorder(),
-                suffixIcon: query.text.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.clear),
-                        tooltip: tt('Clear'),
-                        onPressed: query.clear,
+            FolioSheet(
+              kind: FolioKind.people,
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
+              child: Row(
+                children: [
+                  const FolioMark(FolioKind.people, size: 60),
+                  Expanded(
+                    child: TextField(
+                      controller: query,
+                      decoration: InputDecoration(
+                        prefixIcon: const SpaceIcon(Icons.search),
+                        labelText: tt('Search contact cards'),
+                        hintText: tt('Names, phones, places or notes'),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: query.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const SpaceIcon(Icons.clear),
+                                tooltip: tt('Clear'),
+                                onPressed: query.clear,
+                              ),
                       ),
+                    ),
+                  ),
+                ],
               ),
             ),
             LibraryFilter(
@@ -640,27 +676,41 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                 ),
               )
             else
-              for (var i = 0; i < visible.length; i++) ...[
-                if (i == 0 ||
-                    contactInitial(visible[i - 1].label) !=
-                        contactInitial(visible[i].label))
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(8, 14, 8, 6),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        contactInitial(visible[i].label),
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontFamily: 'Editorial',
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
+              for (final group in groups.entries) ...[
+                Semantics(
+                  header: true,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(6, 14, 6, 6),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            group.key,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontFamily: 'Editorial',
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(flex: 6, child: Divider()),
+                        const SizedBox(width: 12),
+                        Text(
+                          MaterialLocalizations.of(context)
+                              .formatDecimal(group.value.length),
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                      ],
                     ),
                   ),
-                card(visible[i]),
+                ),
+                LibraryShelf(
+                  minWidth: 340,
+                  children: group.value.map(card).toList(),
+                ),
               ],
           ],
         ),

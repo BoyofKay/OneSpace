@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -195,8 +197,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       _ => Icons.wb_sunny_outlined,
     }),
     title: Text(tt(label)),
-    subtitle: Text(value?.format(context) ?? tt('Not set')),
-    trailing: const Icon(Icons.chevron_right_rounded),
+    subtitle: Text(
+      value?.format(context) ?? tt('Not set'),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(color: Theme.of(context).colorScheme.primary),
+    ),
+    trailing: const SpaceIcon(Icons.chevron_right_rounded),
     onTap: () => _chooseTime(kind),
   );
 
@@ -337,7 +343,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               Text(tt('Unable to load your settings.')),
               const SizedBox(height: 16),
               FilledButton.icon(
-                icon: const Icon(Icons.refresh),
+                icon: const SpaceIcon(Icons.refresh),
                 onPressed: () {
                   setState(() {
                     _loading = true;
@@ -374,13 +380,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               labelText: tr(context, 'yourName'),
-              border: const OutlineInputBorder(),
+              prefixIcon: const SpaceIcon(Icons.person_outline_rounded),
             ),
           ),
           const SizedBox(height: 10),
         ],
         if (widget.settingsOnly) ...[
           AccountCover(
+            emblem: AccountGlyph(switch (widget.section) {
+              'labels' => Icons.favorite_outline_rounded,
+              'schedule' => Icons.bedtime_outlined,
+              'language' => Icons.translate_rounded,
+              _ => Icons.cloud_outlined,
+            }, inverted: true),
             title: tt(
               widget.section == 'labels'
                   ? 'Preferred names'
@@ -397,22 +409,24 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
           const SizedBox(height: 16),
           if (widget.section == 'language') ...[
-            DropdownButtonFormField<String>(
-              initialValue: _language,
-              decoration: InputDecoration(
-                labelText: tr(context, 'language'),
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                DropdownMenuItem(value: 'en', child: Text(tt('English'))),
-                DropdownMenuItem(
-                  value: 'ar',
-                  child: Text(tt('العربية (Arabic)')),
-                ),
+            AccountSectionTitle(tr(context, 'language')),
+            Wrap(
+              spacing: 9,
+              runSpacing: 7,
+              children: [
+                for (final (code, label) in [
+                  ('en', tt('English')),
+                  ('ar', tt('العربية (Arabic)')),
+                ])
+                  ChoiceChip(
+                    side: BorderSide.none,
+                    backgroundColor: Colors.transparent,
+                    shape: const StadiumBorder(),
+                    selected: _language == code,
+                    label: Text(label),
+                    onSelected: (_) => setState(() => _language = code),
+                  ),
               ],
-              onChanged: (value) {
-                if (value != null) setState(() => _language = value);
-              },
             ),
             const SizedBox(height: 16),
             // R69: the currency every money field starts with.
@@ -444,13 +458,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               maxLength: 60,
               decoration: InputDecoration(
                 labelText: tt('Preferred name for partner'),
-                border: OutlineInputBorder(),
+                prefixIcon: const SpaceIcon(Icons.favorite_border),
               ),
             ),
-            Text(
-              tt('Personal names for your partner'),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            AccountSectionTitle(tt('Personal names for your partner')),
             Text(
               tt(
                 'OneSpace can vary these affectionate names when greeting you.',
@@ -463,6 +474,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               children: [
                 for (final label in _partnerLabels)
                   InputChip(
+                    side: BorderSide.none,
+                    backgroundColor: Theme.of(context).colorScheme.primary
+                        .withValues(alpha: .08),
+                    shape: const StadiumBorder(),
                     label: Text(tt(label)),
                     onDeleted: () =>
                         setState(() => _partnerLabels.remove(label)),
@@ -481,8 +496,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.add_circle_outline),
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  icon: const SpaceIcon(Icons.add_rounded),
                   tooltip: tt('Add a preferred name'),
                   onPressed: () {
                     final value = _labelEntry.text.trim();
@@ -500,10 +516,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             const SizedBox(height: 12),
           ],
           if (widget.section == 'schedule') ...[
-            Text(
-              tt('Your daily schedule'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            AccountSectionTitle(tt('Your daily schedule')),
             Text(
               tt('Working days'),
               style: Theme.of(context).textTheme.labelLarge,
@@ -514,6 +527,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               children: [
                 for (var i = 0; i < 7; i++)
                   ChoiceChip(
+                    side: BorderSide.none,
+                    backgroundColor: Colors.transparent,
+                    shape: const StadiumBorder(),
                     label: Text(
                       tt(
                         const [
@@ -540,24 +556,39 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               ],
             ),
             const SizedBox(height: 9),
-            _timeRow(tt('Work starts'), 'start', _workStart),
-            _timeRow(tt('Work ends'), 'end', _workEnd),
-            _timeRow(tt('Bedtime'), 'bed', _bedTime),
-            _timeRow(tt('Wake-up'), 'wake', _wakeTime),
+            AccountPanel(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: Column(
+                children: [
+                  _timeRow(tt('Work starts'), 'start', _workStart),
+                  _timeRow(tt('Work ends'), 'end', _workEnd),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AccountPanel(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: Column(
+                children: [
+                  _timeRow(tt('Bedtime'), 'bed', _bedTime),
+                  _timeRow(tt('Wake-up'), 'wake', _wakeTime),
+                ],
+              ),
+            ),
             const SizedBox(height: 18),
           ],
           if (widget.section == 'weather') ...[
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.schedule_outlined),
+              leading: const AccountGlyph(Icons.schedule_outlined),
               title: Text(tt('Time zone — automatic from this phone')),
               subtitle: Text(
                 tt(_timeZone ?? 'Using phone time; zone not synced yet'),
               ),
             ),
             const SizedBox(height: 8),
-            Card(
-              elevation: 0,
+            AccountPanel(
+              padding: const EdgeInsets.all(5),
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
@@ -585,7 +616,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       children: [
                         FilledButton.icon(
                           onPressed: _weatherBusy ? null : _chooseWeatherCity,
-                          icon: const Icon(Icons.search),
+                          icon: const SpaceIcon(Icons.search),
                           label: Text(
                             tt(
                               _city == null
@@ -599,7 +630,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             onPressed: _weatherBusy
                                 ? null
                                 : _stopWeatherSharing,
-                            icon: const Icon(Icons.visibility_off_outlined),
+                            icon: const SpaceIcon(
+                              Icons.visibility_off_outlined,
+                            ),
                             label: Text(tt('Stop monitoring')),
                           ),
                       ],
@@ -621,14 +654,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         ], // end preferences-only fields
         if (_error != null) ...[
           const SizedBox(height: 14),
-          Text(tt(_error!), style: const TextStyle(color: Colors.red)),
+          AccountNotice(tt(_error!), error: true),
         ],
         if (_status != null) ...[
           const SizedBox(height: 14),
-          Text(
-            tt(_status!),
-            style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-          ),
+          AccountNotice(tt(_status!), icon: Icons.check_circle_outline),
         ],
         if (!widget.settingsOnly || widget.section != 'weather') ...[
           const SizedBox(height: 22),
@@ -640,7 +670,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     dimension: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.check_rounded),
+                : const SpaceIcon(Icons.check_rounded),
             label: Text(
               widget.settingsOnly ? tt('Save') : tr(context, 'saveProfile'),
             ),
@@ -648,25 +678,34 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         ],
         if (!widget.settingsOnly) ...[
           const SizedBox(height: 22),
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.people_outline),
-            title: Text(tt('My Space')),
-            subtitle: Text(tt('Your partner and space membership')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(builder: (_) => const MySpaceScreen()),
+          AccountSectionTitle(tt('My account')),
+          AccountPanel(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const AccountGlyph(Icons.people_outline),
+                  title: Text(tt('My Space')),
+                  subtitle: Text(tt('Your partner and space membership')),
+                  trailing: const SpaceIcon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MySpaceScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const AccountGlyph(Icons.lock_outline),
+                  title: Text(tt('Change password')),
+                  subtitle: Text(tt('Update your own sign-in password')),
+                  trailing: const SpaceIcon(Icons.chevron_right),
+                  onTap: _changePassword,
+                ),
+              ],
             ),
-          ),
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.lock_outline),
-            title: Text(tt('Change password')),
-            subtitle: Text(tt('Update your own sign-in password')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _changePassword,
           ),
         ],
       ],

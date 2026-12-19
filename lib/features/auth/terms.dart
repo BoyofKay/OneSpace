@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -105,34 +109,22 @@ class TermsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          Text(
-            tt('Version {}').replaceFirst('{}', termsVersion),
-            style: theme.textTheme.bodySmall,
+          AccountCover(
+            title: tt('Terms of use'),
+            detail: tt('Version {}').replaceFirst('{}', termsVersion),
+            emblem: const AccountGlyph(Icons.handshake_outlined),
           ),
-          const SizedBox(height: 8),
-          for (final (title, body) in items)
-            Card(
-              elevation: 0,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(body, style: theme.textTheme.bodyMedium),
-                  ],
-                ),
-              ),
+          for (final (title, body) in items) ...[
+            AccountSectionTitle(title),
+            Text(
+              body,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
             ),
+            const SizedBox(height: 10),
+          ],
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            icon: const Icon(Icons.privacy_tip_outlined),
+            icon: const SpaceIcon(Icons.privacy_tip_outlined),
             label: Text(tt('About and privacy')),
             onPressed: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
@@ -287,23 +279,15 @@ class _TermsGateState extends State<TermsGate> {
               padding: const EdgeInsets.all(24),
               shrinkWrap: true,
               children: [
-                Icon(
-                  Icons.handshake_outlined,
-                  size: 48,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  tt('Before you start'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  tt(
+                AccountCover(
+                  title: tt('Before you start'),
+                  emblem: const AccountGlyph(
+                    Icons.handshake_outlined,
+                    inverted: true,
+                  ),
+                  detail: tt(
                     'Please read and accept the terms of use. They are short and written in plain language.',
                   ),
-                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
                 TermsAgreement(

@@ -1,6 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../../theme/appearance_settings_screen.dart';
 import '../../theme/onespace_appearance.dart';
-import '../../theme/theme_concept_card.dart';
 import '../spaces/my_space_screen.dart';
 import 'change_password_screen.dart';
 import 'account_surfaces.dart';
@@ -95,10 +96,21 @@ class _MeScreenState extends State<MeScreen> {
       String subtitle,
       VoidCallback onTap,
     ) => ListTile(
-      leading: AccountGlyph(icon),
-      title: Text(tt(title)),
+      leading: AccountGlyph(
+        icon,
+        tone: subtitle.isEmpty
+            ? theme.colorScheme.secondary
+            : theme.colorScheme.primary,
+      ),
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(15, 5, 12, 5),
+      title: Text(
+        tt(title),
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       subtitle: subtitle.isEmpty ? null : Text(tt(subtitle)),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
+      trailing: const SpaceIcon(Icons.chevron_right_rounded, size: 21),
       onTap: onTap,
     );
     return ListView(
@@ -117,11 +129,17 @@ class _MeScreenState extends State<MeScreen> {
               AccountShortcut(
                 icon: Icons.palette_outlined,
                 title: tr(context, 'themeSettings'),
+                subtitle: tt(
+                  OneSpaceAppearance.paletteName(
+                    OneSpaceAppearance.instance.palette,
+                  ),
+                ),
                 onTap: () => _open(const AppearanceSettingsScreen()),
               ),
               AccountShortcut(
                 icon: Icons.tune_rounded,
                 title: tt('Settings'),
+                subtitle: tt('Personalization'),
                 onTap: preferences,
               ),
             ];
@@ -146,10 +164,8 @@ class _MeScreenState extends State<MeScreen> {
         ),
         const SizedBox(height: 12),
         AccountSectionTitle(tt('My account')),
-        Material(
-          color: theme.colorScheme.surface.withValues(alpha: .84),
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(22),
+        AccountPanel(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               tile(
@@ -158,13 +174,16 @@ class _MeScreenState extends State<MeScreen> {
                 'Your partner and space membership',
                 () => _open(const MySpaceScreen()),
               ),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(Icons.translate, 'Language and currency', '', language),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.lock_outline,
                 'Change password',
                 '',
                 () => _open(const ChangePasswordScreen()),
               ),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.shield_outlined,
                 'Your data and account',
@@ -176,10 +195,8 @@ class _MeScreenState extends State<MeScreen> {
         ),
         const SizedBox(height: 14),
         AccountSectionTitle(tt('Help and support')),
-        Material(
-          color: theme.colorScheme.surface.withValues(alpha: .84),
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(22),
+        AccountPanel(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               tile(
@@ -188,35 +205,35 @@ class _MeScreenState extends State<MeScreen> {
                 'How OneSpace works, privacy, notifications',
                 () => _open(const FaqScreen()),
               ),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.mail_outline,
                 'Contact us',
                 'Questions, feedback or ideas',
                 () => _open(const SupportFormScreen(kind: 'contact')),
               ),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.bug_report_outlined,
                 'Report a technical issue',
                 'Something is broken or looks wrong',
                 () => _open(const SupportFormScreen(kind: 'issue')),
               ),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.forum_outlined,
                 'Your messages',
                 'What you sent us and its status',
                 () => _open(const MySupportRequestsScreen()),
               ),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.new_releases_outlined,
                 "What's new",
                 'The latest changes in OneSpace',
                 () => WhatsNew.show(context),
               ),
-              const Divider(height: 1, indent: 70),
+              const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.privacy_tip_outlined,
                 'About and privacy',
@@ -233,14 +250,14 @@ class _MeScreenState extends State<MeScreen> {
             await disableCurrentPushDevice();
             await Supabase.instance.client.auth.signOut();
           },
-          icon: const Icon(Icons.logout),
+          icon: const SpaceIcon(Icons.logout),
           label: Text(tr(context, 'signOut')),
         ),
         const SizedBox(height: 4),
         Center(
           child: TextButton.icon(
             onPressed: () => showTroubleshooting(context),
-            icon: const Icon(Icons.speed_outlined, size: 18),
+            icon: const SpaceIcon(Icons.speed_outlined, size: 18),
             label: Text(tt('Troubleshooting')),
           ),
         ),
@@ -274,122 +291,121 @@ class IdentityCover extends StatelessWidget {
     final initial = name.trim().isEmpty
         ? ''
         : name.trim().characters.first.toUpperCase();
-    return Material(
-      color: c.surface,
-      clipBehavior: Clip.antiAlias,
-      borderRadius: BorderRadius.circular(26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Stack(
-            children: [
-              SizedBox(
-                height: 128,
-                child: Horizon(
-                  palette: OneSpaceAppearance.instance.palette,
-                  dark: theme.brightness == Brightness.dark,
-                ),
-              ),
-              PositionedDirectional(
-                top: 10,
-                end: 10,
-                child: IconButton.filled(
-                  style: IconButton.styleFrom(
-                    backgroundColor: c.surface,
-                    foregroundColor: c.primary,
+    return AccountOrbit(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(21, 20, 21, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: c.primary.withValues(alpha: .48)),
                   ),
-                  tooltip: tt('Edit profile'),
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 20),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(17, 85, 17, 0),
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundColor: c.surface,
                   child: CircleAvatar(
-                    radius: 36,
-                    backgroundColor: c.primaryContainer,
+                    radius: 31,
+                    backgroundColor: c.primary,
                     child: initial.isEmpty
-                        ? Icon(
-                            Icons.person_outline,
-                            color: c.onPrimaryContainer,
+                        ? SpaceIcon(
+                            Icons.person_outline_rounded,
+                            color: c.onPrimary,
                           )
-                        : Text(
-                            initial,
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: c.onPrimaryContainer,
-                              fontFamily: OneSpacePhrases.arabic
-                                  ? null
-                                  : 'Editorial',
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              initial,
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: c.onPrimary,
+                                fontFamily: OneSpacePhrases.arabic
+                                    ? null
+                                    : 'Editorial',
+                              ),
                             ),
                           ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 3, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name.isEmpty ? tr(context, 'profile') : name,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton.tonalIcon(
+                      onPressed: onEdit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: c.surface,
+                        foregroundColor: c.onSurface,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      icon: const SpaceIcon(Icons.edit_outlined, size: 17),
+                      label: Text(
+                        tt('Edit profile'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
                 ),
-                if (email.isNotEmpty && email != name)
-                  Text(
-                    email,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: c.onSurfaceVariant,
-                    ),
-                    textDirection: TextDirection.ltr,
-                  ),
-                if (founder)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: DecoratedBox(
-                      key: const Key('founderBadge'),
-                      decoration: BoxDecoration(
-                        color: c.primaryContainer,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome,
-                              size: 16,
-                              color: c.onPrimaryContainer,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                tt('Founder Member'),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: c.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+            Text(
+              name.isEmpty ? tr(context, 'profile') : name,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: 31,
+                height: 1.16,
+                fontWeight: FontWeight.w600,
+                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+              ),
+            ),
+            if (email.isNotEmpty && email != name) ...[
+              const SizedBox(height: 4),
+              Text(
+                email,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: c.onSurfaceVariant,
+                ),
+                textDirection: TextDirection.ltr,
+              ),
+            ],
+            if (founder)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: DecoratedBox(
+                  key: const Key('founderBadge'),
+                  decoration: BoxDecoration(
+                    color: c.primaryContainer,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SpaceIcon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: c.onPrimaryContainer,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            tt('Founder Member'),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: c.onPrimaryContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

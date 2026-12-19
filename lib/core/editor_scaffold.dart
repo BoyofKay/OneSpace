@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/petal_canvas.dart';
@@ -129,13 +130,13 @@ class EditorScaffold extends StatelessWidget {
                     child: SingleChildScrollView(
                       reverse: true,
                       child: Material(
-                        elevation: 5,
+                        elevation: 1,
                         shadowColor: theme.colorScheme.shadow.withValues(
-                          alpha: .16,
+                          alpha: .10,
                         ),
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(24),
+                            top: Radius.circular(29),
                           ),
                         ),
                         color: theme.colorScheme.surface,
@@ -193,7 +194,24 @@ class EditorScaffold extends StatelessWidget {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : Text(tt(saveLabel)),
+                                          : Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                if (canSave) ...[
+                                                  const SpaceIcon(
+                                                    Icons.check_rounded,
+                                                    size: 18,
+                                                  ),
+                                                  const SizedBox(width: 7),
+                                                ],
+                                                Flexible(
+                                                  child: Text(
+                                                    tt(saveLabel),
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                     ),
                                   ),
                                 ],
@@ -250,7 +268,7 @@ class AddFab extends StatelessWidget {
   Widget build(BuildContext context) => FloatingActionButton.extended(
     heroTag: heroTag ?? label,
     onPressed: onPressed,
-    icon: const Icon(Icons.add),
+    icon: const SpaceIcon(Icons.add),
     label: Text(tt(label)),
   );
 }
@@ -312,7 +330,7 @@ class _AddFabMenuState extends State<AddFabMenu> {
                       setState(() => open = false);
                       o.onPressed();
                     },
-                    child: Icon(o.icon),
+                    child: SpaceIcon(o.icon),
                   ),
                 ],
               ),
@@ -320,7 +338,7 @@ class _AddFabMenuState extends State<AddFabMenu> {
         FloatingActionButton.extended(
           heroTag: 'fab-${widget.label}',
           onPressed: () => setState(() => open = !open),
-          icon: Icon(open ? Icons.close : Icons.add),
+          icon: SpaceIcon(open ? Icons.close : Icons.add),
           label: Text(tt(open ? 'Close' : widget.label)),
         ),
       ],
@@ -457,7 +475,6 @@ class _FormPageState extends State<_FormPage> {
                     ? null
                     : tt(widget.fields[i].hint!),
                 alignLabelWithHint: widget.fields[i].lines > 1,
-                border: const OutlineInputBorder(),
               ),
             ),
           ),
@@ -483,9 +500,17 @@ class EditorPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: title),
     body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
-        child: content,
+      child: PageArrival(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
+              child: content,
+            ),
+          ),
+        ),
       ),
     ),
     bottomNavigationBar: SafeArea(

@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'core/media_cache.dart';
 
 import 'dart:async';
@@ -144,7 +146,7 @@ class OneSpaceErrorFallback extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  SpaceIcon(
                     Icons.report_problem_outlined,
                     size: 44,
                     color: theme.colorScheme.error,
@@ -175,7 +177,7 @@ class OneSpaceErrorFallback extends StatelessWidget {
                   ),
                   const SizedBox(height: 15),
                   FilledButton.icon(
-                    icon: const Icon(Icons.copy),
+                    icon: const SpaceIcon(Icons.copy),
                     label: Text(tt('Copy error details')),
                     onPressed: () =>
                         Clipboard.setData(ClipboardData(text: text)),
@@ -309,7 +311,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
                       height: 96,
                       semanticLabel: 'OneSpace logo',
                       errorBuilder: (_, __, ___) =>
-                          const Icon(Icons.favorite_outline, size: 70),
+                          const SpaceIcon(Icons.favorite_outline, size: 70),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -333,7 +335,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
                         const SizedBox(height: 14),
                         FilledButton.icon(
                           onPressed: _initialize,
-                          icon: const Icon(Icons.refresh),
+                          icon: const SpaceIcon(Icons.refresh),
                           label: Text(tt('Retry')),
                         ),
                       ],
@@ -502,7 +504,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          icon: const Icon(Icons.person_remove_outlined),
+          icon: const SpaceIcon(Icons.person_remove_outlined),
           title: Text(tt('Your account is scheduled for deletion')),
           content: Text(
             tt(
@@ -652,15 +654,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   Widget _addButton() => ValueListenableBuilder<bool?>(
     valueListenable: CurrentSpaceCache.hasSpace,
     builder: (context, hasSpace, _) => hasSpace == true
-        ? FloatingActionButton(
-            key: const Key('globalQuickAdd'),
-            shape: const CircleBorder(),
-            elevation: 0,
-            heroTag: 'quick-add',
-            tooltip: tt('Quick add'),
-            onPressed: _add,
-            child: const Icon(Icons.add_rounded, size: 30),
-          )
+        ? CreateMark(onPressed: _add)
         : const SizedBox.shrink(),
   );
 
@@ -781,10 +775,11 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
             ? null
             : AppBar(
                 automaticallyImplyLeading: false,
-                toolbarHeight: 64,
+                toolbarHeight: 60,
+                backgroundColor: Colors.transparent,
                 leading: overlay
                     ? IconButton(
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const SpaceIcon(Icons.arrow_back),
                         onPressed: () => setState(() {
                           showProfile = false;
                           showMe = false;
@@ -820,11 +815,15 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                   if (!showProfile) const NotificationBell(),
                   IconButton(
                     key: const Key('globalSearch'),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                    ),
                     tooltip: tt('Search our space'),
-                    icon: const Icon(Icons.search_rounded),
+                    icon: const SpaceIcon(Icons.search_rounded),
                     onPressed: () => open(const GlobalSearchScreen()),
                   ),
                   PopupMenuButton<String>(
+                    icon: const SpaceIcon(Icons.more_horiz_rounded),
                     onSelected: (v) {
                       if (v == 'voice') {
                         VoiceAssistant.start(
@@ -872,8 +871,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                   destinations: [
                     for (final tab in HomeDestination.values)
                       NavigationRailDestination(
-                        icon: Icon(tab.icon),
-                        selectedIcon: Icon(tab.selectedIcon),
+                        icon: DestinationGlyph(tab, active: false),
+                        selectedIcon: DestinationGlyph(tab, active: true),
                         label: Text(tt(tab.title)),
                       ),
                   ],

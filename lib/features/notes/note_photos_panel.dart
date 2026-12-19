@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -147,30 +151,16 @@ class _NotePhotosPanelState extends State<NotePhotosPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return FolioSection(
+      kind: FolioKind.story,
+      title: tt('Photos in this note'),
       children: [
-        Row(
-          children: [
-            Icon(
-              Icons.photo_library_outlined,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                tt('Photos in this note'),
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            if (widget.canEdit)
-              TextButton.icon(
-                onPressed: busy ? null : add,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(tt('Add photo')),
-              ),
-          ],
-        ),
+        if (widget.canEdit)
+          TextButton.icon(
+            onPressed: busy ? null : add,
+            icon: const SpaceIcon(Icons.add_photo_alternate_outlined),
+            label: Text(tt('Add photo')),
+          ),
         if (busy) const LinearProgressIndicator(),
         if (error != null)
           Text(tt(error!), style: TextStyle(color: theme.colorScheme.error)),
@@ -211,9 +201,10 @@ class _NotePhotosPanelState extends State<NotePhotosPanel> {
                                   ? Image.network(
                                       image.data!,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const Icon(
-                                        Icons.broken_image_outlined,
-                                      ),
+                                      errorBuilder: (_, __, ___) =>
+                                          const SpaceIcon(
+                                            Icons.broken_image_outlined,
+                                          ),
                                     )
                                   : const Center(
                                       child: CircularProgressIndicator(),
@@ -224,7 +215,7 @@ class _NotePhotosPanelState extends State<NotePhotosPanel> {
                             IconButton(
                               tooltip: tt('Remove attached photo'),
                               onPressed: () => archive(row['id'].toString()),
-                              icon: const Icon(Icons.delete_outline),
+                              icon: const SpaceIcon(Icons.delete_outline),
                             ),
                         ],
                       ),

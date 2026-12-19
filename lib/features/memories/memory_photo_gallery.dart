@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'dart:typed_data';
 
 import '../../core/item_menu.dart';
@@ -107,7 +111,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
                 right: 4,
                 top: 4,
                 child: IconButton(
-                  icon: const Icon(Icons.close),
+                  icon: const SpaceIcon(Icons.close),
                   tooltip: tt('Close'),
                   onPressed: () => Navigator.pop(ctx),
                 ),
@@ -215,9 +219,11 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.draw_outlined),
         title: Text(tt('Photo caption')),
         content: TextFormField(
           initialValue: caption,
+          style: Theme.of(ctx).textTheme.bodyLarge?.copyWith(height: 1.5),
           maxLength: 500,
           minLines: 2,
           maxLines: 5,
@@ -253,6 +259,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.sell_outlined),
         title: Text(tt('Photo details & searchable tags')),
         content: SingleChildScrollView(
           child: Column(
@@ -262,6 +269,8 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
                 initialValue: people,
                 maxLength: 1200,
                 decoration: InputDecoration(
+                  prefixIcon: const SpaceIcon(Icons.people_outline),
+                  helperMaxLines: 3,
                   labelText: tt('People in photo'),
                   helperText: tt('Separate names with commas'),
                 ),
@@ -271,6 +280,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
                 initialValue: place,
                 maxLength: 160,
                 decoration: InputDecoration(
+                  prefixIcon: const SpaceIcon(Icons.place_outlined),
                   labelText: tt('Where was this taken?'),
                 ),
                 onChanged: (v) => place = v,
@@ -279,6 +289,8 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
                 initialValue: tags,
                 maxLength: 1200,
                 decoration: InputDecoration(
+                  prefixIcon: const SpaceIcon(Icons.tag),
+                  helperMaxLines: 4,
                   labelText: tt('Other tags'),
                   helperText: tt('Places, events, themes — comma separated'),
                 ),
@@ -352,7 +364,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
       return Container(
         height: height,
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Center(child: Icon(Icons.archive_outlined)),
+        child: const Center(child: SpaceIcon(Icons.archive_outlined)),
       );
     }
     return InkWell(
@@ -366,7 +378,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
               child: Center(
                 child: TextButton.icon(
                   onPressed: () => _refresh(path),
-                  icon: const Icon(Icons.refresh),
+                  icon: const SpaceIcon(Icons.refresh),
                   label: Text(tt('Retry private photo')),
                 ),
               ),
@@ -395,7 +407,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
                 child: Center(
                   child: TextButton.icon(
                     onPressed: () => _refresh(path),
-                    icon: const Icon(Icons.refresh),
+                    icon: const SpaceIcon(Icons.refresh),
                     label: Text(tt('Refresh photo')),
                   ),
                 ),
@@ -435,28 +447,40 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Divider(height: 26),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tt('Photos & scrapbook'),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+            const SizedBox(height: 18),
+            PaperSky(
+              still: true,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      tt('Photos & scrapbook'),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    if (widget.editable)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          TextButton.icon(
+                            onPressed: busy ? null : () => capture(rows.length),
+                            icon: const SpaceIcon(Icons.photo_camera_outlined),
+                            label: Text(tt('Take photo')),
+                          ),
+                          TextButton.icon(
+                            onPressed: busy ? null : () => add(rows.length),
+                            icon: const SpaceIcon(
+                              Icons.add_photo_alternate_outlined,
+                            ),
+                            label: Text(tt('Gallery')),
+                          ),
+                        ],
+                      ),
+                  ],
                 ),
-                if (widget.editable)
-                  IconButton(
-                    onPressed: busy ? null : () => capture(rows.length),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    tooltip: tt('Take photo'),
-                  ),
-                if (widget.editable)
-                  TextButton.icon(
-                    onPressed: busy ? null : () => add(rows.length),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: Text(tt('Gallery')),
-                  ),
-              ],
+              ),
             ),
             const SizedBox(height: 5),
             if (!snapshot.hasData)
@@ -503,7 +527,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
             ))
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(
+                leading: SpaceIcon(
                   p['archived_at'] == null
                       ? Icons.photo_outlined
                       : Icons.archive_outlined,

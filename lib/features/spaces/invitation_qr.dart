@@ -12,10 +12,11 @@ class InvitationQr extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: QrImageView(
         data: 'onespace-invite:$code',
@@ -68,14 +69,42 @@ class _ScanScreenState extends State<_ScanScreen> {
             }
           },
         ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: .73,
+                heightFactor: .73,
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(32),
+                        border: Border.all(width: 2, color: Colors.white),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            blurStyle: BlurStyle.outer,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         Align(
           alignment: Alignment.bottomCenter,
           child: Container(
             margin: const EdgeInsets.all(24),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Text(
               tt('Point the camera at the QR code on your partner’s phone.'),

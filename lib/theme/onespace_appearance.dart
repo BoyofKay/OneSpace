@@ -489,7 +489,15 @@ class OneSpaceTheme {
       ),
       heroEnd: Color.alphaBlend(seed.withValues(alpha: dark ? .10 : .045), bg),
     );
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(23);
+    final field = Color.alphaBlend(
+      scheme.primary.withValues(alpha: dark ? .103 : .065),
+      card,
+    );
+    final fieldShape = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(19),
+      borderSide: BorderSide.none,
+    );
     return ThemeData(
       useMaterial3: true,
       fontFamilyFallback: const ["OneSpaceArabic"],
@@ -518,10 +526,13 @@ class OneSpaceTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: card,
+        color: Color.alphaBlend(
+          scheme.primary.withValues(alpha: dark ? .11 : .048),
+          card,
+        ).withValues(alpha: .72),
         surfaceTintColor: Colors.transparent,
         shadowColor: const Color(0x2425254B),
-        elevation: dark || porcelain ? 0 : 1.5,
+        elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
@@ -534,18 +545,23 @@ class OneSpaceTheme {
           fontSize: 23,
           color: scheme.onSurface,
         ),
-        surfaceTintColor: accent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(31),
           side: BorderSide(color: border),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: card,
         modalBackgroundColor: card,
+        dragHandleColor: scheme.primary.withValues(alpha: .28),
+        dragHandleSize: const Size(44, 5),
+        surfaceTintColor: Colors.transparent,
+        clipBehavior: Clip.antiAlias,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -567,7 +583,16 @@ class OneSpaceTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: card.withValues(alpha: .94),
+        fillColor: field,
+        hintStyle: TextStyle(
+          color: scheme.onSurfaceVariant.withValues(alpha: .86),
+        ),
+        labelStyle: TextStyle(
+          color: scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
+        ),
+        focusColor: scheme.primaryContainer,
+        suffixIconColor: scheme.onSurfaceVariant,
         floatingLabelStyle: TextStyle(
           color: scheme.primary,
           fontWeight: FontWeight.w600,
@@ -578,15 +603,35 @@ class OneSpaceTheme {
           horizontal: 17,
           vertical: 15,
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide(color: scheme.primary.withValues(alpha: .18)),
+        border: fieldShape,
+        enabledBorder: fieldShape,
+        focusedBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.primary, width: 1.7),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide(color: scheme.primary, width: 2),
+        errorBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.error),
         ),
+        focusedErrorBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.error, width: 1.7),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        headerBackgroundColor: scheme.primaryContainer,
+        headerForegroundColor: scheme.onPrimaryContainer,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: card,
+        hourMinuteShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: scheme.primary,
+        linearTrackColor: scheme.primaryContainer,
+        linearMinHeight: 4,
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 76,
@@ -607,10 +652,16 @@ class OneSpaceTheme {
         elevation: 0,
       ),
       chipTheme: ChipThemeData(
-        shape: const StadiumBorder(),
-        backgroundColor: card,
-        side: BorderSide(color: scheme.primary.withValues(alpha: .16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        backgroundColor: scheme.primaryContainer.withValues(alpha: .45),
+        side: BorderSide.none,
         selectedColor: scheme.primaryContainer,
+        checkmarkColor: scheme.onPrimaryContainer,
+        secondarySelectedColor: scheme.secondaryContainer,
+        labelStyle: TextStyle(
+          color: scheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       listTileTheme: ListTileThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -621,16 +672,25 @@ class OneSpaceTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            fontFamilyFallback: ["OneSpaceArabic"],
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          side: BorderSide.none,
+          backgroundColor: scheme.primaryContainer.withValues(alpha: .48),
+          foregroundColor: scheme.onPrimaryContainer,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            fontFamilyFallback: ["OneSpaceArabic"],
           ),
         ),
       ),

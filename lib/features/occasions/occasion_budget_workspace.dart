@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -187,8 +191,14 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
     final late =
         arrives != null && occasion != null && arrives.isAfter(occasion);
     final link = (item['source_url'] ?? '').toString();
-    return Card(
-      elevation: 0,
+    return PlanPanel(
+      accent: removed
+          ? null
+          : late
+          ? colors.error
+          : status == 'purchased'
+          ? colors.tertiary
+          : null,
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 10),
@@ -327,7 +337,7 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
               ),
             if (item['source_activity_id'] != null)
               TextButton.icon(
-                icon: const Icon(Icons.hub_outlined, size: 16),
+                icon: const SpaceIcon(Icons.hub_outlined, size: 16),
                 label: Text(tt('Source Activity')),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -351,13 +361,13 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
   }) {
     if (rows.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
+    return PlanPanel(
       margin: const EdgeInsets.only(bottom: 8),
       color: theme.colorScheme.surfaceContainerLow,
       child: ExpansionTile(
-        leading: Icon(icon),
+        leading: PlanSymbol(child: SpaceIcon(icon)),
+        shape: const Border(),
+        collapsedShape: const Border(),
         title: Text(
           tt(title) + ' (${rows.length})',
           style: theme.textTheme.titleMedium,
@@ -422,7 +432,7 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                 children: [
                   Row(
                     children: [
-                      Icon(
+                      SpaceIcon(
                         Icons.account_balance_wallet_outlined,
                         color: colors.primary,
                       ),
@@ -445,17 +455,29 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: budget.progress,
-                      minHeight: 10,
-                    ),
+                  Stack(
+                    children: [
+                      PlanProgress(
+                        budget.progress,
+                        color: budget.overBudget
+                            ? colors.error
+                            : colors.primary,
+                      ),
+                      if (budget.spent > 0 &&
+                          budget.budget != null &&
+                          budget.budget! > 0 &&
+                          !budget.overBudget)
+                        ExcludeSemantics(
+                          child: PlanProgress(
+                            budget.spent / budget.budget!,
+                            color: colors.tertiary,
+                            transparentTrack: true,
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 12,
+                  const SizedBox(height: 8),
+                  PlanFields(
                     children: [
                       _BudgetStat(
                         label: tt('Total budget'),
@@ -474,6 +496,7 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                       ),
                       _BudgetStat(
                         label: tt('Spent'),
+                        accent: colors.tertiary,
                         amount: currency(budget.spent),
                         icon: Icons.receipt_long_outlined,
                       ),
@@ -505,46 +528,32 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
+            PlanPanel(
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_outlined,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            tt('Planning intelligence'),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        FilledButton.tonalIcon(
-                          onPressed: () => edit(),
-                          icon: const Icon(Icons.add),
-                          label: Text(tt('Add a gift option')),
-                        ),
-                      ],
+                    PlanChapter(
+                      Icons.auto_awesome_outlined,
+                      tt('Planning intelligence'),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => edit(),
+                      icon: const SpaceIcon(Icons.add),
+                      label: Text(tt('Add a gift option')),
                     ),
                     for (final hint in suggestions.take(2))
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Row(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Text(
-                                tt(hint.message),
-                                style: theme.textTheme.bodyMedium,
-                              ),
+                            Text(
+                              tt(hint.message),
+                              style: theme.textTheme.bodyMedium,
                             ),
                             if (hint.action != 'purchase') ...[
-                              const SizedBox(width: 8),
                               TextButton(
                                 onPressed: () => followInsight(hint.action),
                                 child: Text(tt(hint.actionLabel)),
@@ -572,7 +581,7 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                 ),
                 IconButton(
                   tooltip: tt('Compare and save gift lists'),
-                  icon: const Icon(Icons.compare_arrows),
+                  icon: const SpaceIcon(Icons.compare_arrows),
                   onPressed: comparable.length < 2
                       ? null
                       : () => compareCombinations(comparable),
@@ -581,8 +590,8 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                   IconButton(
                     tooltip: tt(showArchived ? 'Hide removed' : 'Show removed'),
                     isSelected: showArchived,
-                    icon: const Icon(Icons.delete_outline),
-                    selectedIcon: const Icon(Icons.delete),
+                    icon: const SpaceIcon(Icons.delete_outline),
+                    selectedIcon: const SpaceIcon(Icons.delete),
                     onPressed: () =>
                         setState(() => showArchived = !showArchived),
                   ),
@@ -599,13 +608,12 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
             if (error != null)
               Text(tt(error!), style: TextStyle(color: colors.error)),
             if (live.isEmpty && !snapshot.hasError)
-              Card(
-                elevation: 0,
+              PlanPanel(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
                   child: Column(
                     children: [
-                      Icon(
+                      SpaceIcon(
                         Icons.card_giftcard_outlined,
                         size: 32,
                         color: colors.primary,
@@ -653,18 +661,28 @@ class _BudgetStat extends StatelessWidget {
     required this.label,
     required this.amount,
     required this.icon,
+    this.accent,
   });
+  final Color? accent;
   final String label, amount;
   final IconData icon;
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 142,
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface.withValues(alpha: .65),
+      borderRadius: BorderRadius.circular(16),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 15, color: Theme.of(context).colorScheme.primary),
+            SpaceIcon(
+              icon,
+              size: 15,
+              color: accent ?? Theme.of(context).colorScheme.primary,
+            ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
@@ -766,11 +784,9 @@ class _SavedGiftProposals extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             for (final proposal in proposals)
-              Card(
-                elevation: 0,
-                clipBehavior: Clip.antiAlias,
+              PlanPanel(
                 child: ExpansionTile(
-                  leading: Icon(
+                  leading: SpaceIcon(
                     proposal['status'] == 'approved'
                         ? Icons.check_circle
                         : Icons.list_alt_outlined,
@@ -826,7 +842,7 @@ class _SavedGiftProposals extends StatelessWidget {
                         alignment: AlignmentDirectional.centerEnd,
                         child: FilledButton.icon(
                           onPressed: () => use(context, proposal),
-                          icon: const Icon(Icons.playlist_add_check),
+                          icon: const SpaceIcon(Icons.playlist_add_check),
                           label: Text(tt('Use this list')),
                         ),
                       ),

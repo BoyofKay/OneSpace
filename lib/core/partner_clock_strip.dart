@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -163,7 +165,7 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
         const SizedBox(height: 6),
         Row(
           children: [
-            Icon(Icons.water_drop_outlined, size: 15, color: cs.primary),
+            SpaceIcon(Icons.water_drop_outlined, size: 15, color: cs.primary),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
@@ -213,10 +215,12 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
           Row(
             children: [
               if (actual != null) ...[
-                Icon(
-                  night ? Icons.dark_mode_outlined : Icons.wb_sunny_outlined,
-                  size: 16,
-                  color: theme.colorScheme.tertiary,
+                SpaceIcon(
+                  night ? Icons.dark_mode_rounded : Icons.wb_sunny_rounded,
+                  size: 20,
+                  color: night
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.tertiary,
                 ),
                 const SizedBox(width: 5),
               ],
@@ -232,8 +236,8 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
                     Text(
                       clock,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -274,9 +278,10 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
           Tooltip(
             message: tt('Weather'),
             child: InkWell(
+              borderRadius: BorderRadius.circular(18),
               onTap: () => setState(() => _details = !_details),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 9, 0, 19),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

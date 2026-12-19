@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/account_content_scope.dart';
 import '../../core/current_space_cache.dart';
+import 'folio.dart';
 import '../contacts/contact_cards_screen.dart';
 import '../counters/counters_screen.dart';
 import '../hubs/experience.dart';
@@ -309,8 +312,11 @@ class _LibraryJournalState extends State<LibraryJournal> {
                   (view != LibraryView.photos || e.path != null)),
         )
         .toList();
-    final hero = filtered.where((e) => e.path != null).firstOrNull;
-    final rows = filtered.where((e) => e != hero).take(6).toList();
+    final hero = widget.entries.where((e) => e.path != null).firstOrNull;
+    final rows = filtered
+        .where((e) => e != hero || view == LibraryView.photos)
+        .take(6)
+        .toList();
     final tabTitles = [
       tt('All'),
       _copy('Photos', 'الصور'),
@@ -327,69 +333,35 @@ class _LibraryJournalState extends State<LibraryJournal> {
               tt('Library'),
               style: TextStyle(
                 fontFamily: 'Editorial',
-                fontSize: large ? 32 : 50,
-                height: 1.15,
-                letterSpacing: OneSpacePhrases.arabic ? 0 : -1.6,
+                fontSize: large ? 32 : 46,
+                height: 1.12,
+                letterSpacing: OneSpacePhrases.arabic ? 0 : -1.4,
                 fontWeight: FontWeight.w700,
                 color: c.onSurface,
               ),
             ),
           ),
         ),
-        IconButton.outlined(
+        IconButton.filledTonal(
           tooltip: tt('Search our space'),
-          icon: const Icon(Icons.search_rounded),
+          icon: const SpaceIcon(Icons.search_rounded),
           onPressed: () => widget.onOpen(const GlobalSearchScreen()),
         ),
-        const SizedBox(width: 8),
-        IconButton.outlined(
+        const SizedBox(width: 6),
+        IconButton.filledTonal(
           isSelected: widget.onlyMine,
           tooltip: _copy('Only my private items', 'عناصري الخاصة فقط'),
-          icon: const Icon(Icons.lock_outline_rounded),
-          selectedIcon: const Icon(Icons.lock_rounded),
+          icon: const SpaceIcon(Icons.lock_outline_rounded),
+          selectedIcon: const SpaceIcon(Icons.lock_rounded),
           onPressed: widget.onPrivate,
         ),
       ],
-    );
-    final tabs = DefaultTabController(
-      length: 4,
-      child: TabBar(
-        onTap: (i) => setState(() => view = LibraryView.values[i]),
-        isScrollable: large,
-        tabAlignment: large ? TabAlignment.start : TabAlignment.fill,
-        labelPadding: EdgeInsets.symmetric(horizontal: large ? 12 : 2),
-        labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-        ),
-        unselectedLabelColor: c.onSurface,
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicatorColor: c.primary,
-        indicatorWeight: 3,
-        dividerColor: c.outlineVariant,
-        tabs: [
-          for (final title in tabTitles)
-            Tab(
-              child: Builder(
-                builder: (context) => RichText(
-                  text: TextSpan(
-                    text: title,
-                    style: DefaultTextStyle.of(context).style,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
     final lead = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         heading,
-        const SizedBox(height: 5),
-        tabs,
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         if (widget.onlyMine)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -398,40 +370,71 @@ class _LibraryJournalState extends State<LibraryJournal> {
               style: theme.textTheme.labelLarge,
             ),
           ),
-        if (widget.loading) const LinearProgressIndicator(),
-        if (view == LibraryView.all || view == LibraryView.photos)
-          _Cover(
-            entry: hero,
-            onTap: () => hero == null
-                ? widget.onAdd(QuickAddKind.memory)
-                : widget.onOpen(hero.destination()),
-          ),
-        if (widget.failed)
-          TextButton.icon(
-            onPressed: widget.onRefresh,
-            icon: const Icon(Icons.refresh),
-            label: Text(tt('Could not load the preview.')),
-          ),
+        _Cover(
+          entry: hero,
+          onTap: () => hero == null
+              ? widget.onAdd(QuickAddKind.memory)
+              : widget.onOpen(hero.destination()),
+        ),
+        _Collections(onOpen: widget.onOpen),
       ],
     );
     final recent = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (rows.isNotEmpty) ...[
-          Semantics(
-            header: true,
-            child: Text(
-              _copy('Recently saved', 'حُفظ مؤخرًا'),
-              style: TextStyle(
-                fontFamily: 'Editorial',
-                fontSize: 28,
-                height: 1.1,
-                fontWeight: FontWeight.w600,
-                color: c.onSurface,
-              ),
+        Semantics(
+          header: true,
+          child: Text(
+            _copy('Recently saved', 'حُفظ مؤخرًا'),
+            style: TextStyle(
+              fontFamily: 'Editorial',
+              fontSize: 28,
+              height: 1.1,
+              fontWeight: FontWeight.w600,
+              color: c.onSurface,
             ),
           ),
-          const SizedBox(height: 12),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final item in LibraryView.values)
+              ChoiceChip(
+                selected: item == view,
+                showCheckmark: false,
+                label: Builder(
+                  builder: (context) => RichText(
+                    textScaler: MediaQuery.textScalerOf(context),
+                    text: TextSpan(
+                      text: tabTitles[item.index],
+                      style: DefaultTextStyle.of(context).style,
+                    ),
+                  ),
+                ),
+                labelStyle: TextStyle(
+                  color: item == view ? c.onPrimary : c.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+                selectedColor: c.primary,
+                backgroundColor: c.surfaceContainerHigh,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                onSelected: (_) => setState(() => view = item),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (widget.loading) const LinearProgressIndicator(),
+        if (widget.failed)
+          TextButton.icon(
+            onPressed: widget.onRefresh,
+            icon: const SpaceIcon(Icons.refresh),
+            label: Text(tt('Could not load the preview.')),
+          ),
+        if (rows.isNotEmpty) ...[
           LayoutBuilder(
             builder: (context, box) {
               final single = large || box.maxWidth < 305;
@@ -472,15 +475,13 @@ class _LibraryJournalState extends State<LibraryJournal> {
           ),
         ] else if (!widget.loading &&
             !widget.failed &&
-            hero == null &&
-            view != LibraryView.all)
+            (view != LibraryView.all || hero == null))
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               _copy('Nothing saved here yet.', 'لم تحفظ شيئًا هنا بعد.'),
             ),
           ),
-        _Collections(onOpen: widget.onOpen),
       ],
     );
     return RefreshIndicator(
@@ -503,19 +504,19 @@ class _Cover extends StatelessWidget {
     final e = entry;
     return LayoutBuilder(
       builder: (context, box) {
-        final height = (box.maxWidth * .62).clamp(175.0, 340.0);
+        final height = (box.maxWidth * .50).clamp(165.0, 290.0);
         return Semantics(
           button: true,
           child: Material(
-            color: const Color(0xff40302d),
-            borderRadius: BorderRadius.circular(14),
+            color: Theme.of(context).colorScheme.inverseSurface,
+            borderRadius: BorderRadius.circular(26),
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
                 Positioned.fill(
                   child: e?.path == null
                       ? Image.asset(
-                          'assets/editorial/cairo.jpg',
+                          'assets/editorial/flower.jpg',
                           fit: BoxFit.cover,
                           excludeFromSemantics: true,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -543,14 +544,45 @@ class _Cover extends StatelessWidget {
                     ),
                   ),
                 ),
+                PositionedDirectional(
+                  top: 12,
+                  end: 12,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0x66000000),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: SpaceIcon(
+                        e == null
+                            ? Icons.add_a_photo_outlined
+                            : Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 21,
+                      ),
+                    ),
+                  ),
+                ),
                 ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height),
+                  constraints: BoxConstraints(
+                    minHeight: height,
+                    minWidth: box.maxWidth,
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
+                        const SizedBox(height: 32),
+                        if (e?.private == true)
+                          SpaceIcon(
+                            Icons.lock_outline,
+                            size: 16,
+                            color: Colors.white,
+                            semanticLabel: tt('Only me'),
+                          ),
                         Text(
                           e?.title ?? _copy('Your memories', 'ذكرياتك'),
                           style: const TextStyle(
@@ -607,16 +639,21 @@ class _Record extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final photo = entry.path != null;
     final note = entry.kind == LibraryView.notes;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final kind = note
+        ? FolioKind.page
+        : entry.kind == LibraryView.places
+        ? FolioKind.map
+        : FolioKind.story;
     final text = photo ? Colors.white : c.onSurface;
     return Semantics(
       button: true,
       child: Material(
         clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(12),
-        color: note
-            ? (dark ? const Color(0xff403325) : const Color(0xffffedd8))
-            : c.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(21),
+        color: Color.alphaBlend(
+          folioAccent(c, kind).withValues(alpha: .17),
+          c.surface,
+        ),
         child: Stack(
           children: [
             if (photo) ...[
@@ -653,22 +690,15 @@ class _Record extends StatelessWidget {
                     : MainAxisAlignment.start,
                 children: [
                   if (!photo) ...[
-                    if (!note)
-                      Icon(
-                        entry.kind == LibraryView.places
-                            ? Icons.place_rounded
-                            : Icons.auto_stories_outlined,
-                        color: c.primary,
-                        size: 25,
-                      ),
+                    FolioMark(kind, size: 42),
                     Text(
                       entry.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: note ? 'Script' : 'Editorial',
+                        fontFamily: 'Editorial',
                         fontWeight: FontWeight.w600,
-                        fontSize: note ? 23 : 19,
+                        fontSize: 20,
                         color: text,
                         height: 1.15,
                       ),
@@ -701,7 +731,7 @@ class _Record extends StatelessWidget {
                   Row(
                     children: [
                       if (entry.private) ...[
-                        Icon(
+                        SpaceIcon(
                           Icons.lock_outline,
                           size: 14,
                           color: text,
@@ -746,38 +776,88 @@ class _Collections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final routes = [
-      (tt('Notes'), Icons.sticky_note_2_outlined, const NotesScreen()),
-      (tt('Memories'), Icons.photo_library_outlined, const MemoriesScreen()),
-      (
-        tt('Contact cards'),
-        Icons.contacts_outlined,
-        const ContactCardsScreen(),
-      ),
-      (tt('Our places'), Icons.place_outlined, const PlacesScreen()),
-      (tt('Counters'), Icons.hourglass_bottom_rounded, const CountersScreen()),
-      (tt('Items to sort'), Icons.inbox_outlined, const ItemsToSortScreen()),
+      (tt('Memories'), FolioKind.story, const MemoriesScreen()),
+      (tt('Notes'), FolioKind.page, const NotesScreen()),
+      (tt('Our places'), FolioKind.map, const PlacesScreen()),
+      (tt('Contact cards'), FolioKind.people, const ContactCardsScreen()),
+      (tt('Counters'), FolioKind.time, const CountersScreen()),
+      (tt('Items to sort'), FolioKind.inbox, const ItemsToSortScreen()),
     ];
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 10),
-        Text(
-          tt('Collections'),
-          style: const TextStyle(
-            fontFamily: 'Editorial',
-            fontSize: 25,
-            fontWeight: FontWeight.w600,
+        const SizedBox(height: 20),
+        Semantics(
+          header: true,
+          child: Text(
+            tt('Collections'),
+            style: const TextStyle(
+              fontFamily: 'Editorial',
+              fontSize: 26,
+              height: 1.1,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-        const SizedBox(height: 8),
-        for (final item in routes)
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            leading: Icon(item.$2),
-            title: Text(item.$1),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => onOpen(item.$3),
-          ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) {
+            final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+            final count = ((box.maxWidth + 8) / (111 * scale.clamp(1, 2)))
+                .floor()
+                .clamp(1, 3);
+            return Column(
+              children: [
+                for (var index = 0; index < routes.length; index += count)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final route
+                              in routes.skip(index).take(count)) ...[
+                            if (route != routes[index])
+                              const SizedBox(width: 8),
+                            Expanded(
+                              child: Semantics(
+                                button: true,
+                                child: FolioSheet(
+                                  kind: route.$2,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    4,
+                                    2,
+                                    4,
+                                    12,
+                                  ),
+                                  onTap: () => onOpen(route.$3),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      FolioMark(route.$2, size: 60),
+                                      Text(
+                                        route.$1,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
