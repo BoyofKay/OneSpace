@@ -1,3 +1,21 @@
+# OneSpace QA — Experience 2.0 (D171, 19 Dec 2026, one APK)
+Require-Firebase-Config: true
+
+Source: main after PR #146 (merge a1ded7a). Includes the previously unpublished D168 icon trial, store-launch changes and the new Experience 2.0 shell and hubs. QA database: no change. Production untouched.
+Local dependency resolution with the enforced lockfile passed; analyzer: zero errors/warnings; 466 tests passed. iOS source preflight run 50495725885 passed (not an iOS binary release).
+
+What to test:
+- Today: actionable information first, compact weather/partner time, unanswered check-ins, unread letters, calendar and shortcuts.
+- Four tabs Today, Plan, Connect, Library; Me remains in the top bar. Check visible search, notifications, direct creation, and returning from existing feature screens.
+- Plan: Calendar, tasks/checklists, reminders, activities, trips and occasions; Library: notes, memories, contacts, places and counters/timelines. Check Connect requests, letters, feelings, gestures and experiences.
+- Phone, tablet and foldable widths; Arabic/RTL, dark/light and large text; check fold hinge and navigation rail. Portrait orientation policy remains.
+- Solo and paired users; verify Only me/shared access, private creation never reaches partner, and shared editing follows existing permissions. No global scope toggle.
+- New OneSpace Indigo default for fresh installs, plain canvas without automatic seasonal decor; saved appearance choices retain their settings. Verify all prior icon/store-launch regressions below.
+- Known QA gap: the generated FAQ still refers to the previous destination names. Reconcile shared FAQ and website after owner review; deep feature editors stay on existing routes.
+- No Production release is authorized by this QA marker.
+
+---
+
 # OneSpace QA — New icon and logo trial (D168) + store launch changes (17 Dec 2026, one APK)
 Require-Firebase-Config: true
 
