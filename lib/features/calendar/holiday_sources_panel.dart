@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -136,10 +140,9 @@ class _HolidaySourcesPanelState extends State<HolidaySourcesPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => Card(
-    elevation: 0,
+  Widget build(BuildContext context) => PlanPanel(
     child: ExpansionTile(
-      leading: const Icon(Icons.public_outlined),
+      leading: const PlanSymbol(child: SpaceIcon(Icons.public_outlined)),
       title: Text(tr(context, 'holidaySourceTitle')),
       subtitle: Text(tr(context, 'holidaySourceHint')),
       childrenPadding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
@@ -149,6 +152,10 @@ class _HolidaySourcesPanelState extends State<HolidaySourcesPanel> {
         else
           for (final code in HolidayCatalog.countryNames.keys)
             CheckboxListTile(
+              controlAffinity: ListTileControlAffinity.leading,
+              checkboxShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(7),
+              ),
               contentPadding: EdgeInsets.zero,
               title: Text(tt(HolidayCatalog.label(code))),
               subtitle: Text(

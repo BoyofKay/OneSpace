@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../profile/account_surfaces.dart';
 import '../spaces/my_space_screen.dart';
 
@@ -105,7 +109,7 @@ class _NotificationBellState extends State<NotificationBell>
           icon: Badge(
             isLabelVisible: unread > 0,
             label: Text(tt(unread > 99 ? '99+' : '$unread')),
-            child: const Icon(Icons.notifications_none_outlined),
+            child: const SpaceIcon(Icons.notifications_none_outlined),
           ),
         );
       },
@@ -342,7 +346,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.done),
+            const SpaceIcon(Icons.done),
             const SizedBox(width: 6),
             Text(tt('Mark read')),
           ],
@@ -353,13 +357,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return false;
       },
       child: Material(
-        color: unreadItem
-            ? Color.alphaBlend(
-                color.withValues(alpha: .09),
-                theme.colorScheme.surface,
-              )
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        color: color.withValues(alpha: unreadItem ? .12 : .035),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _open(item, userId),
@@ -375,7 +374,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     : CircleAvatar(
                         radius: 20,
                         backgroundColor: color.withValues(alpha: .12),
-                        child: Icon(
+                        child: SpaceIcon(
                           notificationIcon(item),
                           color: color,
                           size: 20,
@@ -390,7 +389,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
+                        style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: unreadItem
                               ? FontWeight.w700
                               : FontWeight.w500,
@@ -417,7 +416,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(
                             children: [
-                              Icon(
+                              SpaceIcon(
                                 extra.icon,
                                 size: 15,
                                 color: theme.colorScheme.secondary,
@@ -460,7 +459,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 if (unreadItem)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
-                    child: Icon(Icons.circle, size: 9, color: color),
+                    child: SpaceIcon(Icons.circle, size: 9, color: color),
                   ),
               ],
             ),
@@ -482,7 +481,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         stream: _feed(userId),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text(tt('Notifications are unavailable.')));
+            return PlanNotice(
+              message: tt('Notifications are unavailable.'),
+              mode: SceneMode.personal,
+              onRetry: () async => setState(() => _stream = null),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -500,7 +503,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             final day = notificationDay(item['created_at']);
             if (day != lastDay) {
               lastDay = day;
-              rows.add(AccountSectionTitle(tt(day)));
+              rows.add(
+                Padding(
+                  padding: const EdgeInsets.only(top: 14, bottom: 8),
+                  child: Semantics(
+                    header: true,
+                    child: Text(tt(day), style: theme.textTheme.titleLarge),
+                  ),
+                ),
+              );
             }
             rows.add(
               Padding(
@@ -513,28 +524,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               children: [
-                if (unread > 0) ...[
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        '${MaterialLocalizations.of(context).formatDecimal(unread)} · ${tt('Unread')}',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontFamily: OneSpacePhrases.arabic
-                              ? null
-                              : 'Editorial',
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: saving ? null : () => _markAllRead(userId),
-                        icon: const Icon(Icons.done_all),
-                        label: Text(tt('Mark all read')),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                ],
+                SceneHeader(
+                  title: unread > 0
+                      ? '${MaterialLocalizations.of(context).formatDecimal(unread)} · ${tt('Unread')}'
+                      : tt('All caught up.'),
+                  icon: unread > 0
+                      ? Icons.notifications_active_outlined
+                      : Icons.done_all_rounded,
+                  trailing: unread > 0
+                      ? TextButton.icon(
+                          onPressed: saving ? null : () => _markAllRead(userId),
+                          icon: const SpaceIcon(Icons.done_all),
+                          label: Text(tt('Mark all read')),
+                        )
+                      : null,
+                ),
+                const SizedBox(height: 14),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -557,7 +562,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     tt(error!),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
-                if (shown.isEmpty)
+                if (shown.isEmpty && all.isEmpty)
+                  const SizedBox.shrink()
+                else if (shown.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 52),
                     child: Column(

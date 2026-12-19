@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -211,163 +215,179 @@ class CoordinateHubState extends State<CoordinateHub>
     final lead = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(tt('Plan'), style: _display(context, 54)),
+        SceneHeader(
+          title: tt('Plan'),
+          icon: Icons.auto_stories_outlined,
+          mode: SceneMode.plan,
+          detail: loc.formatFullDate(selected),
+          trailing: Wrap(
+            children: [
+              IconButton.outlined(
+                tooltip: _copy('Open calendar', 'فتح التقويم'),
+                icon: const SpaceIcon(Icons.calendar_today_outlined, size: 21),
+                onPressed: () =>
+                    widget.onOpen(CalendarScreen(initialDay: selected)),
               ),
-            ),
-            IconButton.outlined(
-              tooltip: _copy('Open calendar', 'فتح التقويم'),
-              icon: const Icon(Icons.calendar_today_outlined, size: 21),
-              onPressed: () =>
-                  widget.onOpen(CalendarScreen(initialDay: selected)),
-            ),
-            const SizedBox(width: 10),
-            PopupMenuButton<_View>(
-              tooltip: tt('Filter'),
-              initialValue: _view,
-              onSelected: (v) => setState(() => _view = v),
-              itemBuilder: (_) => [
-                for (final mode in _View.values)
-                  CheckedPopupMenuItem(
-                    value: mode,
-                    checked: _view == mode,
-                    child: Text(_label(mode)),
+              const SizedBox(width: 10),
+              PopupMenuButton<_View>(
+                tooltip: tt('Filter'),
+                initialValue: _view,
+                onSelected: (v) => setState(() => _view = v),
+                itemBuilder: (_) => [
+                  for (final mode in _View.values)
+                    CheckedPopupMenuItem(
+                      value: mode,
+                      checked: _view == mode,
+                      child: Text(_label(mode)),
+                    ),
+                ],
+                child: Container(
+                  height: 44,
+                  width: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+
+                    color: _view == _View.all
+                        ? colors.primary.withValues(alpha: .09)
+                        : colors.primaryContainer,
                   ),
-              ],
-              child: Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.outlineVariant),
-                  color: _view == _View.all ? null : colors.primaryContainer,
+                  child: const SpaceIcon(Icons.tune_rounded, size: 23),
                 ),
-                child: const Icon(Icons.tune_rounded, size: 23),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                onTap: _chooseDate,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    loc.formatMonthYear(selected),
-                    style: _display(context, 25),
-                  ),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: _copy('Previous week', 'الأسبوع السابق'),
-              onPressed: selected.isAfter(DateTime(2001, 1, 7))
-                  ? () => _select(_move(selected, -7))
-                  : null,
-              icon: const Icon(Icons.chevron_left),
-            ),
-            IconButton(
-              tooltip: _copy('Next week', 'الأسبوع المقبل'),
-              onPressed: selected.isBefore(DateTime(2100, 12, 25))
-                  ? () => _select(_move(selected, 7))
-                  : null,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-        const SizedBox(height: 5),
-        Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    final d = _move(weekStart, i);
-                    final chosen = d == selected;
-                    final has = view
-                        .forDay(
-                          d,
-                          events: _view != _View.due,
-                          dues: _view != _View.events,
-                        )
-                        .isNotEmpty;
-                    return Semantics(
-                      label: loc.formatFullDate(d),
-                      button: true,
-                      selected: chosen,
+        SceneSurface(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
                       child: InkWell(
-                        onTap: () => _select(d),
-                        borderRadius: BorderRadius.circular(23),
-                        child: ExcludeSemantics(
-                          child: Column(
-                            children: [
-                              Text(
-                                loc.narrowWeekdays[i],
-                                style: theme.textTheme.labelMedium,
-                              ),
-                              const SizedBox(height: 4),
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                alignment: Alignment.center,
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: chosen ? colors.primary : null,
-                                  border: d == today && !chosen
-                                      ? Border.all(color: colors.primary)
-                                      : null,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      loc.formatDecimal(d.day),
-                                      style: TextStyle(
-                                        fontSize: 17,
-                                        color: chosen
-                                            ? colors.onPrimary
-                                            : colors.onSurface,
-                                        fontWeight: chosen
-                                            ? FontWeight.w700
-                                            : FontWeight.w400,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Container(
-                                width: 4,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: has && !chosen
-                                      ? colors.primary
-                                      : Colors.transparent,
-                                ),
-                              ),
-                            ],
+                        onTap: _chooseDate,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            loc.formatMonthYear(selected),
+                            style: _display(context, 25),
                           ),
                         ),
                       ),
-                    );
-                  },
+                    ),
+                    IconButton(
+                      tooltip: _copy('Previous week', 'الأسبوع السابق'),
+                      onPressed: selected.isAfter(DateTime(2001, 1, 7))
+                          ? () => _select(_move(selected, -7))
+                          : null,
+                      icon: const SpaceIcon(Icons.chevron_left),
+                    ),
+                    IconButton(
+                      tooltip: _copy('Next week', 'الأسبوع المقبل'),
+                      onPressed: selected.isBefore(DateTime(2100, 12, 25))
+                          ? () => _select(_move(selected, 7))
+                          : null,
+                      icon: const SpaceIcon(Icons.chevron_right),
+                    ),
+                  ],
                 ),
-              ),
-          ],
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      Expanded(
+                        child: Builder(
+                          builder: (context) {
+                            final d = _move(weekStart, i);
+                            final chosen = d == selected;
+                            final has = view
+                                .forDay(
+                                  d,
+                                  events: _view != _View.due,
+                                  dues: _view != _View.events,
+                                )
+                                .isNotEmpty;
+                            return Semantics(
+                              label: loc.formatFullDate(d),
+                              button: true,
+                              selected: chosen,
+                              child: InkWell(
+                                onTap: () => _select(d),
+                                borderRadius: BorderRadius.circular(23),
+                                child: ExcludeSemantics(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        loc.narrowWeekdays[i],
+                                        style: theme.textTheme.labelMedium,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      AnimatedContainer(
+                                        duration:
+                                            MediaQuery.disableAnimationsOf(
+                                              context,
+                                            )
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 180),
+                                        alignment: Alignment.center,
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: chosen ? colors.primary : null,
+                                          border: d == today && !chosen
+                                              ? Border.all(
+                                                  color: colors.primary,
+                                                )
+                                              : null,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              loc.formatDecimal(d.day),
+                                              style: TextStyle(
+                                                fontSize: 17,
+                                                color: chosen
+                                                    ? colors.onPrimary
+                                                    : colors.onSurface,
+                                                fontWeight: chosen
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w400,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Container(
+                                        width: 4,
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: has
+                                              ? colors.primary
+                                              : Colors.transparent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 9),
-        const Divider(),
-        const SizedBox(height: 13),
+        const SizedBox(height: 18),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -375,7 +395,16 @@ class CoordinateHubState extends State<CoordinateHub>
           children: [
             Semantics(
               header: true,
-              child: Text(heading(selected), style: _display(context, 28)),
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                child: Text(
+                  heading(selected),
+                  key: ValueKey(selected),
+                  style: _display(context, 28),
+                ),
+              ),
             ),
             if (selected != today)
               TextButton(
@@ -445,7 +474,7 @@ class CoordinateHubState extends State<CoordinateHub>
                           const SizedBox(height: 10),
                           Row(
                             children: [
-                              const Icon(
+                              const SpaceIcon(
                                 Icons.calendar_today_outlined,
                                 color: Colors.white,
                                 size: 18,
@@ -460,7 +489,7 @@ class CoordinateHubState extends State<CoordinateHub>
                                   ),
                                 ),
                               ),
-                              const Icon(
+                              const SpaceIcon(
                                 Icons.arrow_forward,
                                 color: Colors.white,
                                 size: 18,
@@ -474,7 +503,13 @@ class CoordinateHubState extends State<CoordinateHub>
                 ),
               ),
             ),
-          _PlanTimeline(items: rows, onOpen: _open),
+          if (rows.isNotEmpty)
+            SceneSurface(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(13, 10, 13, 5),
+                child: _PlanTimeline(items: rows, onOpen: _open),
+              ),
+            ),
           if (later.isNotEmpty) ...[
             const SizedBox(height: 10),
             const Divider(),
@@ -484,7 +519,12 @@ class CoordinateHubState extends State<CoordinateHub>
               style: _display(context, 27),
             ),
             const SizedBox(height: 12),
-            _PlanTimeline(items: later, onOpen: _open),
+            SceneSurface(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(13, 10, 13, 5),
+                child: _PlanTimeline(items: later, onOpen: _open),
+              ),
+            ),
           ],
           if (overdue.isNotEmpty)
             ExpansionTile(
@@ -552,27 +592,29 @@ class CoordinateHubState extends State<CoordinateHub>
         const SizedBox(height: 8),
         Text(tt('Planning tools'), style: _display(context, 26)),
         const SizedBox(height: 8),
-        for (final tool in list) ...[
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(tool.$1, size: 22),
-            title: Text(tt(tool.$2)),
-            trailing: const Icon(Icons.chevron_right, size: 19),
-            onTap: () => widget.onOpen(tool.$3()),
-          ),
-        ],
+        PlanPalette(
+          children: [
+            for (final (index, tool) in list.indexed)
+              PaletteTile(
+                icon: tool.$1,
+                label: tt(tool.$2),
+                tone: index,
+                onTap: () => widget.onOpen(tool.$3()),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 10,
           runSpacing: 6,
           children: [
-            TextButton.icon(
-              icon: const Icon(Icons.add),
+            FilledButton.tonalIcon(
+              icon: const SpaceIcon(Icons.add),
               label: Text(tt('New event')),
               onPressed: () => widget.onAdd(QuickAddKind.event),
             ),
-            TextButton.icon(
-              icon: const Icon(Icons.add),
+            FilledButton.tonalIcon(
+              icon: const SpaceIcon(Icons.add),
               label: Text(tt('New to-do')),
               onPressed: () => widget.onAdd(QuickAddKind.todo),
             ),
@@ -900,7 +942,7 @@ class _PlanTimeline extends StatelessWidget {
                                 if (item['visibility'] == 'private')
                                   Tooltip(
                                     message: tt('Only me'),
-                                    child: Icon(
+                                    child: SpaceIcon(
                                       Icons.lock_outline_rounded,
                                       size: 17,
                                       color: c.onSurfaceVariant,

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -67,6 +68,10 @@ class ItemMenu extends StatelessWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
+          icon: SpaceIcon(
+            MenuIcons.remove,
+            color: Theme.of(ctx).colorScheme.error,
+          ),
           title: Text(
             tt(
               'Remove ${title == null || title!.isEmpty ? tt('this item') : '“$title”'}?',
@@ -83,6 +88,10 @@ class ItemMenu extends StatelessWidget {
               child: Text(tt('Cancel')),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+                foregroundColor: Theme.of(ctx).colorScheme.onError,
+              ),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(tt('Remove')),
             ),
@@ -127,73 +136,26 @@ class ItemMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entries = <PopupMenuEntry<String>>[];
-    for (var i = 0; i < statusActions.length; i++) {
-      entries.add(
-        PopupMenuItem(
-          value: 's$i',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(statusActions[i].icon),
-            title: Text(tt(statusActions[i].label)),
-          ),
+    final entries = <PopupMenuEntry<String>>[
+      for (var i = 0; i < statusActions.length; i++)
+        iconMenuItem('s$i', statusActions[i].icon, statusActions[i].label),
+      if (statusActions.isNotEmpty) const PopupMenuDivider(height: 9),
+      if (onOpen != null)
+        iconMenuItem(
+          'open',
+          openLabel == 'Open' ? Icons.open_in_new : MenuIcons.edit,
+          openLabel,
         ),
-      );
-    }
-    if (statusActions.isNotEmpty) entries.add(const PopupMenuDivider());
-    if (onOpen != null) {
-      entries.add(
-        PopupMenuItem(
-          value: 'open',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(
-              openLabel == 'Open' ? Icons.open_in_new : MenuIcons.edit,
-            ),
-            title: Text(tt(openLabel)),
-          ),
+      for (var i = 0; i < moreActions.length; i++)
+        iconMenuItem('m$i', moreActions[i].icon, moreActions[i].label),
+      if (table != null || onRemove != null)
+        iconMenuItem(
+          'remove',
+          removed ? MenuIcons.restore : MenuIcons.remove,
+          removed ? 'Restore' : 'Remove',
         ),
-      );
-    }
-    for (var i = 0; i < moreActions.length; i++) {
-      entries.add(
-        PopupMenuItem(
-          value: 'm$i',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(moreActions[i].icon),
-            title: Text(tt(moreActions[i].label)),
-          ),
-        ),
-      );
-    }
-    if (table != null || onRemove != null) {
-      entries.add(
-        PopupMenuItem(
-          value: 'remove',
-          child: ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(removed ? MenuIcons.restore : MenuIcons.remove),
-            title: Text(tt(removed ? tt('Restore') : tt('Remove'))),
-          ),
-        ),
-      );
-    }
-    entries.add(
-      PopupMenuItem(
-        value: 'log',
-        child: ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(MenuIcons.changeLog),
-          title: Text(tt('Change log')),
-        ),
-      ),
-    );
+      iconMenuItem('log', MenuIcons.changeLog, 'Change log'),
+    ];
     // R58: the position is measured once, when tapped. PopupMenuButton
     // re-measures its anchor on every layout while the menu is open, which
     // crashed ("RenderBox was not laid out") on pages that rebuild live
@@ -201,7 +163,7 @@ class ItemMenu extends StatelessWidget {
     return Builder(
       builder: (anchor) => IconButton(
         tooltip: tt('More'),
-        icon: const Icon(Icons.more_vert),
+        icon: const _MenuDots(),
         onPressed: () async {
           final box = anchor.findRenderObject() as RenderBox?;
           final overlay =
@@ -219,6 +181,10 @@ class ItemMenu extends StatelessWidget {
           final v = await showMenu<String>(
             context: anchor,
             position: position,
+            shape: _menuShape(anchor),
+            color: Theme.of(anchor).colorScheme.surface,
+            clipBehavior: Clip.antiAlias,
+            elevation: 6,
             items: entries,
           );
           if (v == null) return;
@@ -266,15 +232,80 @@ class MenuIcons {
   static const readAloud = Icons.volume_up_outlined;
 }
 
-/// A menu row with its icon (for menus that are not [ItemMenu]).
+RoundedRectangleBorder _menuShape(BuildContext context) =>
+    RoundedRectangleBorder(
+      side: BorderSide(
+        color: Theme.of(context).colorScheme.outlineVariant
+            .withValues(alpha: .6),
+      ),
+      borderRadius: BorderRadius.circular(22),
+    );
+
+class _MenuDots extends StatelessWidget {
+  const _MenuDots();
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.onSurface.withValues(alpha: .055),
+        shape: BoxShape.circle,
+      ),
+      child: const Padding(
+        padding: EdgeInsets.all(5),
+        child: SpaceIcon(Icons.more_vert, size: 20),
+      ),
+    );
+  }
+}
+
+/// PopupMenuItem owns the gesture and keyboard focus. A single row scales
+/// with its label, including when an Arabic action wraps to multiple lines.
 PopupMenuItem<T> iconMenuItem<T>(T value, IconData icon, String label) =>
     PopupMenuItem<T>(
       value: value,
-      child: ListTile(
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon),
-        title: Text(tt(label)),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          final c = theme.colorScheme;
+          final destructive =
+              icon == MenuIcons.remove || icon == MenuIcons.cancel;
+          final ink = destructive
+              ? c.error
+              : icon == MenuIcons.complete || icon == MenuIcons.restore
+              ? c.tertiary
+              : icon == MenuIcons.changeLog
+              ? c.onSurfaceVariant
+              : c.primary;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: ink.withValues(alpha: .095),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SpaceIcon(icon, color: ink, size: 19),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Text(
+                    tt(label),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: destructive ? ink : c.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
 
@@ -296,6 +327,10 @@ Future<T?> showAnchoredMenu<T>(
   return showMenu<T>(
     context: anchor,
     items: items,
+    shape: _menuShape(anchor),
+    color: Theme.of(anchor).colorScheme.surface,
+    clipBehavior: Clip.antiAlias,
+    elevation: 6,
     position: RelativeRect.fromRect(
       Rect.fromPoints(topLeft, bottomRight),
       Offset.zero & overlay.size,
@@ -323,7 +358,7 @@ class AnchoredMenuButton<T> extends StatelessWidget {
   Widget build(BuildContext context) => Builder(
     builder: (anchor) => IconButton(
       tooltip: tooltip,
-      icon: icon ?? const Icon(Icons.more_vert),
+      icon: icon ?? const _MenuDots(),
       onPressed: () async {
         final v = await showAnchoredMenu<T>(anchor, itemBuilder(anchor));
         if (v != null) onSelected?.call(v);

@@ -1,7 +1,11 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../profile/change_password_screen.dart';
 import 'account_data_screen.dart';
 import '../spaces/my_space_screen.dart';
 import '../../theme/onespace_appearance.dart';
+import '../../theme/space_look.dart';
 import '../profile/account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +37,7 @@ class OneSpaceSettingsScreen extends StatefulWidget {
 
 class _SettingsState extends State<OneSpaceSettingsScreen> {
   final search = TextEditingController();
+  int? _focusGroup;
   @override
   void dispose() {
     search.dispose();
@@ -42,7 +47,10 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
   void push(Widget screen) {
     FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context)
-        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen))
+        .then((_) {
+          if (mounted && screen is AppearanceSettingsScreen) setState(() {});
+        });
   }
 
   void page(String title, Widget child) => push(
@@ -58,21 +66,23 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
     final query = search.text.trim().toLowerCase();
     final theme = Theme.of(context);
     final groups = <Widget>[];
+    final headings = <String>[];
     void group(String title, List<(String, Widget)> entries) {
+      final index = headings.length;
+      headings.add(title);
+      if (query.isEmpty && _focusGroup != null && _focusGroup != index) return;
       final results = entries
           .where((entry) => '$title ${entry.$1}'.toLowerCase().contains(query))
           .toList();
       if (results.isEmpty) return;
       groups.add(AccountSectionTitle(title));
       groups.add(
-        Material(
-          color: theme.colorScheme.surface.withValues(alpha: .84),
-          borderRadius: BorderRadius.circular(22),
-          clipBehavior: Clip.antiAlias,
+        AccountPanel(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (final (i, entry) in results.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 60, endIndent: 18),
+                if (i > 0) const Divider(height: 1, indent: 72, endIndent: 18),
                 entry.$2,
               ],
             ],
@@ -91,11 +101,18 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
     }) => (
       '$title ${hint ?? ""} ${tags ?? ""}',
       ListTile(
-        leading: Icon(icon, color: theme.colorScheme.primary),
+        leading: AccountGlyph(
+          icon,
+          tone: switch (headings.length) {
+            1 => theme.colorScheme.tertiary,
+            2 => theme.colorScheme.secondary,
+            _ => theme.colorScheme.primary,
+          },
+        ),
         title: Text(title),
         subtitle: hint == null ? null : Text(hint),
         contentPadding: const EdgeInsetsDirectional.fromSTEB(18, 4, 12, 4),
-        trailing: const Icon(Icons.chevron_right_rounded, size: 21),
+        trailing: const SpaceIcon(Icons.chevron_right_rounded, size: 21),
         onTap: onTap,
       ),
     );
@@ -104,13 +121,17 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         Icons.palette_outlined,
         tr(context, 'themeSettings'),
         () => push(const AppearanceSettingsScreen()),
-        hint: tt(
-          OneSpaceAppearance.paletteName(OneSpaceAppearance.instance.palette),
-        ),
+        hint: SpaceLook.current.label(OneSpacePhrases.arabic),
         tags: [
           tt('Colors, background and dark mode'),
           tt('Seasons'),
           tr(context, 'themeBrightness'),
+          for (final look in [
+            ...SpaceLook.everyday,
+            ...SpaceLook.special,
+            SpaceLook.automatic(SpaceLook.everyday.first),
+          ])
+            look.label(OneSpacePhrases.arabic),
           for (final p in OneSpacePalette.values)
             AppearanceSettingsScreen.paletteLabel(context, p),
           for (final b in BackgroundStyle.values)
@@ -216,7 +237,7 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         ValueListenableBuilder<bool>(
           valueListenable: UsageEvents.instance.enabled,
           builder: (context, on, _) => SwitchListTile(
-            secondary: const Icon(Icons.insights_outlined),
+            secondary: const AccountGlyph(Icons.insights_outlined),
             title: Text(tt('Share usage statistics')),
             subtitle: Text(
               tt(
@@ -242,25 +263,75 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 36),
               children: [
-                TextField(
-                  key: const Key('settingsSearch'),
-                  controller: search,
-                  onChanged: (_) => setState(() {}),
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: tt('Search settings'),
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: MaterialLocalizations.of(context)
-                                .clearButtonTooltip,
-                            onPressed: () => setState(search.clear),
-                            icon: const Icon(Icons.close_rounded),
+                AccountOrbit(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      15,
+                      5,
+                      15,
+                      15,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AccountSectionTitle(
+                          OneSpacePhrases.arabic
+                              ? 'تفضيلاتك'
+                              : 'Your preferences',
+                        ),
+                        TextField(
+                          key: const Key('settingsSearch'),
+                          controller: search,
+                          onChanged: (_) => setState(() {
+                            _focusGroup = null;
+                          }),
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            hintText: tt('Search settings'),
+                            prefixIcon: const SpaceIcon(Icons.search_rounded),
+                            suffixIcon: search.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: MaterialLocalizations.of(context)
+                                        .clearButtonTooltip,
+                                    onPressed: () => setState(search.clear),
+                                    icon: const SpaceIcon(Icons.close_rounded),
+                                  ),
                           ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
+                if (query.isEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          side: BorderSide.none,
+                          backgroundColor: Colors.transparent,
+                          shape: const StadiumBorder(),
+                          label: Text(OneSpacePhrases.arabic ? 'الكل' : 'All'),
+                          selected: _focusGroup == null,
+                          onSelected: (_) => setState(() => _focusGroup = null),
+                        ),
+                        for (final (index, title) in headings.indexed) ...[
+                          const SizedBox(width: 7),
+                          ChoiceChip(
+                            side: BorderSide.none,
+                            backgroundColor: Colors.transparent,
+                            shape: const StadiumBorder(),
+                            label: Text(title),
+                            selected: _focusGroup == index,
+                            onSelected: (on) =>
+                                setState(() => _focusGroup = on ? index : null),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 if (groups.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 38),
@@ -341,6 +412,12 @@ class _HolidayPreferencesScreenState extends State<_HolidayPreferencesScreen> {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
+          SceneHeader(
+            title: tt('Choose the countries whose holidays you see'),
+            icon: Icons.public_outlined,
+            mode: SceneMode.travel,
+          ),
+          const SizedBox(height: 14),
           if (!OneSpaceEnv.usesLegacyBackend)
             const AccountHolidayCountriesPanel()
           else ...[

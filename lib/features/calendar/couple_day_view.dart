@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -109,7 +110,6 @@ class CoupleDayMarkers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final marks = [
       for (final p in people)
         if (p.statusOn(day, daysOff) case final String s) (p, s),
@@ -134,7 +134,7 @@ class CoupleDayMarkers extends StatelessWidget {
                 fontSize: 8,
                 height: 1,
                 fontWeight: FontWeight.w700,
-                color: scheme.surface,
+                color: Colors.white,
               ),
             ),
           ),
@@ -362,21 +362,22 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
           final shared = p.col < 0;
           final e = p.e;
           eventBoxes.add(
-            Positioned(
+            Positioned.directional(
+              textDirection: Directionality.of(context),
               top: p.top,
               height: p.height,
-              left: gutter + lane.left * area + 2,
+              start: gutter + lane.left * area + 2,
               width: lane.width * area - 4,
               child: Material(
                 color: shared
                     ? scheme.primaryContainer
                     : scheme.secondaryContainer,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(13),
                   side: BorderSide(color: scheme.surface, width: 1.5),
                 ),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(13),
                   onTap: () => widget.onOpen(e),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -386,18 +387,21 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${e['visibility'] == 'private' ? '🔒 ' : ''}${tt(e['title']?.toString() ?? '')}',
-                          maxLines: p.height > 56 ? 2 : 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: shared
-                                ? scheme.onPrimaryContainer
-                                : scheme.onSecondaryContainer,
+                        Flexible(
+                          child: Text(
+                            '${e['visibility'] == 'private' ? '🔒 ' : ''}${tt(e['title']?.toString() ?? '')}',
+                            maxLines: p.height > 56 ? 2 : 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: shared
+                                  ? scheme.onPrimaryContainer
+                                  : scheme.onSecondaryContainer,
+                            ),
                           ),
                         ),
-                        if (p.height > 40)
+                        if (p.height >
+                            MediaQuery.textScalerOf(context).scale(40))
                           Text(
                             '${hm(p.st)} – ${hm(p.end)}',
                             maxLines: 1,
@@ -421,11 +425,11 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
           children: [
             // Pinned header: first names and, if different, each local time now.
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: scheme.outlineVariant),
-                ),
+                color: scheme.primaryContainer.withValues(alpha: .38),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
                 children: [
@@ -467,10 +471,11 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                 children: [
                   // Hour lines and labels (my local time).
                   for (var h = 0; h < 24; h++)
-                    Positioned(
+                    Positioned.directional(
+                      textDirection: Directionality.of(context),
                       top: h * hh,
-                      left: 0,
-                      right: 0,
+                      start: 0,
+                      end: 0,
                       child: Row(
                         children: [
                           SizedBox(
@@ -497,10 +502,11 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                       people[i].sleepStart,
                       people[i].sleepEnd,
                     ))
-                      Positioned(
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
                         top: _y(s),
                         height: _y(e) - _y(s),
-                        left: gutter + i * colW + 2,
+                        start: gutter + i * colW + 2,
                         width: colW - 4,
                         child: _Band(
                           color: CoupleColors.sleep,
@@ -514,10 +520,11 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                       people[i].workEnd,
                       workOnly: true,
                     ))
-                      Positioned(
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
                         top: _y(s),
                         height: _y(e) - _y(s),
-                        left: gutter + i * colW + 2,
+                        start: gutter + i * colW + 2,
                         width: colW - 4,
                         child: _Band(
                           color: CoupleColors.workBand,
@@ -529,9 +536,10 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                   if (people.length > 1)
                     for (final h in const [6, 12, 18])
                       for (var i = 0; i < people.length; i++)
-                        Positioned(
+                        Positioned.directional(
+                          textDirection: Directionality.of(context),
                           top: h * hh + 2,
-                          left: gutter + i * colW,
+                          start: gutter + i * colW,
                           width: colW,
                           child: Center(
                             child: Text(
@@ -544,10 +552,11 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                           ),
                         ),
                   if (people.length > 1)
-                    Positioned(
+                    Positioned.directional(
+                      textDirection: Directionality.of(context),
                       top: 0,
                       bottom: 0,
-                      left: gutter + colW,
+                      start: gutter + colW,
                       width: 1,
                       child: Container(color: scheme.outlineVariant),
                     ),
@@ -555,22 +564,23 @@ class _CoupleDayTimelineState extends State<CoupleDayTimeline> {
                   ...eventBoxes,
                   // The current time.
                   if (CalendarRules.day(now) == CalendarRules.day(widget.day))
-                    Positioned(
+                    Positioned.directional(
+                      textDirection: Directionality.of(context),
                       top: _y(now) - 1,
-                      left: gutter - 6,
-                      right: 0,
+                      start: gutter - 6,
+                      end: 0,
                       child: Row(
                         children: [
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.red,
+                              color: scheme.error,
                             ),
                           ),
                           Expanded(
-                            child: Container(height: 2, color: Colors.red),
+                            child: Container(height: 2, color: scheme.error),
                           ),
                         ],
                       ),
@@ -631,14 +641,14 @@ class _Band extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(12),
     ),
     alignment: AlignmentDirectional.topEnd,
     padding: const EdgeInsets.all(3),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 11, color: Theme.of(context).colorScheme.outline),
+        SpaceIcon(icon, size: 11, color: Theme.of(context).colorScheme.outline),
         const SizedBox(width: 2),
         Text(
           tt(label),

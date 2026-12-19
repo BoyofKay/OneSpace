@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// R54 (spec 2.6): how an item's outcome looks in every list.
@@ -55,13 +56,13 @@ class StatusLook {
   /// The leading mark for a finished item, or null to keep the row's own icon.
   static Widget? mark(String? status) {
     if (isCompleted(status)) {
-      return const Icon(Icons.check_circle, color: Color(0xFF2E7D32));
+      return const SpaceIcon(Icons.check_circle, color: Color(0xFF2E7D32));
     }
     if (isCancelled(status)) {
-      return const Icon(Icons.cancel, color: Color(0xFFC62828));
+      return const SpaceIcon(Icons.cancel, color: Color(0xFFC62828));
     }
     if (isMissed(status)) {
-      return const Icon(Icons.error_outline, color: Color(0xFFF9A825));
+      return const SpaceIcon(Icons.error_outline, color: Color(0xFFF9A825));
     }
     return null;
   }

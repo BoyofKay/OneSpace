@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import 'paper_sky.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,7 +24,7 @@ class GestureKindSymbol extends StatelessWidget {
   Widget build(BuildContext context) {
     // Use native symbols for consistent Material iconography instead of emoji.
     // This also avoids inconsistent platform-dependent emoji rendering.
-    return Icon(GestureTheme.forKind(kind).icon, color: color, size: size);
+    return SpaceIcon(GestureTheme.forKind(kind).icon, color: color, size: size);
   }
 }
 
@@ -255,21 +259,32 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(12),
-            child: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(
-                  value: 'received',
-                  label: Text(tt('Received')),
-                  icon: Icon(Icons.favorite_outline),
+            child: PaperSky(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 12,
                 ),
-                ButtonSegment(
-                  value: 'sent',
-                  label: Text(tt('Sent')),
-                  icon: Icon(Icons.outgoing_mail),
+                child: Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    children: [
+                      for (final box in [
+                        ('received', 'Received', Icons.favorite_outline),
+                        ('sent', 'Sent', Icons.outgoing_mail),
+                      ])
+                        ChoiceChip(
+                          avatar: SpaceIcon(box.$3, size: 18),
+                          showCheckmark: false,
+                          label: Text(tt(box.$2)),
+                          selected: tab == box.$1,
+                          onSelected: (_) => setState(() => tab = box.$1),
+                        ),
+                    ],
+                  ),
                 ),
-              ],
-              selected: {tab},
-              onSelectionChanged: (v) => setState(() => tab = v.first),
+              ),
             ),
           ),
           Expanded(
@@ -397,23 +412,28 @@ class GestureNotificationDialog {
             ),
           ),
           title: Text(tt(theme.title), textAlign: TextAlign.center),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+          content: WritingSheet(
+            tint: theme.color,
             children: [
-              Text(
-                tt(row['message']?.toString() ?? ''),
-                textAlign: TextAlign.center,
-                style: Theme.of(ctx).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                tt(
-                  row['automated'] == true
-                      ? 'A scheduled gesture from your love'
-                      : 'A personal gesture from your love',
-                ),
-                style: Theme.of(ctx).textTheme.bodySmall,
-                textAlign: TextAlign.center,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    tt(row['message']?.toString() ?? ''),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(ctx).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    tt(
+                      row['automated'] == true
+                          ? 'A scheduled gesture from your love'
+                          : 'A personal gesture from your love',
+                    ),
+                    style: Theme.of(ctx).textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             ],
           ),

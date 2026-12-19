@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -279,38 +281,50 @@ class _ActivityInlineVoiceComposerState
           children: [
             IconButton(
               tooltip: tt('Discard voice message'),
-              icon: const Icon(Icons.delete_outline),
+              icon: const SpaceIcon(Icons.delete_outline),
               onPressed: sending || stopping ? null : _cancel,
             ),
             if (recording) ...[
-              Icon(Icons.fiber_manual_record, color: scheme.error, size: 17),
+              SpaceIcon(
+                Icons.fiber_manual_record,
+                color: scheme.error,
+                size: 17,
+              ),
               const SizedBox(width: 7),
               Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    for (var i = 0; i < 17; i++)
-                      Container(
-                        width: 3,
-                        height: 7 + (i % 4) * 5,
-                        decoration: BoxDecoration(
-                          color: scheme.primary.withValues(alpha: .7),
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                  ],
+                child: Semantics(
+                  label: tt('Recording… tap Stop to finish'),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final bars = (box.maxWidth / 7).floor().clamp(0, 36);
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          for (var i = 0; i < bars; i++)
+                            Container(
+                              width: 3,
+                              height: 7 + (i % 4) * 5.0,
+                              decoration: BoxDecoration(
+                                color: scheme.error.withValues(alpha: .65),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ] else if (ready) ...[
-              IconButton(
+              IconButton.filledTonal(
                 tooltip: player.playing
                     ? tt('Pause preview')
                     : tt('Play preview'),
                 onPressed: sending ? null : _togglePreview,
-                icon: Icon(
+                icon: SpaceIcon(
                   player.playing
-                      ? Icons.pause_circle_filled
-                      : Icons.play_circle_filled,
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
                 ),
               ),
               Expanded(
@@ -321,7 +335,7 @@ class _ActivityInlineVoiceComposerState
                 ),
               ),
             ] else ...[
-              const Icon(Icons.mic_none_outlined),
+              const SpaceIcon(Icons.mic_none_outlined),
               const SizedBox(width: 8),
               Expanded(child: Text(tt('Opening microphone…'), maxLines: 1)),
             ],
@@ -331,13 +345,13 @@ class _ActivityInlineVoiceComposerState
             ),
             const SizedBox(width: 4),
             if (recording)
-              IconButton(
+              IconButton.filledTonal(
                 tooltip: tt('Stop recording'),
                 onPressed: stopping ? null : _stop,
-                icon: const Icon(Icons.stop_circle_outlined),
+                icon: const SpaceIcon(Icons.stop_circle_outlined),
               )
             else if (ready)
-              IconButton(
+              IconButton.filled(
                 tooltip: tt('Send voice message'),
                 onPressed: sending ? null : _send,
                 icon: sending
@@ -345,13 +359,13 @@ class _ActivityInlineVoiceComposerState
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.send_rounded),
+                    : const SpaceIcon(Icons.send_rounded),
               )
             else
               IconButton(
                 tooltip: tt('Record again'),
                 onPressed: starting || stopping ? null : _start,
-                icon: const Icon(Icons.mic_rounded),
+                icon: const SpaceIcon(Icons.mic_rounded),
               ),
           ],
         ),

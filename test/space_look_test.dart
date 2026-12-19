@@ -1,0 +1,123 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:onespace/theme/onespace_appearance.dart';
+import 'package:onespace/theme/space_look.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final ordinary = DateTime(2026, 12, 19);
+  final christmas = DateTime(2026, 12, 25);
+
+  test('Every palette and occasion has a unique bilingual look', () {
+    final all = [...SpaceLook.everyday, ...SpaceLook.special];
+    expect(all.map((look) => look.id).toSet(), hasLength(all.length));
+    expect(
+      SpaceLook.everyday.map((look) => look.palette),
+      unorderedEquals(OneSpacePalette.values),
+    );
+    expect(
+      SpaceLook.special.map((look) => look.season),
+      unorderedEquals(
+        SeasonChoice.values.where(
+          (s) => s != SeasonChoice.automatic && s != SeasonChoice.off,
+        ),
+      ),
+    );
+    for (final look in all) {
+      expect(look.label(false), isNotEmpty);
+      expect(look.label(true), matches(RegExp('[ء-ي]')));
+      expect(
+        SpaceLook.from(look.palette, look.background, look.season),
+        same(look),
+      );
+      expect(
+        look.resolved(christmas, personal: SeasonChoice.birthday),
+        same(look),
+      );
+    }
+    for (final look in SpaceLook.special) {
+      expect(look.id, look.season.name);
+    }
+  });
+
+  test('Loading any legacy combination preserves its exact values', () {
+    for (final palette in OneSpacePalette.values) {
+      for (final background in BackgroundStyle.values) {
+        for (final season in SeasonChoice.values) {
+          final look = SpaceLook.from(palette, background, season);
+          expect(
+            (look.palette, look.background, look.season),
+            (palette, background, season),
+          );
+        }
+      }
+    }
+    final custom = SpaceLook.from(
+      OneSpacePalette.sageGarden,
+      BackgroundStyle.pattern,
+      SeasonChoice.spring,
+    );
+    expect(custom.id, 'saved');
+    expect(custom.resolved(christmas), same(custom));
+  });
+
+  test('By date borrows the whole special look then restores the base', () {
+    final cairo = SpaceLook.everyday.singleWhere((look) => look.id == 'cairo');
+    final auto = SpaceLook.automatic(cairo);
+    expect(auto.id, 'auto');
+    expect(auto.resolved(ordinary), same(cairo));
+    expect(auto.resolved(christmas).id, 'christmas');
+    expect(auto.resolved(christmas).palette, OneSpacePalette.sageGarden);
+    expect(auto.resolved(christmas).background, BackgroundStyle.petals);
+    expect(
+      auto.resolved(christmas, personal: SeasonChoice.birthday).id,
+      'birthday',
+    );
+    expect(auto.resolved(DateTime(2026, 12, 28)), same(cairo));
+    expect(auto.palette, OneSpacePalette.desertSand);
+    expect(auto.background, BackgroundStyle.pattern);
+    expect(auto.season, SeasonChoice.automatic);
+  });
+
+  test(
+    'Automatic retains a custom base and compares by its full selection',
+    () {
+      final saved = SpaceLook.from(
+        OneSpacePalette.oceanTeal,
+        BackgroundStyle.hearts,
+        SeasonChoice.off,
+      );
+      final auto = SpaceLook.automatic(saved);
+      expect(auto, SpaceLook.automatic(saved));
+      expect(auto, isNot(SpaceLook.automatic(SpaceLook.everyday.first)));
+      expect(auto.resolved(christmas).id, 'christmas');
+      expect(auto.resolved(ordinary), saved);
+      expect(auto.resolved(ordinary).id, 'saved');
+    },
+  );
+
+  test(
+    'Current reads saved settings without changing appearance or mode',
+    () async {
+      const prefs = {
+        'appearance.palette.v1': 'desertSand',
+        'appearance.background.v1': 'pattern',
+        'appearance.season.v1': 'automatic',
+        'appearance.mode.v1': 'dark',
+      };
+      SharedPreferences.setMockInitialValues(prefs);
+      final store = OneSpaceAppearance.instance;
+      await store.load();
+      final current = SpaceLook.current;
+      expect(current.id, 'auto');
+      expect(current.resolved(christmas).id, 'christmas');
+      expect(SpaceLook.current.resolved(ordinary).id, 'cairo');
+      expect(store.mode, ThemeMode.dark);
+      final disk = await SharedPreferences.getInstance();
+      expect({
+        for (final key in disk.getKeys()) key: disk.getString(key),
+      }, prefs);
+    },
+  );
+}

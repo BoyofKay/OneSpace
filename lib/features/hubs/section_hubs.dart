@@ -1,7 +1,10 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../memories/memories_screen.dart';
+import '../memories/scrapbook_studio_screen.dart';
+import '../memories/selfie_calendar_screen.dart';
 import '../checkins/checkins_screen.dart';
 import '../connect/couple_letters_screen.dart';
 import '../connect/partner_gestures_screen.dart';
@@ -11,7 +14,7 @@ import 'experience.dart';
 import '../connect/connect_surfaces.dart';
 import '../../core/account_content_scope.dart';
 
-import 'dart:ui' show ImageFilter;
+import '../connect/paper_sky.dart';
 
 import '../../core/current_space_cache.dart';
 
@@ -31,7 +34,12 @@ class SectionHub extends StatelessWidget {
   final ValueChanged<Widget> onOpen;
   final ValueChanged<QuickAddKind> onAdd;
 
-  Future<void> _record(BuildContext context, int value) async {
+  // Resolve the active membership at the time of the tap. A solo account
+  // must never pass its private account identifier as a shared space ID.
+  Future<void> _openScoped(
+    BuildContext context,
+    Widget Function(String spaceId) destination,
+  ) async {
     try {
       final db = Supabase.instance.client;
       final owner = db.auth.currentUser?.id;
@@ -44,7 +52,7 @@ class SectionHub extends StatelessWidget {
         return;
       }
       final target = quickAddEditorSpace(scope, membershipId: id);
-      onOpen(CheckinEditor(spaceId: target, initialMood: value));
+      onOpen(destination(target));
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -67,29 +75,18 @@ class SectionHub extends StatelessWidget {
       fontWeight: FontWeight.w600,
       height: 1.13,
     );
-    Widget row(IconData icon, String label, VoidCallback action) => Column(
-      children: [
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 3),
-          minLeadingWidth: 24,
-          horizontalTitleGap: 14,
-          visualDensity: VisualDensity.compact,
-          title: Text(label, style: theme.textTheme.bodyLarge),
-          leading: Icon(icon, size: 23, color: scheme.onSurface),
-          trailing: Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 14,
-            color: scheme.onSurface,
-          ),
-          onTap: action,
-        ),
-        Divider(
-          indent: 40,
-          thickness: .6,
-          height: 1,
-          color: scheme.onSurface.withValues(alpha: .18),
-        ),
-      ],
+    Widget row(IconData icon, String label, VoidCallback action) => ConnectTile(
+      title: label,
+      navigate: true,
+      symbol: SpaceIcon(icon, size: 25, color: scheme.onSurface),
+      accent:
+          icon == Icons.favorite_border_rounded ||
+              icon == Icons.mail_outline_rounded
+          ? rose
+          : icon == Icons.history_rounded || icon == Icons.mood_outlined
+          ? scheme.tertiary
+          : scheme.primary,
+      onTap: action,
     );
     return ValueListenableBuilder<bool?>(
       valueListenable: CurrentSpaceCache.paired,
@@ -108,121 +105,141 @@ class SectionHub extends StatelessWidget {
                     child: Text(
                       tt('Connect'),
                       style: theme.textTheme.headlineLarge?.copyWith(
-                        fontSize: 48,
+                        fontSize: 42,
                         fontFamily: ar ? null : 'Editorial',
-                        height: 1.1,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: ar ? 0 : -1.3,
+                        height: 1.08,
+                        letterSpacing: ar ? 0 : -1.4,
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    paired == true
-                        ? (ar
-                              ? 'ابقيا قريبين، وشاركا المزيد'
-                              : 'STAY CLOSE, SHARE MORE')
-                        : (ar ? 'لحظة لنفسك' : 'A MOMENT FOR YOU'),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.primary,
-                      letterSpacing: ar ? 0 : 2.2,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 14),
                   _EnvelopePreview(
                     unread: unread,
+                    paired: paired == true,
                     onTap: unread > 0
                         ? () => onOpen(const CoupleLettersScreen())
                         : () => onAdd(QuickAddKind.letter),
                   ),
                   const SizedBox(height: 15),
                   if (request != null)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(tt('Your partner asked how you are feeling')),
-                      trailing: FilledButton(
-                        onPressed: () =>
-                            onOpen(CheckinsScreen(initialRequestId: request)),
-                        child: Text(tt('Respond')),
-                      ),
+                    WritingSheet(
+                      tint: rose,
+                      children: [
+                        Text(
+                          tt('Your partner asked how you are feeling'),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        FilledButton.icon(
+                          onPressed: () =>
+                              onOpen(CheckinsScreen(initialRequestId: request)),
+                          icon: const SpaceIcon(Icons.forum_outlined),
+                          label: Text(tt('Respond')),
+                        ),
+                      ],
                     ),
-                  Text(
-                    ar ? 'كيف تشعر؟' : 'How are you feeling?',
-                    style: headline,
+                  WritingSheet(
+                    tint: scheme.tertiary,
+                    children: [
+                      Text(
+                        ar ? 'كيف تشعر؟' : 'How are you feeling?',
+                        style: headline,
+                      ),
+                      const SizedBox(height: 14),
+                      MoodFaces(
+                        onChanged: (value) => _openScoped(
+                          context,
+                          (id) =>
+                              CheckinEditor(spaceId: id, initialMood: value),
+                        ),
+                      ),
+                      if (paired != true)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            onPressed: () => onAdd(QuickAddKind.feeling),
+                            child: Text(tt('Log a feeling')),
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  MoodFaces(onChanged: (value) => _record(context, value)),
-                  if (paired != true)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: () => onAdd(QuickAddKind.feeling),
-                        child: Text(tt('Log a feeling')),
-                      ),
-                    ),
                 ],
               ),
               support: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Divider(
-                    height: 1,
-                    thickness: .6,
-                    color: scheme.onSurface.withValues(alpha: .2),
-                  ),
-                  const SizedBox(height: 12),
                   Text(
                     paired == true
                         ? (ar ? 'لكما معًا' : 'For the two of you')
                         : tt('Letters and experiences'),
                     style: headline,
                   ),
-                  const SizedBox(height: 4),
-                  if (paired == true)
-                    row(
-                      Icons.favorite_border_rounded,
-                      ar ? 'أرسل بعض الحب' : 'Send a little love',
-                      () => onOpen(const PartnerGesturesScreen()),
-                    ),
-                  row(
-                    Icons.theaters_outlined,
-                    tt('Shared experiences'),
-                    () => onOpen(const SharedExperiencesScreen()),
+                  const SizedBox(height: 14),
+                  ConnectShelf(
+                    children: [
+                      if (paired == true)
+                        row(
+                          Icons.favorite_border_rounded,
+                          ar ? 'أرسل بعض الحب' : 'Send a little love',
+                          () => onOpen(const PartnerGesturesScreen()),
+                        ),
+                      row(
+                        Icons.theaters_outlined,
+                        tt('Shared experiences'),
+                        () => onOpen(const SharedExperiencesScreen()),
+                      ),
+                      row(
+                        Icons.history_rounded,
+                        tt('Daily check-ins'),
+                        () => onOpen(const CheckinsScreen()),
+                      ),
+                      row(
+                        Icons.mail_outline_rounded,
+                        tt('Letters'),
+                        () => onOpen(const CoupleLettersScreen()),
+                      ),
+                      row(
+                        Icons.auto_stories_outlined,
+                        ar ? 'ألبومات الذكريات' : 'Scrapbooks',
+                        () => _openScoped(
+                          context,
+                          (id) => ScrapbookStudioScreen(spaceId: id),
+                        ),
+                      ),
+                      row(
+                        Icons.photo_camera_front_outlined,
+                        ar ? 'تقويم الصور الشخصية' : 'Selfie calendar',
+                        () => _openScoped(
+                          context,
+                          (id) => SelfieCalendarScreen(spaceId: id),
+                        ),
+                      ),
+                      if (unread > 0)
+                        row(
+                          Icons.edit_outlined,
+                          tt('Write a letter'),
+                          () => onAdd(QuickAddKind.letter),
+                        ),
+                      if (paired == true)
+                        row(
+                          Icons.mood_outlined,
+                          tt('Log a feeling'),
+                          () => onAdd(QuickAddKind.feeling),
+                        ),
+                      row(
+                        Icons.photo_library_outlined,
+                        tt('Revisit memories'),
+                        () => onOpen(const MemoriesScreen()),
+                      ),
+                      if (paired != true)
+                        row(
+                          Icons.favorite_border_rounded,
+                          tt('A little love'),
+                          () => onOpen(const PartnerGesturesScreen()),
+                        ),
+                    ],
                   ),
-                  row(
-                    Icons.history_rounded,
-                    tt('Daily check-ins'),
-                    () => onOpen(const CheckinsScreen()),
-                  ),
-                  row(
-                    Icons.mail_outline_rounded,
-                    tt('Letters'),
-                    () => onOpen(const CoupleLettersScreen()),
-                  ),
-                  if (unread > 0)
-                    row(
-                      Icons.edit_outlined,
-                      tt('Write a letter'),
-                      () => onAdd(QuickAddKind.letter),
-                    ),
-                  if (paired == true)
-                    row(
-                      Icons.mood_outlined,
-                      tt('Log a feeling'),
-                      () => onAdd(QuickAddKind.feeling),
-                    ),
-                  row(
-                    Icons.photo_library_outlined,
-                    tt('Revisit memories'),
-                    () => onOpen(const MemoriesScreen()),
-                  ),
-                  if (paired != true)
-                    row(
-                      Icons.favorite_border_rounded,
-                      tt('A little love'),
-                      () => onOpen(const PartnerGesturesScreen()),
-                    ),
                 ],
               ),
             ),
@@ -234,15 +251,18 @@ class SectionHub extends StatelessWidget {
 }
 
 class _EnvelopePreview extends StatelessWidget {
-  const _EnvelopePreview({required this.unread, required this.onTap});
+  const _EnvelopePreview({
+    required this.unread,
+    required this.onTap,
+    required this.paired,
+  });
   final int unread;
+  final bool paired;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final ar = OneSpacePhrases.arabic;
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final radius = BorderRadius.circular(19);
+    final ar = OneSpacePhrases.arabic;
     final title = unread > 0
         ? tt('{} unread').replaceFirst(
             '{}',
@@ -251,78 +271,66 @@ class _EnvelopePreview extends StatelessWidget {
         : tt('Write a letter');
     return Semantics(
       button: true,
-      child: Material(
-        clipBehavior: Clip.antiAlias,
-        borderRadius: radius,
-        color: theme.colorScheme.surfaceContainerHigh,
-        child: InkWell(
-          onTap: onTap,
-          child: LayoutBuilder(
-            builder: (context, box) => Container(
-              constraints: BoxConstraints(
-                minHeight: (box.maxWidth * .69).clamp(158.0, 300.0),
-              ),
-              alignment: AlignmentDirectional.bottomStart,
-              padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/editorial/letter.jpg'),
-                  fit: BoxFit.cover,
-                  onError: _ignoreMissingImage,
+      child: LayoutBuilder(
+        builder: (context, box) => PaperSky(
+          post: true,
+          tint: rose,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 156),
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  20,
+                  20,
+                  (box.maxWidth * .4).clamp(54.0, 182.0),
+                  18,
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 14,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      paired
+                          ? (ar
+                                ? 'ابقيا قريبين، وشاركا المزيد'
+                                : 'Stay close, share more')
+                          : (ar ? 'لحظة لنفسك' : 'A moment for you'),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color:
-                          (dark
-                                  ? const Color(0xff251a20)
-                                  : const Color(0xfffff8f3))
-                              .withValues(alpha: .86),
-                      border: Border.all(color: Colors.white54, width: .7),
-                      borderRadius: BorderRadius.circular(15),
+                    const SizedBox(height: 10),
+                    Text(
+                      title,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontFamily: ar ? null : 'Editorial',
+                        height: 1.12,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    child: Row(
+                    const SizedBox(height: 14),
+                    Row(
                       children: [
                         if (unread > 0) ...[
-                          CircleAvatar(
-                            radius: 5,
-                            backgroundColor: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 9),
-                        ],
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontFamily: ar ? null : 'Editorial',
-                              fontStyle: ar ? null : FontStyle.italic,
-                              fontSize: 20,
+                          Flexible(
+                            child: Text(
+                              tt('Letters'),
+                              style: theme.textTheme.labelLarge,
                             ),
                           ),
-                        ),
-                        if (unread > 0 &&
-                            box.maxWidth >= 300 &&
-                            MediaQuery.textScalerOf(context).scale(14) <
-                                19) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            tt('Letters'),
-                            style: theme.textTheme.labelLarge,
-                          ),
                         ],
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded, size: 18),
+                        SpaceIcon(
+                          Icons.arrow_forward_rounded,
+                          size: 22,
+                          color: theme.colorScheme.primary,
+                        ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -332,8 +340,6 @@ class _EnvelopePreview extends StatelessWidget {
     );
   }
 }
-
-void _ignoreMissingImage(Object error, StackTrace? stack) {}
 
 class RelationshipSettings extends StatefulWidget {
   const RelationshipSettings({super.key, this.compact = false});
@@ -475,165 +481,144 @@ class _RelationshipSettingsState extends State<RelationshipSettings> {
     }
     // A space with one person has no relationship to describe yet.
     if (!paired) {
-      return Card(
-        elevation: 0,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tt('Our relationship'),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                tt(
-                  'Living arrangement and meeting dates can be set once your partner joins.',
-                ),
-              ),
-            ],
-          ),
+      return ConnectCover(
+        title: tt('Our relationship'),
+        icon: Icons.people_outline,
+        caption: tt(
+          'Living arrangement and meeting dates can be set once your partner joins.',
         ),
       );
     }
     final together = mode == 'living_together';
     final since = daysSince(last), until = daysSince(next);
-    return Card(
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tt('Our relationship'),
-              style: Theme.of(context).textTheme.titleLarge,
+    return WritingSheet(
+      children: [
+        ConnectCover(
+          title: tt('Our relationship'),
+          icon: together ? Icons.home_rounded : Icons.flight_takeoff_rounded,
+          caption: tt('One shared setting, visible to both of you.'),
+        ),
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(
+              value: false,
+              icon: SpaceIcon(Icons.flight_takeoff_outlined),
+              label: Text(tt('Living apart')),
             ),
-            const SizedBox(height: 7),
-            Text(
-              tt('One shared setting, visible to both of you.'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
-                  value: false,
-                  icon: Icon(Icons.flight_takeoff_outlined),
-                  label: Text(tt('Living apart')),
-                ),
-                ButtonSegment(
-                  value: true,
-                  icon: Icon(Icons.home_outlined),
-                  label: Text(tt('Together')),
-                ),
-              ],
-              selected: {together},
-              onSelectionChanged: saving
-                  ? null
-                  : (values) => setState(
-                      () => mode = values.first
-                          ? 'living_together'
-                          : 'apart_different_tz',
-                    ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              tt(
-                together
-                    ? 'Clocks and weather are hidden on Today. Your meaningful dates '
-                          'and counters remain visible until you clear them.'
-                    : 'Each partner sees their clock and selected city weather. '
-                          'The phones automatically handle time zones and daylight saving.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const Divider(height: 27),
-            Text(
-              tt('Our important dates'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 7),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.history_outlined),
-              title: Text(tt('Last time we met')),
-              subtitle: Text(
-                tt(
-                  last == null
-                      ? 'Not set'
-                      : format(last) +
-                            (since != null && since >= 0
-                                ? ' · ' + since.toString() + ' days ago'
-                                : ''),
-                ),
-              ),
-              onTap: saving ? null : () => pick(true),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (last != null)
-                    IconButton(
-                      tooltip: tt('Clear last met date'),
-                      onPressed: saving
-                          ? null
-                          : () => setState(() => last = null),
-                      icon: const Icon(Icons.clear),
-                    ),
-                  const Icon(Icons.edit_calendar_outlined),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_available_outlined),
-              title: Text(tt('Our next meeting')),
-              subtitle: Text(
-                tt(
-                  next == null
-                      ? 'Not set'
-                      : format(next) +
-                            (until != null && until >= 0
-                                ? ' · ' + until.toString() + ' days to go'
-                                : until != null
-                                ? ' · Meeting date passed'
-                                : ''),
-                ),
-              ),
-              onTap: saving ? null : () => pick(false),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (next != null)
-                    IconButton(
-                      tooltip: tt('Clear next meeting date'),
-                      onPressed: saving
-                          ? null
-                          : () => setState(() => next = null),
-                      icon: const Icon(Icons.clear),
-                    ),
-                  const Icon(Icons.edit_calendar_outlined),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (error != null)
-              Text(
-                tt(error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            FilledButton.icon(
-              onPressed: saving ? null : save,
-              icon: const Icon(Icons.check),
-              label: Text(
-                tt(saving ? tt('Saving…') : tt('Save for both of us')),
-              ),
+            ButtonSegment(
+              value: true,
+              icon: SpaceIcon(Icons.home_outlined),
+              label: Text(tt('Together')),
             ),
           ],
+          selected: {together},
+          onSelectionChanged: saving
+              ? null
+              : (values) => setState(
+                  () => mode = values.first
+                      ? 'living_together'
+                      : 'apart_different_tz',
+                ),
         ),
-      ),
+        const SizedBox(height: 10),
+        Text(
+          tt(
+            together
+                ? 'Clocks and weather are hidden on Today. Your meaningful dates '
+                      'and counters remain visible until you clear them.'
+                : 'Each partner sees their clock and selected city weather. '
+                      'The phones automatically handle time zones and daylight saving.',
+          ),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const Divider(height: 27),
+        Text(
+          tt('Our important dates'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 7),
+        Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const SpaceIcon(Icons.history_outlined),
+                title: Text(tt('Last time we met')),
+                subtitle: Text(
+                  tt(
+                    last == null
+                        ? 'Not set'
+                        : format(last) +
+                              (since != null && since >= 0
+                                  ? ' · ' + since.toString() + ' days ago'
+                                  : ''),
+                  ),
+                ),
+                onTap: saving ? null : () => pick(true),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (last != null)
+                      IconButton(
+                        tooltip: tt('Clear last met date'),
+                        onPressed: saving
+                            ? null
+                            : () => setState(() => last = null),
+                        icon: const SpaceIcon(Icons.clear),
+                      ),
+                    const SpaceIcon(Icons.edit_calendar_outlined),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const SpaceIcon(Icons.event_available_outlined),
+                title: Text(tt('Our next meeting')),
+                subtitle: Text(
+                  tt(
+                    next == null
+                        ? 'Not set'
+                        : format(next) +
+                              (until != null && until >= 0
+                                  ? ' · ' + until.toString() + ' days to go'
+                                  : until != null
+                                  ? ' · Meeting date passed'
+                                  : ''),
+                  ),
+                ),
+                onTap: saving ? null : () => pick(false),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (next != null)
+                      IconButton(
+                        tooltip: tt('Clear next meeting date'),
+                        onPressed: saving
+                            ? null
+                            : () => setState(() => next = null),
+                        icon: const SpaceIcon(Icons.clear),
+                      ),
+                    const SpaceIcon(Icons.edit_calendar_outlined),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (error != null)
+          Text(
+            tt(error!),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        FilledButton.icon(
+          onPressed: saving ? null : save,
+          icon: const SpaceIcon(Icons.check),
+          label: Text(tt(saving ? tt('Saving…') : tt('Save for both of us'))),
+        ),
+      ],
     );
   }
 }

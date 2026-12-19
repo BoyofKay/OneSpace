@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'activity_contact.dart';
@@ -28,14 +29,17 @@ class ActivityContactView extends StatelessWidget {
         if (contact.person.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('${tt('Contact')}: ${contact.person}', style: style),
+            child: Text(
+              '${tt('Contact')}: ${contact.person}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         if (contact.company.isNotEmpty || contact.role.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
             child: Row(
               children: [
-                const Icon(Icons.business_outlined, size: 17),
+                const SpaceIcon(Icons.business_outlined, size: 17),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
@@ -54,9 +58,9 @@ class ActivityContactView extends StatelessWidget {
         if (Uri.tryParse(contact.website) case final Uri website
             when website.hasAuthority &&
                 (website.scheme == 'https' || website.scheme == 'http'))
-          TextButton.icon(
+          FilledButton.tonalIcon(
             onPressed: () => onEmail(website),
-            icon: const Icon(Icons.language, size: 17),
+            icon: const SpaceIcon(Icons.language, size: 17),
             label: Text(tt(contact.website)),
           ),
         if (contact.workingHours.isNotEmpty)
@@ -65,7 +69,7 @@ class ActivityContactView extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.schedule_outlined, size: 17),
+                const SpaceIcon(Icons.schedule_outlined, size: 17),
                 const SizedBox(width: 5),
                 Expanded(child: Text(tt(contact.workingHours), style: style)),
               ],
@@ -75,25 +79,25 @@ class ActivityContactView extends StatelessWidget {
             contact.emailUri != null ||
             contact.address.isNotEmpty)
           Wrap(
-            spacing: 5,
-            runSpacing: 0,
+            spacing: 7,
+            runSpacing: 7,
             children: [
               if (contact.phoneUri case final Uri phone)
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: () => onPhone(phone),
-                  icon: const Icon(Icons.call_outlined, size: 17),
+                  icon: const SpaceIcon(Icons.call_outlined, size: 17),
                   label: Text(tt(contact.phone)),
                 ),
               if (contact.emailUri case final Uri email)
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: () => onEmail(email),
-                  icon: const Icon(Icons.mail_outline, size: 17),
+                  icon: const SpaceIcon(Icons.mail_outline, size: 17),
                   label: Text(tt(contact.email)),
                 ),
               if (contact.address.isNotEmpty)
-                TextButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: () => onMap(contact.address),
-                  icon: const Icon(Icons.map_outlined, size: 17),
+                  icon: const SpaceIcon(Icons.map_outlined, size: 17),
                   label: Text(tt(contact.address)),
                 ),
             ],

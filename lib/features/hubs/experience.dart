@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:ui' show DisplayFeatureType;
 
 import 'package:material_ui/material_ui.dart';
@@ -231,7 +233,7 @@ class HomeAction extends StatelessWidget {
                 ),
                 child: SizedBox.square(
                   dimension: 40,
-                  child: Icon(icon, size: 22, color: tone),
+                  child: SpaceIcon(icon, size: 22, color: tone),
                 ),
               ),
               const SizedBox(width: 12),
@@ -258,7 +260,7 @@ class HomeAction extends StatelessWidget {
                 ),
               ],
               const SizedBox(width: 4),
-              Icon(
+              SpaceIcon(
                 Icons.arrow_forward_ios_rounded,
                 size: 15,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -306,7 +308,7 @@ class HomeCallToAction extends StatelessWidget {
                   ? Colors.white
                   : Colors.black,
             ),
-            icon: Icon(icon),
+            icon: SpaceIcon(icon),
             label: Text(tt(action)),
           ),
         ],

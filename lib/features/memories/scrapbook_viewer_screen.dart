@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -189,7 +193,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
           if (canEdit)
             IconButton(
               tooltip: tt('Edit'),
-              icon: const Icon(Icons.edit_outlined),
+              icon: const SpaceIcon(Icons.edit_outlined),
               onPressed: edit,
             ),
           IconButton(
@@ -201,7 +205,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.ios_share_outlined),
+                : const SpaceIcon(Icons.ios_share_outlined),
           ),
         ],
       ),
@@ -226,12 +230,14 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                           padding: const EdgeInsets.all(14),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 460),
-                            child: RepaintBoundary(
-                              key: key,
-                              child: ScrapbookPageCanvas(
-                                page: pages[i],
-                                photos: pics,
-                                signedUrls: signed,
+                            child: AlbumMat(
+                              child: RepaintBoundary(
+                                key: key,
+                                child: ScrapbookPageCanvas(
+                                  page: pages[i],
+                                  photos: pics,
+                                  signedUrls: signed,
+                                ),
                               ),
                             ),
                           ),
@@ -245,10 +251,17 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                     horizontal: 32,
                     vertical: 12,
                   ),
-                  child: LinearProgressIndicator(
-                    value: (index + 1) / pages.length,
-                    minHeight: 5,
-                    borderRadius: BorderRadius.circular(6),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: (index + 1) / pages.length),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 5,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
                 Padding(
@@ -264,7 +277,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                                 duration: const Duration(milliseconds: 250),
                                 curve: Curves.easeOut,
                               ),
-                        icon: const Icon(Icons.chevron_left),
+                        icon: const SpaceIcon(Icons.chevron_left),
                       ),
                       Text(
                         '${index + 1} / ${pages.length}',
@@ -278,7 +291,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                                 duration: const Duration(milliseconds: 250),
                                 curve: Curves.easeOut,
                               ),
-                        icon: const Icon(Icons.chevron_right),
+                        icon: const SpaceIcon(Icons.chevron_right),
                       ),
                     ],
                   ),

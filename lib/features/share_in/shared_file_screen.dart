@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
@@ -210,7 +213,7 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
                     ? theme.colorScheme.secondaryContainer
                     : theme.colorScheme.primaryContainer,
                 child: ListTile(
-                  leading: Icon(
+                  leading: SpaceIcon(
                     shared ? Icons.people_outline : Icons.lock_outline,
                   ),
                   title: Text(tt(shared ? 'Shared' : 'Only me')),
@@ -227,12 +230,12 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
             ),
           if (f.isImage)
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 260),
                 child: Image.memory(
                   Uint8List.fromList(f.bytes),
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => SizedBox(
                     height: 80,
                     child: Center(child: Text(tt('Preview not available'))),
@@ -245,7 +248,7 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
               elevation: 0,
               color: theme.colorScheme.surfaceContainerHighest,
               child: ListTile(
-                leading: Icon(
+                leading: SpaceIcon(
                   Icons.picture_as_pdf_outlined,
                   color: theme.colorScheme.primary,
                   size: 34,
@@ -267,33 +270,34 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
           const SizedBox(height: 16),
           TextField(
             controller: title,
+            style: theme.textTheme.titleLarge,
             maxLength: 180,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: requiredLabel(tt('Title')),
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: requiredLabel(tt('Title'))),
           ),
           TextField(
             controller: note,
             maxLength: 5000,
             minLines: 2,
             maxLines: 5,
-            decoration: InputDecoration(
-              labelText: tt('Note (optional)'),
-              border: OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: tt('Note (optional)')),
           ),
           if (f.isImage) ...[
-            ChoiceRow<bool>(
-              label: tt('Save to'),
-              options: const {false: 'Items to sort', true: 'Memories'},
-              icons: const {
-                false: Icons.inbox_outlined,
-                true: Icons.photo_album_outlined,
-              },
-              selected: toMemory,
-              onSelected: (v) => setState(() => toMemory = v ?? toMemory),
+            ChapterLabel(tt('Save to'), Icons.drive_file_move_outlined),
+            PlanPalette(
+              columns: 2,
+              children: [
+                for (final memory in [false, true])
+                  PaletteTile(
+                    icon: memory
+                        ? Icons.photo_album_outlined
+                        : Icons.inbox_outlined,
+                    tone: memory ? 1 : 0,
+                    label: tt(memory ? 'Memories' : 'Items to sort'),
+                    selected: toMemory == memory,
+                    onTap: () => setState(() => toMemory = memory),
+                  ),
+              ],
             ),
           ],
           if (error != null)

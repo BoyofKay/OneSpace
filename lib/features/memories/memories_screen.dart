@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
 import '../notes/library_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
@@ -242,7 +245,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          icon: const Icon(Icons.photo_camera_front_outlined),
+          icon: const SpaceIcon(Icons.photo_camera_front_outlined),
           title: Text(tt('You already took today’s selfie')),
           content: Text(
             tt(
@@ -379,7 +382,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         IconButton(
           key: const Key('selfieCalendar'),
           tooltip: tt('Daily selfies'),
-          icon: const Icon(Icons.photo_camera_front_outlined),
+          icon: const SpaceIcon(Icons.photo_camera_front_outlined),
           onPressed: () => Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
               builder: (_) => SelfieCalendarScreen(spaceId: _spaceId ?? ''),
@@ -456,7 +459,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
             ),
             TextButton.icon(
               onPressed: _load,
-              icon: const Icon(Icons.refresh),
+              icon: const SpaceIcon(Icons.refresh),
               label: Text(tr(context, 'retry')),
             ),
           ],
@@ -468,11 +471,22 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           else if (_spaceId == null && OneSpaceEnv.usesLegacyBackend)
             Text(tr(context, 'noSpace'))
           else ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _search,
+              builder: (context, query, _) =>
+                  query.text.trim().isEmpty && !_archived
+                  ? PhotoCaption(
+                      title: OneSpacePhrases.arabic
+                          ? 'لحظات تستحق أن تبقى'
+                          : 'Moments worth keeping',
+                    )
+                  : const SizedBox.shrink(),
+            ),
             TextField(
               controller: _search,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const SpaceIcon(Icons.search),
                 labelText: tt('Search memories'),
                 hintText: tt('People, places and photo tags'),
                 border: const OutlineInputBorder(),
@@ -481,7 +495,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                     : IconButton(
                         tooltip: tt('Clear search'),
                         onPressed: _search.clear,
-                        icon: const Icon(Icons.clear),
+                        icon: const SpaceIcon(Icons.clear),
                       ),
               ),
             ),
@@ -577,6 +591,21 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                       key: ValueKey(memory['id']),
                       elevation: 0,
                       margin: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26),
+                        side: BorderSide(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: .1,
+                          ),
+                        ),
+                      ),
+                      color: Color.alphaBlend(
+                        (pinned
+                                ? theme.colorScheme.tertiary
+                                : theme.colorScheme.primary)
+                            .withValues(alpha: pinned ? .09 : .035),
+                        theme.colorScheme.surface,
+                      ),
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -587,7 +616,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                             SignedMemoryPhoto(
                               key: ValueKey(cover),
                               path: cover,
-                              height: 192,
+                              height: 208,
                             ),
                           InkWell(
                             onTap: () => _view(memory),
@@ -603,7 +632,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(
+                                      SpaceIcon(
                                         kind == 'scrapbook'
                                             ? Icons
                                                   .collections_bookmark_outlined
@@ -629,7 +658,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                         ),
                                       ),
                                       if (pinned)
-                                        Icon(
+                                        SpaceIcon(
                                           Icons.push_pin_rounded,
                                           size: 17,
                                           color: theme.colorScheme.primary,
@@ -689,7 +718,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                   const SizedBox(height: 14),
                                   Row(
                                     children: [
-                                      Icon(
+                                      SpaceIcon(
                                         visibility == 'private'
                                             ? Icons.lock_outline_rounded
                                             : Icons.people_outline_rounded,
@@ -714,7 +743,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                           style: theme.textTheme.bodySmall,
                                         ),
                                       ),
-                                      const Icon(
+                                      const SpaceIcon(
                                         Icons.arrow_forward_rounded,
                                         size: 18,
                                       ),
@@ -1022,74 +1051,84 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-          TextField(
-            controller: _title,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontFamily: 'Editorial',
-              fontWeight: FontWeight.w700,
-            ),
-            minLines: 1,
-            maxLines: 3,
-            textInputAction: TextInputAction.next,
-            maxLength: 120,
-            readOnly: !_editable,
-            autofocus: !_editing,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('Give it a title *'),
-              hintText: tt('Our first winter walk…'),
-              filled: false,
-              border: const UnderlineInputBorder(),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+          WritingSheet(
+            children: [
+              TextField(
+                controller: _title,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                  fontWeight: FontWeight.w700,
+                ),
+                minLines: 1,
+                maxLines: 3,
+                textInputAction: TextInputAction.next,
+                maxLength: 120,
+                readOnly: !_editable,
+                autofocus: !_editing,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('Give it a title *'),
+                  hintText: tt('Our first winter walk…'),
+                  filled: false,
+                  border: const UnderlineInputBorder(),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: 2,
+                    ),
+                  ),
                 ),
               ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
+              DateField(
+                label: tt('When did it happen?'),
+                required: true,
+                value: _date,
+                first: DateTime(1950),
+                last: DateTime.now(),
+                onChanged: (v) {
+                  if (v != null && _editable && !_busy)
+                    setState(() => _date = v);
+                },
+              ),
+              TextField(
+                controller: _place,
+                readOnly: !_editable,
+                maxLength: 160,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: tt('Where did it happen? (optional)'),
+                  hintText: tt('A café, a city, home…'),
+                  prefixIcon: const SpaceIcon(Icons.place_outlined),
+                  border: const OutlineInputBorder(),
                 ),
               ),
-            ),
-          ),
-          DateField(
-            label: tt('When did it happen?'),
-            required: true,
-            value: _date,
-            first: DateTime(1950),
-            last: DateTime.now(),
-            onChanged: (v) {
-              if (v != null && _editable && !_busy) setState(() => _date = v);
-            },
-          ),
-          TextField(
-            controller: _place,
-            readOnly: !_editable,
-            maxLength: 160,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: tt('Where did it happen? (optional)'),
-              hintText: tt('A café, a city, home…'),
-              prefixIcon: const Icon(Icons.place_outlined),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          TextField(
-            controller: _body,
-            readOnly: !_editable,
-            maxLines: 14,
-            minLines: 6,
-            maxLength: 20000,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('The story'),
-              hintText: tt(
-                'What happened, how it felt, what you want to remember…',
+              TextField(
+                controller: _body,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                  height: 1.55,
+                  fontSize: 18,
+                ),
+                readOnly: !_editable,
+                maxLines: 14,
+                minLines: 6,
+                maxLength: 20000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('The story'),
+                  hintText: tt(
+                    'What happened, how it felt, what you want to remember…',
+                  ),
+                  border: OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
               ),
-              border: OutlineInputBorder(),
-              alignLabelWithHint: true,
-            ),
+            ],
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -1116,7 +1155,7 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: ActionChip(
-                avatar: const Icon(
+                avatar: const SpaceIcon(
                   Icons.add_photo_alternate_outlined,
                   size: 18,
                 ),

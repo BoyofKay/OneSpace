@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'activity_comparison_matrix.dart';
@@ -38,9 +39,10 @@ class ActivityComparisonSheet extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              TextButton(
+              FilledButton.tonal(
                 onPressed: () {
                   Navigator.of(context).pop();
                   onChoose(option.id);
@@ -50,7 +52,7 @@ class ActivityComparisonSheet extends StatelessWidget {
               if (option.sourceUrl.isNotEmpty)
                 IconButton(
                   tooltip: tt('Open source'),
-                  icon: const Icon(Icons.open_in_new, size: 18),
+                  icon: const SpaceIcon(Icons.open_in_new, size: 18),
                   onPressed: () => onOpenSource(option.sourceUrl),
                 ),
             ],
@@ -89,7 +91,7 @@ class ActivityComparisonSheet extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const SizedBox(height: 8),
             Expanded(
               child: SingleChildScrollView(
                 scrollDirection: Axis.vertical,
@@ -98,9 +100,15 @@ class ActivityComparisonSheet extends StatelessWidget {
                   child: DataTable(
                     horizontalMargin: 12,
                     columnSpacing: 12,
-                    headingRowHeight: 98,
+                    headingRowColor: WidgetStatePropertyAll(
+                      theme.colorScheme.surfaceContainerHigh,
+                    ),
+                    headingRowHeight:
+                        MediaQuery.textScalerOf(context).scale(16) > 21
+                        ? 205
+                        : 118,
                     dataRowMinHeight: 48,
-                    dataRowMaxHeight: 144,
+                    dataRowMaxHeight: double.infinity,
                     columns: [
                       DataColumn(
                         label: SizedBox(

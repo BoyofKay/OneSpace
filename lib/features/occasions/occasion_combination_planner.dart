@@ -1,3 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -95,20 +100,25 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
           MediaQuery.viewInsetsOf(context).bottom + 24,
         ),
         children: [
-          Text(
-            tt('Build a proposed gift list'),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            tt(
+          SceneHeader(
+            title: tt('Build a proposed gift list'),
+            icon: Icons.card_giftcard_outlined,
+            mode: SceneMode.plan,
+            detail: tt(
               'Try different combinations before deciding. No orders or budget reservations are created.',
             ),
           ),
           const SizedBox(height: 12),
           for (final item in valid)
-            Card(
+            PlanPanel(
+              accent: selected.contains(item['id'].toString())
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
               child: CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                checkboxShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(7),
+                ),
                 value: selected.contains(item['id'].toString()),
                 onChanged: (v) => setState(() {
                   if (v == true) {
@@ -147,6 +157,13 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
             tt('Estimated total: ') + currency + ' ' + total.toStringAsFixed(2),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
+          if (budget != null && budget > 0)
+            PlanProgress(
+              total / budget,
+              color: total > budget
+                  ? Theme.of(context).colorScheme.error
+                  : null,
+            ),
           if (budget != null)
             Text(
               tt('Budget less selection: ') +
@@ -180,12 +197,15 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           const SizedBox(height: 12),
-          TextField(
-            controller: name,
-            maxLength: 120,
-            decoration: InputDecoration(
-              labelText: tt('Proposed combination name'),
-              border: OutlineInputBorder(),
+          PlanTitleField(
+            icon: Icons.bookmark_add_outlined,
+            child: TextField(
+              controller: name,
+              maxLength: 120,
+              decoration: InputDecoration(
+                labelText: tt('Proposed combination name'),
+                border: OutlineInputBorder(),
+              ),
             ),
           ),
           TextField(
@@ -204,7 +224,7 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
             ),
           FilledButton.icon(
             onPressed: saving || selected.isEmpty ? null : save,
-            icon: const Icon(Icons.bookmark_add_outlined),
+            icon: const SpaceIcon(Icons.bookmark_add_outlined),
             label: Text(tt(saving ? tt('Saving…') : tt('Save proposed list'))),
           ),
         ],

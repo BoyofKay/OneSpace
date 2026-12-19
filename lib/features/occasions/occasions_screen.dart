@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../plans/plan_surfaces.dart';
 import '../../core/preferred_currency.dart';
 import '../counters/counter_sources.dart';
@@ -21,6 +24,7 @@ import '../calendar/calendar_rules.dart';
 import 'occasion_rules.dart';
 import '../mentions/partner_mention_button.dart';
 import 'occasion_budget_workspace.dart';
+import 'occasion_budget_item_editor.dart';
 import 'occasion_source_picker.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -44,7 +48,8 @@ const occasionStages = <String, String>{
 };
 
 class OccasionsScreen extends StatefulWidget {
-  const OccasionsScreen({super.key, this.initialPlanId});
+  const OccasionsScreen({super.key, this.initialPlanId, this.gift});
+  final GiftIdeaDraft? gift;
   final String? initialPlanId;
   @override
   State<OccasionsScreen> createState() => _OccasionsScreenState();
@@ -205,14 +210,72 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
     }
   }
 
+  bool openingGift = false;
+
+  bool eligible(Map<String, dynamic> plan) =>
+      widget.gift != null &&
+      widget.gift?.owner == db.auth.currentUser?.id &&
+      OccasionRules.canAddGift(
+        plan,
+        user: widget.gift!.owner,
+        sharedSpace: space,
+        today: DateTime.now(),
+      );
+
+  Future<void> addGift(String id) async {
+    if (openingGift || widget.gift?.owner != db.auth.currentUser?.id) return;
+    setState(() => openingGift = true);
+    try {
+      // Re-read through RLS before showing a proposal, including after a new occasion.
+      final plan = await db
+          .from('occasion_plans')
+          .select()
+          .eq('id', id)
+          .maybeSingle();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (plan == null || !eligible(plan)) {
+        throw StateError('Unavailable occasion');
+      }
+      final done = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) =>
+              OccasionBudgetItemEditor(plan: plan, gift: widget.gift),
+        ),
+      );
+      if (mounted && done == true) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            OneSpacePhrases.arabic
+                ? 'تعذر فتح هذه المناسبة. اختر مناسبة قادمة أو حاول مجددًا.'
+                : 'Could not open this occasion. Choose an upcoming date or try again.',
+          ),
+        ),
+      );
+      await load();
+    } finally {
+      if (mounted) setState(() => openingGift = false);
+    }
+  }
+
   Future<void> edit([Map<String, dynamic>? plan]) async {
     if (space == null && !personalReady) return;
+    String? created;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => OccasionEditor(spaceId: space ?? '', existing: plan),
+        builder: (_) => OccasionEditor(
+          spaceId: space ?? '',
+          existing: plan,
+          onCreated: widget.gift == null ? null : (id) => created = id,
+        ),
       ),
     );
-    if (saved == true && mounted) await load();
+    if (saved == true && mounted) {
+      await load();
+      if (mounted && created != null) await addGift(created!);
+    }
   }
 
   Future<void> open(Map<String, dynamic> p) async {
@@ -241,7 +304,9 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
+    final picking = widget.gift != null;
     final shown = plans.where((p) {
+      if (picking && !eligible(p)) return false;
       if (!RecordCollectionSearchRules.inHistory(p, archived)) return false;
       if (!RecordCollectionSearchRules.matches(
         p,
@@ -274,34 +339,37 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
     });
     return Scaffold(
       appBar: AppBar(
-        title: Text(tt('Occasions')),
+        title: Text(tt(picking ? 'Gift idea' : 'Occasions')),
         actions: [
-          RecordListTopActions(
-            historyKinds: const ['occasion'],
-            historyTitle: tt('Occasions'),
-            showHistory: archived,
-            onToggleHistory: () => setState(() => archived = !archived),
-            groups: _filterGroups(),
-            onApply: (v) => setState(() {
-              filter = v['show']!;
-            }),
-          ),
+          if (!picking)
+            RecordListTopActions(
+              historyKinds: const ['occasion'],
+              historyTitle: tt('Occasions'),
+              showHistory: archived,
+              onToggleHistory: () => setState(() => archived = !archived),
+              groups: _filterGroups(),
+              onApply: (v) => setState(() {
+                filter = v['show']!;
+              }),
+            ),
         ],
-        bottom: filterShowingBar(
-          _filterGroups(),
-          removed: archived,
-          onClear: () => setState(() {
-            archived = false;
-            filter = 'upcoming';
-          }),
-        ),
+        bottom: picking
+            ? null
+            : filterShowingBar(
+                _filterGroups(),
+                removed: archived,
+                onClear: () => setState(() {
+                  archived = false;
+                  filter = 'upcoming';
+                }),
+              ),
       ),
-      floatingActionButton: space == null && !personalReady
+      floatingActionButton: openingGift || (space == null && !personalReady)
           ? null
           : FloatingActionButton.extended(
               heroTag: 'fab-occasions',
               onPressed: () => edit(),
-              icon: const Icon(Icons.add),
+              icon: const SpaceIcon(Icons.add),
               label: Text(tt('Add occasion')),
             ),
       body: RefreshIndicator(
@@ -310,29 +378,48 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 90),
           children: [
-            if (!archived)
+            if (picking)
+              SceneHeader(
+                mode: SceneMode.connect,
+                icon: Icons.card_giftcard_outlined,
+                title: OneSpacePhrases.arabic
+                    ? 'اختر المناسبة'
+                    : 'Choose an occasion',
+                detail: OneSpacePhrases.arabic
+                    ? 'تتبع الهدية خصوصية المناسبة. اختر «أنا فقط» لإبقائها مفاجأة.'
+                    : 'Gifts follow the occasion’s privacy. Choose Only me for a surprise.',
+              )
+            else
+              SceneHeader(
+                mode: SceneMode.plan,
+                icon: archived
+                    ? Icons.restore_rounded
+                    : Icons.celebration_outlined,
+                title: archived
+                    ? tt('Removed')
+                    : OneSpacePhrases.arabic
+                    ? 'لحظات تستحق الاحتفال'
+                    : 'Days to celebrate',
+                detail: loading
+                    ? null
+                    : [
+                        if (!archived)
+                          tt(_filterGroups().first.options[filter]!),
+                        '${tt('Occasions')} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
+                      ].join('   /   '),
+              ),
+            const SizedBox(height: 12),
+            if (!archived && !picking)
               PlanTabs(
                 options: _filterGroups().first.options,
                 value: filter,
                 onChanged: (v) => setState(() => filter = v),
               ),
-            TextField(
+            PlanSearch(
+              key: const ValueKey('occasions-query'),
               onChanged: (value) => setState(() => query = value),
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                labelText: tt('Search occasions'),
-                hintText: tt('Title, person, occasion type or notes'),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-                border: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-              ),
+              label: tt('Search occasions'),
+              hint: tt('Title, person, occasion type or notes'),
             ),
             const SizedBox(height: 10),
             if (archived)
@@ -348,7 +435,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                 tt(error!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            if (loading)
+            if (loading || openingGift)
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(24),
@@ -357,15 +444,35 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
               )
             else if (space == null && !personalReady)
               Text(tt('Connect your shared space first.'))
-            else if (shown.isEmpty)
-              Card(
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text(
-                    tt(
-                      'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.',
-                    ),
+            else if (picking && shown.isEmpty)
+              PlanEmpty(
+                Icons.card_giftcard_outlined,
+                OneSpacePhrases.arabic
+                    ? 'لا توجد مناسبات قادمة مطابقة. أضف مناسبة للبدء.'
+                    : 'No matching upcoming occasions. Add an occasion to get started.',
+              )
+            else if (picking)
+              for (final p in shown)
+                PlanEntry(
+                  leading: PlanDateStamp(
+                    OccasionRules.nextDate(
+                      original: DateTime.parse(p['occasion_on'].toString()),
+                      annual: p['annual'] == true,
+                      today: today,
+                    )!,
                   ),
+                  title: Text(p['title']?.toString() ?? tt('Occasion')),
+                  subtitle: Text(
+                    tt(p['visibility'] == 'shared' ? 'Both of us' : 'Only me'),
+                  ),
+                  trailing: const SpaceIcon(Icons.chevron_right_rounded),
+                  onTap: () => addGift(p['id'].toString()),
+                )
+            else if (shown.isEmpty)
+              PlanEmpty(
+                Icons.celebration_outlined,
+                tt(
+                  'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.',
                 ),
               )
             else
@@ -382,7 +489,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                   footer: Row(
                     children: [
                       if (p['visibility'] == 'private') ...[
-                        Icon(
+                        SpaceIcon(
                           Icons.lock_outline,
                           size: 15,
                           color: Theme.of(context).colorScheme.tertiary,
@@ -482,7 +589,9 @@ class OccasionEditor extends StatefulWidget {
     this.existing,
     this.initialDate,
     this.initialKind,
+    this.onCreated,
   });
+  final ValueChanged<String>? onCreated;
   final String spaceId;
   final Map<String, dynamic>? existing;
   final DateTime? initialDate;
@@ -741,6 +850,11 @@ class _OccasionEditorState extends State<OccasionEditor>
         final id = row['id'].toString();
         await syncPrepReminder(id, on, title.text.trim());
         if (!mounted) return;
+        if (widget.onCreated != null) {
+          widget.onCreated!(id);
+          Navigator.pop(context, true);
+          return;
+        }
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => OccasionDetail(id: id)),
           result: true,
@@ -795,11 +909,10 @@ class _OccasionEditorState extends State<OccasionEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Card(
-            elevation: 0,
+          PlanPanel(
             color: theme.colorScheme.secondaryContainer.withValues(alpha: .5),
             child: ListTile(
-              leading: Icon(
+              leading: SpaceIcon(
                 sourceKind == null
                     ? Icons.event_available_outlined
                     : Icons.link,
@@ -822,10 +935,10 @@ class _OccasionEditorState extends State<OccasionEditor>
                 ),
               ),
               trailing: sourceKind == null
-                  ? const Icon(Icons.chevron_right)
+                  ? const SpaceIcon(Icons.chevron_right)
                   : IconButton(
                       tooltip: tt('Unlink'),
-                      icon: const Icon(Icons.close),
+                      icon: const SpaceIcon(Icons.close),
                       onPressed: () => setState(() {
                         sourceKind = null;
                         sourceRef = null;
@@ -859,7 +972,7 @@ class _OccasionEditorState extends State<OccasionEditor>
               ),
             ),
           ),
-          Text(tt('For whom'), style: theme.textTheme.labelLarge),
+          PlanChapter(Icons.people_outline_rounded, tt('For whom')),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -900,12 +1013,12 @@ class _OccasionEditorState extends State<OccasionEditor>
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   labelText: tt('Name'),
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const SpaceIcon(Icons.person_outline),
                   border: const OutlineInputBorder(),
                 ),
               ),
             ),
-          const SizedBox(height: 12),
+          PlanChapter(Icons.event_available_outlined, tt('When')),
           DateField(
             label: tt('Date'),
             required: true,
@@ -933,38 +1046,31 @@ class _OccasionEditorState extends State<OccasionEditor>
             tt('A reminder is set for that day.'),
             style: theme.textTheme.bodySmall,
           ),
-          FormSection(tt('Budget')),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          PlanChapter(Icons.account_balance_wallet_outlined, tt('Budget')),
+          PlanFields(
             children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: budget,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: tt('Budget'),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: budget,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: tt('Budget'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: currency,
-                  maxLength: 3,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    labelText: tt('Currency'),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: currency,
+                maxLength: 3,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: tt('Currency'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
           ),
+          PlanChapter(Icons.lightbulb_outline, tt('First ideas')),
           TextField(
             controller: notes,
             maxLength: 5000,
@@ -1163,6 +1269,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
+          icon: const SpaceIcon(Icons.delete_outline_rounded),
           title: Text(tt('Remove this occasion?')),
           content: Text(
             tt(
@@ -1209,25 +1316,37 @@ class _OccasionDetailState extends State<OccasionDetail> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        color: colors.tertiaryContainer.withValues(alpha: .6),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            colors.tertiaryContainer.withValues(alpha: .65),
+            colors.surface,
+          ],
+        ),
         border: Border.all(color: colors.tertiary.withValues(alpha: .3)),
       ),
       child: Row(
         children: [
           Container(
-            width: 86,
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width < 360 ? 64 : 90,
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             decoration: BoxDecoration(
               color: colors.surface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               children: [
-                Text(
-                  days == null ? '—' : days.toString(),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colors.tertiary,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    days == null ? '—' : loc.formatDecimal(days),
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: colors.tertiary,
+                    ),
                   ),
                 ),
                 Text(
@@ -1258,7 +1377,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(
+                      SpaceIcon(
                         prepReminder
                             ? Icons.notifications_active_outlined
                             : Icons.flag_outlined,
@@ -1369,19 +1488,13 @@ class _OccasionDetailState extends State<OccasionDetail> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 35),
                 children: [
-                  Text(
-                    tt(p['title'].toString()),
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  if (OneSpaceEnv.usesLegacyBackend ||
-                      p['private_space_id'] == null)
-                    LinkedItemsStrip(
-                      key: _links,
-                      kind: LinkKind.occasion,
-                      id: widget.id,
-                    ),
-                  Text(
-                    tt(
+                  SceneHeader(
+                    title: tt(p['title'].toString()),
+                    mode: SceneMode.plan,
+                    icon: p['visibility'] == 'private'
+                        ? Icons.lock_outline_rounded
+                        : Icons.celebration_outlined,
+                    detail: tt(
                       [
                         occasionKinds[p['kind']] ?? 'Occasion',
                         if ((p['honoree_name'] ?? '').toString().isNotEmpty)
@@ -1390,11 +1503,19 @@ class _OccasionDetailState extends State<OccasionDetail> {
                         occasionStages[status] ?? 'Planning',
                       ].map(tt).join(' · '),
                     ),
-                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  const SizedBox(height: 12),
+                  dateCard(p, upcoming),
+                  const SizedBox(height: 8),
+                  if (OneSpaceEnv.usesLegacyBackend ||
+                      p['private_space_id'] == null)
+                    LinkedItemsStrip(
+                      key: _links,
+                      kind: LinkKind.occasion,
+                      id: widget.id,
+                    ),
                   if ((p['notes'] ?? '').toString().isNotEmpty)
-                    Card(
-                      elevation: 0,
+                    PlanPanel(
                       margin: const EdgeInsets.only(top: 10),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -1403,7 +1524,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
                           children: [
                             Row(
                               children: [
-                                Icon(
+                                SpaceIcon(
                                   Icons.lightbulb_outline,
                                   size: 18,
                                   color: Theme.of(context).colorScheme.primary,
@@ -1422,8 +1543,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
                       ),
                     ),
                   const SizedBox(height: 12),
-                  dateCard(p, upcoming),
-                  const SizedBox(height: 14),
+
                   OccasionBudgetWorkspace(plan: p, onEditPlan: editPlan),
                   if (error != null)
                     Padding(

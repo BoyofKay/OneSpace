@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -111,7 +115,7 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
 
   Widget _thumb(SelfieDay d, double size) {
     final scheme = Theme.of(context).colorScheme;
-    final fallback = Icon(
+    final fallback = SpaceIcon(
       Icons.photo_camera_front_outlined,
       size: size * .6,
       color: scheme.primary,
@@ -156,42 +160,34 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(
-              margin: const EdgeInsets.only(bottom: 14),
-              color: theme.colorScheme.primaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: tt('Previous month'),
-                      icon: const Icon(Icons.chevron_left),
-                      onPressed: () => _shift(-1),
+            PhotoCaption(
+              title: loc.formatMonthYear(month),
+              detail:
+                  tt('Days with a selfie this month: ') +
+                  loc.formatDecimal(taken),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    icon: const SpaceIcon(Icons.chevron_left),
+                    onPressed: () => _shift(-1),
+                    label: Text(
+                      tt('Previous month'),
+                      textAlign: TextAlign.center,
                     ),
-                    Expanded(
-                      child: Text(
-                        loc.formatMonthYear(month),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: tt('Next month'),
-                      icon: const Icon(Icons.chevron_right),
-                      onPressed: isCurrent ? null : () => _shift(1),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Expanded(
+                  child: TextButton.icon(
+                    icon: const SpaceIcon(Icons.chevron_right),
+                    onPressed: isCurrent ? null : () => _shift(1),
+                    label: Text(tt('Next month'), textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                tt('Days with a selfie this month: ') + '$taken',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 for (final d in [
@@ -222,14 +218,16 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
               LayoutBuilder(
                 builder: (context, box) {
                   final cell = box.maxWidth / 7;
+                  final dayHeight =
+                      cell + MediaQuery.textScalerOf(context).scale(12) * 1.4;
                   return Wrap(
                     children: [
                       for (var i = 0; i < lead; i++)
-                        SizedBox(width: cell, height: cell + 14),
+                        SizedBox(width: cell, height: dayHeight),
                       for (var day = 1; day <= count; day++)
                         SizedBox(
                           width: cell,
-                          height: cell + 14,
+                          height: dayHeight,
                           child: Builder(
                             builder: (_) {
                               final list = days[day] ?? const <SelfieDay>[];

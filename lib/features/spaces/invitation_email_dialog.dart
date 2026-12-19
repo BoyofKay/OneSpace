@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,6 +27,10 @@ Future<void> showInvitationEmailDialog(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, update) => AlertDialog(
         scrollable: true,
+        icon: SpaceIcon(
+          sent ? Icons.mark_email_read_outlined : Icons.mail_outline_rounded,
+          size: 36,
+        ),
         title: Text(tt('Send an invitation by email')),
         content: SingleChildScrollView(
           child: Column(
@@ -43,20 +51,18 @@ Future<void> showInvitationEmailDialog(
                 decoration: InputDecoration(
                   labelText: tt('Your partner’s email'),
                   hintText: 'partner@example.com',
-                  border: const OutlineInputBorder(),
+                  prefixIcon: const SpaceIcon(Icons.alternate_email),
                 ),
                 onChanged: (v) => recipient = v.trim(),
               ),
               if (issue != null) ...[
                 const SizedBox(height: 10),
-                Text(
-                  tt(issue!),
-                  style: TextStyle(color: Theme.of(ctx).colorScheme.error),
-                ),
+                AccountNotice(tt(issue!), error: true),
               ],
               if (sent) ...[
                 const SizedBox(height: 10),
-                Text(
+                AccountNotice(
+                  icon: Icons.check_circle_outline,
                   tt('Invitation sent. The code and expiry have not changed.'),
                 ),
               ],
@@ -76,7 +82,7 @@ Future<void> showInvitationEmailDialog(
             child: Text(tt('Done')),
           ),
           OutlinedButton.icon(
-            icon: const Icon(Icons.open_in_new),
+            icon: const SpaceIcon(Icons.open_in_new),
             label: Text(tt('Open email draft')),
             onPressed: working
                 ? null
@@ -101,7 +107,7 @@ Future<void> showInvitationEmailDialog(
                   },
           ),
           FilledButton.icon(
-            icon: const Icon(Icons.email_outlined),
+            icon: const SpaceIcon(Icons.email_outlined),
             label: Text(
               tt(
                 working

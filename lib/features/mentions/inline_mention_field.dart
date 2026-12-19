@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -118,8 +119,13 @@ class _InlineMentionFieldState extends State<InlineMentionField> {
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: ActionChip(
-            avatar: const Icon(Icons.alternate_email, size: 18),
-            label: Text(suggestion!),
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            avatar: const SpaceIcon(Icons.alternate_email, size: 18),
+            label: Text(
+              suggestion!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             onPressed: _accept,
           ),
         ),
@@ -138,7 +144,6 @@ class _InlineMentionFieldState extends State<InlineMentionField> {
             horizontal: 12,
             vertical: 10,
           ),
-          border: const OutlineInputBorder(),
         ),
       ),
     ],

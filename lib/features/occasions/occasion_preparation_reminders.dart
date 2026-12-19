@@ -1,3 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -86,14 +91,11 @@ class _OccasionPreparationRemindersState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  tt('Set preparation reminder'),
-                  style: Theme.of(ctx).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  tt(step.title),
-                  style: Theme.of(ctx).textTheme.titleMedium,
+                SceneHeader(
+                  mode: SceneMode.plan,
+                  icon: Icons.add_alarm_outlined,
+                  title: tt(step.title),
+                  detail: tt('Set preparation reminder'),
                 ),
                 const SizedBox(height: 4),
                 Text(tt(step.description)),
@@ -115,10 +117,12 @@ class _OccasionPreparationRemindersState
                   ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event_outlined),
+                  leading: const PlanSymbol(
+                    child: SpaceIcon(Icons.event_outlined),
+                  ),
                   title: Text(tt('Notify me on')),
                   subtitle: Text(tt(formatted(due))),
-                  trailing: const Icon(Icons.edit_calendar_outlined),
+                  trailing: const SpaceIcon(Icons.edit_calendar_outlined),
                   onTap: () async {
                     final today = DateTime.now();
                     final selected = await showDatePicker(
@@ -173,7 +177,7 @@ class _OccasionPreparationRemindersState
                     const SizedBox(width: 10),
                     FilledButton.icon(
                       onPressed: () => Navigator.pop(ctx, true),
-                      icon: const Icon(Icons.alarm_add_outlined),
+                      icon: const SpaceIcon(Icons.alarm_add_outlined),
                       label: Text(tt('Create reminder')),
                     ),
                   ],
@@ -269,8 +273,7 @@ class _OccasionPreparationRemindersState
             )
             .toList();
         final me = db.auth.currentUser?.id;
-        return Card(
-          elevation: 0,
+        return PlanPanel(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -278,7 +281,10 @@ class _OccasionPreparationRemindersState
               children: [
                 Row(
                   children: [
-                    Icon(Icons.event_repeat_outlined, color: colors.primary),
+                    SpaceIcon(
+                      Icons.event_repeat_outlined,
+                      color: colors.primary,
+                    ),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(
@@ -317,11 +323,13 @@ class _OccasionPreparationRemindersState
                       );
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          existingId == null
-                              ? Icons.radio_button_unchecked
-                              : Icons.check_circle_outline,
-                          color: existingId == null ? null : colors.primary,
+                        leading: PlanSymbol(
+                          child: SpaceIcon(
+                            existingId == null
+                                ? Icons.radio_button_unchecked
+                                : Icons.check_circle_outline,
+                            color: existingId == null ? null : colors.primary,
+                          ),
                         ),
                         title: Text(tt(step.title)),
                         subtitle: Text(
@@ -333,10 +341,9 @@ class _OccasionPreparationRemindersState
                                       ' · ' +
                                       step.description,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
-                        trailing: Icon(
+                        trailing: SpaceIcon(
                           existingId == null
                               ? Icons.add_alarm_outlined
                               : Icons.chevron_right,

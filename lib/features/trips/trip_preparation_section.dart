@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'trip_journal.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +59,7 @@ class TripPreparationSection extends StatefulWidget {
               ),
               for (final t in templates.entries)
                 ListTile(
-                  leading: Icon(t.value.$2),
+                  leading: SpaceIcon(t.value.$2),
                   title: Text(tt(t.value.$1)),
                   subtitle: made.contains(t.key)
                       ? Text(tt('Already added'))
@@ -124,37 +126,50 @@ class _TripPreparationState extends State<TripPreparationSection> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      StreamBuilder<List<Map<String, dynamic>>>(
-        stream: linked,
-        builder: (context, snapshot) {
-          final active = List<Map<String, dynamic>>.from(
-            snapshot.data ?? const [],
-          ).where((e) => e['status'] != 'cancelled').toList();
-          if (active.isEmpty) return const SizedBox.shrink();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Divider(height: 30),
-              Text(tt('Travel checklists'), style: journeyHeading(context, 24)),
-              const SizedBox(height: 6),
-              for (final row in active)
-                Card(
-                  elevation: 0,
-                  child: ListTile(
-                    leading: Icon(
-                      row['status'] == 'completed'
-                          ? Icons.task_alt
-                          : Icons.checklist_outlined,
-                    ),
-                    title: Text(tt(row['title'].toString())),
-                    subtitle: Text(tt('In To-do lists')),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => open(row['id'].toString()),
-                  ),
+  Widget build(
+    BuildContext context,
+  ) => StreamBuilder<List<Map<String, dynamic>>>(
+    stream: linked,
+    builder: (context, snapshot) {
+      final active = List<Map<String, dynamic>>.from(snapshot.data ?? const [])
+          .where((e) => e['status'] != 'cancelled')
+          .toList();
+      if (active.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(height: 30),
+          Text(tt('Travel checklists'), style: journeyHeading(context, 24)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: LinearProgressIndicator(
+              value:
+                  active.where((row) => row['status'] == 'completed').length /
+                  active.length,
+              minHeight: 7,
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          for (final row in active)
+            Card(
+              elevation: 0,
+              color: row['status'] == 'completed'
+                  ? Theme.of(context).colorScheme.surfaceContainerLow
+                  : null,
+              child: ListTile(
+                leading: SpaceIcon(
+                  row['status'] == 'completed'
+                      ? Icons.task_alt
+                      : Icons.checklist_outlined,
                 ),
-            ],
-          );
-        },
+                title: Text(tt(row['title'].toString())),
+                subtitle: Text(tt('In To-do lists')),
+                trailing: const SpaceIcon(Icons.chevron_right),
+                onTap: () => open(row['id'].toString()),
+              ),
+            ),
+        ],
       );
+    },
+  );
 }

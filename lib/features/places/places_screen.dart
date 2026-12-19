@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
 import '../notes/library_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -260,11 +263,11 @@ class _PlacesScreenState extends State<PlacesScreen>
           controller: tabs,
           tabs: [
             Tab(
-              icon: const Icon(Icons.favorite_outline),
+              icon: const SpaceIcon(Icons.favorite_outline),
               text: tt('Been there'),
             ),
             Tab(
-              icon: const Icon(Icons.explore_outlined),
+              icon: const SpaceIcon(Icons.explore_outlined),
               text: tt('Bucket list'),
             ),
           ],
@@ -273,7 +276,7 @@ class _PlacesScreenState extends State<PlacesScreen>
       floatingActionButton: picking.isNotEmpty
           ? FloatingActionButton.extended(
               onPressed: _planTrip,
-              icon: const Icon(Icons.luggage_outlined),
+              icon: const SpaceIcon(Icons.luggage_outlined),
               label: Text(
                 tt('Plan a trip ({})').replaceFirst('{}', '${picking.length}'),
               ),
@@ -315,7 +318,7 @@ class _PlacesScreenState extends State<PlacesScreen>
                     child: Row(
                       children: [
                         FilterChip(
-                          avatar: const Icon(Icons.star_outline, size: 18),
+                          avatar: const SpaceIcon(Icons.star_outline, size: 18),
                           label: Text(tt('Favourites')),
                           selected: favoritesOnly,
                           onSelected: (v) => setState(() => favoritesOnly = v),
@@ -327,7 +330,10 @@ class _PlacesScreenState extends State<PlacesScreen>
                           Padding(
                             padding: const EdgeInsetsDirectional.only(end: 6),
                             child: ChoiceChip(
-                              avatar: Icon(PlaceCategories.icon(c), size: 18),
+                              avatar: SpaceIcon(
+                                PlaceCategories.icon(c),
+                                size: 18,
+                              ),
                               label: Text(tt(PlaceCategories.labels[c]!)),
                               selected: category == c,
                               onSelected: (on) =>
@@ -354,7 +360,7 @@ class _PlacesScreenState extends State<PlacesScreen>
                       padding: const EdgeInsets.all(32),
                       child: Column(
                         children: [
-                          Icon(
+                          SpaceIcon(
                             status == 'wishlist'
                                 ? Icons.explore_outlined
                                 : Icons.map_outlined,
@@ -404,87 +410,87 @@ class _PlacesScreenState extends State<PlacesScreen>
       if (!OneSpaceEnv.usesLegacyBackend && p['private_space_id'] != null)
         tt('Only me'),
     ];
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      elevation: 0,
-      child: InkWell(
-        onTap: () => _open(p),
-        onLongPress:
-            status == 'wishlist' &&
-                (OneSpaceEnv.usesLegacyBackend || p['private_space_id'] == null)
-            ? () => setState(
-                () =>
-                    picking.contains(id) ? picking.remove(id) : picking.add(id),
-              )
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              PlaceStamp(category: p['category'], wish: status == 'wishlist'),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            p['name'].toString(),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+    return FolioSheet(
+      kind: FolioKind.map,
+      emphasis: picking.contains(id),
+      padding: EdgeInsets.zero,
+      onTap: () => _open(p),
+      onLongPress:
+          status == 'wishlist' &&
+              (OneSpaceEnv.usesLegacyBackend || p['private_space_id'] == null)
+          ? () => setState(
+              () => picking.contains(id) ? picking.remove(id) : picking.add(id),
+            )
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            PlaceStamp(category: p['category'], wish: status == 'wishlist'),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          p['name'].toString(),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontFamily: 'Editorial',
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (p['favorite'] == true)
+                        const Padding(
+                          padding: EdgeInsetsDirectional.only(start: 4),
+                          child: SpaceIcon(
+                            Icons.star,
+                            size: 16,
+                            color: Colors.amber,
                           ),
                         ),
-                        if (p['favorite'] == true)
-                          const Padding(
-                            padding: EdgeInsetsDirectional.only(start: 4),
-                            child: Icon(
-                              Icons.star,
-                              size: 16,
-                              color: Colors.amber,
-                            ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  for (final l in lines)
+                    Text(
+                      l,
+                      style: theme.textTheme.bodyMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (p['rating'] != null)
+                    Wrap(
+                      children: [
+                        for (var i = 0; i < 5; i++)
+                          SpaceIcon(
+                            i < (p['rating'] as num)
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
+                            size: 14,
+                            color: Colors.amber,
                           ),
                       ],
                     ),
-                    for (final l in lines)
-                      Text(
-                        l,
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    if (p['rating'] != null)
-                      Row(
-                        children: [
-                          for (var i = 0; i < 5; i++)
-                            Icon(
-                              i < (p['rating'] as num)
-                                  ? Icons.star_rounded
-                                  : Icons.star_border_rounded,
-                              size: 14,
-                              color: Colors.amber,
-                            ),
-                        ],
-                      ),
-                  ],
+                ],
+              ),
+            ),
+            if (status == 'wishlist' &&
+                (OneSpaceEnv.usesLegacyBackend ||
+                    p['private_space_id'] == null))
+              Checkbox(
+                value: picking.contains(id),
+                onChanged: (on) => setState(
+                  () => on == true ? picking.add(id) : picking.remove(id),
                 ),
               ),
-              if (status == 'wishlist' &&
-                  (OneSpaceEnv.usesLegacyBackend ||
-                      p['private_space_id'] == null))
-                Checkbox(
-                  value: picking.contains(id),
-                  onChanged: (on) => setState(
-                    () => on == true ? picking.add(id) : picking.remove(id),
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -637,17 +643,12 @@ class _PlaceDetailState extends State<PlaceDetail> {
             16,
             MediaQuery.of(ctx).viewInsets.bottom + 16,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: FolioSection(
+            kind: FolioKind.map,
+            title: tt('We were here'),
             children: [
-              Text(
-                tt('We were here'),
-                style: Theme.of(ctx).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
               OutlinedButton.icon(
-                icon: const Icon(Icons.event_outlined),
+                icon: const SpaceIcon(Icons.event_outlined),
                 label: Text(
                   MaterialLocalizations.of(ctx).formatMediumDate(day),
                 ),
@@ -783,7 +784,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
                   ? 'Remove from favourites'
                   : 'Add to favourites',
             ),
-            icon: Icon(
+            icon: SpaceIcon(
               p['favorite'] == true ? Icons.star : Icons.star_outline,
               color: p['favorite'] == true ? Colors.amber : null,
             ),
@@ -825,217 +826,242 @@ class _PlaceDetailState extends State<PlaceDetail> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addVisit(),
-        icon: const Icon(Icons.where_to_vote_outlined),
+        icon: const SpaceIcon(Icons.where_to_vote_outlined),
         label: Text(tt(wish ? 'We went!' : 'We were here again')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          Row(
-            children: [
-              PlaceStamp(category: p['category'], wish: wish),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p['name'].toString(),
-                      style: theme.textTheme.headlineSmall,
+          FolioSpread(
+            main: [
+              FolioSection(
+                kind: FolioKind.map,
+                children: [
+                  Row(
+                    children: [
+                      PlaceStamp(category: p['category'], wish: wish),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p['name'].toString(),
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontFamily: 'Editorial',
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              [
+                                tt(
+                                  PlaceCategories.labels[p['category']] ??
+                                      'Other',
+                                ),
+                                if (PlaceRules.where(p).isNotEmpty)
+                                  PlaceRules.where(p),
+                              ].join(' · '),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // R78: where it is.
+                  if (p['latitude'] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: PlaceMiniMap(
+                        latitude: (p['latitude'] as num).toDouble(),
+                        longitude: (p['longitude'] as num).toDouble(),
+                        wishlist: wish,
+                        category: (p['category'] ?? 'other').toString(),
+                        onTap: _openMaps,
+                      ),
                     ),
-                    Text(
-                      [
-                        tt(PlaceCategories.labels[p['category']] ?? 'Other'),
-                        if (PlaceRules.where(p).isNotEmpty) PlaceRules.where(p),
-                      ].join(' · '),
-                      style: theme.textTheme.bodyMedium,
+                  if (p['rating'] != null)
+                    Row(
+                      children: [
+                        for (var i = 0; i < 5; i++)
+                          SpaceIcon(
+                            i < (p['rating'] as num)
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
+                            color: Colors.amber,
+                          ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // R78: where it is.
-          if (p['latitude'] != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: PlaceMiniMap(
-                latitude: (p['latitude'] as num).toDouble(),
-                longitude: (p['longitude'] as num).toDouble(),
-                wishlist: wish,
-                category: (p['category'] ?? 'other').toString(),
-                onTap: _openMaps,
-              ),
-            ),
-          if (p['rating'] != null)
-            Row(
-              children: [
-                for (var i = 0; i < 5; i++)
-                  Icon(
-                    i < (p['rating'] as num)
-                        ? Icons.star_rounded
-                        : Icons.star_border_rounded,
-                    color: Colors.amber,
-                  ),
-              ],
-            ),
-          if ((p['address'] ?? '').toString().isNotEmpty)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.place_outlined),
-              title: Text(p['address'].toString()),
-              trailing: IconButton(
-                icon: const Icon(Icons.map_outlined),
-                tooltip: tt('Open in Maps'),
-                onPressed: _openMaps,
-              ),
-            ),
-          if (first != null)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.history),
-              title: Text(
-                tt('First time here: {}')
-                    .replaceFirst('{}', loc.formatMediumDate(first)),
-              ),
-              subtitle: Text(SmartSpan.between(DateTime.now(), first).sentence),
-            ),
-          if (wish && p['wish_by'] != null)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.flag_outlined),
-              title: Text(
-                tt('Hoping to go by {}').replaceFirst(
-                  '{}',
-                  loc.formatMediumDate(DateTime.parse(p['wish_by'].toString())),
-                ),
-              ),
-              subtitle: Text(
-                SmartSpan.between(
-                  DateTime.now(),
-                  DateTime.parse(p['wish_by'].toString()),
-                ).sentence,
-              ),
-            ),
-          if (trip != null)
-            Card(
-              elevation: 0,
-              child: ListTile(
-                leading: const Icon(Icons.luggage_outlined),
-                title: Text(trip!['title'].toString()),
-                subtitle: Text(tt('Planned trip')),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => TripDetail(tripId: trip!['id'].toString()),
-                  ),
-                ),
-              ),
-            ),
-          if (wish && trip == null && !_isPersonal)
-            OutlinedButton.icon(
-              icon: const Icon(Icons.luggage_outlined),
-              label: Text(tt('Plan a trip')),
-              onPressed: () async {
-                await planTripFromPlaces(context, widget.spaceId, [p]);
-                await _load();
-              },
-            ),
-          if ((p['notes'] ?? '').toString().trim().isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                p['notes'].toString(),
-                style: theme.textTheme.bodyLarge,
-              ),
-            ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tt(_isPersonal ? 'My visits' : 'Our visits'),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              if (!_isPersonal)
-                TextButton.icon(
-                  onPressed: () => _addVisit(withPhotos: true),
-                  icon: const Icon(Icons.add_a_photo_outlined),
-                  label: Text(tt('Add with photos')),
-                ),
-            ],
-          ),
-          if (visits.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                tt(
-                  wish
-                      ? 'Not yet — one day!'
-                      : 'Add the times you came here, with photos and a story.',
-                ),
-              ),
-            ),
-          for (final v in visits)
-            Card(
-              elevation: 0,
-              child: ListTile(
-                leading: Icon(
-                  v['memory_id'] == null
-                      ? Icons.where_to_vote_outlined
-                      : Icons.photo_library_outlined,
-                ),
-                title: Text(
-                  loc.formatMediumDate(
-                    DateTime.parse(v['visited_on'].toString()),
-                  ),
-                ),
-                subtitle: (v['caption'] ?? '').toString().isEmpty
-                    ? null
-                    : Text(v['caption'].toString()),
-                trailing: v['memory_id'] == null
-                    ? null
-                    : const Icon(Icons.chevron_right),
-                onTap: v['memory_id'] == null
-                    ? null
-                    : () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => MemoryViewScreen(
-                            memoryId: v['memory_id'].toString(),
-                            spaceId: widget.spaceId,
+                  if ((p['address'] ?? '').toString().isNotEmpty)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const SpaceIcon(Icons.place_outlined),
+                      title: Text(p['address'].toString()),
+                      trailing: IconButton(
+                        icon: const SpaceIcon(Icons.map_outlined),
+                        tooltip: tt('Open in Maps'),
+                        onPressed: _openMaps,
+                      ),
+                    ),
+                  if (first != null)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const SpaceIcon(Icons.history),
+                      title: Text(
+                        tt('First time here: {}')
+                            .replaceFirst('{}', loc.formatMediumDate(first)),
+                      ),
+                      subtitle: Text(
+                        SmartSpan.between(DateTime.now(), first).sentence,
+                      ),
+                    ),
+                  if (wish && p['wish_by'] != null)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const SpaceIcon(Icons.flag_outlined),
+                      title: Text(
+                        tt('Hoping to go by {}').replaceFirst(
+                          '{}',
+                          loc.formatMediumDate(
+                            DateTime.parse(p['wish_by'].toString()),
                           ),
                         ),
                       ),
-                onLongPress: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      scrollable: true,
-                      title: Text(tt('Remove this visit?')),
-                      content: Text(tt('Photos and stories stay in Memories.')),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: Text(tt('Cancel')),
+                      subtitle: Text(
+                        SmartSpan.between(
+                          DateTime.now(),
+                          DateTime.parse(p['wish_by'].toString()),
+                        ).sentence,
+                      ),
+                    ),
+                ],
+              ),
+              if (trip != null)
+                Card(
+                  elevation: 0,
+                  child: ListTile(
+                    leading: const SpaceIcon(Icons.luggage_outlined),
+                    title: Text(trip!['title'].toString()),
+                    subtitle: Text(tt('Planned trip')),
+                    trailing: const SpaceIcon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TripDetail(tripId: trip!['id'].toString()),
+                      ),
+                    ),
+                  ),
+                ),
+              if (wish && trip == null && !_isPersonal)
+                OutlinedButton.icon(
+                  icon: const SpaceIcon(Icons.luggage_outlined),
+                  label: Text(tt('Plan a trip')),
+                  onPressed: () async {
+                    await planTripFromPlaces(context, widget.spaceId, [p]);
+                    await _load();
+                  },
+                ),
+              if ((p['notes'] ?? '').toString().trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    p['notes'].toString(),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              const SizedBox(height: 12),
+            ],
+            side: [
+              FolioSection(
+                kind: FolioKind.story,
+                title: tt(_isPersonal ? 'My visits' : 'Our visits'),
+                children: [
+                  if (!_isPersonal)
+                    TextButton.icon(
+                      onPressed: () => _addVisit(withPhotos: true),
+                      icon: const SpaceIcon(Icons.add_a_photo_outlined),
+                      label: Text(tt('Add with photos')),
+                    ),
+                  if (visits.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        tt(
+                          wish ? 'Not yet — one day!' : 'Add the times you came here, with photos and a story.',
                         ),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: Text(tt('Remove')),
+                      ),
+                    ),
+                  for (final v in visits)
+                    Column(
+                      children: [
+                        const Divider(height: 14),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: SpaceIcon(
+                            v['memory_id'] == null
+                                ? Icons.where_to_vote_outlined
+                                : Icons.photo_library_outlined,
+                          ),
+                          title: Text(
+                            loc.formatMediumDate(
+                              DateTime.parse(v['visited_on'].toString()),
+                            ),
+                          ),
+                          subtitle: (v['caption'] ?? '').toString().isEmpty
+                              ? null
+                              : Text(v['caption'].toString()),
+                          trailing: v['memory_id'] == null
+                              ? null
+                              : const SpaceIcon(Icons.chevron_right),
+                          onTap: v['memory_id'] == null
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => MemoryViewScreen(
+                                      memoryId: v['memory_id'].toString(),
+                                      spaceId: widget.spaceId,
+                                    ),
+                                  ),
+                                ),
+                          onLongPress: () async {
+                            final ok = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                scrollable: true,
+                                title: Text(tt('Remove this visit?')),
+                                content: Text(
+                                  tt('Photos and stories stay in Memories.'),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, false),
+                                    child: Text(tt('Cancel')),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    child: Text(tt('Remove')),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (ok == true) {
+                              try {
+                                await db
+                                    .from('place_visits')
+                                    .delete()
+                                    .eq('id', v['id']);
+                              } catch (_) {}
+                              await _load();
+                            }
+                          },
                         ),
                       ],
                     ),
-                  );
-                  if (ok == true) {
-                    try {
-                      await db.from('place_visits').delete().eq('id', v['id']);
-                    } catch (_) {}
-                    await _load();
-                  }
-                },
+                ],
               ),
-            ),
+            ],
+          ),
         ],
       ),
     );
@@ -1275,227 +1301,265 @@ class _PlaceEditorState extends State<PlaceEditor>
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: PlaceStamp(category: category, wish: status == 'wishlist'),
-          ),
-          const SizedBox(height: 12),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(
-                value: 'visited',
-                icon: const Icon(Icons.favorite_outline),
-                label: Text(tt('Been there')),
-              ),
-              ButtonSegment(
-                value: 'wishlist',
-                icon: const Icon(Icons.explore_outlined),
-                label: Text(tt('Bucket list')),
+          FolioSpread(
+            main: [
+              FolioSection(
+                kind: FolioKind.map,
+                intro: Row(
+                  children: [
+                    AnimatedSwitcher(
+                      duration: folioMotion(context),
+                      child: PlaceStamp(
+                        key: ValueKey((category, status)),
+                        category: category,
+                        wish: status == 'wishlist',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        tt(PlaceCategories.labels[category] ?? 'Other'),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontFamily: 'Editorial'),
+                      ),
+                    ),
+                  ],
+                ),
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final choice in const [
+                        ('visited', Icons.favorite_outline, 'Been there'),
+                        ('wishlist', Icons.explore_outlined, 'Bucket list'),
+                      ])
+                        ChoiceChip(
+                          label: Text(tt(choice.$3)),
+                          avatar: SpaceIcon(choice.$2, size: 17),
+                          selected: status == choice.$1,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => status = choice.$1),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: name,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontFamily: 'Editorial',
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    minLines: 1,
+                    maxLines: 3,
+                    textInputAction: TextInputAction.next,
+                    maxLength: 120,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      labelText: tt(requiredLabel('Name')),
+                      hintText: tt('A café, a beach, a city…'),
+                      filled: false,
+                      border: const UnderlineInputBorder(),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                  LibraryShelf(
+                    minWidth: 145,
+                    children: [
+                      TextField(
+                        controller: city,
+                        maxLength: 120,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(labelText: tt('City')),
+                      ),
+                      TextField(
+                        controller: country,
+                        maxLength: 80,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(labelText: tt('Country')),
+                      ),
+                    ],
+                  ),
+                  TextField(
+                    controller: address,
+                    maxLength: 300,
+                    decoration: InputDecoration(
+                      labelText: tt('Address'),
+                      prefixIcon: const SpaceIcon(Icons.place_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  TextField(
+                    controller: mapUrl,
+                    maxLength: 1000,
+                    keyboardType: TextInputType.url,
+                    onChanged: (_) => setState(() {
+                      lat = null;
+                      lng = null;
+                      foundLabel = null;
+                    }),
+                    decoration: InputDecoration(
+                      labelText: tt('Google Maps link (optional)'),
+                      prefixIcon: const SpaceIcon(Icons.link),
+                      helperMaxLines: 6,
+                      helperText: tt(
+                        'In Google Maps: Share › OneSpace, or copy the link here',
+                      ),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  Card(
+                    elevation: 0,
+                    child: ListTile(
+                      leading: SpaceIcon(
+                        lat == null
+                            ? Icons.location_off_outlined
+                            : Icons.location_on,
+                        color: lat == null ? null : Colors.redAccent,
+                      ),
+                      title: Text(
+                        tt(lat == null ? 'Not on the map yet' : 'On our map'),
+                      ),
+                      subtitle: lat == null
+                          ? Text(
+                              tt('We look it up when you save, or tap Find.'),
+                            )
+                          : Text(
+                              foundLabel?.isNotEmpty == true
+                                  ? foundLabel!
+                                  : '${lat!.toStringAsFixed(5)}, ${lng!.toStringAsFixed(5)}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                      trailing: locating
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : lat == null
+                          ? TextButton(
+                              onPressed: () => _locate(),
+                              child: Text(tt('Find')),
+                            )
+                          : IconButton(
+                              tooltip: tt('Remove from the map'),
+                              icon: const SpaceIcon(Icons.close),
+                              onPressed: () => setState(() {
+                                lat = null;
+                                lng = null;
+                                foundLabel = null;
+                              }),
+                            ),
+                    ),
+                  ),
+                ],
               ),
             ],
-            selected: {status},
-            onSelectionChanged: (s) => setState(() => status = s.first),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: name,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
-            minLines: 1,
-            maxLines: 3,
-            textInputAction: TextInputAction.next,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: tt(requiredLabel('Name')),
-              hintText: tt('A café, a beach, a city…'),
-              filled: false,
-              border: const UnderlineInputBorder(),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
-                ),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: city,
-                  maxLength: 120,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: tt('City'),
-                    border: const OutlineInputBorder(),
+            side: [
+              FolioSection(
+                kind: FolioKind.story,
+                children: [
+                  ChoiceRow<String>(
+                    label: 'Kind',
+                    selected: category,
+                    options: PlaceCategories.labels,
+                    icons: PlaceCategories.icons,
+                    onSelected: (v) => setState(() => category = v ?? category),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: country,
-                  maxLength: 80,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: tt('Country'),
-                    border: const OutlineInputBorder(),
+                  if (status == 'visited') ...[
+                    Text(
+                      tt('Our rating'),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    StarRating(
+                      value: rating,
+                      onChanged: (v) => setState(() => rating = v),
+                      maxSize: 32,
+                    ),
+                    if (isNew)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: OutlinedButton.icon(
+                          icon: const SpaceIcon(Icons.event_outlined),
+                          label: Text(
+                            firstVisit == null
+                                ? tt('When were you there? (optional)')
+                                : loc.formatMediumDate(firstVisit!),
+                          ),
+                          onPressed: () async {
+                            final d = await showDatePicker(
+                              context: context,
+                              initialDate: firstVisit ?? DateTime.now(),
+                              firstDate: DateTime(1950),
+                              lastDate: DateTime.now(),
+                            );
+                            if (d != null) setState(() => firstVisit = d);
+                          },
+                        ),
+                      ),
+                  ] else
+                    OutlinedButton.icon(
+                      icon: const SpaceIcon(Icons.flag_outlined),
+                      label: Text(
+                        wishBy == null
+                            ? tt('Hope to go by… (optional)')
+                            : loc.formatMediumDate(wishBy!),
+                      ),
+                      onPressed: () async {
+                        final now = DateTime.now();
+                        final d = await showDatePicker(
+                          context: context,
+                          initialDate:
+                              wishBy ??
+                              DateTime(now.year + 1, now.month, now.day),
+                          firstDate: now,
+                          lastDate: DateTime(now.year + 30),
+                        );
+                        if (d != null) setState(() => wishBy = d);
+                      },
+                    ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: favorite,
+                    onChanged: (v) => setState(() => favorite = v),
+                    title: Text(tt('One of our favourites')),
                   ),
-                ),
+                ],
+              ),
+              FolioSection(
+                kind: FolioKind.page,
+                children: [
+                  TextField(
+                    controller: notes,
+                    minLines: 2,
+                    maxLines: 6,
+                    maxLength: 4000,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: tt(
+                        status == 'wishlist'
+                            ? 'Why we want to go'
+                            : 'What makes it special',
+                      ),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-          TextField(
-            controller: address,
-            maxLength: 300,
-            decoration: InputDecoration(
-              labelText: tt('Address'),
-              prefixIcon: const Icon(Icons.place_outlined),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          TextField(
-            controller: mapUrl,
-            maxLength: 1000,
-            keyboardType: TextInputType.url,
-            onChanged: (_) => setState(() {
-              lat = null;
-              lng = null;
-              foundLabel = null;
-            }),
-            decoration: InputDecoration(
-              labelText: tt('Google Maps link (optional)'),
-              prefixIcon: const Icon(Icons.link),
-              helperText: tt(
-                'In Google Maps: Share › OneSpace, or copy the link here',
-              ),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          Card(
-            elevation: 0,
-            child: ListTile(
-              leading: Icon(
-                lat == null ? Icons.location_off_outlined : Icons.location_on,
-                color: lat == null ? null : Colors.redAccent,
-              ),
-              title: Text(
-                tt(lat == null ? 'Not on the map yet' : 'On our map'),
-              ),
-              subtitle: lat == null
-                  ? Text(tt('We look it up when you save, or tap Find.'))
-                  : Text(
-                      foundLabel?.isNotEmpty == true
-                          ? foundLabel!
-                          : '${lat!.toStringAsFixed(5)}, ${lng!.toStringAsFixed(5)}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-              trailing: locating
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : lat == null
-                  ? TextButton(
-                      onPressed: () => _locate(),
-                      child: Text(tt('Find')),
-                    )
-                  : IconButton(
-                      tooltip: tt('Remove from the map'),
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() {
-                        lat = null;
-                        lng = null;
-                        foundLabel = null;
-                      }),
-                    ),
-            ),
-          ),
-          ChoiceRow<String>(
-            label: 'Kind',
-            selected: category,
-            options: PlaceCategories.labels,
-            icons: PlaceCategories.icons,
-            onSelected: (v) => setState(() => category = v ?? category),
-          ),
-          if (status == 'visited') ...[
-            Text(
-              tt('Our rating'),
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            StarRating(
-              value: rating,
-              onChanged: (v) => setState(() => rating = v),
-              maxSize: 32,
-            ),
-            if (isNew)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text(
-                    firstVisit == null
-                        ? tt('When were you there? (optional)')
-                        : loc.formatMediumDate(firstVisit!),
-                  ),
-                  onPressed: () async {
-                    final d = await showDatePicker(
-                      context: context,
-                      initialDate: firstVisit ?? DateTime.now(),
-                      firstDate: DateTime(1950),
-                      lastDate: DateTime.now(),
-                    );
-                    if (d != null) setState(() => firstVisit = d);
-                  },
-                ),
-              ),
-          ] else
-            OutlinedButton.icon(
-              icon: const Icon(Icons.flag_outlined),
-              label: Text(
-                wishBy == null
-                    ? tt('Hope to go by… (optional)')
-                    : loc.formatMediumDate(wishBy!),
-              ),
-              onPressed: () async {
-                final now = DateTime.now();
-                final d = await showDatePicker(
-                  context: context,
-                  initialDate:
-                      wishBy ?? DateTime(now.year + 1, now.month, now.day),
-                  firstDate: now,
-                  lastDate: DateTime(now.year + 30),
-                );
-                if (d != null) setState(() => wishBy = d);
-              },
-            ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: favorite,
-            onChanged: (v) => setState(() => favorite = v),
-            title: Text(tt('One of our favourites')),
-          ),
-          TextField(
-            controller: notes,
-            minLines: 2,
-            maxLines: 6,
-            maxLength: 4000,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt(
-                status == 'wishlist'
-                    ? 'Why we want to go'
-                    : 'What makes it special',
-              ),
-              border: const OutlineInputBorder(),
-            ),
           ),
           if (error != null)
             Text(
@@ -1529,7 +1593,7 @@ class PlaceStamp extends StatelessWidget {
         child: SizedBox(
           width: 54,
           height: 68,
-          child: Icon(
+          child: SpaceIcon(
             PlaceCategories.icon(category),
             size: 27,
             color: wish
@@ -1550,13 +1614,23 @@ class PlaceAtlas extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Material(
-      color: const Color(0xff4b2534),
+      color: t.colorScheme.primaryContainer,
       clipBehavior: Clip.antiAlias,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
-        child: CustomPaint(
-          painter: const _ContourLines(),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: folioMotion(context, 720),
+          curve: Curves.easeOutCubic,
+          builder: (context, v, child) => CustomPaint(
+            painter: _ContourLines(
+              t.colorScheme,
+              v,
+              Directionality.of(context) == TextDirection.rtl,
+            ),
+            child: child,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
@@ -1565,17 +1639,13 @@ class PlaceAtlas extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.map_outlined,
-                        color: Color(0xfff2cfb5),
-                        size: 28,
-                      ),
-                      const SizedBox(height: 16),
+                      const FolioMark(FolioKind.map, size: 52),
+                      const SizedBox(height: 6),
                       Text(
                         tt('Our map'),
                         style: t.textTheme.headlineSmall?.copyWith(
                           fontFamily: 'Editorial',
-                          color: Colors.white,
+                          color: t.colorScheme.onPrimaryContainer,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1585,17 +1655,17 @@ class PlaceAtlas extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: t.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xfffff3ed),
+                            color: t.colorScheme.onPrimaryContainer,
                           ),
                         ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
-                const CircleAvatar(
-                  backgroundColor: Color(0xfff2cfb5),
-                  foregroundColor: Color(0xff4b2534),
-                  child: Icon(Icons.arrow_forward_rounded),
+                CircleAvatar(
+                  backgroundColor: t.colorScheme.surface,
+                  foregroundColor: t.colorScheme.onSurface,
+                  child: const SpaceIcon(Icons.arrow_forward_rounded),
                 ),
               ],
             ),
@@ -1606,30 +1676,71 @@ class PlaceAtlas extends StatelessWidget {
   }
 }
 
+/// Decorative contour drawing. Never suggests an actual map position.
 class _ContourLines extends CustomPainter {
-  const _ContourLines();
+  const _ContourLines(this.colors, this.t, this.rtl);
+  final ColorScheme colors;
+  final double t;
+  final bool rtl;
   @override
   void paint(Canvas canvas, Size size) {
-    final ink = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = const Color(0x44efbf9c);
-    for (var i = 0; i < 14; i++) {
-      final center = Offset(
-        size.width * .84 - i * 4,
-        size.height * .30 + i * 3,
+    final w = size.width, h = size.height;
+    if (rtl) {
+      canvas.translate(w, 0);
+      canvas.scale(-1, 1);
+    }
+    final brush = Paint()..style = PaintingStyle.fill;
+    canvas.drawCircle(
+      Offset(w * .80, h * (.23 + .2 * (1 - t))),
+      h * .155,
+      brush..color = colors.tertiary.withValues(alpha: .32),
+    );
+    final mountain = Path()
+      ..moveTo(0, h)
+      ..cubicTo(.35 * w, h * 1.02, .52 * w, h * .77, .73 * w, h * .44)
+      ..cubicTo(.88 * w, h * .25, .93 * w, h * .58, w, h * .30)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(
+      mountain,
+      brush..color = colors.tertiary.withValues(alpha: .12),
+    );
+    for (var i = 0; i < 11; i++) {
+      final y = (1 - t) * 24 + i * 7;
+      final p = Path()
+        ..moveTo(.28 * w, h + y)
+        ..cubicTo(
+          .6 * w,
+          h * .86 + y,
+          .58 * w,
+          h * .65 + y,
+          .8 * w,
+          h * .61 + y,
+        )
+        ..quadraticBezierTo(.9 * w, h * .6 + y, w, h * .34 + y);
+      canvas.drawPath(
+        p,
+        brush
+          ..color = colors.primary.withValues(alpha: .22)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
       );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: center,
-          width: 44.0 + i * 21,
-          height: 26.0 + i * 17,
-        ),
-        ink,
-      );
+    }
+    final route = Path()
+      ..moveTo(.37 * w, -3)
+      ..cubicTo(.4 * w, .7 * h, .7 * w, -.2 * h, .80 * w, .45 * h)
+      ..quadraticBezierTo(.9 * w, .9 * h, w * 1.02, h * .72);
+    final metrics = route.computeMetrics().first;
+    brush
+      ..color = colors.onPrimaryContainer.withValues(alpha: .48)
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6;
+    for (double d = 0; d < metrics.length * t; d += 10) {
+      canvas.drawPath(metrics.extractPath(d, d + 4), brush);
     }
   }
 
   @override
-  bool shouldRepaint(_ContourLines oldDelegate) => false;
+  bool shouldRepaint(_ContourLines old) =>
+      old.colors != colors || old.t != t || old.rtl != rtl;
 }

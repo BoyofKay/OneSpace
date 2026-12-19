@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,7 +23,7 @@ class RecordActionHistoryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tt('Change log'),
-    icon: const Icon(Icons.history),
+    icon: const SpaceIcon(Icons.history_rounded),
     onPressed: () => openChangeLog(
       context,
       kind: kind,
@@ -103,103 +104,134 @@ class _RecordActionHistoryViewState extends State<RecordActionHistoryView> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 20),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.manage_history_outlined),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    tt('Record action history'),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: tt('Refresh history'),
-                  onPressed: refresh,
-                  icon: const Icon(Icons.refresh),
-                ),
-              ],
-            ),
-            Text(
-              tt(
-                'Server-recorded actions since action history was enabled. Older edits may not appear.',
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: FutureBuilder<List<Map<String, dynamic>>>(
-                future: events,
-                builder: (ctx, snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            tt(
-                              'History is unavailable or you no longer have access.',
-                            ),
+        child: LayoutBuilder(
+          builder: (context, box) => Column(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: box.maxHeight * .48),
+                child: SingleChildScrollView(
+                  child: Container(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      14,
+                      8,
+                      10,
+                      14,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomEnd,
+                        colors: [
+                          theme.colorScheme.primaryContainer.withValues(
+                            alpha: .45,
                           ),
-                          TextButton(
-                            onPressed: refresh,
-                            child: Text(tt('Retry')),
-                          ),
+                          theme.colorScheme.surface,
                         ],
                       ),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final rows = snapshot.data!;
-                  if (rows.isEmpty) {
-                    return Center(child: Text(tt('No recorded actions yet.')));
-                  }
-                  return ListView.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (ctx, index) {
-                      final row = rows[index];
-                      final time = DateTime.tryParse(
-                        row['happened_at']?.toString() ?? '',
-                      )?.toLocal();
-                      final when = time == null
-                          ? 'Time unavailable'
-                          : MaterialLocalizations.of(ctx)
-                                    .formatMediumDate(time) +
-                                ' · ' +
-                                TimeOfDay.fromDateTime(time).format(ctx);
-                      final fields =
-                          (row['changed_fields'] as List? ?? const [])
-                              .map((x) => x.toString().replaceAll('_', ' '))
-                              .toList();
-                      return ListTile(
-                        leading: Icon(switch (row['action']) {
-                          'created' => Icons.add_circle_outline,
-                          'archived' => Icons.archive_outlined,
-                          'restored' => Icons.restore,
-                          'cancelled' => Icons.cancel_outlined,
-                          'reopened' => Icons.restart_alt,
-                          _ => Icons.edit_note_outlined,
-                        }),
-                        title: Text('${row['_actor_name']} · ${row['action']}'),
-                        subtitle: Text(
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            SpaceIcon(
+                              Icons.manage_history_outlined,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                tt('Record action history'),
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: tt('Refresh history'),
+                              onPressed: refresh,
+                              icon: const SpaceIcon(Icons.refresh),
+                            ),
+                          ],
+                        ),
+                        Text(
                           tt(
-                            when +
-                                (fields.isEmpty
-                                    ? ''
-                                    : '\nFields: ' + fields.join(', ')),
+                            'Server-recorded actions since action history was enabled. Older edits may not appear.',
                           ),
                         ),
-                        isThreeLine: fields.isNotEmpty,
-                      );
-                    },
-                  );
-                },
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Expanded(
+                child: FutureBuilder<List<Map<String, dynamic>>>(
+                  future: events,
+                  builder: (ctx, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                tt(
+                                  'History is unavailable or you no longer have access.',
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: refresh,
+                                child: Text(tt('Retry')),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final rows = snapshot.data!;
+                    if (rows.isEmpty) {
+                      return Center(
+                        child: Text(tt('No recorded actions yet.')),
+                      );
+                    }
+                    return ListView.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (ctx, index) {
+                        final row = rows[index];
+                        final time = DateTime.tryParse(
+                          row['happened_at']?.toString() ?? '',
+                        )?.toLocal();
+                        final when = time == null
+                            ? 'Time unavailable'
+                            : MaterialLocalizations.of(ctx)
+                                      .formatMediumDate(time) +
+                                  ' · ' +
+                                  TimeOfDay.fromDateTime(time).format(ctx);
+                        final fields =
+                            (row['changed_fields'] as List? ?? const [])
+                                .map((x) => x.toString().replaceAll('_', ' '))
+                                .toList();
+                        return ChangeTimelineEntry(
+                          action: row['action']?.toString() ?? '',
+                          title: '${row['_actor_name']} · ${row['action']}',
+                          when: tt(when),
+                          detail: fields.isEmpty
+                              ? null
+                              : tt(
+                                  '${OneSpacePhrases.arabic ? 'الحقول' : 'Fields'}: ${fields.join(', ')}',
+                                ),
+                          last: index == rows.length - 1,
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

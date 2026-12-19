@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'collection_history_screen.dart';
@@ -80,7 +81,7 @@ class RecordListTopActions extends StatelessWidget {
       if (historyKinds != null)
         IconButton(
           tooltip: tt('Change log'),
-          icon: const Icon(Icons.history),
+          icon: const SpaceIcon(Icons.history_rounded),
           onPressed: () => Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
               builder: (_) => CollectionHistoryScreen(
@@ -94,10 +95,29 @@ class RecordListTopActions extends StatelessWidget {
         Builder(
           builder: (anchor) => IconButton(
             tooltip: active ? tt('Filters (on)') : tt('Filters'),
-            icon: Badge(
-              isLabelVisible: active,
-              smallSize: 8,
-              child: const Icon(Icons.tune),
+            icon: AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: active
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Badge(
+                isLabelVisible: active,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                smallSize: 7,
+                child: SpaceIcon(
+                  Icons.tune,
+                  color: active
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : null,
+                  size: 22,
+                ),
+              ),
             ),
             onPressed: () => showFilterPanel(
               anchor,
@@ -131,34 +151,61 @@ Future<void> showFilterPanel(
   return showGeneralDialog<void>(
     context: anchor,
     barrierDismissible: true,
-    barrierLabel: 'Close filters',
-    barrierColor: Colors.black.withValues(alpha: .12),
-    transitionDuration: const Duration(milliseconds: 140),
-    transitionBuilder: (context, animation, secondaryAnimation, child) =>
-        FadeTransition(
-          opacity: animation,
-          child: SizeTransition(
-            sizeFactor: animation,
-            axisAlignment: -1,
-            child: child,
-          ),
+    barrierLabel: tt('Close filters'),
+    barrierColor: Theme.of(anchor).colorScheme.scrim.withValues(alpha: .19),
+    transitionDuration: media.disableAnimations || media.accessibleNavigation
+        ? Duration.zero
+        : const Duration(milliseconds: 200),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+      return FadeTransition(
+        opacity: eased,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, -.022),
+            end: Offset.zero,
+          ).animate(eased),
+          child: child,
         ),
+      );
+    },
     pageBuilder: (context, animation, secondaryAnimation) {
       var pendingRemoved = removed;
       final pending = {for (final g in groups) g.id: g.selected};
-      final width = (media.size.width - 24).clamp(260.0, 380.0);
+      final width = (media.size.width - media.padding.horizontal - 24)
+          .clamp(0.0, 400.0)
+          .toDouble();
+      final freeHeight = (media.size.height - top - media.padding.bottom - 12)
+          .clamp(0.0, media.size.height * .78)
+          .toDouble();
+      final compact = freeHeight < media.textScaler.scale(216);
+      final c = Theme.of(context).colorScheme;
       return Stack(
         children: [
-          Positioned(
+          PositionedDirectional(
             top: top,
-            right: 12,
+            end:
+                12 +
+                (Directionality.of(context) == TextDirection.rtl
+                    ? media.padding.left
+                    : media.padding.right),
             width: width,
             child: Material(
-              elevation: 8,
-              borderRadius: BorderRadius.circular(18),
+              elevation: 7,
+              shadowColor: c.shadow.withValues(alpha: .25),
+              color: c.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(24),
+                  topEnd: Radius.circular(10),
+                  bottomStart: Radius.circular(24),
+                  bottomEnd: Radius.circular(24),
+                ),
+                side: BorderSide(color: c.outlineVariant.withValues(alpha: .6)),
+              ),
               clipBehavior: Clip.antiAlias,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: media.size.height * .7),
+                constraints: BoxConstraints(maxHeight: freeHeight),
                 child: StatefulBuilder(
                   builder: (context, refresh) {
                     final theme = Theme.of(context);
@@ -180,7 +227,8 @@ Future<void> showFilterPanel(
                           Text(
                             tt(label),
                             style: theme.textTheme.labelLarge?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color: c.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -192,7 +240,21 @@ Future<void> showFilterPanel(
                                 ChoiceChip(
                                   label: Text(tt(o.value)),
                                   selected: value == o.key,
-                                  showCheckmark: false,
+                                  showCheckmark: true,
+                                  checkmarkColor: c.onPrimary,
+                                  shape: const StadiumBorder(),
+                                  selectedColor: c.primary,
+                                  backgroundColor: c.surfaceContainerLow,
+                                  side: BorderSide.none,
+                                  labelStyle: theme.textTheme.labelLarge
+                                      ?.copyWith(
+                                        color: value == o.key
+                                            ? c.onPrimary
+                                            : c.onSurfaceVariant,
+                                        fontWeight: value == o.key
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                      ),
                                   onSelected: (_) => refresh(() => pick(o.key)),
                                 ),
                             ],
@@ -200,83 +262,101 @@ Future<void> showFilterPanel(
                         ],
                       ),
                     );
-                    return Column(
+                    final controls = Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
+                        if (allowRemoved)
+                          group(
+                            'Status',
+                            const {'active': 'Active', 'removed': 'Removed'},
+                            pendingRemoved ? 'removed' : 'active',
+                            (v) => pendingRemoved = v == 'removed',
+                          ),
+                        for (var i = 0; i < groups.length; i++) ...[
+                          if (allowRemoved || i > 0)
+                            const Divider(height: 1, indent: 16, endIndent: 16),
+                          group(
+                            groups[i].label,
+                            groups[i].options,
+                            pending[groups[i].id]!,
+                            (v) => pending[groups[i].id] = v,
+                          ),
+                        ],
+                      ],
+                    );
+                    final panel = Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
                           padding: const EdgeInsetsDirectional.fromSTEB(
                             16,
-                            14,
-                            8,
-                            2,
+                            6,
+                            6,
+                            6,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: AlignmentDirectional.centerStart,
+                              end: AlignmentDirectional.centerEnd,
+                              colors: [
+                                c.primaryContainer.withValues(alpha: .5),
+                                c.surface,
+                              ],
+                            ),
                           ),
                           child: Row(
                             children: [
+                              SpaceIcon(
+                                Icons.tune_rounded,
+                                color: c.primary,
+                                size: 21,
+                              ),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   tt('Filter'),
-                                  style: theme.textTheme.titleMedium?.copyWith(
+                                  style: theme.textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
                               IconButton(
                                 tooltip: tt('Close'),
-                                visualDensity: VisualDensity.compact,
-                                icon: const Icon(Icons.close, size: 20),
+                                icon: const SpaceIcon(Icons.close, size: 20),
                                 onPressed: () => Navigator.of(context).pop(),
                               ),
                             ],
                           ),
                         ),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (allowRemoved)
-                                  group(
-                                    'Status',
-                                    const {
-                                      'active': 'Active',
-                                      'removed': 'Removed',
-                                    },
-                                    pendingRemoved ? 'removed' : 'active',
-                                    (v) => pendingRemoved = v == 'removed',
-                                  ),
-                                for (var i = 0; i < groups.length; i++) ...[
-                                  if (allowRemoved || i > 0)
-                                    const Divider(
-                                      height: 1,
-                                      indent: 16,
-                                      endIndent: 16,
-                                    ),
-                                  group(
-                                    groups[i].label,
-                                    groups[i].options,
-                                    pending[groups[i].id]!,
-                                    (v) => pending[groups[i].id] = v,
-                                  ),
-                                ],
-                              ],
+                        if (compact)
+                          controls
+                        else
+                          Flexible(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: controls,
                             ),
                           ),
-                        ),
                         const Divider(height: 1),
                         Padding(
                           padding: const EdgeInsetsDirectional.fromSTEB(
-                            12,
-                            8,
-                            12,
+                            16,
                             10,
+                            16,
+                            12,
                           ),
                           child: Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 10,
+                                    ),
+                                  ),
                                   onPressed: () {
                                     Navigator.of(context).pop();
                                     onApply(false, {
@@ -287,9 +367,15 @@ Future<void> showFilterPanel(
                                   child: Text(tt('Clear')),
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 10,
+                                    ),
+                                  ),
                                   onPressed: () {
                                     Navigator.of(context).pop();
                                     onApply(pendingRemoved, pending);
@@ -302,6 +388,9 @@ Future<void> showFilterPanel(
                         ),
                       ],
                     );
+                    return compact
+                        ? SingleChildScrollView(child: panel)
+                        : panel;
                   },
                 ),
               ),
@@ -325,20 +414,38 @@ class FilterShowingLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (labels.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 4),
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    return Container(
+      height: 44,
+      margin: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 4),
+      padding: const EdgeInsetsDirectional.only(start: 12),
+      decoration: BoxDecoration(
+        color: c.secondaryContainer.withValues(alpha: .52),
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: Row(
         children: [
+          SpaceIcon(
+            Icons.filter_list_rounded,
+            size: 18,
+            color: c.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              '${tt('Showing')}: ${labels.map(tt).join(' · ')}',
-              style: Theme.of(context).textTheme.bodySmall,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Text(
+                '${tt('Showing')}: ${labels.map(tt).join(' · ')}',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: c.onSurface,
+                ),
+              ),
             ),
           ),
           IconButton(
             tooltip: tt('Clear filters'),
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.close, size: 18),
+            icon: const SpaceIcon(Icons.close, size: 18),
             onPressed: onClear,
           ),
         ],
@@ -356,7 +463,7 @@ PreferredSizeWidget? filterShowingBar(
   final labels = FilterGroupSpec.showing(groups, removed: removed);
   if (labels.isEmpty) return null;
   return PreferredSize(
-    preferredSize: const Size.fromHeight(34),
+    preferredSize: const Size.fromHeight(48),
     child: FilterShowingLine(labels: labels, onClear: onClear),
   );
 }

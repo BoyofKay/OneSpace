@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -6,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/theme/scene.dart';
 
 import '../features/calendar/calendar_rules.dart';
 import '../features/settings/special_dates.dart';
@@ -399,41 +402,98 @@ class _PhoneCalendarSettingsScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Show in my phone calendar'))),
+      appBar: AppBar(
+        title: Text(OneSpacePhrases.arabic ? 'تقويم الهاتف' : 'Phone calendar'),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 36),
         children: [
+          SceneHeader(
+            mode: SceneMode.plan,
+            title: tt('Show in my phone calendar'),
+            detail: tt('This phone only. Your partner chooses on theirs.'),
+            icon: Icons.calendar_month_outlined,
+          ),
+          const SizedBox(height: 20),
           Text(
             tt(
               'Your shared events, trips, occasions and special dates appear in a separate "OneSpace" calendar '
               'in your phone\'s calendar app (Google, Samsung or iPhone). It updates when you open OneSpace.',
             ),
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            tt(
-              'One way only: OneSpace never reads your other calendars. Change things in OneSpace — edits made in '
-              'the phone calendar are replaced on the next update.',
-            ),
-            style: theme.textTheme.bodySmall,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
           ),
           const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            child: SwitchListTile(
-              secondary: const Icon(Icons.event_available_outlined),
-              title: Text(tt('Show in my phone calendar')),
-              subtitle: Text(
-                tt('This phone only. Your partner chooses on theirs.'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SpaceIcon(
+                Icons.privacy_tip_outlined,
+                color: theme.colorScheme.primary,
+                size: 21,
               ),
-              value: on ?? false,
-              onChanged: on == null || busy ? null : _set,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  tt(
+                    'One way only: OneSpace never reads your other calendars. Change things in OneSpace — edits made in '
+                    'the phone calendar are replaced on the next update.',
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          AnimatedContainer(
+            duration:
+                MediaQuery.disableAnimationsOf(context) ||
+                    MediaQuery.accessibleNavigationOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withValues(
+                alpha: on == true ? .11 : .045,
+              ),
+              borderRadius: BorderRadius.circular(21),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile.adaptive(
+                secondary: SpaceIcon(
+                  Icons.event_available_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                title: Text(
+                  tt('Show in my phone calendar'),
+                  style: theme.textTheme.titleMedium,
+                ),
+                value: on ?? false,
+                onChanged: on == null || busy ? null : _set,
+              ),
             ),
           ),
-          if (on == true)
-            TextButton.icon(
-              icon: const Icon(Icons.sync),
+          if (busy || on == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: LinearProgressIndicator(),
+            ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  note!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          if (on == true) ...[
+            const SizedBox(height: 14),
+            FilledButton.tonalIcon(
+              icon: const SpaceIcon(Icons.sync),
               label: Text(tt('Update now')),
               onPressed: busy
                   ? null
@@ -454,29 +514,19 @@ class _PhoneCalendarSettingsScreenState
                       }
                     },
             ),
-          if (on == true)
-            Card(
-              elevation: 0,
-              color: theme.colorScheme.surfaceContainerHighest,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  tt(
-                    'Where to find it: Google Calendar → ☰ menu → scroll down → tick "OneSpace". '
-                    'Samsung Calendar → ☰ → Manage calendars → turn on "OneSpace". '
-                    'It lives on this phone only, so it does not appear in Google Calendar on the web or on other devices.',
-                  ),
-                  style: theme.textTheme.bodySmall,
-                ),
+            const SizedBox(height: 18),
+            Text(
+              tt(
+                'Where to find it: Google Calendar → ☰ menu → scroll down → tick "OneSpace". '
+                'Samsung Calendar → ☰ → Manage calendars → turn on "OneSpace". '
+                'It lives on this phone only, so it does not appear in Google Calendar on the web or on other devices.',
+              ),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.5,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          if (busy)
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: LinearProgressIndicator(),
-            ),
-          if (note != null)
-            Padding(padding: const EdgeInsets.only(top: 8), child: Text(note!)),
+          ],
         ],
       ),
     );

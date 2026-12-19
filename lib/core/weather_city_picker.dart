@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'device_weather_service.dart';
@@ -53,102 +55,153 @@ class _WeatherCityPickerState extends State<WeatherCityPicker> {
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: FractionallySizedBox(
-      heightFactor: 0.79,
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    return SafeArea(
+      top: false,
       child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          16,
-          8,
-          16,
-          MediaQuery.viewInsetsOf(context).bottom + 12,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.location_city_outlined),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    tt('Choose a weather city'),
-                    style: Theme.of(context).textTheme.titleLarge,
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: FractionallySizedBox(
+          heightFactor: keyboard > 0 ? .98 : .83,
+          child: CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(17, 0, 17, 9),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                tt('Choose a weather city'),
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: tt('Close'),
+                            icon: const SpaceIcon(Icons.close_rounded),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 9),
+                      TextField(
+                        controller: input,
+                        autofocus: true,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => search(),
+                        decoration: InputDecoration(
+                          labelText: tt('City or city, country'),
+                          hintText: tt('City name, and the country if needed'),
+                          prefixIcon: const SpaceIcon(Icons.search_rounded),
+                          suffixIcon: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: IconButton.filled(
+                              tooltip: tt('Search cities'),
+                              onPressed: searching ? null : search,
+                              icon: const SpaceIcon(
+                                Icons.arrow_forward_rounded,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 11),
+                      if (searching) const LinearProgressIndicator(),
+                      if (error != null)
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            tt(error!),
+                            style: TextStyle(color: c.error),
+                          ),
+                        ),
+                      if (!searching && error == null && results.isEmpty)
+                        SceneHeader(
+                          title: tt('Enter a city name and search.'),
+                          detail: tt(
+                            'Search for any city. Choose the correct region/country '
+                            'and OneSpace will remember it. No GPS permission.',
+                          ),
+                          icon: Icons.cloud_outlined,
+                          mode: SceneMode.travel,
+                        )
+                      else
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 7),
+                          child: Text(
+                            tt(
+                              'Search for any city. Choose the correct region/country '
+                              'and OneSpace will remember it. No GPS permission.',
+                            ),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  tooltip: tt('Close'),
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            Text(
-              tt(
-                'Search for any city. Choose the correct region/country '
-                'and OneSpace will remember it. No GPS permission.',
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: input,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => search(),
-              decoration: InputDecoration(
-                labelText: tt('City or city, country'),
-                hintText: tt('City name, and the country if needed'),
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  tooltip: tt('Search cities'),
-                  onPressed: searching ? null : search,
-                  icon: const Icon(Icons.arrow_forward),
-                ),
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 7),
-            if (searching) const LinearProgressIndicator(),
-            if (error != null)
-              Text(
-                tt(error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (!searching && error == null && results.isEmpty)
-              Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(tt('Enter a city name and search.')),
-              ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: results.length,
-                itemBuilder: (context, index) {
-                  final city = results[index];
-                  return ListTile(
-                    leading: const Icon(Icons.place_outlined),
-                    title: Text(tt(city.name)),
-                    subtitle: Text(
-                      tt(
-                        [
-                          if (city.region != null) city.region!,
-                          city.country,
-                        ].join(' · '),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 17),
+                sliver: SliverList.builder(
+                  itemCount: results.length,
+                  itemBuilder: (context, index) {
+                    final city = results[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: c.primaryContainer,
+                            child: SpaceIcon(
+                              Icons.place_outlined,
+                              color: c.onPrimaryContainer,
+                            ),
+                          ),
+                          title: Text(
+                            tt(city.name),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          subtitle: Text(
+                            tt(
+                              [
+                                if (city.region != null) city.region!,
+                                city.country,
+                              ].join(' · '),
+                            ),
+                          ),
+                          trailing: const SpaceIcon(
+                            Icons.chevron_right_rounded,
+                          ),
+                          onTap: () => Navigator.pop(context, city),
+                        ),
                       ),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.pop(context, city),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
-            ),
-            Text(
-              tt('City search: GeoNames / Open-Meteo'),
-              style: TextStyle(fontSize: 11),
-            ),
-          ],
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 7, 18, 20),
+                  child: Text(
+                    tt('City search: GeoNames / Open-Meteo'),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../connect/paper_sky.dart';
+
 import 'package:onespace/features/connect/connect_surfaces.dart';
 
 import '../../core/form_kit.dart';
@@ -288,13 +292,6 @@ class _CheckinsScreenState extends State<CheckinsScreen>
   }
 
   static const _moodWords = ['Very low', 'Low', 'Okay', 'Good', 'Great'];
-  static const _moodIcons = [
-    Icons.sentiment_very_dissatisfied,
-    Icons.sentiment_dissatisfied,
-    Icons.sentiment_neutral,
-    Icons.sentiment_satisfied,
-    Icons.sentiment_very_satisfied,
-  ];
   Color _moodColor(int mood) {
     final c = Theme.of(context).colorScheme;
     return mood <= 2
@@ -514,7 +511,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
             TextField(
               onChanged: (value) => setState(() => _conversationSearch = value),
               decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: SpaceIcon(Icons.search),
                 labelText: tt('Search check-in conversations'),
                 hintText: tt('Messages, topics and responses'),
               ),
@@ -539,7 +536,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                       me,
                       now,
                     ),
-                    leading: Icon(
+                    leading: SpaceIcon(
                       item['responded_at'] != null
                           ? Icons.mark_chat_read_outlined
                           : CheckinRequestRules.status(item, now) ==
@@ -648,7 +645,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                       if (item['response_mood'] != null)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.favorite_outline),
+                          leading: const SpaceIcon(Icons.favorite_outline),
                           title: Text(
                             tt('How they felt · ') +
                                 tt(
@@ -698,8 +695,8 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                                       item['id'],
                                     )?['kind'] ==
                                     entry.key,
-                                icon: Icon(_ackIcon(entry.key, false)),
-                                selectedIcon: Icon(
+                                icon: SpaceIcon(_ackIcon(entry.key, false)),
+                                selectedIcon: SpaceIcon(
                                   _ackIcon(entry.key, true),
                                   color: Theme.of(context).colorScheme.primary,
                                 ),
@@ -710,7 +707,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                                           context: context,
                                           builder: (ctx) => AlertDialog(
                                             scrollable: true,
-                                            icon: Icon(
+                                            icon: SpaceIcon(
                                               _ackIcon(entry.key, true),
                                             ),
                                             title: Text(tt(entry.value)),
@@ -750,7 +747,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                           padding: const EdgeInsets.only(top: 8),
                           child: Row(
                             children: [
-                              const Icon(Icons.favorite_outline, size: 19),
+                              const SpaceIcon(Icons.favorite_outline, size: 19),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -772,7 +769,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                           alignment: AlignmentDirectional.centerEnd,
                           child: FilledButton.icon(
                             onPressed: () => _respond(item),
-                            icon: const Icon(Icons.reply_outlined),
+                            icon: const SpaceIcon(Icons.reply_outlined),
                             label: Text(tt('Respond to your love')),
                           ),
                         ),
@@ -907,7 +904,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                       onChanged: (value) =>
                           setState(() => _journalSearch = value),
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search),
+                        prefixIcon: SpaceIcon(Icons.search),
                         labelText: tt('Search feelings journal'),
                         border: OutlineInputBorder(),
                       ),
@@ -976,11 +973,10 @@ class _CheckinsScreenState extends State<CheckinsScreen>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            _moodIcons[m - 1],
-                            color: midnight,
-                            size: 20,
-                            semanticLabel: tt(_moodWords[m - 1]),
+                          JournalFace(
+                            mood: m,
+                            size: 22,
+                            label: tt(_moodWords[m - 1]),
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -1017,7 +1013,7 @@ class _CheckinsScreenState extends State<CheckinsScreen>
               child: ExpansionTile(
                 leading: CircleAvatar(
                   backgroundColor: FeelingScale.tones[mood - 1],
-                  child: Icon(_moodIcons[mood - 1], color: midnight, size: 30),
+                  child: JournalFace(mood: mood, size: 38),
                 ),
                 title: Text(
                   '${own ? tt('You') : _partnerName ?? tt('Your partner')} · ${tt(_moodWords[mood - 1])}',
@@ -1130,16 +1126,21 @@ class _CheckinRequestPageState extends State<CheckinRequestPage> {
             'It stays open for seven days, then quietly moves to Past without reminders.',
           ),
         ),
-        TextField(
-          controller: note,
-          maxLength: 500,
-          minLines: 3,
-          maxLines: 6,
-          decoration: InputDecoration(
-            labelText: tt('Personal message (optional)'),
-            hintText: tt('How are you doing, my love?'),
-            border: OutlineInputBorder(),
-          ),
+        WritingSheet(
+          tint: rose,
+          children: [
+            TextField(
+              controller: note,
+              maxLength: 500,
+              minLines: 3,
+              maxLines: 6,
+              decoration: InputDecoration(
+                labelText: tt('Personal message (optional)'),
+                hintText: tt('How are you doing, my love?'),
+                alignLabelWithHint: true,
+              ),
+            ),
+          ],
         ),
       ],
     ),
@@ -1310,38 +1311,45 @@ class _CheckinEditorState extends State<CheckinEditor> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(tr(context, 'viewOnly')),
             ),
-          FeelingScale(
-            value: _mood.clamp(1, 5),
-            onChanged: !_canEdit || _saving
-                ? null
-                : (m) => setState(() => _mood = m),
+          WritingSheet(
+            tint: FeelingScale.tones[_mood.clamp(1, 5) - 1],
+            children: [
+              FeelingScale(
+                value: _mood.clamp(1, 5),
+                onChanged: !_canEdit || _saving
+                    ? null
+                    : (m) => setState(() => _mood = m),
+              ),
+            ],
           ),
-          TextField(
-            controller: _message,
-            readOnly: !_canEdit,
-            maxLength: 2000,
-            minLines: 3,
-            maxLines: 6,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('What’s on your mind?'),
-              alignLabelWithHint: true,
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _gratitude,
-            readOnly: !_canEdit,
-            maxLength: 500,
-            minLines: 1,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('Something I’m grateful for'),
-              prefixIcon: Icon(Icons.favorite_border),
-              border: OutlineInputBorder(),
-            ),
+          WritingSheet(
+            children: [
+              TextField(
+                controller: _message,
+                readOnly: !_canEdit,
+                maxLength: 2000,
+                minLines: 3,
+                maxLines: 6,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('What’s on your mind?'),
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _gratitude,
+                readOnly: !_canEdit,
+                maxLength: 500,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('Something I’m grateful for'),
+                  prefixIcon: SpaceIcon(Icons.favorite_border),
+                ),
+              ),
+            ],
           ),
           if (widget.existing != null)
             Text(
@@ -1456,34 +1464,42 @@ class _PartnerCheckinReplyScreenState extends State<PartnerCheckinReplyScreen> {
               ),
             ),
           const SizedBox(height: 16),
-          FeelingScale(
-            value: mood,
-            onChanged: saving ? null : (m) => setState(() => mood = m),
+          WritingSheet(
+            tint: FeelingScale.tones[mood - 1],
+            children: [
+              FeelingScale(
+                value: mood,
+                onChanged: saving ? null : (m) => setState(() => mood = m),
+              ),
+            ],
           ),
-          TextField(
-            controller: mind,
-            maxLength: 2000,
-            minLines: 3,
-            maxLines: 6,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('What’s on your mind?'),
-              alignLabelWithHint: true,
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: topic,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 4,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('Something we should talk about?'),
-              prefixIcon: Icon(Icons.forum_outlined),
-              border: OutlineInputBorder(),
-            ),
+          WritingSheet(
+            children: [
+              TextField(
+                controller: mind,
+                maxLength: 2000,
+                minLines: 3,
+                maxLines: 6,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('What’s on your mind?'),
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: topic,
+                maxLength: 1000,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('Something we should talk about?'),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  alignLabelWithHint: true,
+                ),
+              ),
+            ],
           ),
           Text(
             tt('Only your partner sees your answer.'),

@@ -1,6 +1,8 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import 'trip_journal.dart';
 import '../../core/preferred_currency.dart';
-import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -354,7 +356,7 @@ class _TripItemEditorState extends State<TripItemEditor>
               runSpacing: 6,
               children: [
                 InputChip(
-                  avatar: const Icon(Icons.event_outlined, size: 18),
+                  avatar: const SpaceIcon(Icons.event_outlined, size: 18),
                   label: Text(
                     tt(date == null ? 'Date' : loc.formatMediumDate(date)),
                   ),
@@ -370,7 +372,7 @@ class _TripItemEditorState extends State<TripItemEditor>
                         }),
                 ),
                 InputChip(
-                  avatar: const Icon(Icons.schedule, size: 18),
+                  avatar: const SpaceIcon(Icons.schedule, size: 18),
                   label: Text(tt(time == null ? 'Time' : time.format(context))),
                   onPressed: () => pickTime(isEnd),
                   onDeleted: time == null
@@ -418,25 +420,32 @@ class _TripItemEditorState extends State<TripItemEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          ChoiceRow<String>(
-            label: tt('What is it?'),
-            options: tripItemKinds,
-            selected: kind,
-            icons: const {
-              'flight': Icons.flight_outlined,
-              'stay': Icons.hotel_outlined,
-              'transport': Icons.directions_car_outlined,
-              'activity': Icons.local_activity_outlined,
-              'booking': Icons.restaurant_outlined,
-              'note': Icons.sticky_note_2_outlined,
-            },
-            onSelected: (v) {
-              if (!saving && v != null) {
-                setState(() => kind = v);
-                suggestTitle();
-              }
-            },
+          ChapterLabel(tt('What is it?'), Icons.route_outlined),
+          PlanPalette(
+            children: [
+              for (final (i, entry) in tripItemKinds.entries.indexed)
+                PaletteTile(
+                  label: tt(entry.value),
+                  tone: i,
+                  selected: kind == entry.key,
+                  icon: switch (entry.key) {
+                    'flight' => Icons.flight_outlined,
+                    'stay' => Icons.hotel_outlined,
+                    'transport' => Icons.directions_car_outlined,
+                    'activity' => Icons.local_activity_outlined,
+                    'booking' => Icons.restaurant_outlined,
+                    _ => Icons.sticky_note_2_outlined,
+                  },
+                  onTap: () {
+                    if (!saving) {
+                      setState(() => kind = entry.key);
+                      suggestTitle();
+                    }
+                  },
+                ),
+            ],
           ),
+          const SizedBox(height: 18),
           TextField(
             controller: title,
             style: journeyHeading(context, 23),
@@ -446,11 +455,10 @@ class _TripItemEditorState extends State<TripItemEditor>
             decoration: InputDecoration(
               labelText: tt('Title *'),
               hintText: w['title'],
-              border: const OutlineInputBorder(),
             ),
           ),
           if (!isNote) ...[
-            FormSection(tt('Where and when')),
+            ChapterLabel(tt('Where and when'), Icons.map_outlined),
             if (kind == 'flight') ...[
               AirportField(
                 label: tt('From airport'),
@@ -480,8 +488,7 @@ class _TripItemEditorState extends State<TripItemEditor>
                     maxLength: 240,
                     decoration: InputDecoration(
                       labelText: w['from'],
-                      prefixIcon: const Icon(Icons.place_outlined),
-                      border: const OutlineInputBorder(),
+                      prefixIcon: const SpaceIcon(Icons.place_outlined),
                     ),
                   ),
                 ),
@@ -493,8 +500,7 @@ class _TripItemEditorState extends State<TripItemEditor>
                     maxLength: 240,
                     decoration: InputDecoration(
                       labelText: w['to'],
-                      prefixIcon: const Icon(Icons.flag_outlined),
-                      border: const OutlineInputBorder(),
+                      prefixIcon: const SpaceIcon(Icons.flag_outlined),
                     ),
                   ),
                 ),
@@ -506,14 +512,11 @@ class _TripItemEditorState extends State<TripItemEditor>
               tt('Local times, exactly as on the booking.'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            FormSection(tt('Booking')),
+            ChapterLabel(tt('Booking'), Icons.confirmation_number_outlined),
             TextField(
               controller: provider,
               maxLength: 160,
-              decoration: InputDecoration(
-                labelText: w['provider'],
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: w['provider']),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -521,8 +524,7 @@ class _TripItemEditorState extends State<TripItemEditor>
               maxLength: 120,
               decoration: InputDecoration(
                 labelText: w['ref'],
-                prefixIcon: const Icon(Icons.confirmation_number_outlined),
-                border: const OutlineInputBorder(),
+                prefixIcon: const SpaceIcon(Icons.confirmation_number_outlined),
               ),
             ),
             const SizedBox(height: 10),
@@ -532,8 +534,7 @@ class _TripItemEditorState extends State<TripItemEditor>
               keyboardType: TextInputType.url,
               decoration: InputDecoration(
                 labelText: tt('Link'),
-                prefixIcon: Icon(Icons.link),
-                border: OutlineInputBorder(),
+                prefixIcon: SpaceIcon(Icons.link),
               ),
             ),
             const SizedBox(height: 10),
@@ -543,10 +544,7 @@ class _TripItemEditorState extends State<TripItemEditor>
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(
-                  labelText: tt('Cost'),
-                  border: OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: tt('Cost')),
               ),
               second: TextField(
                 controller: currency,
@@ -555,12 +553,11 @@ class _TripItemEditorState extends State<TripItemEditor>
                 decoration: InputDecoration(
                   labelText: tt('Currency'),
                   hintText: tt('USD'),
-                  border: OutlineInputBorder(),
                 ),
               ),
             ),
           ],
-          FormSection(tt('Notes')),
+          ChapterLabel(tt('Notes'), Icons.edit_note_rounded),
           TextField(
             controller: details,
             maxLength: 5000,
@@ -569,7 +566,6 @@ class _TripItemEditorState extends State<TripItemEditor>
             decoration: InputDecoration(
               labelText: tt('Notes and details'),
               alignLabelWithHint: true,
-              border: OutlineInputBorder(),
             ),
           ),
           if (error != null)

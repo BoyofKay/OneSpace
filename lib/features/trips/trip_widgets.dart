@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
@@ -53,15 +54,14 @@ class _AirportFieldState extends State<AirportField> {
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: widget.label,
-            prefixIcon: Icon(widget.icon),
+            prefixIcon: SpaceIcon(widget.icon),
             suffixIcon: v.isEmpty
-                ? const Icon(Icons.search)
+                ? const SpaceIcon(Icons.search)
                 : IconButton(
                     tooltip: tt('Clear'),
-                    icon: const Icon(Icons.close),
+                    icon: const SpaceIcon(Icons.close),
                     onPressed: () => widget.onChanged(null),
                   ),
-            border: const OutlineInputBorder(),
           ),
           child: v.isEmpty
               ? Text(
@@ -106,9 +106,8 @@ class _AirportSheetState extends State<_AirportSheet> {
                 onChanged: (v) => setState(() => query = v),
                 decoration: InputDecoration(
                   labelText: widget.title,
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const SpaceIcon(Icons.search),
                   hintText: tt('City, airport or code (RUH)'),
-                  border: const OutlineInputBorder(),
                 ),
               ),
             ),
@@ -167,44 +166,78 @@ class CountStepper extends StatelessWidget {
   final IconData? icon;
   final String? help;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Row(
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final labelBlock = Row(
       children: [
-        if (icon != null)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 10),
-            child: Icon(icon, size: 20),
-          ),
+        if (icon != null) ...[
+          SpaceIcon(icon, size: 21, color: c.primary),
+          const SizedBox(width: 10),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tt(label), style: Theme.of(context).textTheme.bodyLarge),
+              Text(tt(label), style: theme.textTheme.titleMedium),
               if (help != null)
-                Text(tt(help!), style: Theme.of(context).textTheme.bodySmall),
+                Text(tt(help!), style: theme.textTheme.bodySmall),
             ],
           ),
         ),
-        IconButton.outlined(
-          tooltip: tt('Less'),
-          icon: const Icon(Icons.remove, size: 18),
-          onPressed: value > min ? () => onChanged(value - 1) : null,
-        ),
-        SizedBox(
-          width: 34,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        IconButton.outlined(
-          tooltip: tt('More'),
-          icon: const Icon(Icons.add, size: 18),
-          onPressed: value < max ? () => onChanged(value + 1) : null,
-        ),
       ],
-    ),
-  );
+    );
+    final controls = DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: tt('Less'),
+            icon: const SpaceIcon(Icons.remove, size: 18),
+            onPressed: value > min ? () => onChanged(value - 1) : null,
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 30),
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
+              child: Text(
+                MaterialLocalizations.of(context).formatDecimal(value),
+                key: ValueKey(value),
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ),
+          IconButton.filledTonal(
+            tooltip: tt('More'),
+            icon: const SpaceIcon(Icons.add, size: 18),
+            onPressed: value < max ? () => onChanged(value + 1) : null,
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LayoutBuilder(
+        builder: (context, box) =>
+            box.maxWidth < 290 ||
+                MediaQuery.textScalerOf(context).scale(16) > 22
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [labelBlock, const SizedBox(height: 6), controls],
+              )
+            : Row(
+                children: [
+                  Expanded(child: labelBlock),
+                  controls,
+                ],
+              ),
+      ),
+    );
+  }
 }

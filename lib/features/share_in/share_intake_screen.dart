@@ -1,4 +1,9 @@
-import '../profile/account_surfaces.dart';
+import 'package:onespace/theme/space_icon.dart';
+
+import '../../core/responsive_field_pair.dart';
+
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import '../../core/preferred_currency.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/form_kit.dart';
@@ -597,12 +602,13 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
     }
   }
 
-  Widget _destinationChip(ShareDestination d) => ChoiceChip(
-    avatar: Icon(d.icon, size: 18),
-    showCheckmark: false,
-    label: Text(tt(d.label)),
+  Widget _destinationChip(ShareDestination d) => PaletteTile(
+    icon: d.icon,
+    label: tt(d.label),
+    tone: d.index,
+    compact: true,
     selected: destination == d,
-    onSelected: (_) {
+    onTap: () {
       final solo = !OneSpaceEnv.usesLegacyBackend && spaceId == null;
       final supported =
           d == ShareDestination.newActivity ||
@@ -661,35 +667,25 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
             ),
           if (url.text.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: TextField(
-                    controller: price,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: tt('Price (optional)'),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
+            ResponsiveFieldPair(
+              firstFlex: 1,
+              breakpoint: 340,
+              first: TextField(
+                controller: price,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: currency,
-                    maxLength: 3,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: InputDecoration(
-                      labelText: tt('Currency'),
-                      border: OutlineInputBorder(),
-                      counterText: '',
-                    ),
-                  ),
+                decoration: InputDecoration(labelText: tt('Price (optional)')),
+              ),
+              second: TextField(
+                controller: currency,
+                maxLength: 3,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: tt('Currency'),
+                  counterText: '',
                 ),
-              ],
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -699,7 +695,6 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
               maxLines: 4,
               decoration: InputDecoration(
                 labelText: tt('Specifications or pros/cons'),
-                border: OutlineInputBorder(),
               ),
             ),
           ],
@@ -841,16 +836,14 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
         children: [
-          AccountSectionTitle(tt('1 · What it is')),
+          ChapterLabel(tt('1 · What it is'), Icons.bookmark_add_outlined),
           const SizedBox(height: 8),
           TextField(
             controller: title,
+            style: theme.textTheme.titleLarge,
             maxLength: 120,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: tt('Title *'),
-              border: OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: tt('Title *')),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -860,8 +853,7 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: tt('Link'),
-              prefixIcon: Icon(Icons.link),
-              border: OutlineInputBorder(),
+              prefixIcon: SpaceIcon(Icons.link),
             ),
           ),
           const SizedBox(height: 6),
@@ -871,41 +863,31 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
             minLines: 2,
             maxLines: 5,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: tt('Comment'),
-              border: OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: tt('Comment')),
           ),
-          AccountSectionTitle(
+          ChapterLabel(
             tt(
               sorting
                   ? '2 · Where it goes'
                   : '2 · Where it goes (or sort it later)',
             ),
+            Icons.drive_file_move_outlined,
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+          PlanPalette(
             children: [
               for (final x in suggested) _destinationChip(x),
-              ActionChip(
-                avatar: Icon(
-                  showMore ? Icons.expand_less : Icons.expand_more,
-                  size: 18,
-                ),
-                label: Text(tt(showMore ? tt('Fewer') : tt('More…'))),
-                onPressed: () => setState(() => showMore = !showMore),
-              ),
+              if (showMore)
+                for (final x in others) _destinationChip(x),
             ],
           ),
-          if (showMore) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [for (final x in others) _destinationChip(x)],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              icon: SpaceIcon(showMore ? Icons.expand_less : Icons.expand_more),
+              label: Text(tt(showMore ? 'Fewer' : 'More…')),
+              onPressed: () => setState(() => showMore = !showMore),
             ),
-          ],
+          ),
           if (!sorting && d == null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -921,7 +903,7 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 onPressed: () => setState(() => destination = null),
-                icon: const Icon(Icons.inbox_outlined),
+                icon: const SpaceIcon(Icons.inbox_outlined),
                 label: Text(tt('Sort it later instead')),
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:onespace/l10n/phrases.dart';
@@ -132,7 +133,7 @@ class NoteFormatBar extends StatelessWidget {
                         children: [
                           const CircleAvatar(
                             radius: 22,
-                            child: Icon(Icons.format_color_reset_outlined),
+                            child: SpaceIcon(Icons.format_color_reset_outlined),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -229,12 +230,14 @@ class NoteFormatBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: SizedBox(
-            width: 58,
-            height: 54,
+            width:
+                66 *
+                (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1, 2),
+            height: 42 + MediaQuery.textScalerOf(context).scale(14),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                SpaceIcon(
                   icon,
                   size: 22,
                   color: onTap == null
@@ -269,33 +272,35 @@ class NoteFormatBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.colorScheme.outlineVariant),
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: .45),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SegmentedButton<String>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: 'title',
-                  icon: const Icon(Icons.title),
-                  label: Text(tt('Title')),
-                ),
-                ButtonSegment(
-                  value: 'heading',
-                  icon: const Icon(Icons.text_fields),
-                  label: Text(tt('Heading')),
-                ),
-                ButtonSegment(
-                  value: 'normal',
-                  icon: const Icon(Icons.notes),
-                  label: Text(tt('Text')),
-                ),
-              ],
-              selected: {style},
-              onSelectionChanged: (v) => _setStyle(v.first),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final item in const [
+                    ('title', Icons.title, 'Title'),
+                    ('heading', Icons.text_fields, 'Heading'),
+                    ('normal', Icons.notes, 'Text'),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: ChoiceChip(
+                        selected: style == item.$1,
+                        avatar: SpaceIcon(item.$2, size: 18),
+                        showCheckmark: false,
+                        label: Text(tt(item.$3)),
+                        onSelected: (_) => _setStyle(item.$1),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 6),
             SingleChildScrollView(

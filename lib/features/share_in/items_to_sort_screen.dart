@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../profile/account_surfaces.dart';
 import '../../core/item_menu.dart';
 
@@ -198,7 +202,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
     final me = db.auth.currentUser?.id;
     return Scaffold(
       appBar: AppBar(
-        title: Text(tt('Items to sort')),
+        title: Text(tt('Library')),
         actions: [
           RecordListTopActions(
             showHistory: showRemoved,
@@ -214,7 +218,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-sort-item',
         onPressed: _add,
-        icon: const Icon(Icons.add),
+        icon: const SpaceIcon(Icons.add),
         label: Text(tt('Add item')),
       ),
       body: RefreshIndicator(
@@ -222,10 +226,24 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 96),
           children: [
+            SceneHeader(
+              title: tt('Items to sort'),
+              icon: Icons.inbox_outlined,
+              detail: loading || error != null
+                  ? null
+                  : showRemoved
+                  ? tt('Removed')
+                  : OneSpacePhrases.arabic
+                  ? 'عدد العناصر: ${MaterialLocalizations.of(context).formatDecimal(items.where(_matches).length)}'
+                  : (items.where(_matches).length == 1
+                        ? '1 saved item'
+                        : '${items.where(_matches).length} saved items'),
+            ),
+            const SizedBox(height: 14),
             TextField(
               onChanged: (v) => setState(() => query = v),
               decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: SpaceIcon(Icons.search),
                 labelText: tt('Search items to sort'),
               ),
             ),
@@ -244,15 +262,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (error != null)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    Text(tt(error!)),
-                    TextButton(onPressed: _load, child: Text(tt('Retry'))),
-                  ],
-                ),
-              )
+              PlanNotice(message: tt(error!), onRetry: _load)
             else if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(28),
@@ -267,10 +277,27 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                   style: theme.textTheme.bodyMedium,
                 ),
               )
+            else if (!items.any(_matches))
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  tt('No matching items found.'),
+                  textAlign: TextAlign.center,
+                ),
+              )
             else
               for (final item in items.where(_matches))
                 Card(
                   elevation: 0,
+                  color:
+                      (item['visibility'] == 'shared'
+                              ? theme.colorScheme.secondary
+                              : theme.colorScheme.primary)
+                          .withValues(alpha: .08),
+
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(23),
+                  ),
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 8),
@@ -390,7 +417,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: ActionChip(
-                              avatar: Icon(
+                              avatar: SpaceIcon(
                                 item['file_mime'] == 'application/pdf'
                                     ? Icons.picture_as_pdf_outlined
                                     : Icons.image_outlined,
@@ -420,7 +447,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(
+                            SpaceIcon(
                               item['visibility'] == 'shared'
                                   ? Icons.people_outline
                                   : Icons.lock_outline,

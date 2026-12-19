@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/calendar/calendar_rules.dart';
@@ -40,6 +41,13 @@ class RepeatControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final duration =
+        MediaQuery.disableAnimationsOf(context) ||
+            MediaQuery.accessibleNavigationOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
     final repeat = value;
     final interval = repeat.interval;
     final unit = repeat.preset == 'daily'
@@ -62,6 +70,14 @@ class RepeatControl extends StatelessWidget {
       children: [
         ChoicePickerField<String>(
           icon: Icons.repeat_rounded,
+          icons: const {
+            'none': Icons.event_available_outlined,
+            'daily': Icons.wb_sunny_outlined,
+            'weekdays': Icons.work_outline_rounded,
+            'weekly': Icons.view_week_outlined,
+            'monthly': Icons.calendar_month_outlined,
+            'yearly': Icons.event_repeat_outlined,
+          },
           enabled: enabled,
           label: tt('Repeat'),
           options: {
@@ -86,134 +102,256 @@ class RepeatControl extends StatelessWidget {
             ),
           ),
         ),
-        if (showInterval)
-          Row(
+        AnimatedSize(
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          alignment: AlignmentDirectional.topStart,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tt('Every')),
-              IconButton(
-                onPressed: enabled && interval > 1
-                    ? () => set(repeat.copyWith(interval: interval - 1))
-                    : null,
-                icon: const Icon(Icons.remove_circle_outline),
-                tooltip: tt('Less often'),
-              ),
-              Text(
-                '$interval',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              IconButton(
-                onPressed: enabled && interval < 99
-                    ? () => set(repeat.copyWith(interval: interval + 1))
-                    : null,
-                icon: const Icon(Icons.add_circle_outline),
-                tooltip: tt('More apart'),
-              ),
-              Text(tt(interval == 1 ? unit : '${unit}s')),
-            ],
-          ),
-        if (repeat.preset == 'weekly')
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              if (forList)
-                ChoiceChip(
-                  label: Text(tt('Any day')),
-                  selected: repeat.weekdays.isEmpty,
-                  onSelected: (_) => set(repeat.copyWith(weekdays: <int>{})),
-                ),
-              for (var d = 1; d <= 7; d++)
-                FilterChip(
-                  label: Text(OneSpacePhrases.weekdaysShort[d - 1]),
-                  selected: repeat.weekdays.contains(d),
-                  onSelected: (on) {
-                    final next = {...repeat.weekdays};
-                    if (on) {
-                      next.add(d);
-                    } else if (forList || next.length > 1) {
-                      next.remove(d);
-                    }
-                    set(repeat.copyWith(weekdays: next));
-                  },
-                ),
-            ],
-          ),
-        if (repeat.repeats) ...[
-          if (showTimes) ...[
-            const SizedBox(height: 8),
-            Text(tt('Times of day')),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                Chip(
-                  label: Text(
-                    tt(
-                      ReminderRepeat.clock(
-                        ReminderRepeat.hhmm(start.hour, start.minute),
+              if (showInterval)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 5,
+                    children: [
+                      Text(tt('Every'), style: theme.textTheme.labelLarge),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: c.primary.withValues(alpha: .075),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              onPressed: enabled && interval > 1
+                                  ? () => set(
+                                      repeat.copyWith(interval: interval - 1),
+                                    )
+                                  : null,
+                              icon: const SpaceIcon(
+                                Icons.remove_circle_outline,
+                              ),
+                              tooltip: tt('Less often'),
+                              color: c.primary,
+                            ),
+                            Semantics(
+                              liveRegion: true,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minWidth: 32),
+                                child: Text(
+                                  '$interval',
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: c.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: enabled && interval < 99
+                                  ? () => set(
+                                      repeat.copyWith(interval: interval + 1),
+                                    )
+                                  : null,
+                              icon: const SpaceIcon(Icons.add_circle_outline),
+                              tooltip: tt('More apart'),
+                              color: c.primary,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      Text(
+                        tt(interval == 1 ? unit : '${unit}s'),
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ],
                   ),
                 ),
-                for (final t in repeat.extraTimes)
-                  InputChip(
-                    label: Text(tt(ReminderRepeat.clock(t))),
-                    onDeleted: () => set(
-                      repeat.copyWith(
-                        extraTimes: repeat.extraTimes
-                            .where((x) => x != t)
-                            .toList(),
+              if (repeat.preset == 'weekly')
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (forList)
+                      ChoiceChip(
+                        shape: const StadiumBorder(),
+                        selectedColor: c.primary,
+                        checkmarkColor: c.onPrimary,
+                        labelStyle: theme.textTheme.labelLarge?.copyWith(
+                          color: repeat.weekdays.isEmpty
+                              ? c.onPrimary
+                              : c.onSurface,
+                        ),
+                        label: Text(tt('Any day')),
+                        selected: repeat.weekdays.isEmpty,
+                        onSelected: (_) =>
+                            set(repeat.copyWith(weekdays: <int>{})),
                       ),
+                    for (var d = 1; d <= 7; d++)
+                      FilterChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide.none,
+                        ),
+                        side: BorderSide.none,
+                        backgroundColor: c.surfaceContainerLow,
+                        selectedColor: c.primary,
+                        checkmarkColor: c.onPrimary,
+                        labelStyle: theme.textTheme.labelLarge?.copyWith(
+                          color: repeat.weekdays.contains(d)
+                              ? c.onPrimary
+                              : c.onSurface,
+                          fontWeight: repeat.weekdays.contains(d)
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                        label: Text(OneSpacePhrases.weekdaysShort[d - 1]),
+                        selected: repeat.weekdays.contains(d),
+                        onSelected: (on) {
+                          final next = {...repeat.weekdays};
+                          if (on) {
+                            next.add(d);
+                          } else if (forList || next.length > 1) {
+                            next.remove(d);
+                          }
+                          set(repeat.copyWith(weekdays: next));
+                        },
+                      ),
+                  ],
+                ),
+              if (repeat.repeats) ...[
+                if (showTimes) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    tt('Times of day'),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ActionChip(
-                  avatar: const Icon(Icons.add, size: 18),
-                  label: Text(tt('Add another time')),
-                  onPressed: enabled ? onAddTime : null,
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      Chip(
+                        shape: const StadiumBorder(),
+                        side: BorderSide.none,
+                        backgroundColor: c.secondaryContainer,
+                        labelStyle: theme.textTheme.labelLarge?.copyWith(
+                          color: c.onSecondaryContainer,
+                        ),
+                        avatar: SpaceIcon(
+                          Icons.schedule_rounded,
+                          size: 17,
+                          color: c.onSecondaryContainer,
+                        ),
+                        label: Text(
+                          tt(
+                            ReminderRepeat.clock(
+                              ReminderRepeat.hhmm(start.hour, start.minute),
+                            ),
+                          ),
+                        ),
+                      ),
+                      for (final t in repeat.extraTimes)
+                        InputChip(
+                          shape: const StadiumBorder(),
+                          deleteIcon: const SpaceIcon(
+                            Icons.close_rounded,
+                            size: 17,
+                          ),
+                          label: Text(tt(ReminderRepeat.clock(t))),
+                          onDeleted: () => set(
+                            repeat.copyWith(
+                              extraTimes: repeat.extraTimes
+                                  .where((x) => x != t)
+                                  .toList(),
+                            ),
+                          ),
+                        ),
+                      ActionChip(
+                        shape: const StadiumBorder(),
+                        avatar: SpaceIcon(
+                          Icons.add,
+                          size: 18,
+                          color: c.primary,
+                        ),
+                        label: Text(tt('Add another time')),
+                        onPressed: enabled ? onAddTime : null,
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      tt('Ends'),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    ChoiceChip(
+                      shape: const StadiumBorder(),
+                      selectedColor: c.primaryContainer,
+                      checkmarkColor: c.onPrimaryContainer,
+                      labelStyle: theme.textTheme.labelLarge?.copyWith(
+                        color: repeat.until == null
+                            ? c.onPrimaryContainer
+                            : c.onSurface,
+                      ),
+                      label: Text(tt('Never')),
+                      selected: repeat.until == null,
+                      onSelected: (_) => set(repeat.copyWith(clearUntil: true)),
+                    ),
+                    ChoiceChip(
+                      shape: const StadiumBorder(),
+                      selectedColor: c.primaryContainer,
+                      checkmarkColor: c.onPrimaryContainer,
+                      labelStyle: theme.textTheme.labelLarge?.copyWith(
+                        color: repeat.until != null
+                            ? c.onPrimaryContainer
+                            : c.onSurface,
+                      ),
+                      label: Text(
+                        repeat.until == null
+                            ? tt('On a date')
+                            : '${tt('On')} ${MaterialLocalizations.of(context).formatMediumDate(repeat.until!)}',
+                      ),
+                      selected: repeat.until != null,
+                      onSelected: (_) async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate:
+                              repeat.until ??
+                              start.add(const Duration(days: 30)),
+                          firstDate: CalendarRules.day(start),
+                          lastDate: DateTime(2100),
+                        );
+                        if (picked != null) set(repeat.copyWith(until: picked));
+                      },
+                    ),
+                  ],
                 ),
+                if (footnote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      footnote!,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
               ],
-            ),
-          ],
-          const SizedBox(height: 6),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            children: [
-              Text(tt('Ends')),
-              ChoiceChip(
-                label: Text(tt('Never')),
-                selected: repeat.until == null,
-                onSelected: (_) => set(repeat.copyWith(clearUntil: true)),
-              ),
-              ChoiceChip(
-                label: Text(
-                  repeat.until == null
-                      ? tt('On a date')
-                      : '${tt('On')} ${MaterialLocalizations.of(context).formatMediumDate(repeat.until!)}',
-                ),
-                selected: repeat.until != null,
-                onSelected: (_) async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate:
-                        repeat.until ?? start.add(const Duration(days: 30)),
-                    firstDate: CalendarRules.day(start),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) set(repeat.copyWith(until: picked));
-                },
-              ),
             ],
           ),
-          if (footnote != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                footnote!,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-        ],
+        ),
       ],
     );
   }

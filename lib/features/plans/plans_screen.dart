@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+
 import '../plans/plan_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
@@ -360,6 +363,7 @@ class _PlansScreenState extends State<PlansScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
+        icon: const SpaceIcon(Icons.undo_rounded),
         title: Text(tt('Cancel task?')),
         content: Text(
           tt('Cancelled tasks remain in history and can be reopened.'),
@@ -444,35 +448,41 @@ class _PlansScreenState extends State<PlansScreen> {
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 96),
           children: [
+            SceneHeader(
+              mode: SceneMode.plan,
+              icon: Icons.checklist_rounded,
+              title: OneSpacePhrases.arabic ? 'قوائمك' : 'Your lists',
+              detail: [
+                MaterialLocalizations.of(context)
+                    .formatMediumDate(DateTime.now()),
+                tt(_filterGroups()[1].options[_scope.name]!),
+              ].join(' · '),
+              trailing: IconButton.filledTonal(
+                isSelected: _todayOnly,
+                tooltip: tt('Today or overdue'),
+                onPressed: () => setState(() => _todayOnly = !_todayOnly),
+                icon: const SpaceIcon(Icons.today_outlined),
+                selectedIcon: const SpaceIcon(Icons.event_available_rounded),
+              ),
+            ),
+            const SizedBox(height: 12),
             PlanTabs(
               options: _filterGroups().first.options,
               value: _filter.name,
               onChanged: (v) =>
                   setState(() => _filter = TaskFilter.values.byName(v)),
             ),
-            TextField(
+            PlanSearch(
+              key: const ValueKey('plans-query'),
               onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                labelText: tt('Search lists'),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-                border: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-              ),
+              label: tt('Search lists'),
             ),
             const SizedBox(height: 14),
             if (_error != null) ...[
               Text(tt(_error!), style: const TextStyle(color: Colors.red)),
               TextButton.icon(
                 onPressed: _loadSpace,
-                icon: const Icon(Icons.refresh),
+                icon: const SpaceIcon(Icons.refresh),
                 label: Text(tr(context, 'retry')),
               ),
             ],
@@ -543,7 +553,7 @@ class _PlansScreenState extends State<PlansScreen> {
                   return Column(
                     children: [
                       if (viewFailures > 0)
-                        Card(
+                        PlanPanel(
                           child: Padding(
                             padding: const EdgeInsets.all(12),
                             child: Column(
@@ -556,19 +566,34 @@ class _PlansScreenState extends State<PlansScreen> {
                                 ),
                                 TextButton.icon(
                                   onPressed: _loadSpace,
-                                  icon: const Icon(Icons.refresh),
+                                  icon: const SpaceIcon(Icons.refresh),
                                   label: Text(tt('Retry checklists')),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      if (tiles.isEmpty)
-                        Padding(
-                          padding: EdgeInsets.all(44),
-                          child: Center(
-                            child: Text(tt('No checklists in this view.')),
+                      if (tiles.isNotEmpty)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              [
+                                tt(
+                                  _filterGroups().first.options[_filter.name]!,
+                                ),
+                                MaterialLocalizations.of(context)
+                                    .formatDecimal(tiles.length),
+                              ].join('  ·  '),
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
                           ),
+                        ),
+                      if (tiles.isEmpty)
+                        PlanEmpty(
+                          Icons.checklist_rounded,
+                          tt('No checklists in this view.'),
                         )
                       else
                         ...tiles,
@@ -583,12 +608,12 @@ class _PlansScreenState extends State<PlansScreen> {
     );
   }
 
-  Widget _emptySpace() => Card(
+  Widget _emptySpace() => PlanPanel(
     child: Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          const Icon(Icons.people_outline, size: 42),
+          const SpaceIcon(Icons.people_outline, size: 42),
           const SizedBox(height: 12),
           Text(tr(context, 'noSpace')),
           const SizedBox(height: 8),
@@ -606,7 +631,7 @@ class _PlansScreenState extends State<PlansScreen> {
           ),
           TextButton.icon(
             onPressed: _loadSpace,
-            icon: const Icon(Icons.refresh),
+            icon: const SpaceIcon(Icons.refresh),
             label: Text(tr(context, 'refreshMembership')),
           ),
         ],
@@ -642,8 +667,12 @@ class _PlansScreenState extends State<PlansScreen> {
       if (cancelled) tr(context, 'cancelled'),
       if (!canEdit) tr(context, 'viewOnly'),
     ];
-    return Card(
-      elevation: 0,
+    return PlanPanel(
+      accent: _expandedLists.contains(task.id)
+          ? Theme.of(context).colorScheme.primary
+          : task.priority == TaskPriority.high && !completed && !cancelled
+          ? Theme.of(context).colorScheme.error
+          : null,
       child: Column(
         children: [
           ExpansionTile(
@@ -665,10 +694,12 @@ class _PlansScreenState extends State<PlansScreen> {
                   : null,
               child:
                   StatusLook.mark(task.status.name) ??
-                  Icon(
-                    _expandedLists.contains(task.id)
-                        ? Icons.keyboard_arrow_up
-                        : Icons.checklist_rounded,
+                  AnimatedRotation(
+                    turns: _expandedLists.contains(task.id) ? .5 : 0,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 240),
+                    child: const SpaceIcon(Icons.keyboard_arrow_down_rounded),
                   ),
             ),
             shape: const Border(),
@@ -685,7 +716,7 @@ class _PlansScreenState extends State<PlansScreen> {
             ),
             subtitle: details.isEmpty ? null : Text(tt(details.join(' · '))),
             trailing: !canEdit
-                ? const Icon(Icons.lock_outline)
+                ? const SpaceIcon(Icons.lock_outline)
                 : ItemMenu(
                     kind: 'task',
                     recordId: task.id,
@@ -719,6 +750,7 @@ class _PlansScreenState extends State<PlansScreen> {
               14,
             ),
             children: [
+              if (_expandedLists.contains(task.id)) const Divider(),
               if (_expandedLists.contains(task.id))
                 TaskChecklistPanel(
                   ownerId: task.assignedTo,

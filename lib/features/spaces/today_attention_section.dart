@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../../theme/scene.dart';
 import '../../core/item_menu.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -67,7 +70,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
           ),
         if (widget.error != null)
           ListTile(
-            leading: const Icon(Icons.error_outline),
+            leading: const SpaceIcon(Icons.error_outline),
             title: Text(tt(widget.error!)),
             trailing: TextButton(
               onPressed: widget.onRetry,
@@ -123,7 +126,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
             },
             trailing: PopupMenuButton<int>(
               tooltip: tt('Snooze for me'),
-              icon: const Icon(Icons.snooze_outlined, size: 20),
+              icon: const SpaceIcon(Icons.snooze_outlined, size: 20),
               onSelected: (days) => widget.onSnooze(item, days),
               itemBuilder: (_) => [
                 iconMenuItem(1, Icons.snooze_outlined, 'Until tomorrow'),
@@ -197,63 +200,73 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
             (a, b) => (_start(a) ?? a.date).compareTo(_start(b) ?? b.date),
           );
     final visible = expanded ? entries : entries.take(2).toList();
-    return Material(
-      type: MaterialType.transparency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SceneSurface(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(15, 8, 9, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Flexible(
-                flex: 0,
-                child: Semantics(
-                  header: true,
+              Row(
+                children: [
+                  Flexible(
+                    flex: 0,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        todayCopy('Up next', 'القادم'),
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontFamily: OneSpacePhrases.arabic
+                              ? null
+                              : 'Editorial',
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: tt('Open shared calendar'),
+                    onPressed: widget.onOpen,
+                    icon: const SpaceIcon(
+                      Icons.calendar_month_outlined,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+              ...widget.leading,
+              if (entries.isEmpty)
+                TextButton(
+                  onPressed: widget.onOpen,
                   child: Text(
-                    todayCopy('Up next', 'القادم'),
-                    style: TextStyle(
-                      fontSize: 27,
-                      fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-                      fontWeight: FontWeight.w500,
+                    todayCopy(
+                      'Nothing planned this week · Open calendar',
+                      'لا خطط هذا الأسبوع · افتح التقويم',
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(child: Divider()),
-              IconButton(
-                tooltip: tt('Open shared calendar'),
-                onPressed: widget.onOpen,
-                icon: const Icon(Icons.calendar_today_outlined, size: 18),
-              ),
+              for (var i = 0; i < visible.length; i++)
+                _row(visible[i], i == 0, i == visible.length - 1, today),
+              if (entries.length > 2)
+                TextButton(
+                  onPressed: () => setState(() => expanded = !expanded),
+                  child: Text(
+                    expanded
+                        ? todayCopy('Show less', 'عرض أقل')
+                        : todayCopy(
+                            'Show all (${entries.length})',
+                            'عرض الكل (${entries.length})',
+                          ),
+                  ),
+                ),
+              const SizedBox(height: 12),
             ],
           ),
-          ...widget.leading,
-          if (entries.isEmpty)
-            TextButton(
-              onPressed: widget.onOpen,
-              child: Text(
-                todayCopy(
-                  'Nothing planned this week · Open calendar',
-                  'لا خطط هذا الأسبوع · افتح التقويم',
-                ),
-              ),
-            ),
-          for (var i = 0; i < visible.length; i++)
-            _row(visible[i], i == 0, i == visible.length - 1, today),
-          if (entries.length > 2)
-            TextButton(
-              onPressed: () => setState(() => expanded = !expanded),
-              child: Text(
-                expanded
-                    ? todayCopy('Show less', 'عرض أقل')
-                    : todayCopy(
-                        'Show all (${entries.length})',
-                        'عرض الكل (${entries.length})',
-                      ),
-              ),
-            ),
-          const SizedBox(height: 12),
-        ],
+        ),
       ),
     );
   }
@@ -332,7 +345,7 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                     ),
                   ),
                 ),
-                Icon(
+                SpaceIcon(
                   Icons.chevron_right_rounded,
                   size: 18,
                   color: colors.onSurfaceVariant,
@@ -436,7 +449,7 @@ class TodaySectionCard extends StatelessWidget {
                 if (trailing != null)
                   trailing!
                 else if (count == null)
-                  Icon(icon, size: 21, color: palette.primary),
+                  SpaceIcon(icon, size: 21, color: palette.primary),
               ],
             ),
           ),
@@ -489,7 +502,7 @@ class _TileIcon extends StatelessWidget {
       color: tone.withValues(alpha: .12),
     ),
     padding: const EdgeInsets.all(9),
-    child: Icon(icon, size: 21, color: tone),
+    child: SpaceIcon(icon, size: 21, color: tone),
   );
 }
 

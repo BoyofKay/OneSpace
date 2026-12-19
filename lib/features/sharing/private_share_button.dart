@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -67,6 +68,7 @@ class _PrivateShareButtonState extends State<PrivateShareButton> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           scrollable: true,
+          icon: const SpaceIcon(Icons.visibility_outlined),
           title: Text(tr(context, 'shareViewOnly')),
           content: Text(tr(context, 'shareExplanation')),
           actions: [
@@ -122,9 +124,19 @@ class _PrivateShareButtonState extends State<PrivateShareButton> {
   @override
   Widget build(BuildContext context) => IconButton(
     key: Key('share-${widget.objectType}-${widget.objectId}'),
-    icon: Icon(
-      _shared ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-    ),
+    icon: _busy
+        ? const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Badge(
+            isLabelVisible: _shared,
+            child: SpaceIcon(
+              _shared
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+            ),
+          ),
     tooltip: tr(context, _shared ? 'stopSharing' : 'shareViewOnly'),
     onPressed: _loading || _busy ? null : _toggle,
   );

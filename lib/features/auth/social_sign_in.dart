@@ -1,6 +1,11 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -102,14 +107,21 @@ class _SocialSignInButtonsState extends State<SocialSignInButtons> {
     Widget button(String p, IconData icon, String label) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(50),
+          backgroundColor: theme.colorScheme.surface,
+          foregroundColor: theme.colorScheme.onSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
         icon: busy == p
             ? const SizedBox(
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : Icon(icon),
+            : SpaceIcon(icon),
         label: Text(tt(label)),
         onPressed: widget.disabled || busy != null ? null : () => _go(p),
       ),
@@ -141,8 +153,7 @@ class _SocialSignInButtonsState extends State<SocialSignInButtons> {
             Icons.apple,
             widget.registering ? 'Sign up with Apple' : 'Continue with Apple',
           ),
-        if (error != null)
-          Text(error!, style: TextStyle(color: theme.colorScheme.error)),
+        if (error != null) AccountNotice(error!, error: true),
       ],
     );
   }

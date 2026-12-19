@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'core/media_cache.dart';
 
 import 'dart:async';
@@ -43,7 +45,9 @@ import 'package:flutter_quill/flutter_quill.dart'
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'features/auth/auth_gate.dart';
+import 'theme/appearance_settings_screen.dart';
 import 'theme/onespace_appearance.dart';
+import 'theme/space_look.dart';
 import 'theme/onespace_canvas.dart';
 import 'core/weather_unit_preference.dart';
 import 'core/back_exit_policy.dart';
@@ -144,7 +148,7 @@ class OneSpaceErrorFallback extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  SpaceIcon(
                     Icons.report_problem_outlined,
                     size: 44,
                     color: theme.colorScheme.error,
@@ -175,7 +179,7 @@ class OneSpaceErrorFallback extends StatelessWidget {
                   ),
                   const SizedBox(height: 15),
                   FilledButton.icon(
-                    icon: const Icon(Icons.copy),
+                    icon: const SpaceIcon(Icons.copy),
                     label: Text(tt('Copy error details')),
                     onPressed: () =>
                         Clipboard.setData(ClipboardData(text: text)),
@@ -309,7 +313,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
                       height: 96,
                       semanticLabel: 'OneSpace logo',
                       errorBuilder: (_, __, ___) =>
-                          const Icon(Icons.favorite_outline, size: 70),
+                          const SpaceIcon(Icons.favorite_outline, size: 70),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -333,7 +337,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
                         const SizedBox(height: 14),
                         FilledButton.icon(
                           onPressed: _initialize,
-                          icon: const Icon(Icons.refresh),
+                          icon: const SpaceIcon(Icons.refresh),
                           label: Text(tt('Retry')),
                         ),
                       ],
@@ -366,8 +370,7 @@ class OneSpaceApp extends StatelessWidget {
       animation: OneSpaceAppearance.instance,
       builder: (context, _) {
         final appearance = OneSpaceAppearance.instance;
-        final activeSeason = OneSpaceAppearance.effectiveSeason(
-          appearance.season,
+        final look = SpaceLook.current.resolved(
           DateTime.now(),
           personal: appearance.personalSeason,
         );
@@ -380,21 +383,22 @@ class OneSpaceApp extends StatelessWidget {
             localizationsDelegates: localizationDelegates,
             debugShowCheckedModeBanner: false,
             theme: OneSpaceTheme.build(
-              palette: appearance.palette,
+              palette: look.palette,
               brightness: Brightness.light,
-              season: activeSeason,
+              season: look.season,
             ),
             darkTheme: OneSpaceTheme.build(
-              palette: appearance.palette,
+              palette: look.palette,
               brightness: Brightness.dark,
-              season: activeSeason,
+              season: look.season,
             ),
             themeMode: appearance.mode,
             builder: (context, child) {
               OneSpacePhrases.follow(context);
               return OneSpaceCanvas(
-                season: activeSeason,
-                style: appearance.background,
+                season: look.season,
+                style: look.background,
+                landscape: look.id,
                 child: child ?? const SizedBox.shrink(),
               );
             },
@@ -502,7 +506,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
-          icon: const Icon(Icons.person_remove_outlined),
+          icon: const SpaceIcon(Icons.person_remove_outlined),
           title: Text(tt('Your account is scheduled for deletion')),
           content: Text(
             tt(
@@ -652,15 +656,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   Widget _addButton() => ValueListenableBuilder<bool?>(
     valueListenable: CurrentSpaceCache.hasSpace,
     builder: (context, hasSpace, _) => hasSpace == true
-        ? FloatingActionButton(
-            key: const Key('globalQuickAdd'),
-            shape: const CircleBorder(),
-            elevation: 0,
-            heroTag: 'quick-add',
-            tooltip: tt('Quick add'),
-            onPressed: _add,
-            child: const Icon(Icons.add_rounded, size: 30),
-          )
+        ? CreateMark(onPressed: _add)
         : const SizedBox.shrink(),
   );
 
@@ -708,6 +704,17 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         : hinge.left - media.padding.left;
     final largeText = media.textScaler.scale(16) > 22;
     final compact = screen.width < 390 || largeText;
+    final wordmark = Text(
+      tt('OneSpace'),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'Editorial',
+        fontSize: compact ? 20 : 24,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -.8,
+      ),
+    );
     final selected = destination.index;
     final pages = IndexedStack(
       index: visible,
@@ -781,10 +788,11 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
             ? null
             : AppBar(
                 automaticallyImplyLeading: false,
-                toolbarHeight: 64,
+                toolbarHeight: 60,
+                backgroundColor: Colors.transparent,
                 leading: overlay
                     ? IconButton(
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const SpaceIcon(Icons.arrow_back),
                         onPressed: () => setState(() {
                           showProfile = false;
                           showMe = false;
@@ -792,39 +800,52 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                         }),
                         tooltip: tr(context, 'backHome'),
                       )
-                    : IconButton(
-                        key: const Key('openMe'),
-                        tooltip: tr(context, 'meTab'),
-                        onPressed: openMe,
-                        icon: ClipOval(
-                          child: Image.asset(
-                            OneSpaceEnv.brandMark,
-                            width: 38,
-                            height: 38,
+                    : null,
+                titleSpacing: 0,
+                title: overlay
+                    ? wordmark
+                    : Tooltip(
+                        message: tr(context, 'meTab'),
+                        child: InkWell(
+                          key: const Key('openMe'),
+                          borderRadius: BorderRadius.circular(24),
+                          onTap: openMe,
+                          child: SizedBox(
+                            height: 48,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                  ),
+                                  child: ClipOval(
+                                    child: Image.asset(
+                                      OneSpaceEnv.brandMark,
+                                      width: 38,
+                                      height: 38,
+                                    ),
+                                  ),
+                                ),
+                                Flexible(child: wordmark),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                titleSpacing: 0,
-                title: Text(
-                  tt('OneSpace'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Editorial',
-                    fontSize: compact ? 20 : 24,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.8,
-                  ),
-                ),
                 actions: [
                   if (!showProfile) const NotificationBell(),
                   IconButton(
                     key: const Key('globalSearch'),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                    ),
                     tooltip: tt('Search our space'),
-                    icon: const Icon(Icons.search_rounded),
+                    icon: const SpaceIcon(Icons.search_rounded),
                     onPressed: () => open(const GlobalSearchScreen()),
                   ),
                   PopupMenuButton<String>(
+                    icon: const SpaceIcon(Icons.more_horiz_rounded),
                     onSelected: (v) {
                       if (v == 'voice') {
                         VoiceAssistant.start(
@@ -834,12 +855,20 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                       }
                       if (v == 'sort') open(const ItemsToSortScreen());
                       if (v == 'me') openMe();
+                      if (v == 'appearance') {
+                        open(const AppearanceSettingsScreen());
+                      }
                     },
                     itemBuilder: (ctx) => [
                       if (!overlay)
                         PopupMenuItem(
                           value: 'me',
                           child: Text(tr(context, 'meTab')),
+                        ),
+                      if (!overlay)
+                        PopupMenuItem(
+                          value: 'appearance',
+                          child: Text(tr(context, 'themeSettings')),
                         ),
                       PopupMenuItem(
                         value: 'sort',
@@ -872,8 +901,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                   destinations: [
                     for (final tab in HomeDestination.values)
                       NavigationRailDestination(
-                        icon: Icon(tab.icon),
-                        selectedIcon: Icon(tab.selectedIcon),
+                        icon: DestinationGlyph(tab, active: false),
+                        selectedIcon: DestinationGlyph(tab, active: true),
                         label: Text(tt(tab.title)),
                       ),
                   ],

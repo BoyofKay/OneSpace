@@ -1,3 +1,9 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../../core/responsive_field_pair.dart';
+
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import '../../core/preferred_currency.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -156,6 +162,7 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
     String? hint,
   }) => TextField(
     controller: controller,
+    style: controller == title ? Theme.of(context).textTheme.titleLarge : null,
     maxLength: max,
     maxLines: lines,
     keyboardType: keyboardType,
@@ -163,9 +170,10 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
         ? TextCapitalization.sentences
         : TextCapitalization.words,
     decoration: InputDecoration(
-      labelText: tt(label),
+      labelText: label.contains('(e.g.,') ? tt('Title') : tt(label),
+      helperText: label.contains('(e.g.,') ? tt(label) : null,
+      helperMaxLines: 3,
       hintText: hint == null ? null : tt(hint),
-      border: const OutlineInputBorder(),
       counterText: '',
     ),
   );
@@ -330,11 +338,19 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            ChapterLabel(
               '${tt(widget.existing == null ? 'Add' : 'Edit')} ${tt('${kind[0].toUpperCase()}${kind.substring(1)}')}',
-              style: Theme.of(context).textTheme.titleLarge,
+              switch (kind) {
+                'step' => Icons.checklist_rounded,
+                'option' => Icons.compare_arrows_rounded,
+                'voice' => Icons.mic_none_rounded,
+                'link' => Icons.link,
+                'contact' => Icons.contacts_outlined,
+                'location' => Icons.place_outlined,
+                'price' => Icons.sell_outlined,
+                _ => Icons.edit_note_rounded,
+              },
             ),
-            const SizedBox(height: 14),
             input(
               title,
               kind == 'spec'
@@ -409,9 +425,9 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ] else if (isDated) ...[
-              OutlinedButton.icon(
+              FilledButton.tonalIcon(
                 onPressed: chooseDate,
-                icon: const Icon(Icons.calendar_today_outlined),
+                icon: const SpaceIcon(Icons.calendar_today_outlined),
                 label: Text(
                   tt(value.text.isEmpty ? 'Choose a date' : value.text),
                 ),
@@ -487,7 +503,7 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
                           ),
                     ))
                       ActionChip(
-                        avatar: const Icon(Icons.sell_outlined, size: 15),
+                        avatar: const SpaceIcon(Icons.sell_outlined, size: 15),
                         label: Text(tt(tag)),
                         onPressed: () => _chooseTag(tag),
                       ),
@@ -545,24 +561,18 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
                 ),
                 const SizedBox(height: 12),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: input(
-                      priceOrValue(kind),
-                      'Price',
-                      max: 20,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                    ),
+              ResponsiveFieldPair(
+                firstFlex: 1,
+                breakpoint: 340,
+                first: input(
+                  priceOrValue(kind),
+                  'Price',
+                  max: 20,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 90,
-                    child: input(currency, 'Currency', max: 3),
-                  ),
-                ],
+                ),
+                second: input(currency, 'Currency', max: 3),
               ),
             ],
             if (kind != 'note' &&
@@ -586,7 +596,7 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: save,
-              icon: const Icon(Icons.check),
+              icon: const SpaceIcon(Icons.check),
               label: Text(tt('Save')),
             ),
           ],

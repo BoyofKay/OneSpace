@@ -1,7 +1,9 @@
+import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'onespace_appearance.dart';
-import 'theme_concept_card.dart';
+import 'space_look.dart';
+import 'look_landscape.dart';
 import 'onespace_canvas.dart';
 import '../core/onespace_brand.dart';
 import '../l10n/onespace_strings.dart';
@@ -23,88 +25,64 @@ class AppearanceSettingsScreen extends StatefulWidget {
         : tr(context, key);
   }
 
-  static String seasonLabel(BuildContext context, SeasonChoice s) {
-    final key = switch (s) {
-      SeasonChoice.off => 'themeOff',
-      SeasonChoice.automatic => 'themeAutomatic',
-      SeasonChoice.valentines => 'themeValentine',
-      SeasonChoice.spring => 'themeSpring',
-      SeasonChoice.halloween => 'themeHalloween',
-      SeasonChoice.winter => 'themeWinter',
-      SeasonChoice.birthday => 'themeBirthday',
-      SeasonChoice.anniversary => 'themeAnniversary',
-      SeasonChoice.thanksgiving => 'themeThanksgiving',
-      SeasonChoice.christmas => 'themeChristmas',
-      SeasonChoice.newYear => 'themeNewYear',
-    };
-    return tr(context, key);
-  }
-
-  static IconData seasonIcon(SeasonChoice s) => switch (s) {
-    SeasonChoice.off => Icons.block,
-    SeasonChoice.automatic => Icons.event_repeat,
-    SeasonChoice.valentines => Icons.favorite_outline,
-    SeasonChoice.spring => Icons.local_florist_outlined,
-    SeasonChoice.halloween => Icons.nights_stay_outlined,
-    SeasonChoice.winter => Icons.ac_unit,
-    SeasonChoice.birthday => Icons.cake_outlined,
-    SeasonChoice.anniversary => Icons.favorite,
-    SeasonChoice.thanksgiving => Icons.eco_outlined,
-    SeasonChoice.christmas => Icons.park_outlined,
-    SeasonChoice.newYear => Icons.celebration_outlined,
-  };
-  static IconData backgroundIcon(BackgroundStyle b) => switch (b) {
-    BackgroundStyle.calm => Icons.blur_circular,
-    BackgroundStyle.hearts => Icons.favorite_border,
-    BackgroundStyle.stars => Icons.auto_awesome_outlined,
-    BackgroundStyle.waves => Icons.waves,
-    BackgroundStyle.pattern => Icons.star_border_purple500_outlined,
-    BackgroundStyle.petals => Icons.spa_outlined,
-    BackgroundStyle.plain => Icons.crop_square,
-  };
   @override
-  State<AppearanceSettingsScreen> createState() => _StudioState();
+  State<AppearanceSettingsScreen> createState() => _AppearanceState();
 }
 
-class _StudioState extends State<AppearanceSettingsScreen> {
+class _AppearanceState extends State<AppearanceSettingsScreen> {
   final store = OneSpaceAppearance.instance;
-  late OneSpacePalette palette = store.palette;
-  late BackgroundStyle paper = store.background;
-  late SeasonChoice season = store.season;
+  final original = SpaceLook.current;
+  late SpaceLook selected = original;
+  late SpaceLook everyday = SpaceLook.from(
+    original.palette,
+    original.background,
+    SeasonChoice.off,
+  );
   late ThemeMode mode = store.mode;
-  int tab = 0;
+  late bool special = original.season != SeasonChoice.off;
   bool saving = false;
-  bool manualMode = false;
-  void chooseMode(ThemeMode value) => setState(() {
-    manualMode = true;
-    mode = value;
-  });
-  bool get dirty =>
-      palette != store.palette ||
-      paper != store.background ||
-      mode != store.mode ||
-      season != store.season;
-  bool darkFor(ThemeMode choice) =>
-      choice == ThemeMode.dark ||
-      (choice == ThemeMode.system &&
-          MediaQuery.platformBrightnessOf(context) == Brightness.dark);
-  void reset() => setState(() {
-    palette = OneSpacePalette.porcelain;
-    paper = BackgroundStyle.petals;
-    season = SeasonChoice.off;
-    mode = ThemeMode.system;
-    manualMode = false;
-  });
+  final scroll = ScrollController();
+  bool get ar => OneSpacePhrases.arabic;
+  bool get dirty => selected != original || mode != store.mode;
+  String t(String english, String arabic) => ar ? arabic : english;
+  void first() {
+    if (scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  void reset() {
+    setState(() {
+      selected = everyday = SpaceLook.everyday.first;
+      special = false;
+      mode = ThemeMode.system;
+    });
+    first();
+  }
+
+  void choose(SpaceLook look) {
+    setState(() {
+      selected = look;
+      if (look.season == SeasonChoice.off) everyday = look;
+    });
+  }
+
   Future<void> apply() async {
-    if (saving || !dirty) return;
+    if (saving) return;
+    if (!dirty) {
+      Navigator.maybePop(context);
+      return;
+    }
     setState(() => saving = true);
-    final ok = await store.saveLook(palette, mode, paper, season);
+    final ok = await store.saveLook(
+      selected.palette,
+      mode,
+      selected.background,
+      selected.season,
+    );
     if (!mounted) return;
+    setState(() => saving = false);
     if (ok) {
-      setState(() => saving = false);
-      Navigator.of(context).maybePop();
+      Navigator.pop(context);
     } else {
-      setState(() => saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tt('Could not save your look. Try again.'))),
       );
@@ -112,370 +90,523 @@ class _StudioState extends State<AppearanceSettingsScreen> {
   }
 
   @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final dark = darkFor(mode);
-    final active = OneSpaceAppearance.effectiveSeason(
-      season,
-      DateTime.now(),
-      personal: store.personalSeason,
-    );
+    final dark =
+        mode == ThemeMode.dark ||
+        (mode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    final brightness = dark ? Brightness.dark : Brightness.light;
+    final now = DateTime.now();
+    SpaceLook resolve(SpaceLook look) =>
+        look.resolved(now, personal: store.personalSeason);
+    final live = resolve(selected);
     final theme = OneSpaceTheme.build(
-      palette: palette,
-      brightness: dark ? Brightness.dark : Brightness.light,
-      season: active,
+      palette: live.palette,
+      brightness: brightness,
+      season: live.season,
     );
-    final scheme = theme.colorScheme;
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final labels = [tt('Colors'), tt('Background'), tt('Seasons')];
-    final modeLabels = [
-      tr(context, 'themePhone'),
-      tr(context, 'themeLight'),
-      tr(context, 'themeDark'),
-    ];
-    final duration = reduced
+    final colors = theme.colorScheme;
+    final paper = theme.extension<OneSpaceVisualTokens>()!.canvas;
+    final duration =
+        MediaQuery.disableAnimationsOf(context) ||
+            MediaQuery.accessibleNavigationOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 240);
-    final name = AppearanceSettingsScreen.paletteLabel(context, palette);
-    Widget grid(List<Widget> items, double minWidth) => LayoutBuilder(
-      builder: (context, box) {
-        final n = (box.maxWidth / minWidth).floor().clamp(1, 5);
-        return Wrap(
-          spacing: 8,
-          runSpacing: 14,
-          children: [
-            for (final item in items)
-              SizedBox(width: (box.maxWidth - (n - 1) * 8) / n, child: item),
-          ],
-        );
-      },
+        : const Duration(milliseconds: 210);
+    final enlarged = MediaQuery.textScalerOf(context).scale(16) > 21;
+    final automatic = SpaceLook.automatic(everyday);
+    final catalog = [
+      if (original.id == 'saved' &&
+          special == (original.season != SeasonChoice.off))
+        original,
+      if (special) ...SpaceLook.special else ...SpaceLook.everyday,
+    ];
+    final currentName = selected.label(ar);
+    final use = dirty
+        ? (selected.id == 'auto'
+              ? t('Use automatic themes', 'تفعيل التبديل التلقائي')
+              : t('Use $currentName', 'استخدام $currentName'))
+        : t('Done', 'تم');
+    final cover = ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Stack(
+        alignment: AlignmentDirectional.centerStart,
+        children: [
+          Positioned.fill(
+            child: AnimatedSwitcher(
+              duration: duration,
+              layoutBuilder: (current, previous) => Stack(
+                fit: StackFit.expand,
+                children: [...previous, ?current],
+              ),
+              child: _Cover(
+                key: ValueKey((live, dark)),
+                look: live,
+                dark: dark,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
+                  stops: const [0, .32, .81],
+                  colors: [
+                    paper.withValues(alpha: .99),
+                    paper.withValues(alpha: .83),
+                    paper.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 12, 17),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SpaceIcon(
+                  Icons.favorite_rounded,
+                  size: 20,
+                  color: colors.primary,
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  live.label(ar),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: colors.onSurface,
+                    fontSize: 29,
+                    height: 1.16,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  OneSpaceBrand.tagline,
+                  textDirection: TextDirection.ltr,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final shade in [
+                      colors.primary,
+                      colors.secondary,
+                      colors.tertiary,
+                      colors.primaryContainer,
+                    ])
+                      Container(
+                        width: 13,
+                        height: 13,
+                        margin: const EdgeInsetsDirectional.only(end: 5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: shade,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
-    return AnimatedTheme(
-      data: theme,
+    Widget selectButton(
+      Key key,
+      String title,
+      bool on,
+      VoidCallback tap, {
+      bool tab = false,
+      IconData? icon,
+    }) {
+      return Expanded(
+        child: Semantics(
+          selected: on,
+          button: true,
+          child: Material(
+            color: tab
+                ? Colors.transparent
+                : on
+                ? colors.primary
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(22),
+            child: InkWell(
+              key: key,
+              onTap: tap,
+              borderRadius: BorderRadius.circular(22),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 46),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                decoration: tab
+                    ? BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            width: 2,
+                            color: on
+                                ? colors.primary
+                                : colors.onSurface.withValues(alpha: .075),
+                          ),
+                        ),
+                      )
+                    : null,
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null &&
+                        !enlarged &&
+                        MediaQuery.sizeOf(context).width >= 355) ...[
+                      SpaceIcon(
+                        icon,
+                        size: 16,
+                        color: on ? colors.onPrimary : colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Flexible(
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontSize: tab ? 15 : 13,
+                          fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                          color: on
+                              ? (tab ? colors.primary : colors.onPrimary)
+                              : colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget collection(bool value) => selectButton(
+      ValueKey(value ? 'special' : 'everyday'),
+      value ? t('Special days', 'المناسبات') : t('Everyday', 'كل يوم'),
+      value == special,
+      () {
+        if (value == special) return;
+        setState(() => special = value);
+        first();
+      },
+      tab: true,
+    );
+    final controls = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        cover,
+        const SizedBox(height: 14),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            color: colors.onSurface.withValues(alpha: .055),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: Row(
+              children: [
+                for (final m in ThemeMode.values)
+                  selectButton(
+                    ValueKey('mode-${m.name}'),
+                    switch (m) {
+                      ThemeMode.system => tr(context, 'themePhone'),
+                      ThemeMode.dark => tr(context, 'themeDark'),
+                      ThemeMode.light => tr(context, 'themeLight'),
+                    },
+                    mode == m,
+                    () => setState(() => mode = m),
+                    icon: switch (m) {
+                      ThemeMode.system => Icons.phone_iphone_rounded,
+                      ThemeMode.dark => Icons.nights_stay_outlined,
+                      ThemeMode.light => Icons.wb_sunny_outlined,
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [collection(false), collection(true)],
+        ),
+      ],
+    );
+    Widget check(bool on) => AnimatedContainer(
       duration: duration,
-      child: OneSpaceCanvas(
-        style: paper,
-        season: active,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(tr(context, 'themeSettings')),
-            backgroundColor: Colors.transparent,
-            actions: [
-              IconButton(
-                tooltip: tt('Restore default look'),
-                onPressed: saving ? null : reset,
-                icon: const Icon(Icons.restart_alt_rounded),
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: on ? colors.primary : paper,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: on ? paper : colors.outlineVariant,
+          width: 1.5,
+        ),
+      ),
+      child: on
+          ? SpaceIcon(Icons.check_rounded, size: 15, color: colors.onPrimary)
+          : null,
+    );
+    Widget tile(SpaceLook look) {
+      final on = look == selected;
+      return Semantics(
+        button: true,
+        selected: on,
+        child: InkWell(
+          key: ValueKey('theme-${look.id}'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => choose(look),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: duration,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: on ? colors.primary : Colors.transparent,
+                    width: 2,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: AspectRatio(
+                    aspectRatio: 2.05,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _Cover(look: look, dark: dark),
+                        if (on)
+                          PositionedDirectional(
+                            end: 7,
+                            top: 7,
+                            child: check(true),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                look.label(ar),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: on ? colors.primary : colors.onSurface,
+                  fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ],
           ),
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 660),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: TextButton(
-                          onPressed: saving
-                              ? null
-                              : () => Navigator.maybePop(context),
-                          child: Text(tt('Cancel')),
-                        ),
+        ),
+      );
+    }
+
+    final grid = LayoutBuilder(
+      builder: (context, box) {
+        final columns = (box.maxWidth / (enlarged ? 190 : 148)).floor().clamp(
+          1,
+          4,
+        );
+        return Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (special) ...[
+                Semantics(
+                  button: true,
+                  selected: selected == automatic,
+                  child: InkWell(
+                    key: const ValueKey('theme-auto'),
+                    onTap: () => choose(automatic),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 5,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: FilledButton(
-                          key: const Key('applyLook'),
-                          onPressed: dirty && !saving ? apply : null,
-                          style: FilledButton.styleFrom(
-                            shape: const StadiumBorder(),
-                          ),
-                          child: Text(tt('Apply')),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          body: SafeArea(
-            child: AbsorbPointer(
-              absorbing: saving,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(25),
-                        child: AnimatedSwitcher(
-                          duration: duration,
-                          child: Horizon(
-                            key: ValueKey((palette, dark)),
-                            palette: palette,
-                            dark: dark,
-                            child: Container(
-                              alignment: AlignmentDirectional.bottomStart,
-                              constraints: const BoxConstraints(minHeight: 165),
-                              padding: const EdgeInsets.all(20),
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Color(0x12000000),
-                                    Color(0xd7120812),
-                                  ],
-                                  stops: [0, .35, 1],
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    style: theme.textTheme.headlineMedium
-                                        ?.copyWith(
-                                          fontFamily: OneSpacePhrases.arabic
-                                              ? null
-                                              : 'Editorial',
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                  ),
-                                  Text(
-                                    active == SeasonChoice.off
-                                        ? tt(
-                                            OneSpaceAppearance.backgroundName(
-                                              paper,
-                                            ),
-                                          )
-                                        : AppearanceSettingsScreen.seasonLabel(
-                                            context,
-                                            active,
-                                          ),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      LayoutBuilder(
-                        builder: (ctx, box) =>
-                            box.maxWidth >= 320 &&
-                                MediaQuery.textScalerOf(ctx).scale(14) < 18
-                            ? SegmentedButton<ThemeMode>(
-                                showSelectedIcon: false,
-                                segments: [
-                                  for (final item in ThemeMode.values)
-                                    ButtonSegment(
-                                      value: item,
-                                      label: Text(modeLabels[item.index]),
-                                      icon: Icon(
-                                        [
-                                          Icons.brightness_auto_outlined,
-                                          Icons.light_mode_outlined,
-                                          Icons.dark_mode_outlined,
-                                        ][item.index],
-                                        size: 17,
-                                      ),
-                                    ),
-                                ],
-                                selected: {mode},
-                                onSelectionChanged: (v) => chooseMode(v.first),
-                              )
-                            : Wrap(
-                                spacing: 7,
-                                children: [
-                                  for (final item in ThemeMode.values)
-                                    ChoiceChip(
-                                      label: Text(modeLabels[item.index]),
-                                      selected: mode == item,
-                                      onSelected: (_) => chooseMode(item),
-                                    ),
-                                ],
-                              ),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 6,
+                      child: Row(
                         children: [
-                          for (int i = 0; i < 3; i++)
-                            Semantics(
-                              selected: i == tab,
-                              child: TextButton(
-                                key: ValueKey('lookTab$i'),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
+                          SpaceIcon(
+                            Icons.event_repeat,
+                            size: 25,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  automatic.label(ar),
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  t(
+                                    'Switch for seasons and celebrations, then return to ${everyday.label(ar)}.',
+                                    'يتغير المظهر مع المواسم والمناسبات ثم يعود إلى ${everyday.label(ar)}.',
                                   ),
-                                  foregroundColor: i == tab
-                                      ? scheme.primary
-                                      : scheme.onSurfaceVariant,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
                                 ),
-                                onPressed: () => setState(() => tab = i),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      labels[i],
-                                      style: TextStyle(
-                                        fontWeight: tab == i
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    AnimatedContainer(
-                                      duration: duration,
-                                      width: i == tab ? 30 : 0,
-                                      height: 3,
-                                      color: scheme.primary,
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          check(selected == automatic),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      if (tab == 0)
-                        grid(
-                          [
-                            for (final p in OneSpacePalette.values)
-                              ThemeConceptCard(
-                                key: ValueKey(p),
-                                palette: p,
-                                label: AppearanceSettingsScreen.paletteLabel(
-                                  context,
-                                  p,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              Wrap(
+                spacing: 10,
+                runSpacing: 15,
+                children: [
+                  for (final look in catalog)
+                    SizedBox(
+                      width: (box.maxWidth - (columns - 1) * 10) / columns,
+                      child: tile(look),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    return PopScope(
+      canPop: !saving,
+      child: AnimatedTheme(
+        data: theme,
+        duration: duration,
+        child: Scaffold(
+          backgroundColor: paper,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: AbsorbPointer(
+                  absorbing: saving,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+                        child: Row(
+                          children: [
+                            if (enlarged)
+                              IconButton(
+                                tooltip: tt('Cancel'),
+                                onPressed: () => Navigator.maybePop(context),
+                                icon: const SpaceIcon(Icons.close),
+                              )
+                            else
+                              TextButton(
+                                onPressed: () => Navigator.maybePop(context),
+                                child: Text(tt('Cancel')),
+                              ),
+                            Expanded(
+                              child: Text(
+                                t('Appearance', 'المظهر'),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: enlarged ? 16 : 20,
                                 ),
-                                selected: p == palette,
-                                dark: p == palette || manualMode
-                                    ? dark
-                                    : darkFor(
-                                        OneSpaceAppearance.signatureMode(p),
-                                      ),
-                                onTap: () {
-                                  if (p == palette) return;
-                                  setState(() {
-                                    palette = p;
-                                    if (!manualMode) {
-                                      mode = OneSpaceAppearance.signatureMode(
-                                        p,
-                                      );
-                                    }
-                                  });
-                                },
+                              ),
+                            ),
+                            if (enlarged)
+                              IconButton(
+                                key: const Key('resetLook'),
+                                tooltip: t('Reset', 'إعادة ضبط'),
+                                onPressed: reset,
+                                icon: const SpaceIcon(
+                                  Icons.restart_alt_rounded,
+                                ),
+                              )
+                            else
+                              TextButton(
+                                key: const Key('resetLook'),
+                                onPressed: reset,
+                                child: Text(t('Reset', 'إعادة ضبط')),
                               ),
                           ],
-                          MediaQuery.textScalerOf(context).scale(14) > 18
-                              ? 162
-                              : 111,
                         ),
-                      if (tab == 1) ...[
-                        if (active != SeasonChoice.off)
-                          Text(
-                            tt(
-                              'Seasonal decorations are on. Turn them off to see your background.',
-                            ),
-                          ),
-                        const SizedBox(height: 6),
-                        grid([
-                          for (final b in BackgroundStyle.values)
-                            Semantics(
-                              selected: b == paper,
-                              button: true,
-                              child: InkWell(
-                                key: ValueKey(b),
-                                onTap: () => setState(() => paper = b),
-                                borderRadius: BorderRadius.circular(18),
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      height: 92,
-                                      clipBehavior: Clip.antiAlias,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(18),
-                                        border: Border.all(
-                                          color: b == paper
-                                              ? scheme.primary
-                                              : scheme.outlineVariant,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(3),
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            13,
-                                          ),
-                                          child: OneSpaceCanvas(
-                                            style: b,
-                                            season: SeasonChoice.off,
-                                            child: Center(
-                                              child: Icon(
-                                                b == paper
-                                                    ? Icons.check_circle
-                                                    : AppearanceSettingsScreen.backgroundIcon(
-                                                        b,
-                                                      ),
-                                                color: scheme.primary,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: LayoutBuilder(
+                            builder: (context, box) {
+                              final pin =
+                                  !enlarged &&
+                                  box.maxHeight >= 553 &&
+                                  box.maxWidth >= 310;
+                              return Column(
+                                children: [
+                                  if (pin) controls,
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      controller: scroll,
+                                      child: Column(
+                                        children: [if (!pin) controls, grid],
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      tt(OneSpaceAppearance.backgroundName(b)),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ], 146),
-                      ],
-                      if (tab == 2) ...[
-                        Text(tr(context, 'themeSeasonHint')),
-                        const SizedBox(height: 8),
-                        for (final s in SeasonChoice.values)
-                          ListTile(
-                            key: ValueKey(s),
-                            selected: season == s,
-                            selectedTileColor: scheme.primaryContainer,
-                            selectedColor: scheme.onPrimaryContainer,
-                            leading: Icon(
-                              AppearanceSettingsScreen.seasonIcon(s),
-                            ),
-                            title: Text(
-                              AppearanceSettingsScreen.seasonLabel(context, s),
-                            ),
-                            trailing: season == s
-                                ? const Icon(Icons.check)
-                                : null,
-                            onTap: () => setState(() => season = s),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
-                      ],
-                      const SizedBox(height: 18),
-                      Text(
-                        tr(context, 'themeDeviceHint'),
-                        style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 9, 18, 12),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            key: const Key('applyLook'),
+                            onPressed: saving ? null : apply,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              minimumSize: const Size(0, 52),
+                              shape: const StadiumBorder(),
+                            ),
+                            child: saving
+                                ? SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      color: colors.onPrimary,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(use, textAlign: TextAlign.center),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -483,6 +614,35 @@ class _StudioState extends State<AppearanceSettingsScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Cover extends StatelessWidget {
+  const _Cover({super.key, required this.look, required this.dark});
+  final SpaceLook look;
+  final bool dark;
+  @override
+  Widget build(BuildContext context) {
+    if (look.season == SeasonChoice.off && look.id != 'saved') {
+      return LookLandscape(id: look.id, dark: dark);
+    }
+    // Static thumbnails must not run a separate animation for each item.
+    final theme = OneSpaceTheme.build(
+      palette: look.palette,
+      brightness: dark ? Brightness.dark : Brightness.light,
+      season: look.season,
+    );
+    return Theme(
+      data: theme,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: OneSpaceCanvas(
+          style: look.background,
+          season: look.season,
+          child: const SizedBox.expand(),
         ),
       ),
     );
@@ -574,14 +734,13 @@ class SeasonalThemePreview extends StatelessWidget {
                 ),
               ],
             ),
-            border: Border.all(color: accent.withValues(alpha: .32)),
           ),
           child: Row(
             children: [
               CircleAvatar(
                 radius: compact ? 21 : 25,
                 backgroundColor: accent.withValues(alpha: .17),
-                child: Icon(icon, color: accent, size: compact ? 23 : 27),
+                child: SpaceIcon(icon, color: accent, size: compact ? 23 : 27),
               ),
               const SizedBox(width: 13),
               Expanded(

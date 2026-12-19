@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -156,6 +158,10 @@ class LinkedItemsStripState extends State<LinkedItemsStrip> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
+        icon: SpaceIcon(
+          Icons.link_off_rounded,
+          color: Theme.of(ctx).colorScheme.primary,
+        ),
         title: Text(tt('Unlink?')),
         content: Text(
           '"${item.title}" ${tt('stays as it is; only the link is removed.')}',
@@ -190,30 +196,43 @@ class LinkedItemsStripState extends State<LinkedItemsStrip> {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: 44,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
         children: [
+          SpaceIcon(Icons.link_rounded, size: 18, color: c.onSurfaceVariant),
+          const SizedBox(width: 5),
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: 6, top: 12),
+            padding: const EdgeInsetsDirectional.only(end: 10),
             child: Text(
               tt('Linked'),
-              style: Theme.of(context).textTheme.labelMedium,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: c.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           for (final item in items)
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
+              padding: const EdgeInsetsDirectional.only(end: 7),
               child: GestureDetector(
                 onLongPress: () => _unlink(item),
                 child: ActionChip(
-                  avatar: Icon(item.kind.icon, size: 18),
+                  shape: const StadiumBorder(),
+                  backgroundColor: c.primary.withValues(alpha: .075),
+                  side: BorderSide(color: c.primary.withValues(alpha: .13)),
+                  avatar: SpaceIcon(item.kind.icon, size: 18, color: c.primary),
                   label: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 180),
+                    constraints: const BoxConstraints(maxWidth: 200),
                     child: Text(
                       tt(item.title),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: c.onSurface,
+                      ),
                     ),
                   ),
                   onPressed: () async {
@@ -311,7 +330,7 @@ class CreateFromThisButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tt('Create from this'),
-    icon: const Icon(Icons.add_link),
+    icon: const SpaceIcon(Icons.add_link_rounded),
     onPressed: () => createFromThis(
       context,
       kind: kind,
@@ -343,18 +362,71 @@ Future<void> createFromThis(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              title: Text(
-                '${tt('Create from')} "$title"',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [
+                    const Positioned.fill(
+                      child: SceneArt(mode: SceneMode.plan),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          SpaceIcon(
+                            kind.icon,
+                            color: Theme.of(ctx).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              '${tt('Create from')} "$title"',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(ctx).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             for (final a in CreateFromAction.forKind(kind))
               ListTile(
-                leading: Icon(a.icon),
-                title: Text(tt(a.label)),
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                  20,
+                  1,
+                  16,
+                  1,
+                ),
+                leading: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).colorScheme.primary
+                        .withValues(alpha: .09),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: SpaceIcon(
+                    a.icon,
+                    size: 21,
+                    color: Theme.of(ctx).colorScheme.primary,
+                  ),
+                ),
+                title: Text(
+                  tt(a.label),
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+                trailing: SpaceIcon(
+                  Icons.chevron_right_rounded,
+                  color: Theme.of(ctx).colorScheme.outline,
+                ),
                 onTap: () => Navigator.pop(ctx, a),
               ),
             const SizedBox(height: 8),

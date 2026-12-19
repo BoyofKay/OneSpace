@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import 'trip_journal.dart';
 import 'journey_route.dart';
 import '../plans/plan_surfaces.dart';
@@ -259,7 +263,7 @@ class _TripsScreenState extends State<TripsScreen> {
       appBar: widget.embedded
           ? null
           : AppBar(
-              title: Text(tt('Trips')),
+              title: Text(tt('Plan')),
               actions: [
                 RecordListTopActions(
                   historyKinds: const ['trip'],
@@ -286,7 +290,7 @@ class _TripsScreenState extends State<TripsScreen> {
           ? null
           : FloatingActionButton.extended(
               heroTag: 'fab-trips',
-              icon: const Icon(Icons.add),
+              icon: const SpaceIcon(Icons.add),
               label: Text(tt('Add trip')),
               onPressed: () => edit(),
             ),
@@ -296,6 +300,17 @@ class _TripsScreenState extends State<TripsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 90),
           children: [
+            if (!widget.embedded) ...[
+              SceneHeader(
+                mode: SceneMode.travel,
+                title: tt('Trips'),
+                icon: Icons.travel_explore_outlined,
+                detail: showArchived
+                    ? tt('Removed')
+                    : tt(_filterGroups().first.options[filter] ?? 'All'),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (widget.embedded) ...[
               Row(
                 children: [
@@ -342,7 +357,7 @@ class _TripsScreenState extends State<TripsScreen> {
             TextField(
               onChanged: (v) => setState(() => query = v),
               decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: SpaceIcon(Icons.search),
                 labelText: tt('Search trips'),
                 hintText: tt('Trips or destinations'),
                 filled: true,
@@ -366,18 +381,20 @@ class _TripsScreenState extends State<TripsScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            if (error != null)
-              Text(
-                tt(error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+            if (error != null) PlanNotice(message: tt(error!), onRetry: load),
             if (loading)
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (space == null && !personalReady)
-              Text(tt('Connect your shared space first.'))
+              if (error == null)
+                PlanNotice(
+                  message: tt('Connect your shared space first.'),
+                  icon: Icons.people_outline_rounded,
+                )
+              else
+                const SizedBox.shrink()
             else if (visible.isEmpty)
               Padding(
                 padding: EdgeInsets.all(24),
@@ -403,7 +420,7 @@ class _TripsScreenState extends State<TripsScreen> {
                         StatusLook.mark(
                           tripLook(TripRules.status(trip, now)),
                         ) ??
-                        Icon(
+                        SpaceIcon(
                           trip['visibility'] == 'private'
                               ? Icons.lock_outline
                               : Icons.luggage_outlined,
@@ -418,17 +435,23 @@ class _TripsScreenState extends State<TripsScreen> {
                     ),
                   ),
                   subtitle: Text(
-                    tt(
-                      [
-                        tripStages[TripRules.status(trip, now)] ?? 'Planning',
-                        if (trip['start_on'] != null)
-                          trip['start_on'].toString() +
-                              (trip['end_on'] != null
-                                  ? ' – ' + trip['end_on'].toString()
-                                  : ''),
-                        if (trip['visibility'] == 'private') 'Only me',
-                      ].join(' · '),
-                    ),
+                    [
+                      tt(tripStages[TripRules.status(trip, now)] ?? 'Planning'),
+                      if (trip['start_on'] != null)
+                        [
+                              trip['start_on'],
+                              if (trip['end_on'] != null) trip['end_on'],
+                            ]
+                            .map((raw) {
+                              final date = DateTime.tryParse(raw.toString());
+                              return date == null
+                                  ? raw.toString()
+                                  : MaterialLocalizations.of(context)
+                                        .formatShortDate(date);
+                            })
+                            .join(' – '),
+                      if (trip['visibility'] == 'private') tt('Only me'),
+                    ].join(' · '),
                     maxLines: 4,
                   ),
                   trailing: ItemMenu(
@@ -709,7 +732,7 @@ class _TripEditorState extends State<TripEditor>
         padding: const EdgeInsets.all(18),
         children: [
           PlanTitleField(
-            icon: Icons.flight_takeoff_rounded,
+            icon: tripModeIcon(mode),
             child: TextField(
               controller: title,
               style: journeyHeading(context, 24),
@@ -733,20 +756,21 @@ class _TripEditorState extends State<TripEditor>
               ),
             ),
           ),
-          ChoiceRow<String>(
-            label: tt('How are we traveling?'),
-            options: tripModes,
-            selected: mode,
-            icons: const {
-              'flight': Icons.flight_outlined,
-              'road': Icons.directions_car_outlined,
-              'train': Icons.train_outlined,
-              'other': Icons.luggage_outlined,
-            },
-            onSelected: (v) {
-              if (v != null) setState(() => mode = v);
-            },
+          ChapterLabel(tt('How are we traveling?'), Icons.explore_outlined),
+          PlanPalette(
+            columns: 4,
+            children: [
+              for (final (i, option) in tripModes.entries.indexed)
+                PaletteTile(
+                  icon: tripModeIcon(option.key),
+                  label: tt(option.value),
+                  tone: i,
+                  selected: mode == option.key,
+                  onTap: () => setState(() => mode = option.key),
+                ),
+            ],
           ),
+          const SizedBox(height: 12),
           ChoiceRow<String>(
             label: tt('Trip type'),
             options: const {'round': 'Round trip', 'one_way': 'One way'},
@@ -759,7 +783,7 @@ class _TripEditorState extends State<TripEditor>
               if (v != null) setState(() => tripType = v);
             },
           ),
-          FormSection(tt('Where')),
+          ChapterLabel(tt('Where'), Icons.map_outlined),
           if (flight) ...[
             AirportField(
               label: tt('From'),
@@ -778,8 +802,7 @@ class _TripEditorState extends State<TripEditor>
               maxLength: 160,
               decoration: InputDecoration(
                 labelText: tt('From'),
-                prefixIcon: const Icon(Icons.trip_origin),
-                border: const OutlineInputBorder(),
+                prefixIcon: const SpaceIcon(Icons.trip_origin),
               ),
             ),
             const SizedBox(height: 6),
@@ -788,12 +811,11 @@ class _TripEditorState extends State<TripEditor>
               maxLength: 160,
               decoration: InputDecoration(
                 labelText: tt('To'),
-                prefixIcon: const Icon(Icons.place_outlined),
-                border: const OutlineInputBorder(),
+                prefixIcon: const SpaceIcon(Icons.place_outlined),
               ),
             ),
           ],
-          FormSection(tt('When')),
+          ChapterLabel(tt('When'), Icons.date_range_outlined),
           DateField(
             label: tt('Leaving'),
             value: from,
@@ -828,7 +850,7 @@ class _TripEditorState extends State<TripEditor>
             ),
           ),
           if (!OneSpaceEnv.usesLegacyBackend && visibility == 'private') ...[
-            FormSection(tt("Who's traveling")),
+            ChapterLabel(tt("Who's traveling"), Icons.group_outlined),
             Text(
               tt(
                 'Only you can see this trip, so it is planned for you. Choose Both of us to plan a trip for your partner.',
@@ -836,7 +858,7 @@ class _TripEditorState extends State<TripEditor>
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else ...[
-            FormSection(tt("Who's traveling")),
+            ChapterLabel(tt("Who's traveling"), Icons.group_outlined),
             if (p != null && p.partnerId != null)
               Wrap(
                 spacing: 8,
@@ -885,7 +907,7 @@ class _TripEditorState extends State<TripEditor>
             icon: Icons.baby_changing_station_outlined,
             onChanged: (v) => setState(() => infants = v),
           ),
-          FormSection(tt('Notes')),
+          ChapterLabel(tt('Notes'), Icons.edit_note_rounded),
           TextField(
             controller: notes,
             maxLength: 5000,
@@ -894,7 +916,6 @@ class _TripEditorState extends State<TripEditor>
             decoration: InputDecoration(
               labelText: tt('Plans, ideas and things to remember'),
               alignLabelWithHint: true,
-              border: const OutlineInputBorder(),
             ),
           ),
           if (editing)
@@ -1375,7 +1396,7 @@ class _TripDetailState extends State<TripDetail> {
               ),
               IconButton(
                 tooltip: tt('Copy booking reference'),
-                icon: const Icon(Icons.copy_outlined, size: 18),
+                icon: const SpaceIcon(Icons.copy_outlined, size: 18),
                 onPressed: () => Clipboard.setData(
                   ClipboardData(text: entry['booking_reference'].toString()),
                 ),
@@ -1393,7 +1414,7 @@ class _TripDetailState extends State<TripDetail> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: () => directions(to.isEmpty ? from : to),
-              icon: const Icon(Icons.directions_outlined, size: 18),
+              icon: const SpaceIcon(Icons.directions_outlined, size: 18),
               label: Text(journeyCopy('Directions', 'الاتجاهات')),
             ),
           ),
@@ -1416,7 +1437,7 @@ class _TripDetailState extends State<TripDetail> {
         .join(OneSpacePhrases.arabic ? '، ' : ', ');
     final start = t['start_on'], end = t['end_on'];
     Widget chip(IconData icon, String text) => Chip(
-      avatar: Icon(icon, size: 16),
+      avatar: SpaceIcon(icon, size: 16),
       label: Text(tt(text)),
       visualDensity: VisualDensity.compact,
     );
@@ -1526,7 +1547,11 @@ class _TripDetailState extends State<TripDetail> {
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : t == null
-          ? Center(child: Text(tt(error ?? 'Trip not available')))
+          ? PlanNotice(
+              message: tt(error ?? 'Trip not available'),
+              mode: SceneMode.travel,
+              onRetry: load,
+            )
           : RefreshIndicator(
               onRefresh: load,
               child: ListView(
@@ -1616,6 +1641,41 @@ class _TripDetailState extends State<TripDetail> {
                       selected: section,
                       onChanged: (i) => setState(() => section = i),
                     ),
+                    if (section == 0) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              tt('Itinerary (') +
+                                  active.length.toString() +
+                                  ')',
+                              style: journeyHeading(context, 24),
+                            ),
+                          ),
+                          if (items.any((i) => i['archived_at'] != null))
+                            IconButton(
+                              tooltip: tt(
+                                showRemoved ? 'Hide removed' : 'Show removed',
+                              ),
+                              isSelected: showRemoved,
+                              icon: const SpaceIcon(Icons.delete_outline),
+                              selectedIcon: const SpaceIcon(Icons.delete),
+                              onPressed: () =>
+                                  setState(() => showRemoved = !showRemoved),
+                            ),
+                          FilledButton.tonalIcon(
+                            onPressed: () => editItem(),
+                            icon: const SpaceIcon(Icons.add),
+                            label: Text(tt('Add')),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        tt('Local times, exactly as on the booking.'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 6),
+                    ],
                     if (section == 2) ...[
                       const SizedBox(height: 16),
                       if (places.isEmpty)
@@ -1625,14 +1685,20 @@ class _TripDetailState extends State<TripDetail> {
                             'أضف موقعاً إلى خطة الرحلة ليظهر هنا.',
                           ),
                         ),
-                      for (final address in places)
+                      for (final (i, address) in places.indexed)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.place_outlined),
+                          leading: CircleAvatar(
+                            child: Text(
+                              MaterialLocalizations.of(context)
+                                  .formatDecimal(i + 1),
+                            ),
+                          ),
+                          onTap: () => directions(address),
                           title: Text(address),
                           trailing: IconButton(
                             tooltip: journeyCopy('Directions', 'الاتجاهات'),
-                            icon: const Icon(Icons.directions_outlined),
+                            icon: const SpaceIcon(Icons.directions_outlined),
                             onPressed: () => directions(address),
                           ),
                         ),
@@ -1692,7 +1758,7 @@ class _TripDetailState extends State<TripDetail> {
                             ),
                             initiallyExpanded: flightsOpen ?? !flightBooked,
                             onExpansionChanged: (v) => flightsOpen = v,
-                            leading: Icon(
+                            leading: SpaceIcon(
                               flightBooked
                                   ? Icons.check_circle
                                   : Icons.travel_explore,
@@ -1727,41 +1793,6 @@ class _TripDetailState extends State<TripDetail> {
                         ),
                       ],
                     ],
-                    if (section == 0) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              tt('Itinerary (') +
-                                  active.length.toString() +
-                                  ')',
-                              style: journeyHeading(context, 24),
-                            ),
-                          ),
-                          if (items.any((i) => i['archived_at'] != null))
-                            IconButton(
-                              tooltip: tt(
-                                showRemoved ? 'Hide removed' : 'Show removed',
-                              ),
-                              isSelected: showRemoved,
-                              icon: const Icon(Icons.delete_outline),
-                              selectedIcon: const Icon(Icons.delete),
-                              onPressed: () =>
-                                  setState(() => showRemoved = !showRemoved),
-                            ),
-                          FilledButton.tonalIcon(
-                            onPressed: () => editItem(),
-                            icon: const Icon(Icons.add),
-                            label: Text(tt('Add')),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        tt('Local times, exactly as on the booking.'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 6),
-                    ],
                     if (OneSpaceEnv.usesLegacyBackend ||
                         t['private_space_id'] == null)
                       LinkedItemsStrip(
@@ -1769,7 +1800,12 @@ class _TripDetailState extends State<TripDetail> {
                         kind: LinkKind.trip,
                         id: widget.tripId,
                       ),
-                    summary(t),
+                    SceneSurface(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: summary(t),
+                      ),
+                    ),
                     if ((t['notes'] ?? '').toString().isNotEmpty)
                       Card(
                         elevation: 0,
@@ -1815,13 +1851,19 @@ class _TripDetailState extends State<TripDetail> {
                     ))
                       Card(
                         elevation: 0,
+                        color: m['created_by'] == db.auth.currentUser?.id
+                            ? Theme.of(context).colorScheme.primaryContainer
+                            : null,
                         child: ListTile(
-                          title: Text(tt(label(m['created_by']))),
+                          title: Text(
+                            tt(label(m['created_by'])),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
                           subtitle: Text(tt(m['body'].toString())),
                           trailing: m['created_by'] == db.auth.currentUser?.id
                               ? IconButton(
                                   tooltip: tt('Retract my message'),
-                                  icon: const Icon(Icons.delete_outline),
+                                  icon: const SpaceIcon(Icons.delete_outline),
                                   onPressed: busy ? null : () => retract(m),
                                 )
                               : null,
@@ -1840,14 +1882,13 @@ class _TripDetailState extends State<TripDetail> {
                               ? 'Add my note'
                               : 'Share a thought',
                         ),
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: FilledButton.icon(
                         onPressed: busy ? null : postMessage,
-                        icon: const Icon(Icons.send_outlined),
+                        icon: const SpaceIcon(Icons.send_outlined),
                         label: Text(tt('Send')),
                       ),
                     ),

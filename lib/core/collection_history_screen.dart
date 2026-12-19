@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -256,6 +258,21 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
     Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
       padding: const EdgeInsetsDirectional.only(end: 6),
       child: ChoiceChip(
+        selectedColor: theme.colorScheme.primary,
+        backgroundColor: theme.colorScheme.surface,
+        labelStyle: theme.textTheme.labelLarge?.copyWith(
+          color: selected
+              ? theme.colorScheme.onPrimary
+              : theme.colorScheme.onSurfaceVariant,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        ),
+        checkmarkColor: theme.colorScheme.onPrimary,
+        shape: const StadiumBorder(),
+        side: BorderSide(
+          color: selected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outlineVariant,
+        ),
         label: Text(tt(label)),
         selected: selected,
         onSelected: (_) => onTap(),
@@ -273,23 +290,59 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
       ),
       body: Column(
         children: [
-          if (widget.recordTitle != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 0),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  tt(widget.recordTitle!),
-                  style: theme.textTheme.titleMedium,
+          if (widget.recordTitle?.isNotEmpty == true)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * .25,
+              ),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 6),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Stack(
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [
+                        const Positioned.fill(
+                          child: SceneArt(mode: SceneMode.personal),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
+                            children: [
+                              SpaceIcon(
+                                Icons.history_rounded,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  tt(widget.recordTitle!),
+                                  style: theme.textTheme.titleMedium,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          SizedBox(
-            height: 52,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 4),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
+            child: Row(
               children: [
+                SpaceIcon(
+                  Icons.people_outline_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
                 chip(
                   'Everyone',
                   person == 'everyone',
@@ -303,24 +356,35 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
                     person == id,
                     () => setState(() => person = id),
                   ),
-                const VerticalDivider(width: 14, indent: 8, endIndent: 8),
+                const SizedBox(width: 12),
+                SpaceIcon(
+                  Icons.filter_list_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
                 for (final a in historyActionChips)
                   chip(a, action == a, () => setState(() => action = a)),
               ],
             ),
           ),
-          const Divider(height: 1),
+          const SizedBox(height: 4),
           Expanded(
             child: loading
                 ? const Center(child: CircularProgressIndicator())
                 : error != null
                 ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(tt(error!)),
-                        TextButton(onPressed: _load, child: Text(tt('Retry'))),
-                      ],
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(tt(error!)),
+                          TextButton(
+                            onPressed: _load,
+                            child: Text(tt('Retry')),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : shown.isEmpty
@@ -337,10 +401,15 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
                   )
                 : RefreshIndicator(
                     onRefresh: _load,
-                    child: ListView.separated(
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        4,
+                        16,
+                        24,
+                      ),
                       itemCount: shown.length,
-                      separatorBuilder: (context, index) =>
-                          const Divider(height: 1, indent: 64),
                       itemBuilder: (context, i) {
                         final r = shown[i];
                         final id = r['record_id'].toString();
@@ -358,34 +427,15 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
                         final canRestore =
                             r['action'] == 'archived' &&
                             removedNow.contains(id);
-                        return ListTile(
-                          leading: CircleAvatar(
-                            radius: 18,
-                            child: Text(
-                              tt(_initials(r['actor_id']?.toString())),
-                              style: theme.textTheme.labelMedium,
-                            ),
-                          ),
-                          title: Text(
-                            '$label · $title',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            tt(
-                              [
-                                if (fields.isNotEmpty) fields,
-                                _when(r['happened_at']),
-                              ].join('\n'),
-                            ),
-                          ),
-                          isThreeLine: fields.isNotEmpty,
-                          trailing: canRestore
-                              ? TextButton(
-                                  onPressed: () => _restore(r),
-                                  child: Text(tt('Restore')),
-                                )
-                              : null,
+                        return ChangeTimelineEntry(
+                          action: r['action']?.toString() ?? '',
+                          title: title,
+                          actor: tt(_initials(r['actor_id']?.toString())),
+                          label: tt(label),
+                          when: tt(_when(r['happened_at'])),
+                          detail: fields.isEmpty ? null : tt(fields),
+                          last: i == shown.length - 1,
+                          onRestore: canRestore ? () => _restore(r) : null,
                         );
                       },
                     ),
@@ -413,3 +463,180 @@ Future<void> openChangeLog(
     ),
   ),
 );
+
+/// A single history entry. Both history views provide their own data and
+/// permissions. The line is painted behind the row, so it also tracks large
+/// text and multiline fields without an extra intrinsic layout pass.
+class ChangeTimelineEntry extends StatelessWidget {
+  const ChangeTimelineEntry({
+    super.key,
+    required this.action,
+    required this.title,
+    required this.when,
+    required this.last,
+    this.actor,
+    this.detail,
+    this.label,
+    this.onRestore,
+  });
+  final String action, title, when;
+  final bool last;
+  final String? actor, detail, label;
+  final VoidCallback? onRestore;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final icon = switch (action) {
+      'created' => Icons.add_circle_outline,
+      'archived' => Icons.archive_outlined,
+      'restored' => Icons.restore,
+      'cancelled' => Icons.cancel_outlined,
+      'completed' => Icons.task_alt_rounded,
+      'missed' => Icons.alarm_off_outlined,
+      'reopened' => Icons.restart_alt,
+      _ => Icons.edit_note_outlined,
+    };
+    final ink = switch (action) {
+      'cancelled' || 'archived' || 'missed' => c.error,
+      'completed' || 'restored' => c.tertiary,
+      _ => c.primary,
+    };
+    return Stack(
+      children: [
+        if (!last)
+          PositionedDirectional(
+            start: 19,
+            top: 40,
+            bottom: 0,
+            width: 2,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    ink.withValues(alpha: .30),
+                    c.outlineVariant.withValues(alpha: .24),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 40,
+              width: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Color.alphaBlend(ink.withValues(alpha: .12), c.surface),
+                borderRadius: const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(18),
+                  topEnd: Radius.circular(18),
+                  bottomEnd: Radius.circular(18),
+                  bottomStart: Radius.circular(5),
+                ),
+              ),
+              child: actor == null
+                  ? SpaceIcon(icon, color: ink, size: 21)
+                  : Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          actor!,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: ink,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SceneSurface(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (label != null)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SpaceIcon(icon, size: 16, color: ink),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      label!,
+                                      style: theme.textTheme.labelLarge
+                                          ?.copyWith(
+                                            color: ink,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (when.isNotEmpty)
+                              Text(
+                                when,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: c.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (detail?.isNotEmpty == true) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            detail!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: c.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (onRestore != null)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              icon: const SpaceIcon(
+                                Icons.restore_rounded,
+                                size: 18,
+                              ),
+                              onPressed: onRestore,
+                              label: Text(tt('Restore')),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

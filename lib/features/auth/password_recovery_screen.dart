@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../profile/account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -109,24 +111,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      prefixIcon: const SpaceIcon(Icons.alternate_email),
                       labelText: tt('Email address'),
                     ),
                   ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(tt(_error!), style: const TextStyle(color: Colors.red)),
+                  AccountNotice(tt(_error!), error: true),
                 ],
                 const SizedBox(height: 18),
                 if (!_sent)
-                  FilledButton(
+                  FilledButton.icon(
+                    icon: const SpaceIcon(Icons.send_rounded),
                     onPressed: _sending ? null : _requestReset,
-                    child: Text(
+                    label: Text(
                       tt(
                         _sending ? tt('Sending...') : tt('Send recovery link'),
                       ),
                     ),
                   ),
+                const SizedBox(height: 10),
                 OutlinedButton(
                   onPressed: widget.onBack ?? () => Navigator.of(context).pop(),
                   child: Text(tt('Back to sign in')),
@@ -218,57 +222,91 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              shrinkWrap: true,
-              children: [
-                AccountCover(
-                  title: tt('Secure your OneSpace account'),
-                  detail: tt(
-                    'Choose a new password to finish account recovery.',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AccountCover(
+                            title: tt('Secure your OneSpace account'),
+                            detail: tt(
+                              'Choose a new password to finish account recovery.',
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          AccountNotice(
+                            tt(
+                              'Your current password remains valid until the new one is successfully saved.',
+                            ),
+                            icon: Icons.verified_user_outlined,
+                          ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: _password,
+                            textInputAction: TextInputAction.next,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            obscureText: true,
+                            autofillHints: const [AutofillHints.newPassword],
+                            decoration: InputDecoration(
+                              labelText: tt('New password (8+ characters)'),
+                              prefixIcon:
+                                  MediaQuery.sizeOf(context).width < 360 ||
+                                      MediaQuery.textScalerOf(context)
+                                              .scale(16) >
+                                          20
+                                  ? null
+                                  : const SpaceIcon(Icons.lock_outline_rounded),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: _confirmation,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            autofillHints: const [AutofillHints.newPassword],
+                            obscureText: true,
+                            decoration: InputDecoration(
+                              labelText: tt('Confirm new password'),
+                              prefixIcon:
+                                  MediaQuery.sizeOf(context).width < 360 ||
+                                      MediaQuery.textScalerOf(context)
+                                              .scale(16) >
+                                          20
+                                  ? null
+                                  : const SpaceIcon(Icons.lock_outline_rounded),
+                            ),
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            AccountNotice(tt(_error!), error: true),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  tt(
-                    'Your current password remains valid until the new one is successfully saved.',
+                  const SizedBox(height: 6),
+                  FilledButton(
+                    onPressed: _busy ? null : _updatePassword,
+                    child: Text(
+                      tt(_busy ? tt('Updating...') : tt('Update password')),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _password,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.newPassword],
-                  decoration: InputDecoration(
-                    labelText: tt('New password (8+ characters)'),
-                    border: OutlineInputBorder(),
+                  TextButton(
+                    onPressed: _busy ? null : _cancel,
+                    child: Text(tt('Cancel recovery and sign out')),
                   ),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _confirmation,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: tt('Confirm new password'),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(tt(_error!), style: const TextStyle(color: Colors.red)),
                 ],
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _updatePassword,
-                  child: Text(
-                    tt(_busy ? tt('Updating...') : tt('Update password')),
-                  ),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : _cancel,
-                  child: Text(tt('Cancel recovery and sign out')),
-                ),
-              ],
+              ),
             ),
           ),
         ),

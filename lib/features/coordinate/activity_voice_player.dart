@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
@@ -92,66 +94,83 @@ class _ActivityVoicePlayerState extends State<ActivityVoicePlayer> {
           final elapsed = positionSnapshot.data?.inMilliseconds ?? 0;
           final shown = elapsed > total ? total : elapsed;
           final enabled = player.duration != null && !loading;
+          final theme = Theme.of(context);
+          final c = theme.colorScheme;
+          final controls = IconButton.filled(
+            tooltip: playing ? tt('Pause recording') : tt('Play recording'),
+            onPressed: loading ? null : toggle,
+            icon: loading
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : SpaceIcon(
+                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 25,
+                  ),
+          );
+          final remaining = Text(
+            tt(
+              ActivityVoiceRules.durationLabel(((total - shown) / 1000).ceil()),
+            ),
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          );
+          final seek = Semantics(
+            label: tt('Voice note playback position'),
+            child: Slider(
+              value: shown.toDouble(),
+              min: 0,
+              max: total.toDouble(),
+              onChanged: enabled
+                  ? (value) {
+                      unawaited(
+                        player.seek(Duration(milliseconds: value.round())),
+                      );
+                    }
+                  : null,
+            ),
+          );
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: playing
-                          ? tt('Pause recording')
-                          : tt('Play recording'),
-                      onPressed: loading ? null : toggle,
-                      icon: loading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Icon(
-                              playing
-                                  ? Icons.pause_circle_filled
-                                  : Icons.play_circle_fill,
-                              size: 33,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color.alphaBlend(
+                    c.primary.withValues(alpha: .065),
+                    c.surface,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 10, 4),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      if (box.maxWidth < 195 ||
+                          MediaQuery.textScalerOf(context).scale(16) > 21) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [controls, remaining],
                             ),
-                    ),
+                            seek,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          controls,
+                          Expanded(child: seek),
+                          remaining,
+                        ],
+                      );
+                    },
                   ),
-                  Expanded(
-                    child: Semantics(
-                      label: tt('Voice note playback position'),
-                      child: Slider(
-                        value: shown.toDouble(),
-                        min: 0,
-                        max: total.toDouble(),
-                        onChanged: enabled
-                            ? (value) {
-                                unawaited(
-                                  player.seek(
-                                    Duration(milliseconds: value.round()),
-                                  ),
-                                );
-                              }
-                            : null,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40,
-                    child: Text(
-                      tt(
-                        ActivityVoiceRules.durationLabel(
-                          ((total - shown) / 1000).ceil(),
-                        ),
-                      ),
-                      textAlign: TextAlign.end,
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                  ),
-                ],
+                ),
               ),
               if (error != null)
                 Padding(

@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
@@ -323,7 +325,7 @@ class MemoryExport {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  leading: const SpaceIcon(Icons.picture_as_pdf_outlined),
                   title: Text(tt('Save or share as PDF')),
                   subtitle: Text(
                     tt('Saved in Downloads › OneSpace, then share it anywhere'),
@@ -331,7 +333,7 @@ class MemoryExport {
                   onTap: () => Navigator.pop(ctx, false),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.email_outlined),
+                  leading: const SpaceIcon(Icons.email_outlined),
                   title: Text(tt('Send by email')),
                   subtitle: Text(tt('Opens your email with the PDF attached')),
                   onTap: () => Navigator.pop(ctx, true),

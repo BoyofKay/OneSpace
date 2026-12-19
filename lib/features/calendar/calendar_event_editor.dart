@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_icon.dart';
+
 import '../plans/plan_surfaces.dart';
 import 'event_time_rules.dart';
 import '../../core/form_kit.dart';
@@ -517,48 +519,62 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
               ),
             ),
           ),
-          FormSection(tt('When')),
-          DateField(
-            label: tt('Date'),
-            required: true,
-            value: _date,
-            first: DateTime(1900),
-            last: DateTime(2100, 12, 31),
-            onChanged: (v) {
-              if (v != null && _canEdit && !_saving) setState(() => _date = v);
-            },
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OptionChip(
-                label: tt('All day'),
-                icon: Icons.wb_sunny_outlined,
-                value: _allDay,
-                onChanged: !_canEdit || _saving
-                    ? null
-                    : (v) => setState(() {
-                        _allDay = v;
-                        if (_remind == '1h' || _remind == 'morning') {
-                          _remind = v ? 'morning' : '1h';
-                        }
-                      }),
+          PlanChapter(Icons.schedule_rounded, tt('When')),
+          PlanPanel(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DateField(
+                    label: tt('Date'),
+                    required: true,
+                    value: _date,
+                    first: DateTime(1900),
+                    last: DateTime(2100, 12, 31),
+                    onChanged: (v) {
+                      if (v != null && _canEdit && !_saving)
+                        setState(() => _date = v);
+                    },
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      OptionChip(
+                        label: tt('All day'),
+                        icon: Icons.wb_sunny_outlined,
+                        value: _allDay,
+                        onChanged: !_canEdit || _saving
+                            ? null
+                            : (v) => setState(() {
+                                _allDay = v;
+                                if (_remind == '1h' || _remind == 'morning') {
+                                  _remind = v ? 'morning' : '1h';
+                                }
+                              }),
+                      ),
+                      if (!_allDay) ...[
+                        ActionChip(
+                          avatar: const SpaceIcon(Icons.schedule, size: 18),
+                          label: Text('${tt('Starts')} ${_timeLabel(_start)}'),
+                          onPressed: () => _pickTime(true),
+                        ),
+                        ActionChip(
+                          avatar: const SpaceIcon(
+                            Icons.schedule_outlined,
+                            size: 18,
+                          ),
+                          label: Text('${tt('Ends')} ${_timeLabel(_end)}'),
+                          onPressed: () => _pickTime(false),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ),
-              if (!_allDay) ...[
-                ActionChip(
-                  avatar: const Icon(Icons.schedule, size: 18),
-                  label: Text('${tt('Starts')} ${_timeLabel(_start)}'),
-                  onPressed: () => _pickTime(true),
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.schedule_outlined, size: 18),
-                  label: Text('${tt('Ends')} ${_timeLabel(_end)}'),
-                  onPressed: () => _pickTime(false),
-                ),
-              ],
-            ],
+            ),
           ),
           if (!OneSpaceEnv.usesLegacyBackend && !_allDay && _zonesDiffer) ...[
             const SizedBox(height: 10),
@@ -589,7 +605,12 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-          const SizedBox(height: 14),
+          PlanChapter(
+            Icons.event_repeat_rounded,
+            OneSpacePhrases.arabic
+                ? 'التكرار والتذكير'
+                : 'Repeat and reminders',
+          ),
           RepeatControl(
             value: _repeat,
             start: _date,
@@ -633,7 +654,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
               ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          FormSection(tt('Where')),
+          PlanChapter(Icons.map_outlined, tt('Where')),
           TextField(
             controller: _location,
             readOnly: !_canEdit,
@@ -642,12 +663,12 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
             decoration: InputDecoration(
               labelText: tt('Location'),
               hintText: tt('Address or place name'),
-              prefixIcon: const Icon(Icons.place_outlined),
+              prefixIcon: const SpaceIcon(Icons.place_outlined),
               suffixIcon: _location.text.trim().isEmpty
                   ? null
                   : IconButton(
                       tooltip: tt('Open in Maps'),
-                      icon: const Icon(Icons.map_outlined),
+                      icon: const SpaceIcon(Icons.map_outlined),
                       onPressed: () => launchUrl(
                         Uri.https('www.google.com', '/maps/search/', {
                           'api': '1',
@@ -659,7 +680,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
               border: const OutlineInputBorder(),
             ),
           ),
-          FormSection(tt('More details')),
+          PlanChapter(Icons.notes_rounded, tt('More details')),
           TextField(
             controller: _details,
             maxLength: 2000,

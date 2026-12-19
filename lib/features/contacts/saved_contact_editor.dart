@@ -1,3 +1,6 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../remember/folio.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/account_content_scope.dart';
@@ -118,7 +121,7 @@ class _SavedContactEditorState extends State<SavedContactEditor>
       decoration: InputDecoration(
         labelText: tt(label),
         hintText: hint,
-        prefixIcon: icon == null ? null : Icon(icon),
+        prefixIcon: icon == null ? null : SpaceIcon(icon),
         border: const OutlineInputBorder(),
         counterText: '',
       ),
@@ -284,93 +287,150 @@ class _SavedContactEditorState extends State<SavedContactEditor>
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: name,
-                builder: (context, value, _) => Center(
-                  child: ContactMonogram(name: value.text, radius: 40),
-                ),
-              ),
-            ),
-            if (widget.imported != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  tt(
-                    'Imported from your phone. Check the details before saving.',
+            FolioSpread(
+              main: [
+                FolioSection(
+                  kind: FolioKind.people,
+                  intro: ListenableBuilder(
+                    listenable: Listenable.merge([name, person]),
+                    builder: (context, _) => Row(
+                      children: [
+                        ContactMonogram(name: name.text, radius: 29),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name.text.trim().isEmpty
+                                    ? tt('New contact card')
+                                    : name.text.trim(),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(
+                                      fontFamily: 'Editorial',
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                              if (person.text.trim().isNotEmpty)
+                                Text(
+                                  person.text.trim(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  style: Theme.of(context).textTheme.bodySmall,
+                  children: [
+                    if (widget.imported != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          tt(
+                            'Imported from your phone. Check the details before saving.',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    if (fromActivity)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          tt(
+                            'This card comes from an Activity, so it follows that Activity’s privacy.',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    field(
+                      name,
+                      'Name on the card *',
+                      icon: Icons.badge_outlined,
+                      hint: tt('A doctor, a school, a repair service…'),
+                    ),
+                    field(person, 'Contact person', icon: Icons.person_outline),
+                  ],
                 ),
-              ),
-            if (fromActivity)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  tt(
-                    'This card comes from an Activity, so it follows that Activity’s privacy.',
-                  ),
-                  style: Theme.of(context).textTheme.bodySmall,
+                FolioSection(
+                  kind: FolioKind.inbox,
+                  title: tt('Reach them'),
+                  children: [
+                    field(
+                      phone,
+                      'Phone',
+                      max: 80,
+                      type: TextInputType.phone,
+                      icon: Icons.phone_outlined,
+                    ),
+                    field(
+                      email,
+                      'Email',
+                      max: 254,
+                      type: TextInputType.emailAddress,
+                      icon: Icons.mail_outline,
+                    ),
+                    field(
+                      website,
+                      'Website',
+                      max: 500,
+                      type: TextInputType.url,
+                      icon: Icons.language,
+                    ),
+                  ],
                 ),
-              ),
-            field(
-              name,
-              'Name on the card *',
-              icon: Icons.badge_outlined,
-              hint: tt('A doctor, a school, a repair service…'),
-            ),
-            field(person, 'Contact person', icon: Icons.person_outline),
-            FormSection(tt('Reach them')),
-            field(
-              phone,
-              'Phone',
-              max: 80,
-              type: TextInputType.phone,
-              icon: Icons.phone_outlined,
-            ),
-            field(
-              email,
-              'Email',
-              max: 254,
-              type: TextInputType.emailAddress,
-              icon: Icons.mail_outline,
-            ),
-            field(
-              website,
-              'Website',
-              max: 500,
-              type: TextInputType.url,
-              icon: Icons.language,
-            ),
-            FormSection(tt('Where and when')),
-            field(
-              address,
-              'Address',
-              max: 1000,
-              lines: 2,
-              icon: Icons.place_outlined,
-            ),
-            field(
-              hours,
-              'Opening or working hours',
-              max: 800,
-              lines: 2,
-              icon: Icons.schedule,
-            ),
-            // R71: rarely used for clinics and shops, so folded until needed.
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              initiallyExpanded:
-                  company.text.isNotEmpty || role.text.isNotEmpty,
-              leading: const Icon(Icons.work_outline),
-              title: Text(tt('Work (company, job title)')),
-              children: [
-                field(company, 'Company', icon: Icons.business_outlined),
-                field(role, 'Job title or role', icon: Icons.work_outline),
+              ],
+              side: [
+                FolioSection(
+                  kind: FolioKind.map,
+                  title: tt('Where and when'),
+                  children: [
+                    field(
+                      address,
+                      'Address',
+                      max: 1000,
+                      lines: 2,
+                      icon: Icons.place_outlined,
+                    ),
+                    field(
+                      hours,
+                      'Opening or working hours',
+                      max: 800,
+                      lines: 2,
+                      icon: Icons.schedule,
+                    ),
+                    // R71: rarely used for clinics and shops, so folded until needed.
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      initiallyExpanded:
+                          company.text.isNotEmpty || role.text.isNotEmpty,
+                      leading: const SpaceIcon(Icons.work_outline),
+                      title: Text(tt('Work (company, job title)')),
+                      children: [
+                        field(
+                          company,
+                          'Company',
+                          icon: Icons.business_outlined,
+                        ),
+                        field(
+                          role,
+                          'Job title or role',
+                          icon: Icons.work_outline,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                FolioSection(
+                  kind: FolioKind.page,
+                  title: tt('Notes'),
+                  children: [field(notes, 'Notes', max: 3000, lines: 3)],
+                ),
               ],
             ),
-            FormSection(tt('Notes')),
-            field(notes, 'Notes', max: 3000, lines: 3),
             if (error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -409,25 +469,30 @@ class ContactMonogram extends StatelessWidget {
     ];
     final index = initial.runes.first % colors.length;
     return ExcludeSemantics(
-      child: CircleAvatar(
-        radius: radius,
-        backgroundColor: colors[index],
-        foregroundColor: foreground[index],
-        child: name.trim().isEmpty
-            ? Icon(Icons.person_outline, size: radius)
-            : Padding(
-                padding: const EdgeInsets.all(4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    initial,
-                    style: TextStyle(
-                      fontSize: radius * .85,
-                      fontWeight: FontWeight.w700,
+      child: AnimatedSwitcher(
+        duration: folioMotion(context),
+        child: CircleAvatar(
+          key: ValueKey(initial),
+          radius: radius,
+          backgroundColor: colors[index],
+          foregroundColor: foreground[index],
+          child: name.trim().isEmpty
+              ? SpaceIcon(Icons.person_outline, size: radius)
+              : Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      initial,
+                      style: TextStyle(
+                        fontFamily: 'Editorial',
+                        fontSize: radius * 1.05,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }

@@ -1,3 +1,9 @@
+import 'package:onespace/theme/space_icon.dart';
+
+import '../../core/responsive_field_pair.dart';
+
+import 'package:onespace/features/coordinate/plan_palette.dart';
+
 import 'trip_journal.dart';
 import '../../core/preferred_currency.dart';
 import '../counters/counter_sources.dart';
@@ -142,13 +148,12 @@ Future<bool> editFlightOption(
                       labelText: tt(
                         'Link (Google Flights, airline or booking site)',
                       ),
-                      prefixIcon: const Icon(Icons.link),
+                      prefixIcon: const SpaceIcon(Icons.link),
                       suffixIcon: IconButton(
                         tooltip: tt('Fill from link'),
-                        icon: const Icon(Icons.auto_fix_high_outlined),
+                        icon: const SpaceIcon(Icons.auto_fix_high_outlined),
                         onPressed: () => fillFromLink(change),
                       ),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   TextFormField(
@@ -160,7 +165,6 @@ Future<bool> editFlightOption(
                       hintText: tt(
                         'Leave empty to use the airports and airline',
                       ),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   TextField(
@@ -169,8 +173,7 @@ Future<bool> editFlightOption(
                     onChanged: (v) => airline = v,
                     decoration: InputDecoration(
                       labelText: tt('Airline'),
-                      prefixIcon: const Icon(Icons.airlines_outlined),
-                      border: const OutlineInputBorder(),
+                      prefixIcon: const SpaceIcon(Icons.airlines_outlined),
                     ),
                   ),
                   AirportField(
@@ -206,7 +209,7 @@ Future<bool> editFlightOption(
                     allowNone: true,
                     onSelected: (v) => change(() => stops = v),
                   ),
-                  FormSection(tt('Baggage and seat')),
+                  ChapterLabel(tt('Baggage and seat'), Icons.luggage_outlined),
                   CountStepper(
                     label: tt('Cabin bags'),
                     value: cabin,
@@ -238,7 +241,6 @@ Future<bool> editFlightOption(
                         decoration: InputDecoration(
                           labelText: tt('Seat number'),
                           hintText: tt('14A'),
-                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -250,40 +252,26 @@ Future<bool> editFlightOption(
                         style: Theme.of(ctx).textTheme.bodySmall,
                       ),
                     ),
-                  FormSection(tt('Price')),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: TextField(
-                          controller: priceCtl,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          onChanged: (v) => price = v,
-                          decoration: InputDecoration(
-                            labelText: tt('Price seen'),
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
+                  ChapterLabel(tt('Price'), Icons.sell_outlined),
+                  ResponsiveFieldPair(
+                    firstFlex: 1,
+                    breakpoint: 340,
+                    first: TextField(
+                      controller: priceCtl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: TextFormField(
-                          key: ValueKey(currency),
-                          initialValue: currency,
-                          maxLength: 3,
-                          textCapitalization: TextCapitalization.characters,
-                          onChanged: (v) => currency = v,
-                          decoration: InputDecoration(
-                            labelText: tt('Currency'),
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                    ],
+                      onChanged: (v) => price = v,
+                      decoration: InputDecoration(labelText: tt('Price seen')),
+                    ),
+                    second: TextFormField(
+                      key: ValueKey(currency),
+                      initialValue: currency,
+                      maxLength: 3,
+                      textCapitalization: TextCapitalization.characters,
+                      onChanged: (v) => currency = v,
+                      decoration: InputDecoration(labelText: tt('Currency')),
+                    ),
                   ),
                   Text(
                     tt('My preference'),
@@ -313,7 +301,6 @@ Future<bool> editFlightOption(
                     onChanged: (v) => notes = v,
                     decoration: InputDecoration(
                       labelText: tt('Pros, cons and notes'),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   if (problem != null)
@@ -648,10 +635,15 @@ class _TripFlightOptionsSectionState extends State<TripFlightOptionsSection> {
       if (row['cabin_bags'] != null) '${row['cabin_bags']} cabin',
       if (row['checked_bags'] != null) '${row['checked_bags']} checked',
     ].join(' + ');
+    final pickedOption = picked.contains(row['id'].toString());
     return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(21)),
+      color: pickedOption
+          ? theme.colorScheme.primaryContainer
+          : theme.colorScheme.secondary.withValues(alpha: .07),
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+        padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -824,15 +816,15 @@ class _TripFlightOptionsSectionState extends State<TripFlightOptionsSection> {
               FilledButton.tonalIcon(
                 onPressed: () =>
                     open(tripGoogleFlights(widget.trip).toString()),
-                icon: const Icon(Icons.travel_explore),
+                icon: const SpaceIcon(Icons.travel_explore),
                 label: Text(tt('Search on Google Flights')),
               ),
-              OutlinedButton.icon(
+              FilledButton.tonalIcon(
                 onPressed: busy ? null : pasteFlight,
-                icon: const Icon(Icons.content_paste_go_outlined),
+                icon: const SpaceIcon(Icons.content_paste_go_outlined),
                 label: Text(tt('Paste a flight')),
               ),
-              OutlinedButton.icon(
+              FilledButton.tonalIcon(
                 onPressed: busy
                     ? null
                     : () => editFlightOption(
@@ -840,7 +832,7 @@ class _TripFlightOptionsSectionState extends State<TripFlightOptionsSection> {
                         tripId: widget.tripId,
                         trip: widget.trip,
                       ),
-                icon: const Icon(Icons.add),
+                icon: const SpaceIcon(Icons.add),
                 label: Text(tt('Add by hand')),
               ),
             ],
