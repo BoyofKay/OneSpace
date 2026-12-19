@@ -2,6 +2,35 @@
 // tt('English') looks up here; anything missing stays English.
 
 const Map<String, String> arPhrases = {
+  // Home navigation, previews and creation actions.
+  'OneSpace Indigo': 'نيلي OneSpace',
+  'Library': 'المكتبة',
+  'New note': 'ملاحظة جديدة',
+  'Collections': 'المجموعات',
+  'Stories, scrapbooks and daily selfies': 'قصص وألبومات وصور سيلفي يومية',
+  'Review who can see each item before saving.': 'راجع من يمكنه رؤية كل عنصر قبل حفظه.',
+  'Could not open the editor. Please try again.': 'تعذّر فتح المحرر. حاول مرة أخرى.',
+  'Could not load the preview.': 'تعذّر تحميل المعاينة.',
+  'At a glance': 'نظرة سريعة',
+  'Due dates': 'مواعيد الاستحقاق',
+  'New to-do': 'مهمة جديدة',
+  'New event': 'موعد جديد',
+  'Private': 'خاص',
+  'Planning tools': 'أدوات التخطيط',
+  'Tasks and checklists': 'المهام وقوائم التحقق',
+  'Compare options and make decisions': 'قارن الخيارات واتخذ القرارات',
+  'How are you feeling today?': 'كيف تشعر اليوم؟',
+  'Log a feeling': 'سجّل شعورك',
+  'Journal and conversations': 'اليوميات والمحادثات',
+  'Save a private draft': 'احفظ مسودة خاصة',
+  'Choose a gesture': 'اختر لمسة حب',
+  'Send gestures once your partner joins.': 'يمكنك إرسال لمسات الحب بعد انضمام شريكك.',
+  'Letters and experiences': 'الرسائل والتجارب',
+  '{} unread': 'غير المقروءة · {}',
+  'Revisit memories': 'استرجع الذكريات',
+  'Open Memories in Library': 'افتح الذكريات في المكتبة',
+  'Shortcuts': 'الاختصارات',
+  'Show the full week': 'عرض الأسبوع كاملًا',
   // Partner invitation email
   'Send an invitation by email': 'إرسال دعوة عبر البريد الإلكتروني',
   'Send a professionally formatted email with the OneSpace logo, a clickable invitation, and app store availability.': 'أرسل رسالة منسقة تحمل شعار OneSpace ورابط دعوة قابلًا للنقر وحالة توفر التطبيق في المتاجر.',
@@ -489,8 +518,8 @@ const Map<String, String> arPhrases = {
   'Both interested': 'كلانا مهتم',
   'Both of us': 'كلانا',
   'Both of you can edit every page.': 'يمكن لكليكما تعديل كل صفحة.',
-  'Bring an option from Coordinate into your shopping plan. The source Activity remains unchanged.':
-      'انقل خيارًا من «تنسيق» إلى خطة التسوق. يبقى النشاط الأصلي كما هو.',
+  'Bring an option from Activities into your shopping plan. The source Activity remains unchanged.':
+      'انقل خيارًا من «الأنشطة» إلى خطة التسوق. يبقى النشاط الأصلي كما هو.',
   'Browse Activity ideas': 'تصفح أفكار الأنشطة',
   'Budget': 'الميزانية',
   'Budget less selection: ': 'الميزانية ناقص المختار: ',
@@ -1355,10 +1384,10 @@ const Map<String, String> arPhrases = {
   'No edits yet.': 'لا توجد تعديلات بعد.',
   'No edits, removals or restorations yet.':
       'لا توجد تعديلات أو حذف أو استعادة بعد.',
-  'No eligible occasions yet. Create one in Remember.':
-      'لا توجد مناسبات مؤهلة بعد. أنشئ واحدة في «تذكّر».',
-  'No eligible options. Compare choices in Coordinate first.':
-      'لا توجد خيارات مؤهلة. قارن الخيارات في «تنسيق» أولًا.',
+  'No eligible occasions yet. Create one in Plan.':
+      'لا توجد مناسبات مؤهلة بعد. أنشئ واحدة في «الخطة».',
+  'No eligible options. Compare choices in Activities first.':
+      'لا توجد خيارات مؤهلة. قارن الخيارات في «الأنشطة» أولًا.',
   'No email app available. Event copied.': 'لا يوجد تطبيق بريد. تم نسخ الموعد.',
   'No estimated costs': 'لا تكاليف تقديرية',
   'No items in this selection.': 'لا عناصر في هذا الاختيار.',
@@ -1646,8 +1675,8 @@ const Map<String, String> arPhrases = {
   'Preferred names & labels': 'الأسماء والتسميات المفضلة',
   'Preparation (': 'التحضير (',
   'Preparation reminder': 'تذكير التحضير',
-  'Preparation reminder saved. You can manage it in Remember → Reminders.':
-      'تم حفظ تذكير التحضير. يمكنك إدارته من «تذكّر» ← «التذكيرات».',
+  'Preparation reminder saved. You can manage it in Plan → Reminders.':
+      'تم حفظ تذكير التحضير. يمكنك إدارته من «الخطة» ← «التذكيرات».',
   'Preparation reminders': 'تذكيرات التحضير',
   'Prepare what we need': 'تجهيز ما نحتاجه',
   'Preparing': 'قيد التحضير',

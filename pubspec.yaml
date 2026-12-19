@@ -30,7 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
+  material_ui: ^1.14.0
   flutter_localizations:
     sdk: flutter
   local_auth: 3.0.2
@@ -56,10 +56,10 @@ dependencies:
   flutter_timezone: 5.1.1
   http: 1.6.0
   crypto: 3.0.8 # Validate encrypted archive SHA-256 before saving or purging
-  flutter_map: ^8.1.0 # R78: our places on a map (OpenStreetMap)
+  flutter_map: ^8.4.0 # R78: our places on a map (OpenStreetMap)
   latlong2: ^0.9.1
   qr_flutter: ^4.1.0 # R73: invitation QR code
-  mobile_scanner: ^7.0.0 # R73: scan the invitation
+  mobile_scanner: ^7.5.1 # R73: scan the invitation
   pdf: 3.11.3 # R70: memories, selfies and scrapbooks as PDF (lock resolved in CI)
   geolocator: ^13.0.2
 

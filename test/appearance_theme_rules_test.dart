@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onespace/theme/onespace_appearance.dart';
 
 void main() {
-  test('Nine themes are available without tying palettes to gender', () {
-    expect(OneSpacePalette.values.length, 9);
+  test('Ten themes are available without tying palettes to gender', () {
+    expect(OneSpacePalette.values.length, 10);
     for (final palette in OneSpacePalette.values) {
       final light = OneSpaceTheme.build(
         palette: palette,
@@ -49,10 +49,11 @@ void main() {
       SeasonChoice.off,
     );
   });
-  test('Preserved user-requested theme names are the actual four presets', () {
+  test('Brand default and all nine saved presets are available', () {
     expect(
       OneSpacePalette.values.map(OneSpaceAppearance.paletteName).toList(),
       [
+        'OneSpace Indigo',
         'Midnight Blue',
         'Monochrome',
         'Clean Light',

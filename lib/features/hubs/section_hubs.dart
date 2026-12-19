@@ -6,100 +6,121 @@ import '../checkins/checkins_screen.dart';
 import '../connect/couple_letters_screen.dart';
 import '../connect/partner_gestures_screen.dart';
 import '../connect/shared_experiences_screen.dart';
-import '../trips/trips_screen.dart';
+import '../quick_add/quick_add_sheet.dart';
+import 'experience.dart';
 import '../../core/current_space_cache.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/space_members_cache.dart';
 
+/// Start a conversation or respond to an existing request. The check-in
+/// screen rechecks the recipient and expiry before it opens a response.
 class SectionHub extends StatelessWidget {
-  const SectionHub({super.key, required this.section});
-  final String section;
-
-  void _open(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
-  }
-
-  Widget _link(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String subtitle,
-    Widget destination,
-  ) => Card(
-    elevation: 0,
-    child: ListTile(
-      leading: Icon(icon),
-      title: Text(tt(title)),
-      subtitle: Text(tt(subtitle)),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => _open(context, destination),
-    ),
-  );
+  const SectionHub({
+    super.key,
+    required this.summary,
+    required this.onOpen,
+    required this.onAdd,
+  });
+  final ConnectionSummary? summary;
+  final ValueChanged<Widget> onOpen;
+  final ValueChanged<QuickAddKind> onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final isConnect = section == 'connect';
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        Text(
-          tt(isConnect ? 'Connect' : 'World'),
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          tt(
-            isConnect ? 'The moments and conversations that keep us close.' : 'Every trip we take, from the next reunion to a weekend away.',
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (isConnect) ...[
-          _link(
-            context,
-            Icons.mark_email_unread_outlined,
-            'Letters',
-            'Private drafts, sent letters, replies and read status',
-            const CoupleLettersScreen(),
-          ),
-          _link(
-            context,
-            Icons.volunteer_activism_outlined,
-            'A little love',
-            'Send a hug, a thought, support or sweet dreams',
-            const PartnerGesturesScreen(),
-          ),
-          _link(
-            context,
-            Icons.favorite_outline,
-            'Daily check-ins',
-            'Share how you feel today',
-            const CheckinsScreen(),
-          ),
-          _link(
-            context,
-            Icons.movie_filter_outlined,
-            'Shared experiences',
-            'Movies, shows, music, books and games to enjoy together',
-            const SharedExperiencesScreen(),
-          ),
-          _link(
-            context,
-            Icons.photo_library_outlined,
-            'Memories',
-            'Stories and moments worth preserving',
-            const MemoriesScreen(),
-          ),
-        ] else ...[
-          _link(
-            context,
-            Icons.luggage_outlined,
-            'Trips & journeys',
-            'Flights, places to stay, plans, booking details and shared travel notes',
-            const TripsScreen(),
-          ),
-        ],
-      ],
+    final colors = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<bool?>(
+      valueListenable: CurrentSpaceCache.paired,
+      builder: (context, paired, _) {
+        final request = paired == true ? summary?.requestId : null;
+        final unread = paired == true ? summary?.unread ?? 0 : 0;
+        return ListView(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 104),
+          children: [
+            HomeHeading(tt('Connect')),
+            HomePanes(
+              lead: HomeSection(
+                heading: tt('Daily check-in'),
+                emphasis: colors.tertiary,
+                children: [
+                  HomeCallToAction(
+                    icon: request == null ? Icons.mood_outlined : Icons.reply,
+                    title: request == null
+                        ? tt('How are you feeling today?')
+                        : tt('Your partner asked how you are feeling'),
+                    action: request == null ? 'Log a feeling' : 'Respond',
+                    color: colors.tertiary,
+                    onPressed: () {
+                      if (request != null) {
+                        onOpen(CheckinsScreen(initialRequestId: request));
+                      } else {
+                        onAdd(QuickAddKind.feeling);
+                      }
+                    },
+                  ),
+                  const Divider(indent: 16, endIndent: 16),
+                  HomeAction(
+                    title: tt('Daily check-ins'),
+                    icon: Icons.history_rounded,
+                    detail: tt('Journal and conversations'),
+                    onTap: () => onOpen(const CheckinsScreen()),
+                  ),
+                  HomeAction(
+                    title: tt('Write a letter'),
+                    icon: Icons.edit_outlined,
+                    detail: tt('Save a private draft'),
+                    onTap: () => onAdd(QuickAddKind.letter),
+                  ),
+                  HomeAction(
+                    icon: Icons.volunteer_activism_outlined,
+                    title: tt('A little love'),
+                    detail: paired == true
+                        ? tt('Choose a gesture')
+                        : tt('Send gestures once your partner joins.'),
+                    color: colors.tertiary,
+                    onTap: () => onOpen(const PartnerGesturesScreen()),
+                  ),
+                ],
+              ),
+              support: HomeSection(
+                heading: tt('Letters and experiences'),
+                children: [
+                  HomeAction(
+                    icon: Icons.mark_email_unread_outlined,
+                    title: tt('Letters'),
+                    detail: unread > 0
+                        ? tt('{} unread').replaceFirst(
+                            '{}',
+                            MaterialLocalizations.of(context)
+                                .formatDecimal(unread),
+                          )
+                        : tt(
+                            'Private drafts, sent letters, replies and read status',
+                          ),
+                    onTap: () => onOpen(const CoupleLettersScreen()),
+                  ),
+                  HomeAction(
+                    icon: Icons.movie_filter_outlined,
+                    title: tt('Shared experiences'),
+                    detail: tt(
+                      'Movies, shows, music, books and games to enjoy together',
+                    ),
+                    color: colors.secondary,
+                    onTap: () => onOpen(const SharedExperiencesScreen()),
+                  ),
+                  HomeAction(
+                    icon: Icons.photo_library_outlined,
+                    title: tt('Revisit memories'),
+                    detail: tt('Open Memories in Library'),
+                    color: colors.tertiary,
+                    onTap: () => onOpen(const MemoriesScreen()),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

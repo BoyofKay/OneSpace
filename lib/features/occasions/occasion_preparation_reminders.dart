@@ -217,7 +217,7 @@ class _OccasionPreparationRemindersState
           SnackBar(
             content: Text(
               tt(
-                'Preparation reminder saved. You can manage it in Remember → Reminders.',
+                'Preparation reminder saved. You can manage it in Plan → Reminders.',
               ),
             ),
           ),

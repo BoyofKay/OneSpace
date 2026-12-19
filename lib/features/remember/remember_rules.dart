@@ -2,7 +2,15 @@ import '../../features/calendar/calendar_rules.dart';
 
 /// Date-only, timezone-safe presentation rules for Remember.
 class RememberOccurrence {
-  const RememberOccurrence(this.title, this.date, this.kind);
+  const RememberOccurrence(
+    this.title,
+    this.date,
+    this.kind, {
+    this.id,
+    this.visibility,
+  });
+  final String? id;
+  final String? visibility;
   final String title;
   final DateTime date;
   final String kind;
@@ -52,6 +60,8 @@ class RememberRules {
           item['title']?.toString() ?? '',
           next,
           item['kind']?.toString() ?? 'event',
+          id: item['id']?.toString(),
+          visibility: item['visibility']?.toString(),
         ),
       );
     }

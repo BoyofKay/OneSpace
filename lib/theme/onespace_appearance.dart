@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum OneSpacePalette {
+  oneSpaceIndigo,
   midnightBlue,
   monochrome,
   cleanLight,
@@ -46,10 +47,10 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   static const _modeKey = 'appearance.mode.v1';
   static const _seasonKey = 'appearance.season.v1';
   static const _backgroundKey = 'appearance.background.v1';
-  BackgroundStyle background = BackgroundStyle.calm;
-  OneSpacePalette palette = OneSpacePalette.cleanLight;
+  BackgroundStyle background = BackgroundStyle.plain;
+  OneSpacePalette palette = OneSpacePalette.oneSpaceIndigo;
   ThemeMode mode = ThemeMode.system;
-  SeasonChoice season = SeasonChoice.automatic;
+  SeasonChoice season = SeasonChoice.off;
   bool loaded = false;
   SeasonChoice? personalSeason;
   void setPersonalSeason(SeasonChoice? value) {
@@ -72,22 +73,23 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
       palette = _enumOf(
         OneSpacePalette.values,
         migrated,
-        OneSpacePalette.cleanLight,
+        OneSpacePalette.oneSpaceIndigo,
       );
       mode = _enumOf(
         ThemeMode.values,
         prefs.getString(_modeKey),
         ThemeMode.system,
       );
-      season = _enumOf(
-        SeasonChoice.values,
-        prefs.getString(_seasonKey),
-        SeasonChoice.automatic,
-      );
+      final savedSeason = prefs.getString(_seasonKey);
+      // A fresh install stays plain year-round. Existing automatic,
+      // seasonal and migrated selections keep their original behavior.
+      season = savedSeason == null
+          ? SeasonChoice.off
+          : _enumOf(SeasonChoice.values, savedSeason, SeasonChoice.automatic);
       background = _enumOf(
         BackgroundStyle.values,
         prefs.getString(_backgroundKey),
-        BackgroundStyle.calm,
+        BackgroundStyle.plain,
       );
     } catch (_) {
       /* Default theme must remain available offline. */
@@ -156,6 +158,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   static String paletteName(OneSpacePalette value) => switch (value) {
+    OneSpacePalette.oneSpaceIndigo => 'OneSpace Indigo',
     OneSpacePalette.midnightBlue => 'Midnight Blue',
     OneSpacePalette.monochrome => 'Monochrome',
     OneSpacePalette.cleanLight => 'Clean Light',
@@ -167,6 +170,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     OneSpacePalette.desertSand => 'Desert Sand',
   };
   static Color paletteSeed(OneSpacePalette value) => switch (value) {
+    OneSpacePalette.oneSpaceIndigo => const Color(0xFF4C48BC),
     OneSpacePalette.midnightBlue => const Color(0xFF4A80D8),
     OneSpacePalette.monochrome => const Color(0xFF62646B),
     OneSpacePalette.cleanLight => const Color(0xFF3768BA),
@@ -181,6 +185,10 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   /// Background and card colours per palette (light, dark).
   static (Color, Color) paletteCanvas(OneSpacePalette p, bool dark) =>
       switch (p) {
+        OneSpacePalette.oneSpaceIndigo =>
+          dark
+              ? (const Color(0xFF101329), const Color(0xFF1C2039))
+              : (const Color(0xFFFAF9F5), Colors.white),
         OneSpacePalette.midnightBlue =>
           dark
               ? (const Color(0xFF080F20), const Color(0xFF16213B))
@@ -352,11 +360,37 @@ class OneSpaceTheme {
     final holiday = OneSpaceAppearance.seasonAccent(season);
     // Seasonal color is an entire scheme-level overlay, not just a Today card.
     final accent = holiday == null ? seed : Color.lerp(seed, holiday, .65)!;
-    final scheme = ColorScheme.fromSeed(
+    final generated = ColorScheme.fromSeed(
       seedColor: accent,
       brightness: brightness,
     );
     final (bg, surface) = OneSpaceAppearance.paletteCanvas(palette, dark);
+    // Keep all named palettes and seasonal overlays independent. These
+    // semantic pairs are the brand defaults, including their dark variants.
+    final scheme = palette == OneSpacePalette.oneSpaceIndigo && holiday == null
+        ? generated.copyWith(
+            primary: dark ? const Color(0xFFC3BFFF) : seed,
+            onPrimary: dark ? const Color(0xFF201A67) : Colors.white,
+            primaryContainer: dark
+                ? const Color(0xFF353469)
+                : const Color(0xFFEAE8FF),
+            onPrimaryContainer: dark
+                ? const Color(0xFFF0EEFF)
+                : const Color(0xFF332B90),
+            secondary: dark ? const Color(0xFF9DD6BD) : const Color(0xFF286650),
+            onSecondary: dark ? const Color(0xFF073728) : Colors.white,
+            tertiary: dark ? const Color(0xFFFFB2C6) : const Color(0xFF9F375F),
+            onTertiary: dark ? const Color(0xFF53132C) : Colors.white,
+            surface: surface,
+            onSurface: dark ? const Color(0xFFF3F1FF) : const Color(0xFF171D40),
+            onSurfaceVariant: dark
+                ? const Color(0xFFC4C4DE)
+                : const Color(0xFF545972),
+            outlineVariant: dark
+                ? const Color(0xFF414661)
+                : const Color(0xFFDFDEEA),
+          )
+        : generated;
     final border = dark
         ? Colors.white.withValues(alpha: .13)
         : scheme.outlineVariant.withValues(alpha: .75);
@@ -387,13 +421,12 @@ class OneSpaceTheme {
       brightness: brightness,
       colorScheme: scheme,
       extensions: [tokens],
-      // A transparent Scaffold exposes the unified canvas and decorative
-      // motifs across every screen, including routes, dialogs and sheets.
+      // Plain has no painter. Explicit patterns remain visible through routes.
       scaffoldBackgroundColor: Colors.transparent,
       splashFactory: InkRipple.splashFactory,
       appBarTheme: AppBarTheme(
         backgroundColor: Color.alphaBlend(
-          accent.withValues(alpha: dark ? .13 : .06),
+          accent.withValues(alpha: holiday == null ? 0 : .09),
           surface,
         ),
         foregroundColor: accentText,
@@ -467,9 +500,9 @@ class OneSpaceTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 74,
+        height: 76,
         backgroundColor: card,
-        elevation: 2,
+        elevation: 0,
         indicatorColor: scheme.primaryContainer,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
@@ -479,10 +512,10 @@ class OneSpaceTheme {
         selectedIconTheme: IconThemeData(color: scheme.onPrimaryContainer),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
-        elevation: 5,
+        elevation: 2,
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -512,7 +545,33 @@ class OneSpaceTheme {
         ),
       ),
       textTheme: ThemeData(brightness: brightness).textTheme
-          .apply(bodyColor: accentText, displayColor: accentText),
+          .apply(bodyColor: accentText, displayColor: accentText)
+          .copyWith(
+            headlineMedium: TextStyle(
+              color: accentText,
+              fontSize: 29,
+              height: 1.25,
+              fontWeight: FontWeight.w800,
+            ),
+            headlineSmall: TextStyle(
+              color: accentText,
+              fontSize: 23,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+            ),
+            titleMedium: TextStyle(
+              color: accentText,
+              fontSize: 17,
+              height: 1.35,
+              fontWeight: FontWeight.w700,
+            ),
+            titleSmall: TextStyle(
+              color: accentText,
+              fontSize: 15,
+              height: 1.4,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
       visualDensity: VisualDensity.standard,
     );
   }
