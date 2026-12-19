@@ -132,7 +132,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 ## 3. Current release targets
 
 - **Tagline:** Two of Us. One Space. (exact, D83)
-- **QA:** next APK will be `qa-0.1.N` built from `main` after the 26 Nov clean-up iteration.
+- **QA:** Android `qa-0.1.500` from `63e3f49`, D180. Owner device acceptance pending.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
 - **Store status (17 Dec 2026):** Android live on Google Play (D159), iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
@@ -247,12 +247,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D176 | 19 Dec 2026 | **Whole-app design review.** The owner rejected the 0.1.498 experience on device and delegated a redesign across OneSpace. Review entire journeys, including features beyond the examples given. Preserve business rules, membership, personal and shared content, visibility and production separation. Deliver a portable interactive HTML prototype and review the new design before another QA build. | **Owner feedback received. Appearance controls OVERRIDDEN by D177 (19 Dec 2026). Build hold OVERRIDDEN by D178 (19 Dec 2026).** |
 | D177 | 19 Dec 2026 | **Simpler appearance controls.** Owner liked the rest of the D176 prototype, found the appearance controls complicated and inconsistent, and authorized rethinking how they work. Proposed design for review pairs each theme with its artwork and colors. Phone, Light and Dark stay independent. Keep existing combinations, device storage, opt-in date rules and privacy intact. | **Approved. QA hold OVERRIDDEN by D178 (19 Dec 2026).** |
 | D178 | 19 Dec 2026 | **Approved HTML redesign for Android QA.** Owner approved the D177 preview and requested one QA version matching the screens, forms and components. Use the approved coordinated looks, keep existing content, access rules and preferences, and verify the signed QA package. | **Released as Android QA 0.1.499. Owner device feedback led to D179. No production release.** |
-| D179 | 20 Dec 2026 | **QA consistency review after 0.1.499.** The owner requested a broader review of header integration, refresh lines, Plan, theme and month artwork, duplicate actions, Trips, appearance and sorting. Exclude Egypt- and Saudi Arabia-related themes. This supersedes D102. Retain saved settings compatibility, Arabic, geographic data and regional calendar functions. | **QA iteration in review. No APK or production release.** |
+| D179 | 20 Dec 2026 | **QA consistency review after 0.1.499.** The owner requested a broader review of header integration, refresh lines, Plan, theme and month artwork, duplicate actions, Trips, appearance and sorting. Exclude Egypt- and Saudi Arabia-related themes. This supersedes D102. Retain saved settings compatibility, Arabic, geographic data and regional calendar functions. | **Review completed. Build status OVERRIDDEN by D180 (20 Dec 2026).** |
+| D180 | 20 Dec 2026 | **One Android QA release for phone testing.** The owner requested that the build match the reviewed OneSpace-Consistency.html screens and interactions. Preserve existing preferences, access rules, backend separation and signing identity. This supersedes the review hold in D179 only. | **Released as qa-0.1.500. Device UAT open.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D179 QA review hold | 20 Dec | D180 | 20 Dec | Owner authorized a single Android QA release based on the reviewed source. |
 | D102 theme artwork | 26 Nov | D179 | 20 Dec | Retire regional artwork and labels. Keep stored selections compatible. |
 | D176–177 QA build hold | 19 Dec | D178 | 19 Dec | Owner approved the revised HTML for one QA release. |
 | D176 appearance controls | 19 Dec | D177 | 19 Dec | Owner requested a simpler way to control appearance. The D176 build hold continues. |
@@ -290,7 +292,9 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 20 Dec 2026)
 
-**D179 QA review.** Android QA 0.1.499 remains the installed-build reference (tag qa-0.1.499, 6dc22ea, successful run 50533396108). The owner supplied ten on-device screenshots. Work is on `iteration/2026-12-20-onespace-consistency`. The offline review file OneSpace-Consistency.html contains the revised Flutter renders and a proposed English/Arabic help update. Review the screens and help edits before a subsequent release. D109 shared publication and other website languages remain open. No build, release marker, production, website, backend or data changes in D179.
+**D180 Android QA.** [OneSpace QA 0.1.500](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.500) is available for phone testing. [Run 50552219114](https://github.com/BoyofKay/OneSpace/actions/runs/50552219114) published the signed APK for `onespace.qa` from `63e3f49`. PR #149 merged the reviewed app without any content changes. For the reference view, open OneSpace on Today, then Appearance & themes in Me, and choose Porcelain with Light (English reference) or Dark (Arabic reference). Existing device preferences survive an update. Owner device UAT remains open. No store release, production, website, iOS binary, backend or database changes.
+
+**D179 QA review.** Follow-up to QA 0.1.499 and ten device screenshots. The review file contains the proposed changes to 28 English and Arabic help entries. The website and its five languages remain a separate review under D109.
 
 **D178 Android QA release.** PR #148 merged at `0fbc991`. Verified the merged tree against `f4af386`. Android QA 0.1.499 shipped. Owner device feedback is recorded in D179. No production deployment, iOS release or database change. The D176 and D177 build holds below are superseded.
 
@@ -872,6 +876,14 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - Local Flutter suite passed all 527 tests. Dart analysis reported 218 informational findings and no errors or warnings. Reviewed offline Flutter captures including English 390 × 844, Arabic dark 360 × 800, compact 320 × 640 and landscape 844 × 390. Exercised 15 navigation paths. Tested fractional header edges, month transitions, trip links, saved sessions, RTL, editor layout and keyboard clearance.
 - Offline sample accounts only. OneSpace-Consistency.html contains 27 English and 27 Arabic views, 22 prior QA comparisons, 20 Today themes and 12 Calendar months. All 108 lossless pictures match their source pixels. Confirm real hardware refresh, keyboard behavior, saved settings after upgrade and live partner interactions during the next device test.
 
+### 20 Dec 2026 — qa-0.1.500 for Android phone testing (D180)
+
+- The owner authorized one QA APK after the D179 review. Source preflight 50552061096 passed. Merged PR #149 at `51c1a78` after verifying `c416842`. The two Git trees are identical. Only the QA marker changed at `63e3f49`.
+- Build and publication completed in run 50552219114. Confirmed the tag target and listed asset `OneSpace-QA-0.1.500.apk` (112428486 bytes). GitHub release digest `sha256:437da3dd24013c18388a1ee20b1974490e965ffa7ef4895f43dc11de2f2a7f82`. QA package, version code 500, Firebase registration and matching preview certificate verified.
+- All 527 Flutter tests passed locally and in CI. Compared 86 Flutter renders with the approved HTML using sample accounts. 57 were pixel-identical. The remaining differences were limited to clocks, reminder times and the Items to sort illustration. All 76 navigation checks in English and Arabic passed after waiting for the calendar scope to load. Checked 27 screens in both languages at 709 × 1536, including 18 keyboard cases. The signed APK in the workflow artifact matched the GitHub release digest. All 23 files under the bundled app assets directory matched the reviewed source byte for byte, including the editorial photos, fonts and logo.
+- D109 comparison covered all 55 shared-source entries. The 28 revised English and Arabic answers appear in the review file. The website still reflects the previous navigation. Leave shared publication pending separate approval.
+- Device testing remains open for the upgrade, saved themes, live refresh, keyboards, scrolling and two-account interactions. No production promotion or approved tag.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -879,7 +891,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
-| `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Open for QA review (D179) |
+| `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Merged (PR #149, D180) |
 | `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Merged (PR #148, D178) |
 | `r46-baseline-hygiene` | 15 Nov 2026 | Merged (PR #2) |
 | `r47-reminders-for-real-life` | 15 Nov 2026 | Merged (PR #3) |
