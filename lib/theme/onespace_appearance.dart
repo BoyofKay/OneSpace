@@ -170,7 +170,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     OneSpacePalette.desertSand => 'Desert Sand',
   };
   static Color paletteSeed(OneSpacePalette value) => switch (value) {
-    OneSpacePalette.oneSpaceIndigo => const Color(0xFF4C48BC),
+    OneSpacePalette.oneSpaceIndigo => const Color(0xFF5D50BE),
     OneSpacePalette.midnightBlue => const Color(0xFF4A80D8),
     OneSpacePalette.monochrome => const Color(0xFF62646B),
     OneSpacePalette.cleanLight => const Color(0xFF3768BA),
@@ -188,7 +188,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
         OneSpacePalette.oneSpaceIndigo =>
           dark
               ? (const Color(0xFF101329), const Color(0xFF1C2039))
-              : (const Color(0xFFFAF9F5), Colors.white),
+              : (const Color(0xFFF7F6F2), Colors.white),
         OneSpacePalette.midnightBlue =>
           dark
               ? (const Color(0xFF080F20), const Color(0xFF16213B))
@@ -382,7 +382,7 @@ class OneSpaceTheme {
             tertiary: dark ? const Color(0xFFFFB2C6) : const Color(0xFF9F375F),
             onTertiary: dark ? const Color(0xFF53132C) : Colors.white,
             surface: surface,
-            onSurface: dark ? const Color(0xFFF3F1FF) : const Color(0xFF171D40),
+            onSurface: dark ? const Color(0xFFF3F1FF) : const Color(0xFF25254B),
             onSurfaceVariant: dark
                 ? const Color(0xFFC4C4DE)
                 : const Color(0xFF545972),
@@ -415,7 +415,7 @@ class OneSpaceTheme {
       ),
       heroEnd: Color.alphaBlend(seed.withValues(alpha: dark ? .10 : .045), bg),
     );
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(23);
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -427,7 +427,7 @@ class OneSpaceTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: Color.alphaBlend(
           accent.withValues(alpha: holiday == null ? 0 : .09),
-          surface,
+          bg,
         ),
         foregroundColor: accentText,
         elevation: 0,
@@ -442,12 +442,11 @@ class OneSpaceTheme {
       ),
       cardTheme: CardThemeData(
         color: card,
-        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: const Color(0x2425254B),
+        elevation: dark ? 0 : 1.5,
         margin: const EdgeInsets.symmetric(vertical: 6),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: border, width: 1),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: radius),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: card,
@@ -484,7 +483,10 @@ class OneSpaceTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surface,
+        fillColor: Color.alphaBlend(
+          scheme.primary.withValues(alpha: dark ? .06 : .035),
+          surface,
+        ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 17,
           vertical: 15,
@@ -549,7 +551,8 @@ class OneSpaceTheme {
           .copyWith(
             headlineMedium: TextStyle(
               color: accentText,
-              fontSize: 29,
+              fontSize: 32,
+              letterSpacing: -.75,
               height: 1.25,
               fontWeight: FontWeight.w800,
             ),

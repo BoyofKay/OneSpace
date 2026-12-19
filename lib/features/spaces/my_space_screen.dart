@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -294,35 +296,38 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   if (_spaceName == null) ...[
-                    Text(
-                      tt('Your private space belongs to your account.'),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      tt(
+                    AccountCover(
+                      title: tt('Your private space belongs to your account.'),
+                      detail: tt(
                         'You are currently unpaired. Your private records '
                         'will remain yours when you connect with a partner.',
                       ),
+                      emblem: const AccountGlyph(
+                        Icons.lock_outline,
+                        inverted: true,
+                      ),
                     ),
                   ] else ...[
-                    Text(_spaceName!, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 8),
-                    ListTile(
-                      leading: const Icon(Icons.people_outline),
-                      title: Text(
-                        tt(
-                          _members == 2
-                              ? (_owner
-                                    ? 'Space owner and partner'
-                                    : 'Shared with your partner')
-                              : 'Not currently paired',
-                        ),
+                    AccountCover(
+                      title: _spaceName!,
+                      emblem: const AccountGlyph(
+                        Icons.people_outline,
+                        inverted: true,
                       ),
-                      subtitle: Text(
+                      detail: tt(
+                        _members == 2
+                            ? (_owner
+                                  ? 'Space owner and partner'
+                                  : 'Shared with your partner')
+                            : 'Not currently paired',
+                      ),
+                      footer: Text(
                         _memberNames.isEmpty
                             ? tt('Current members: $_members / 2')
                             : _memberNames.join(' · '),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],

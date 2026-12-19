@@ -1,3 +1,4 @@
+import '../profile/account_surfaces.dart';
 import '../spaces/my_space_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -324,7 +325,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     ].join(' · ');
     final extra = details[item['id']?.toString()];
     final more = (item['batch_count'] as num?)?.toInt() ?? 1;
-    final color = theme.colorScheme.primary;
+    final color = switch (NotificationCategories.of(item)) {
+      NotificationCategories.love => theme.colorScheme.tertiary,
+      NotificationCategories.memories => theme.colorScheme.secondary,
+      _ => theme.colorScheme.primary,
+    };
     return Dismissible(
       key: ValueKey('n-${item['id']}'),
       direction: unreadItem
@@ -348,11 +353,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return false;
       },
       child: Material(
-        color: unreadItem ? color.withValues(alpha: .06) : Colors.transparent,
+        color: unreadItem
+            ? Color.alphaBlend(
+                color.withValues(alpha: .09),
+                theme.colorScheme.surface,
+              )
+            : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _open(item, userId),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 16),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -424,6 +436,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             ],
                           ),
                         ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 7),
+                        child: Text(
+                          tt(notificationAge(item['created_at'])),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                       if (more > 1)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
@@ -436,21 +457,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      tt(notificationAge(item['created_at'])),
-                      style: theme.textTheme.labelSmall,
-                    ),
-                    if (unreadItem)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Icon(Icons.circle, size: 9, color: color),
-                      ),
-                  ],
-                ),
+                if (unreadItem)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
+                    child: Icon(Icons.circle, size: 9, color: color),
+                  ),
               ],
             ),
           ),
@@ -489,78 +500,78 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             final day = notificationDay(item['created_at']);
             if (day != lastDay) {
               lastDay = day;
-              rows.add(
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 4),
-                  child: Text(
-                    tt(day),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
+              rows.add(AccountSectionTitle(tt(day)));
+            }
+            rows.add(
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _tile(item, userId, theme),
+              ),
+            );
+          }
+          return SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+              children: [
+                if (unread > 0) ...[
+                  AccountCover(
+                    title:
+                        '${MaterialLocalizations.of(context).formatDecimal(unread)} · ${tt('Unread')}',
+                    footer: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton.tonalIcon(
+                        onPressed: saving ? null : () => _markAllRead(userId),
+                        icon: const Icon(Icons.done_all),
+                        label: Text(tt('Mark all read')),
+                      ),
                     ),
                   ),
-                ),
-              );
-            }
-            rows.add(_tile(item, userId, theme));
-          }
-          return Column(
-            children: [
-              SizedBox(
-                height: 52,
-                child: ListView(
+                  const SizedBox(height: 12),
+                ],
+                SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  children: [
-                    for (final e in NotificationCategories.labels.entries)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 6),
-                        child: ChoiceChip(
-                          label: Text(
-                            e.key == NotificationCategories.unread && unread > 0
-                                ? '${tt(e.value)} ($unread)'
-                                : tt(e.value),
+                  child: Row(
+                    children: [
+                      for (final e in NotificationCategories.labels.entries)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: ChoiceChip(
+                            label: Text(tt(e.value)),
+                            selected: filter == e.key,
+                            onSelected: (_) => setState(() => filter = e.key),
                           ),
-                          selected: filter == e.key,
-                          onSelected: (_) => setState(() => filter = e.key),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              if (unread > 0)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed: saving ? null : () => _markAllRead(userId),
-                    icon: const Icon(Icons.done_all),
-                    label: Text(tt('Mark all read')),
+                    ],
                   ),
                 ),
-              if (error != null)
-                Text(
-                  tt(error!),
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-              Expanded(
-                child: shown.isEmpty
-                    ? Center(
-                        child: Text(
+                if (error != null)
+                  Text(
+                    tt(error!),
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                if (shown.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 52),
+                    child: Column(
+                      children: [
+                        const AccountGlyph(Icons.done_all_rounded),
+                        const SizedBox(height: 12),
+                        Text(
                           tt(
                             filter == NotificationCategories.unread
                                 ? 'No unread notifications.'
                                 : 'All caught up.',
                           ),
+                          style: theme.textTheme.titleMedium,
+                          textAlign: TextAlign.center,
                         ),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        children: rows,
-                      ),
-              ),
-            ],
+                      ],
+                    ),
+                  )
+                else
+                  ...rows,
+              ],
+            ),
           );
         },
       ),

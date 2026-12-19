@@ -1,3 +1,4 @@
+import 'package:onespace/features/connect/connect_surfaces.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -146,36 +147,31 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
         padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 95),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Text(
-            tt('Words worth keeping'),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 5),
-          Text(
-            tt(
+          ConnectCover(
+            title: tt('Words worth keeping'),
+            icon: Icons.mark_email_read_outlined,
+            accent: rose,
+            caption: tt(
               'Send a letter to your partner, save a private draft, '
               'or write back. Sent letters cannot be edited.',
             ),
           ),
-          const SizedBox(height: 14),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(
-                value: 'inbox',
-                label: Text(tt('Received'), maxLines: 1, softWrap: false),
-              ),
-              ButtonSegment(
-                value: 'sent',
-                label: Text(tt('Sent'), maxLines: 1),
-              ),
-              ButtonSegment(
-                value: 'drafts',
-                label: Text(tt('Drafts'), maxLines: 1),
-              ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final mailbox in [
+                ('inbox', 'Received'),
+                ('sent', 'Sent'),
+                ('drafts', 'Drafts'),
+              ])
+                ChoiceChip(
+                  showCheckmark: false,
+                  selected: view == mailbox.$1,
+                  label: Text(tt(mailbox.$2)),
+                  onSelected: (_) => setState(() => view = mailbox.$1),
+                ),
             ],
-            showSelectedIcon: false,
-            selected: {view},
-            onSelectionChanged: (next) => setState(() => view = next.first),
           ),
           const SizedBox(height: 12),
           if (loading)
@@ -192,7 +188,7 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                   view,
                   db.auth.currentUser?.id ?? '',
                 );
-                if (data.isEmpty) {
+                if (data.isEmpty && !(view == 'inbox' && sealed.isNotEmpty)) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 35),
                     child: Text(
@@ -232,54 +228,48 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                           ),
                         ),
                     for (final letter in data)
-                      Card(
-                        elevation: 0,
-                        child: ListTile(
-                          leading: Icon(
-                            letter['status'] == 'draft'
-                                ? Icons.edit_note
-                                : Icons.mail_outline,
-                          ),
-                          title: Text(
-                            tt(letter['title']?.toString() ?? 'Letter'),
+                      LetterPaper(
+                        draft: letter['status'] == 'draft',
+                        onTap: () => letter['status'] == 'draft'
+                            ? compose(draft: letter)
+                            : read(letter),
+                        children: [
+                          Text(
+                            letter['title']?.toString() ?? tt('Letter'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tt(
-                                  CoupleLetterRules.snippet(
-                                    letter['body']?.toString() ?? '',
-                                  ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  fontFamily: 'serif',
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                tt(_stamp(letter)) +
-                                    (letter['open_on'] != null &&
-                                            letter['status'] == 'sent'
-                                        ? ' · ' +
-                                              tt('Opens on ') +
-                                              loc.formatMediumDate(
-                                                DateTime.parse(
-                                                  letter['open_on'].toString(),
-                                                ),
-                                              )
-                                        : ''),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                            ],
                           ),
-                          isThreeLine: true,
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => letter['status'] == 'draft'
-                              ? compose(draft: letter)
-                              : read(letter),
-                        ),
+                          const SizedBox(height: 6),
+                          Text(
+                            CoupleLetterRules.snippet(
+                              letter['body']?.toString() ?? '',
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(fontFamily: 'serif', height: 1.5),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            tt(_stamp(letter)) +
+                                (letter['open_on'] != null &&
+                                        letter['status'] == 'sent'
+                                    ? ' · ' +
+                                          tt('Opens on ') +
+                                          loc.formatMediumDate(
+                                            DateTime.parse(
+                                              letter['open_on'].toString(),
+                                            ),
+                                          )
+                                    : ''),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ],
                       ),
                   ],
                 );
@@ -467,28 +457,47 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(tt('Replying to: ${widget.parent!['title']}')),
           ),
-        TextField(
-          controller: title,
-          maxLength: 160,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: tt('Title'),
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: body,
-          maxLength: 16000,
-          minLines: 8,
-          maxLines: 20,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: tt('Your letter'),
-            hintText: tt('What do you want them to know?'),
-            alignLabelWithHint: true,
-            border: OutlineInputBorder(),
-          ),
+        LetterPaper(
+          draft: true,
+          children: [
+            TextField(
+              controller: title,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontFamily: 'serif', fontWeight: FontWeight.bold),
+              maxLength: 160,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: tt('Title'),
+                filled: false,
+                border: const UnderlineInputBorder(),
+                enabledBorder: const UnderlineInputBorder(),
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(color: violet, width: 2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: body,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontSize: 19, height: 1.6, fontFamily: 'serif'),
+              maxLength: 16000,
+              minLines: 8,
+              maxLines: 20,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: tt('Your letter'),
+                hintText: tt('What do you want them to know?'),
+                alignLabelWithHint: true,
+                filled: false,
+                border: const UnderlineInputBorder(),
+                enabledBorder: const UnderlineInputBorder(),
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(color: violet, width: 2),
+                ),
+              ),
+            ),
+          ],
         ),
         // R72: a letter can wait for a special day.
         Card(
@@ -728,47 +737,60 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
                 label: Text(tt('Retry opening letter')),
               ),
             ],
-            Text(
-              tt(letter['title']?.toString() ?? 'Letter'),
-              style: Theme.of(context).textTheme.headlineSmall,
+            LetterPaper(
+              children: [
+                Text(
+                  letter['title']?.toString() ?? tt('Letter'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontFamily: 'serif',
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tt(mine ? tt('From You') : tt('From your partner')),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                Text(
+                  tt(() {
+                    final sent = DateTime.tryParse(
+                      letter['sent_at']?.toString() ?? '',
+                    );
+                    return sent == null
+                        ? 'Date unavailable'
+                        : MaterialLocalizations.of(context)
+                                  .formatMediumDate(sent.toLocal()) +
+                              ' · ' +
+                              MaterialLocalizations.of(context).formatTimeOfDay(
+                                TimeOfDay.fromDateTime(sent.toLocal()),
+                              );
+                  }()),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 18),
+                SelectableText(
+                  letter['body']?.toString() ?? '',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontFamily: 'serif',
+                    height: 1.65,
+                    fontSize: 19,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
-            Text(
-              tt(mine ? tt('From You') : tt('From your partner')),
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-            Text(
-              tt(() {
-                final sent = DateTime.tryParse(
-                  letter['sent_at']?.toString() ?? '',
-                );
-                return sent == null
-                    ? 'Date unavailable'
-                    : MaterialLocalizations.of(context)
-                              .formatMediumDate(sent.toLocal()) +
-                          ' · ' +
-                          MaterialLocalizations.of(context).formatTimeOfDay(
-                            TimeOfDay.fromDateTime(sent.toLocal()),
-                          );
-              }()),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 18),
-            SelectableText(
-              letter['body']?.toString() ?? '',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 16),
             if (mine && partnerRead != null)
               Row(
                 children: [
                   Icon(partnerRead! ? Icons.done_all : Icons.done, size: 17),
                   const SizedBox(width: 6),
-                  Text(
-                    tt(
-                      partnerRead!
-                          ? 'Read by your partner'
-                          : 'Sent · not marked read yet',
+                  Expanded(
+                    child: Text(
+                      tt(
+                        partnerRead!
+                            ? 'Read by your partner'
+                            : 'Sent · not marked read yet',
+                      ),
                     ),
                   ),
                 ],

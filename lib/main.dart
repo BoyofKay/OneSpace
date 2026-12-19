@@ -18,6 +18,7 @@ import 'core/voice_assistant.dart';
 import 'features/coordinate/coordinate_hub.dart';
 import 'features/coordinate/coordinate_screen.dart';
 import 'features/hubs/experience.dart';
+import 'features/hubs/illustrated_hub.dart';
 import 'features/quick_add/quick_add_sheet.dart';
 import 'features/trips/trips_screen.dart';
 import 'features/profile/me_screen.dart';
@@ -647,6 +648,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     builder: (context, hasSpace, _) => hasSpace == true
         ? FloatingActionButton(
             key: const Key('globalQuickAdd'),
+            shape: const CircleBorder(),
             heroTag: 'quick-add',
             tooltip: tt('Quick add'),
             onPressed: _add,
@@ -844,12 +846,22 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
               IconButton(
                 key: const Key('openMe'),
                 tooltip: tr(context, 'meTab'),
-                icon: const Icon(Icons.person_outline),
+                icon: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer,
+                  child: Icon(
+                    Icons.person_outline,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  ),
+                ),
                 onPressed: openMe,
               ),
           ],
         ),
-        floatingActionButton: overlay || wide ? null : _addButton(),
+
         body: SafeArea(
           child: Row(
             children: [
@@ -900,22 +912,13 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         ),
         bottomNavigationBar: overlay || wide
             ? null
-            : NavigationBar(
-                labelBehavior: largeText
-                    ? NavigationDestinationLabelBehavior.onlyShowSelected
-                    : NavigationDestinationLabelBehavior.alwaysShow,
-                selectedIndex: selected,
-                onDestinationSelected: (i) =>
-                    navigate(HomeDestination.values[i]),
-                destinations: [
-                  for (final tab in HomeDestination.values)
-                    NavigationDestination(
-                      key: ValueKey(tab),
-                      icon: Icon(tab.icon),
-                      selectedIcon: Icon(tab.selectedIcon),
-                      label: tt(tab.title),
-                    ),
-                ],
+            : ValueListenableBuilder<bool?>(
+                valueListenable: CurrentSpaceCache.hasSpace,
+                builder: (context, hasSpace, _) => HomeDock(
+                  current: destination,
+                  onSelect: navigate,
+                  create: hasSpace == true ? _addButton() : null,
+                ),
               ),
       ),
     );

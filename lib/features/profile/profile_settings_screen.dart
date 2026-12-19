@@ -1,3 +1,5 @@
+import 'account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/core/world_currencies.dart';
 
@@ -287,12 +289,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         if (!widget.settingsOnly) ...[
-          Text(
-            tt('My profile'),
-            style: Theme.of(context).textTheme.headlineMedium,
+          AccountCover(
+            title: tt('My profile'),
+            detail: _client.auth.currentUser?.email ?? tt('Signed in'),
+            emblem: const AccountGlyph(Icons.person_outline, inverted: true),
           ),
-          const SizedBox(height: 8),
-          Text(tt(_client.auth.currentUser?.email ?? 'Signed in')),
           const SizedBox(height: 16),
           TextField(
             controller: _name,
@@ -306,8 +307,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           const SizedBox(height: 10),
         ],
         if (widget.settingsOnly) ...[
-          Text(
-            tt(
+          AccountCover(
+            title: tt(
               widget.section == 'labels'
                   ? 'Preferred names'
                   : widget.section == 'schedule'
@@ -316,11 +317,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   ? 'Language and currency'
                   : 'Weather city',
             ),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            tt(
+            detail: tt(
               'These settings belong to your account. '
               'Your partner can choose different preferences.',
             ),

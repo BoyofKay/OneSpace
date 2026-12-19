@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import '../../core/current_space_cache.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -342,16 +343,29 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
                   ),
                 ),
               ),
-            TextField(
-              key: const Key('taskTitleInput'),
-              controller: _title,
-              autofocus: true,
-              maxLength: 120,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt('List name *'),
-                hintText: tt('Groceries, packing for the trip…'),
-                border: OutlineInputBorder(),
+            PlanTitleField(
+              icon: Icons.checklist_rounded,
+              child: TextField(
+                key: const Key('taskTitleInput'),
+                controller: _title,
+                autofocus: true,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+                decoration: InputDecoration(
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  labelText: tt('List name *'),
+                  hintText: tt('Groceries, packing for the trip…'),
+                  border: InputBorder.none,
+                ),
               ),
             ),
             if (existing == null) ...[

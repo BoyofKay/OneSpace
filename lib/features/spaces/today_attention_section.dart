@@ -3,6 +3,7 @@ import '../../core/item_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'today_attention_rules.dart';
+import 'today_journal.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
@@ -14,6 +15,9 @@ class TodayAttentionSection extends StatefulWidget {
     required this.onSnooze,
     this.onOpenPlans,
     this.onOpenCheckins,
+    this.onOpenTask,
+    this.onOpenRequest,
+    this.scoped = false,
     this.onOpenReminder,
     this.loading = false,
     this.error,
@@ -28,6 +32,8 @@ class TodayAttentionSection extends StatefulWidget {
   final Future<void> Function(TodayAttentionItem item, int days) onSnooze;
   final VoidCallback? onOpenPlans;
   final VoidCallback? onOpenCheckins;
+  final ValueChanged<String>? onOpenTask, onOpenRequest;
+  final bool scoped;
   final void Function(String reminderId)? onOpenReminder;
   final bool loading;
   final String? error;
@@ -72,12 +78,15 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
             widget.leading.isEmpty &&
             !widget.loading &&
             widget.error == null)
-          TodayEmptyHint(tt('Nothing is waiting on you right now.')),
+          TodayEmptyHint(
+            widget.scoped
+                ? todayCopy('No matching actions.', 'لا توجد إجراءات مطابقة.')
+                : tt('Nothing is waiting on you right now.'),
+          ),
         for (final item in (showAll ? items : items.take(3)))
           ListTile(
-            dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            leading: Icon(
+            leading: _TileIcon(
               item.source == 'checkin'
                   ? Icons.mark_chat_unread_outlined
                   : item.source == 'task'
@@ -89,6 +98,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
                   : item.daysUntil(now) != null && item.daysUntil(now)! < 0
                   ? Icons.error_outline
                   : Icons.flag_outlined,
+              tone: Theme.of(context).colorScheme.tertiary,
             ),
             title: Text(tt(item.title), maxLines: 2),
             subtitle: Text(tt(item.reason ?? item.relativeLabel(now))),
@@ -96,9 +106,17 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
               if (item.source == 'reminder') {
                 widget.onOpenReminder?.call(item.id);
               } else if (item.source == 'checkin') {
-                widget.onOpenCheckins?.call();
+                if (widget.onOpenRequest != null) {
+                  widget.onOpenRequest!(item.id);
+                } else {
+                  widget.onOpenCheckins?.call();
+                }
               } else if (item.source == 'task') {
-                widget.onOpenPlans?.call();
+                if (widget.onOpenTask != null) {
+                  widget.onOpenTask!(item.id);
+                } else {
+                  widget.onOpenPlans?.call();
+                }
               } else if (item.activityId.isNotEmpty) {
                 widget.onOpen(item.activityId);
               }
@@ -132,6 +150,9 @@ class TodayCalendarSection extends StatefulWidget {
     required this.entries,
     required this.onOpen,
     this.onOpenActivity,
+    this.onOpenTask,
+    this.onOpenEvent,
+    this.scoped = false,
     this.onOpenExperience,
     this.onOpenTrip,
     this.onOpenOccasion,
@@ -145,6 +166,8 @@ class TodayCalendarSection extends StatefulWidget {
   final List<TodayCalendarEntry> entries;
   final VoidCallback onOpen;
   final void Function(String id)? onOpenActivity;
+  final ValueChanged<String>? onOpenTask, onOpenEvent;
+  final bool scoped;
   final void Function(String id)? onOpenExperience;
   final void Function(String id)? onOpenTrip;
   final void Function(String id)? onOpenOccasion;
@@ -179,17 +202,22 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
     final theme = Theme.of(context);
     return TodaySectionCard(
       icon: Icons.calendar_month_outlined,
-      title: tt('Today and the next 7 days'),
+      title: tt('Coming up'),
       trailing: IconButton(
         tooltip: tt('Open shared calendar'),
         onPressed: widget.onOpen,
-        icon: const Icon(Icons.open_in_new, size: 20),
+        icon: const Icon(Icons.calendar_month_outlined, size: 22),
       ),
       children: [
         ...widget.leading,
         if (entries.isEmpty) ...[
           TodayEmptyHint(
-            tt('A free day. Nothing planned for the next 7 days.'),
+            widget.scoped
+                ? todayCopy(
+                    'No matching plans for the next seven days.',
+                    'لا توجد خطط مطابقة للأيام السبعة المقبلة.',
+                  )
+                : tt('A free day. Nothing planned for the next 7 days.'),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -204,7 +232,15 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
             padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 0),
             child: Text(tt('Today'), style: theme.textTheme.labelLarge),
           ),
-          if (todays.isEmpty) TodayEmptyHint(tt('Nothing planned for today.')),
+          if (todays.isEmpty)
+            TodayEmptyHint(
+              widget.scoped
+                  ? todayCopy(
+                      'No matching plans today.',
+                      'لا توجد خطط مطابقة اليوم.',
+                    )
+                  : tt('Nothing planned for today.'),
+            ),
           for (final entry in (showAllToday ? todays : todays.take(3)))
             _row(entry),
           if (todays.length > 3)
@@ -255,9 +291,8 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
       DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
     );
     return ListTile(
-      dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(
+      leading: _TileIcon(
         entry.kind == 'occasion'
             ? Icons.celebration_outlined
             : entry.source == 'activity'
@@ -273,7 +308,11 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
             : entry.source == 'component' || entry.source == 'reminder'
             ? Icons.alarm_outlined
             : Icons.event_outlined,
+        tone: overdue
+            ? Theme.of(context).colorScheme.error
+            : Theme.of(context).colorScheme.secondary,
       ),
+      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
       title: Text(
         tt(entry.title),
         maxLines: 1,
@@ -319,6 +358,14 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
             entry.experienceId != null &&
             widget.onOpenExperience != null) {
           widget.onOpenExperience!(entry.experienceId!);
+        } else if (entry.source == 'todo' &&
+            entry.id != null &&
+            widget.onOpenTask != null) {
+          widget.onOpenTask!(entry.id!);
+        } else if (entry.source == 'calendar' &&
+            entry.id != null &&
+            widget.onOpenEvent != null) {
+          widget.onOpenEvent!(entry.id!);
         } else if (entry.source == 'todo' && widget.onOpenPlans != null) {
           widget.onOpenPlans!();
         } else {
@@ -347,40 +394,105 @@ class TodaySectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+    final palette = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(3, 3, 2, 9),
+            child: Row(
               children: [
-                Icon(icon, size: 20, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
-                      count == null
-                          ? title
-                          : '$title · ${MaterialLocalizations.of(context).formatDecimal(count!)}',
-                      style: theme.textTheme.titleMedium,
+                      title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        letterSpacing: OneSpacePhrases.arabic ? 0 : -.45,
+                      ),
                     ),
                   ),
                 ),
-                if (trailing != null) trailing!,
+                if (count != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.tertiaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      MaterialLocalizations.of(context).formatDecimal(count!),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: palette.onTertiaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                if (trailing != null)
+                  trailing!
+                else if (count == null)
+                  Icon(icon, size: 21, color: palette.primary),
               ],
             ),
-            const SizedBox(height: 4),
-            ...children,
-          ],
-        ),
+          ),
+          Card(
+            margin: EdgeInsets.zero,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: BorderSide(
+                color: palette.outlineVariant.withValues(alpha: .55),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(11, 9, 11, 9),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < children.length; i++) ...[
+                    if (i > 0 &&
+                        children[i] is ListTile &&
+                        children[i - 1] is ListTile)
+                      Divider(
+                        height: 1,
+                        indent: 4,
+                        endIndent: 4,
+                        color: palette.outlineVariant.withValues(alpha: .6),
+                      ),
+                    children[i],
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _TileIcon extends StatelessWidget {
+  const _TileIcon(this.icon, {required this.tone});
+  final IconData icon;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: tone.withValues(alpha: .12),
+    ),
+    padding: const EdgeInsets.all(9),
+    child: Icon(icon, size: 21, color: tone),
+  );
 }
 
 /// A short, kind line that keeps an empty section in place.

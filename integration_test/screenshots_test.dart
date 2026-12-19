@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:onespace/main.dart' as app;
+import 'package:onespace/features/hubs/illustrated_hub.dart';
 import 'package:onespace/theme/onespace_appearance.dart';
 import 'package:onespace/features/counters/counters_screen.dart';
 import 'package:onespace/features/places/places_screen.dart';
@@ -118,7 +119,9 @@ void main() {
     // Wait for the home screen (bottom navigation) to appear.
     for (
       var i = 0;
-      i < 60 && find.byType(NavigationBar).evaluate().isEmpty;
+      i < 60 &&
+          find.byType(HomeDock).evaluate().isEmpty &&
+          find.byType(NavigationRail).evaluate().isEmpty;
       i++
     ) {
       await wait(1);

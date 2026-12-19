@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../profile/profile_settings_screen.dart';
@@ -40,17 +42,14 @@ class OneSpaceSettingsScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            tt('Our relationship'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          AccountSectionTitle(tt('Our relationship')),
           Card(
             elevation: 0,
             child: ListTile(
-              leading: const Icon(Icons.favorite_border),
+              leading: const AccountGlyph(Icons.favorite_border),
               title: Text(tt('Living arrangement & meeting dates')),
               subtitle: Text(tt('Together or apart, last visit, next reunion')),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
               onTap: () => _open(
                 context,
                 'Our relationship',
@@ -59,19 +58,18 @@ class OneSpaceSettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            tt('My preferences'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          AccountSectionTitle(tt('My preferences')),
           Card(
             elevation: 0,
             child: ListTile(
-              leading: const Icon(Icons.palette_outlined),
+              leading: const AccountGlyph(Icons.palette_outlined),
               title: Text(tr(context, 'themeSettings')),
               subtitle: Text(
-                tt('Four colors · Light, dark or follow phone · Holidays'),
+                OneSpacePhrases.lang == 'ar'
+                    ? 'الألوان والخلفية والوضع الداكن'
+                    : 'Colors, background and dark mode',
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
                   builder: (_) => const AppearanceSettingsScreen(),
@@ -84,10 +82,13 @@ class OneSpaceSettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.badge_outlined),
+                  leading: const AccountGlyph(Icons.badge_outlined),
                   title: Text(tt('Preferred names & labels')),
                   subtitle: Text(tt('Manage the names used for your partner')),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => _open(
                     context,
                     'Personalization',
@@ -97,14 +98,24 @@ class OneSpaceSettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          AccountSectionTitle(tt('Daily schedule')),
+          Card(
+            child: Column(
+              children: [
                 ListTile(
-                  leading: const Icon(Icons.access_time_outlined),
+                  leading: const AccountGlyph(Icons.access_time_outlined),
                   title: Text(tt('Working hours & sleep')),
                   subtitle: Text(
                     tt('Set days, hours and quiet-time preferences'),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => _open(
                     context,
                     'Daily schedule',
@@ -114,81 +125,103 @@ class OneSpaceSettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+                const Divider(height: 1, indent: 70),
                 ListTile(
-                  leading: const Icon(Icons.event_available_outlined),
+                  leading: const AccountGlyph(Icons.event_available_outlined),
                   title: Text(tt('Days off & sleep exceptions')),
                   subtitle: Text(
                     tt(
                       'Share days off on our calendar; adjust bedtime and wake-up',
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
                       builder: (_) => const PersonalDaysOffScreen(),
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+                const Divider(height: 1, indent: 70),
                 ListTile(
-                  leading: const Icon(Icons.public_outlined),
+                  leading: const AccountGlyph(Icons.public_outlined),
                   title: Text(tt('Regional holidays')),
                   subtitle: Text(
                     tt('Choose the countries whose holidays you see'),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const _HolidayPreferencesScreen(),
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+                const Divider(height: 1, indent: 70),
                 ListTile(
-                  leading: const Icon(Icons.celebration_outlined),
+                  leading: const AccountGlyph(Icons.celebration_outlined),
                   title: Text(tt('Birthdays, anniversary & special dates')),
                   subtitle: Text(
                     tt(
                       'Your birthday, your partner\'s, your anniversary and your own dates',
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const SpecialDatesScreen(),
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+                const Divider(height: 1, indent: 70),
                 // R74: one-way export to the phone's calendar app.
                 ListTile(
-                  leading: const Icon(Icons.event_available_outlined),
+                  leading: const AccountGlyph(Icons.event_available_outlined),
                   title: Text(tt('Show in my phone calendar')),
                   subtitle: Text(
                     tt(
                       'Events, trips and special dates in Google, Samsung or iPhone calendar',
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PhoneCalendarSettingsScreen(),
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          AccountSectionTitle(tt('Weather')),
+          Card(
+            child: Column(
+              children: [
                 _WeatherUnitsTile(),
-                const Divider(height: 1),
+                const Divider(height: 1, indent: 70),
                 ListTile(
-                  leading: const Icon(Icons.cloud_outlined),
+                  leading: const AccountGlyph(Icons.cloud_outlined),
                   title: Text(tt('Weather city')),
                   subtitle: Text(
                     tt(
                       'Choose your city; use the phone time zone automatically',
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => _open(
                     context,
                     'Weather city',
@@ -202,19 +235,21 @@ class OneSpaceSettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            tt('Affection & notifications'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          AccountSectionTitle(tt('Affection & notifications')),
           Card(
             elevation: 0,
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.volunteer_activism_outlined),
+                  leading: const AccountGlyph(
+                    Icons.volunteer_activism_outlined,
+                  ),
                   title: Text(tt('My love gestures')),
                   subtitle: Text(tt('Manage my gesture types and messages')),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                  ),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
                       builder: (_) =>
@@ -226,7 +261,7 @@ class OneSpaceSettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(tt('Privacy'), style: Theme.of(context).textTheme.titleMedium),
+          AccountSectionTitle(tt('Privacy')),
           // D78: usage statistics — event names and times only, never content.
           Card(
             elevation: 0,
@@ -258,7 +293,7 @@ class _WeatherUnitsTile extends StatelessWidget {
     builder: (context, _) {
       final prefs = WeatherUnitPreference.instance;
       return ListTile(
-        leading: const Icon(Icons.thermostat_outlined),
+        leading: const AccountGlyph(Icons.thermostat_outlined),
         title: Text(tt('Weather temperature')),
         subtitle: Text(
           tt(

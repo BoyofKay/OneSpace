@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../../core/repeat_control.dart';
 import '../../core/item_menu.dart';
@@ -622,184 +623,207 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ),
         );
     return Card(
-      elevation: 0,
-      child: ExpansionTile(
-        initiallyExpanded: r['id'] == widget.initialReminderId,
-        // R55: time first (red when overdue), title, one short line, one-tap Done.
-        leading: _timeBadge(
-          due,
-          overdue || openMine,
-          r['urgent'] == true,
-          allDone,
-        ),
-        title: Text(
-          tt(r['title']?.toString() ?? 'Reminder'),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: StatusLook.title(
-            context,
-            allDone ? 'completed' : null,
-            const TextStyle(fontWeight: FontWeight.w600),
+      clipBehavior: Clip.antiAlias,
+      key: ValueKey('reminder-${r['id']}'),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            start: BorderSide(
+              width: 4,
+              color: overdue || openMine
+                  ? Theme.of(context).colorScheme.error
+                  : allDone
+                  ? const Color(0xFF8EADA2)
+                  : Theme.of(context).colorScheme.primary,
+            ),
           ),
         ),
-        subtitle: Text(
-          tt(
-            [
-              if (repeating) ReminderRepeat.describe(r['repeat_rule']),
-              if (repeating && openMine) 'Due now',
-              if (!shared) 'Only me',
-              if (r['urgent'] == true) 'Urgent',
-              if (closed) 'Linked item closed',
-              if (r['reminder_intent'] == 'love_gesture') 'Choose when to send',
-              if (r['archived_at'] != null) 'Removed',
-            ].join(' · '),
+        child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: const EdgeInsetsDirectional.fromSTEB(12, 9, 4, 9),
+          initiallyExpanded: r['id'] == widget.initialReminderId,
+          // R55: time first (red when overdue), title, one short line, one-tap Done.
+          leading: _timeBadge(
+            due,
+            overdue || openMine,
+            r['urgent'] == true,
+            allDone,
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: ItemMenu(
-          kind: 'reminder',
-          recordId: r['id'].toString(),
-          title: r['title']?.toString(),
-          statusActions: [
-            if (own != null && r['archived_at'] == null && !closed) ...[
-              ItemMenuAction(
-                repeating ? 'Done for this time' : 'Done',
-                Icons.check,
-                () => respond(r, 'done'),
-              ),
-              ItemMenuAction(
-                tt('Follow-up'),
-                Icons.flag_outlined,
-                () => respond(r, 'follow_up'),
-              ),
-              ItemMenuAction(
-                tt('Snooze'),
-                Icons.snooze,
-                () => respond(r, 'snooze'),
-              ),
-              if (own['state'] == 'done' && !repeating)
+          title: Text(
+            tt(r['title']?.toString() ?? 'Reminder'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: StatusLook.title(
+              context,
+              allDone ? 'completed' : null,
+              const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          subtitle: Text(
+            tt(
+              [
+                if (repeating) ReminderRepeat.describe(r['repeat_rule']),
+                if (repeating && openMine) 'Due now',
+                if (!shared) 'Only me',
+                if (r['urgent'] == true) 'Urgent',
+                if (closed) 'Linked item closed',
+                if (r['reminder_intent'] == 'love_gesture')
+                  'Choose when to send',
+                if (r['archived_at'] != null) 'Removed',
+              ].join(' · '),
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: ItemMenu(
+            kind: 'reminder',
+            recordId: r['id'].toString(),
+            title: r['title']?.toString(),
+            statusActions: [
+              if (own != null && r['archived_at'] == null && !closed) ...[
                 ItemMenuAction(
-                  tt('Reopen'),
-                  Icons.undo,
-                  () => respond(r, 'reopen'),
+                  repeating ? 'Done for this time' : 'Done',
+                  Icons.check,
+                  () => respond(r, 'done'),
                 ),
-            ],
-          ],
-          onOpen: r['created_by'] == me ? () => editor(existing: r) : null,
-          removed: r['archived_at'] != null,
-          onRemove:
-              (r['created_by'] == me ||
-                  (r['archived_at'] != null && r['visibility'] == 'shared'))
-              ? () => archive(r)
-              : null,
-        ),
-        childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 14),
-        children: [
-          if (OneSpaceEnv.usesLegacyBackend || r['private_space_id'] == null)
-            LinkedItemsStrip(kind: LinkKind.reminder, id: r['id'].toString()),
-          if ((r['details'] ?? '').toString().isNotEmpty)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(tt(r['details'].toString())),
-              ),
-            ),
-          for (final x in rows)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                x['state'] == 'done'
-                    ? Icons.check_circle_outline
-                    : x['state'] == 'follow_up'
-                    ? Icons.flag_outlined
-                    : Icons.schedule_outlined,
-              ),
-              title: Text(
-                tt(
-                  person(x['recipient_id'].toString()) +
-                      ' · ' +
-                      status(x['state']?.toString() ?? 'pending'),
+                ItemMenuAction(
+                  tt('Follow-up'),
+                  Icons.flag_outlined,
+                  () => respond(r, 'follow_up'),
                 ),
-              ),
-              subtitle: Text(
-                tt(
-                  [
-                    if (x['snoozed_until'] != null)
-                      'Snoozed until ' + when(x['snoozed_until']),
-                    if (x['state'] == 'follow_up' && x['next_alert_at'] != null)
-                      'Follow-up ' + when(x['next_alert_at']),
-                    if (repeating && x['open_occurrence_at'] != null)
-                      'Waiting for an answer since ' +
-                          when(x['open_occurrence_at']),
-                    if ((x['outcome_note'] ?? '').toString().isNotEmpty)
-                      x['outcome_note'].toString(),
-                  ].join('\n'),
+                ItemMenuAction(
+                  tt('Snooze'),
+                  Icons.snooze,
+                  () => respond(r, 'snooze'),
                 ),
-              ),
-            ),
-          if (r['source_kind'] != null ||
-              r['reminder_intent'] == 'love_gesture')
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => linked(r),
-                icon: const Icon(Icons.link),
-                label: Text(
-                  tt(
-                    r['reminder_intent'] == 'love_gesture'
-                        ? 'Open A little love'
-                        : 'Open related item',
-                  ),
-                ),
-              ),
-            ),
-          if (history.isNotEmpty)
-            ExpansionTile(
-              title: Text(tt('Outcome history · ') + history.length.toString()),
-              children: [
-                for (final event in history)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      tt(
-                        person(event['actor_id']) +
-                            ' · ' +
-                            ReminderRepeat.actionLabel(
-                              event['action']?.toString() ?? '',
-                            ) +
-                            (event['actor_id'] == null &&
-                                    event['recipient_id'] != null
-                                ? ' (for ' +
-                                      person(event['recipient_id'])
-                                          .toLowerCase() +
-                                      ')'
-                                : ''),
-                      ),
-                    ),
-                    subtitle: Text(
-                      tt(
-                        [
-                          when(event['recorded_at']),
-                          if ((event['note'] ?? '').toString().isNotEmpty)
-                            event['note'].toString(),
-                          if ((event['action'] == 'snooze' ||
-                                  event['action'] == 'deferred') &&
-                              event['next_alert_at'] != null)
-                            tt('Until') + ' ' + when(event['next_alert_at']),
-                          if (event['action'] == 'missed' &&
-                              event['next_alert_at'] != null)
-                            'Occurrence of ' + when(event['next_alert_at']),
-                        ].join(' · '),
-                      ),
-                    ),
+                if (own['state'] == 'done' && !repeating)
+                  ItemMenuAction(
+                    tt('Reopen'),
+                    Icons.undo,
+                    () => respond(r, 'reopen'),
                   ),
               ],
-            ),
-        ],
+            ],
+            onOpen: r['created_by'] == me ? () => editor(existing: r) : null,
+            removed: r['archived_at'] != null,
+            onRemove:
+                (r['created_by'] == me ||
+                    (r['archived_at'] != null && r['visibility'] == 'shared'))
+                ? () => archive(r)
+                : null,
+          ),
+          childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 14),
+          children: [
+            if (OneSpaceEnv.usesLegacyBackend || r['private_space_id'] == null)
+              LinkedItemsStrip(kind: LinkKind.reminder, id: r['id'].toString()),
+            if ((r['details'] ?? '').toString().isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(tt(r['details'].toString())),
+                ),
+              ),
+            for (final x in rows)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  x['state'] == 'done'
+                      ? Icons.check_circle_outline
+                      : x['state'] == 'follow_up'
+                      ? Icons.flag_outlined
+                      : Icons.schedule_outlined,
+                ),
+                title: Text(
+                  tt(
+                    person(x['recipient_id'].toString()) +
+                        ' · ' +
+                        status(x['state']?.toString() ?? 'pending'),
+                  ),
+                ),
+                subtitle: Text(
+                  tt(
+                    [
+                      if (x['snoozed_until'] != null)
+                        'Snoozed until ' + when(x['snoozed_until']),
+                      if (x['state'] == 'follow_up' &&
+                          x['next_alert_at'] != null)
+                        'Follow-up ' + when(x['next_alert_at']),
+                      if (repeating && x['open_occurrence_at'] != null)
+                        'Waiting for an answer since ' +
+                            when(x['open_occurrence_at']),
+                      if ((x['outcome_note'] ?? '').toString().isNotEmpty)
+                        x['outcome_note'].toString(),
+                    ].join('\n'),
+                  ),
+                ),
+              ),
+            if (r['source_kind'] != null ||
+                r['reminder_intent'] == 'love_gesture')
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => linked(r),
+                  icon: const Icon(Icons.link),
+                  label: Text(
+                    tt(
+                      r['reminder_intent'] == 'love_gesture'
+                          ? 'Open A little love'
+                          : 'Open related item',
+                    ),
+                  ),
+                ),
+              ),
+            if (history.isNotEmpty)
+              ExpansionTile(
+                title: Text(
+                  tt('Outcome history · ') + history.length.toString(),
+                ),
+                children: [
+                  for (final event in history)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tt(
+                          person(event['actor_id']) +
+                              ' · ' +
+                              ReminderRepeat.actionLabel(
+                                event['action']?.toString() ?? '',
+                              ) +
+                              (event['actor_id'] == null &&
+                                      event['recipient_id'] != null
+                                  ? ' (for ' +
+                                        person(event['recipient_id'])
+                                            .toLowerCase() +
+                                        ')'
+                                  : ''),
+                        ),
+                      ),
+                      subtitle: Text(
+                        tt(
+                          [
+                            when(event['recorded_at']),
+                            if ((event['note'] ?? '').toString().isNotEmpty)
+                              event['note'].toString(),
+                            if ((event['action'] == 'snooze' ||
+                                    event['action'] == 'deferred') &&
+                                event['next_alert_at'] != null)
+                              tt('Until') + ' ' + when(event['next_alert_at']),
+                            if (event['action'] == 'missed' &&
+                                event['next_alert_at'] != null)
+                              'Occurrence of ' + when(event['next_alert_at']),
+                          ].join(' · '),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -871,18 +895,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 95),
           children: [
-            Text(
-              tt('Remember what matters'),
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              tt(
-                'Personal and shared reminders, with separate follow-up '
-                'and snooze outcomes for each of you.',
+            if (!showArchived)
+              PlanTabs(
+                options: _filterGroups().first.options,
+                value: showCompleted ? 'done' : 'open',
+                onChanged: (v) => setState(() => showCompleted = v == 'done'),
               ),
-            ),
-            const SizedBox(height: 10),
             TextField(
               onChanged: (v) =>
                   setState(() => searchText = v.trim().toLowerCase()),
@@ -890,7 +908,16 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 prefixIcon: Icon(Icons.search),
                 labelText: tt('Search reminders'),
                 hintText: tt('Titles and details'),
-                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -1399,15 +1426,28 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
-            TextField(
-              controller: title,
-              maxLength: 160,
-              autofocus: !editing,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt('What to remember *'),
-                hintText: tt('Call the clinic, take the vitamins…'),
-                border: OutlineInputBorder(),
+            PlanTitleField(
+              icon: Icons.notifications_active_outlined,
+              child: TextField(
+                controller: title,
+                maxLength: 160,
+                autofocus: !editing,
+                textCapitalization: TextCapitalization.sentences,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+                decoration: InputDecoration(
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  labelText: tt('What to remember *'),
+                  hintText: tt('Call the clinic, take the vitamins…'),
+                  border: InputBorder.none,
+                ),
               ),
             ),
             DateField(

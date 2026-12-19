@@ -156,26 +156,33 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                IconButton(
-                  tooltip: tt('Previous month'),
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () => _shift(-1),
+            Card(
+              margin: const EdgeInsets.only(bottom: 14),
+              color: theme.colorScheme.primaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: tt('Previous month'),
+                      icon: const Icon(Icons.chevron_left),
+                      onPressed: () => _shift(-1),
+                    ),
+                    Expanded(
+                      child: Text(
+                        loc.formatMonthYear(month),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: tt('Next month'),
+                      icon: const Icon(Icons.chevron_right),
+                      onPressed: isCurrent ? null : () => _shift(1),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: Text(
-                    loc.formatMonthYear(month),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                IconButton(
-                  tooltip: tt('Next month'),
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: isCurrent ? null : () => _shift(1),
-                ),
-              ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

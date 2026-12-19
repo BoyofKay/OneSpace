@@ -1007,11 +1007,16 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
-                  border: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(26),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      blurRadius: 22,
+                      color: Theme.of(context).colorScheme.shadow
+                          .withValues(alpha: .10),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [

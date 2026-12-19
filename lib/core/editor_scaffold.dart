@@ -92,10 +92,14 @@ class EditorScaffold extends StatelessWidget {
           body: body,
           bottomNavigationBar: SafeArea(
             child: Material(
-              elevation: 6,
+              elevation: 5,
+              shadowColor: theme.colorScheme.shadow.withValues(alpha: .16),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
               color: theme.colorScheme.surface,
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 10),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 12),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -117,7 +121,7 @@ class EditorScaffold extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton(
+                          child: TextButton(
                             onPressed: saving
                                 ? null
                                 : () => Navigator.of(context).maybePop(),

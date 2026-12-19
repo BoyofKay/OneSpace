@@ -1,3 +1,5 @@
+import 'package:onespace/features/connect/connect_surfaces.dart';
+
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
 
@@ -25,6 +27,23 @@ import '../mentions/inline_mention_field.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/storage_scopes_cache.dart';
+
+Color _coverColor(String kind) => switch (kind) {
+  'movie' => rose,
+  'show' => violet,
+  'music' => sage,
+  'book' => const Color(0xffda9e51),
+  'game' => const Color(0xff6c99de),
+  _ => const Color(0xff9c78ab),
+};
+IconData _coverIcon(String kind) => switch (kind) {
+  'movie' => Icons.movie_creation_outlined,
+  'show' => Icons.live_tv_outlined,
+  'music' => Icons.queue_music_outlined,
+  'book' => Icons.menu_book_outlined,
+  'game' => Icons.sports_esports_outlined,
+  _ => Icons.explore_outlined,
+};
 
 const experienceTypes = {
   'movie': 'Movie Watchlist',
@@ -462,14 +481,7 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
     }
   }
 
-  IconData typeIcon(String c) => switch (c) {
-    'movie' => Icons.movie_creation_outlined,
-    'show' => Icons.live_tv_outlined,
-    'music' => Icons.queue_music_outlined,
-    'book' => Icons.menu_book_outlined,
-    'game' => Icons.sports_esports_outlined,
-    _ => Icons.explore_outlined,
-  };
+  IconData typeIcon(String c) => _coverIcon(c);
 
   Future<void> markWatched(Map<String, dynamic> row) async {
     if (busy) return;
@@ -901,11 +913,19 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 110),
           children: [
-            Text(
-              tt('Discover, watch, play, read'),
-              style: Theme.of(context).textTheme.titleLarge,
+            ConnectCover(
+              title: tt('Discover, watch, play, read'),
+              icon: widget.collection == null
+                  ? Icons.local_activity_outlined
+                  : _coverIcon(kind),
+              accent: widget.collection == null ? sage : _coverColor(kind),
+              caption:
+                  tt('Mutual picks · ') +
+                  ExperienceInterestRules.mutualCount(
+                    rows,
+                    interests,
+                  ).toString(),
             ),
-            const SizedBox(height: 8),
             TextField(
               onChanged: (v) => setState(() => search = v),
               decoration: InputDecoration(
@@ -915,75 +935,33 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              tt('Mutual picks · ') +
-                  ExperienceInterestRules.mutualCount(
-                    rows,
-                    interests,
-                  ).toString(),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 15),
             if (widget.collection == null && search.trim().isEmpty)
-              LayoutBuilder(
-                builder: (ctx, size) => GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: size.maxWidth >= 600 ? 3 : 2,
-                  childAspectRatio: 1.75,
-                  mainAxisSpacing: 9,
-                  crossAxisSpacing: 9,
-                  children: [
-                    for (final e in experienceTypes.entries)
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        color: Color.alphaBlend(
-                          scheme.primary.withValues(
-                            alpha: kind == e.key ? .20 : .05,
-                          ),
-                          scheme.surface,
-                        ),
-                        child: InkWell(
-                          onTap: () async {
-                            await Navigator.of(context).push<void>(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    SharedExperiencesScreen(collection: e.key),
-                              ),
-                            );
-                            if (mounted) await load();
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  typeIcon(e.key),
-                                  size: 25,
-                                  color: scheme.primary,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  tt(e.value),
-                                  maxLines: 2,
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                Text(
-                                  tt('{} to enjoy').replaceFirst(
-                                    '{}',
-                                    '${rows.where((r) => r['category'] == e.key && r['archived_at'] == null && r['status'] != 'enjoyed').length}',
-                                  ),
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+              ConnectShelf(
+                children: [
+                  for (final e in experienceTypes.entries)
+                    ConnectTile(
+                      accent: _coverColor(e.key),
+                      symbol: Icon(
+                        typeIcon(e.key),
+                        color: scheme.onSurface,
+                        size: 25,
                       ),
-                  ],
-                ),
+                      title: tt(e.value),
+                      subtitle: tt('{} to enjoy').replaceFirst(
+                        '{}',
+                        '${rows.where((r) => r['category'] == e.key && r['archived_at'] == null && r['status'] != 'enjoyed').length}',
+                      ),
+                      onTap: () async {
+                        await Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                SharedExperiencesScreen(collection: e.key),
+                          ),
+                        );
+                        if (mounted) await load();
+                      },
+                    ),
+                ],
               ),
             const SizedBox(height: 12),
             if (widget.collection == null && search.trim().isNotEmpty)
@@ -1021,10 +999,15 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
                       children: [
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            typeIcon(r['category'].toString()),
-                            color: scheme.primary,
-                            size: 29,
+                          leading: CircleAvatar(
+                            backgroundColor: _coverColor(
+                              r['category'].toString(),
+                            ).withValues(alpha: .18),
+                            child: Icon(
+                              typeIcon(r['category'].toString()),
+                              color: scheme.onSurface,
+                              size: 24,
+                            ),
                           ),
                           title: Text(
                             tt(r['title'].toString()),
@@ -1479,6 +1462,20 @@ class _ExperienceEditorState extends State<ExperienceEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: title,
+            builder: (context, value, _) => ConnectCover(
+              compactPreview: true,
+              title: value.text.trim().isEmpty
+                  ? tt(experienceTypes[kind] ?? 'Other')
+                  : value.text.trim(),
+              icon: _coverIcon(kind),
+              accent: _coverColor(kind),
+              caption: platform.text.trim().isEmpty
+                  ? null
+                  : platform.text.trim(),
+            ),
+          ),
           ChoiceRow<String>(
             label: tt('Kind'),
             options: experienceKinds,
@@ -2316,9 +2313,10 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      Text(
-                        tt(r['title'].toString()),
-                        style: Theme.of(context).textTheme.headlineSmall,
+                      ConnectCover(
+                        title: r['title'].toString(),
+                        icon: _coverIcon(r['category'].toString()),
+                        accent: _coverColor(r['category'].toString()),
                       ),
                       if (OneSpaceEnv.usesLegacyBackend ||
                           r['private_space_id'] == null)

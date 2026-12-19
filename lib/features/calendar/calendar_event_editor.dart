@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import 'event_time_rules.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -490,17 +491,30 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-          TextField(
-            key: const Key('eventTitle'),
-            controller: _title,
-            readOnly: !_canEdit,
-            autofocus: !_editing,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('What is happening? *'),
-              hintText: tt('Dinner with friends, doctor visit…'),
-              border: OutlineInputBorder(),
+          PlanTitleField(
+            icon: Icons.event_outlined,
+            child: TextField(
+              key: const Key('eventTitle'),
+              controller: _title,
+              readOnly: !_canEdit,
+              autofocus: !_editing,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.sentences,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                labelText: tt('What is happening? *'),
+                hintText: tt('Dinner with friends, doctor visit…'),
+                border: InputBorder.none,
+              ),
             ),
           ),
           FormSection(tt('When')),

@@ -840,7 +840,22 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
         children: [
-          FormSection(tt('1 · What it is')),
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                child: const Icon(Icons.bookmark_add_outlined),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  tt('1 · What it is'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
           TextField(
             controller: title,
             maxLength: 120,

@@ -207,35 +207,71 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
     required bool mine,
   }) {
     final actual = mine && time == null ? DateTime.now() : time;
+    final theme = Theme.of(context);
+    final night = actual != null && (actual.hour < 6 || actual.hour >= 18);
+    final dark = theme.brightness == Brightness.dark;
+    final clock = actual == null ? '—' : PartnerTimeZones.timeLabel(actual);
+    final split = clock.lastIndexOf(' ');
+    final name = member?['name']?.toString().trim() ?? '';
     return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tt(
-                member?['name']?.toString() ??
-                    (mine ? tt('You') : tt('Partner')),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (actual != null) ...[
+                Icon(
+                  night ? Icons.dark_mode_rounded : Icons.wb_sunny_rounded,
+                  size: 16,
+                  color: dark
+                      ? (night
+                            ? const Color(0xFFD6CCFF)
+                            : const Color(0xFFFFD5A4))
+                      : theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  name.isNotEmpty ? name : (mine ? tt('You') : tt('Partner')),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 5),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                tt(actual == null ? '—' : PartnerTimeZones.timeLabel(actual)),
-                style: Theme.of(context).textTheme.headlineSmall,
+            ],
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text.rich(
+              TextSpan(
+                text: split < 0 ? clock : clock.substring(0, split),
+                children: [
+                  if (split >= 0)
+                    TextSpan(
+                      text: clock.substring(split),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                ],
+              ),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: 32,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.9,
               ),
             ),
-            if (member != null &&
-                (_details || member['city_weather_shared'] == true))
-              _weather(member),
-          ],
-        ),
+          ),
+          if (member != null &&
+              (_details || member['city_weather_shared'] == true))
+            _weather(member),
+        ],
       ),
     );
   }
@@ -269,7 +305,32 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
             children: [
               _column(mine, mineTime, mine: true),
               if (other != null) ...[
-                const SizedBox(width: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 1,
+                        height: 20,
+                        color: Theme.of(context).dividerColor,
+                      ),
+                      const SizedBox(height: 6),
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 14,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFFFFB9C9)
+                            : Theme.of(context).colorScheme.tertiary,
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: 1,
+                        height: 20,
+                        color: Theme.of(context).dividerColor,
+                      ),
+                    ],
+                  ),
+                ),
                 _column(other, otherTime, mine: false),
               ],
             ],

@@ -759,7 +759,15 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
               right: 12,
               child: Card(
                 child: ListTile(
-                  leading: Icon(PlaceCategories.icon(selected!['category'])),
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .secondaryContainer,
+                    child: Icon(
+                      PlaceCategories.icon(selected!['category']),
+                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                    ),
+                  ),
                   title: Text(selected!['name'].toString()),
                   subtitle: Text(
                     [

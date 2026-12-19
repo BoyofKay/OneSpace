@@ -5,6 +5,7 @@ import '../../l10n/onespace_strings.dart';
 import '../contacts/contact_cards_screen.dart';
 import '../counters/counters_screen.dart';
 import '../hubs/experience.dart';
+import '../hubs/illustrated_hub.dart';
 import '../hubs/overview.dart';
 import '../memories/memories_screen.dart';
 import '../notes/notes_screen.dart';
@@ -34,6 +35,14 @@ class RememberScreen extends StatelessWidget {
       active: active,
       refreshToken: refreshToken,
       title: tt('Library'),
+      cover: HubCover(
+        kind: CoverKind.memories,
+        title: OneSpacePhrases.lang == 'ar'
+            ? 'لحظات تستحق أن تبقى'
+            : 'Moments worth keeping',
+        action: OneSpacePhrases.lang == 'ar' ? 'أضف قصة' : 'Add a story',
+        onTap: () => onAdd(QuickAddKind.memory),
+      ),
       preview: (data) {
         final recent = data['recent_notes'];
         final notes = recent is List
@@ -80,7 +89,7 @@ class RememberScreen extends StatelessWidget {
           ],
         );
       },
-      tools: (data) => HomeSection(
+      tools: (data) => DestinationGrid(
         heading: tt('Collections'),
         children: [
           HomeAction(

@@ -1,3 +1,5 @@
+import 'journey_route.dart';
+import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../counters/counter_sources.dart';
 import '../counters/counter_source_actions.dart';
@@ -329,26 +331,29 @@ class _TripsScreenState extends State<TripsScreen> {
                     filter = 'upcoming';
                   }),
                 ),
-            ] else
-              Text(
-                tt('Our journeys'),
-                style: Theme.of(context).textTheme.titleLarge,
+            ],
+            if (!showArchived)
+              PlanTabs(
+                options: _filterGroups().first.options,
+                value: filter,
+                onChanged: (v) => setState(() => filter = v),
               ),
-            const SizedBox(height: 6),
-            Text(
-              tt(
-                'From the next reunion to the smallest weekend getaway. Plan it together, one detail at a time.',
-              ),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 15),
             TextField(
               onChanged: (v) => setState(() => query = v),
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 labelText: tt('Search trips'),
                 hintText: tt('Trips or destinations'),
-                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -383,77 +388,75 @@ class _TripsScreenState extends State<TripsScreen> {
               )
             else
               for (final trip in visible)
-                Card(
-                  elevation: 0,
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+                PlanEntry(
+                  header: JourneyRoute(
+                    origin: Airports.label(trip['origin']?.toString()),
+                    destination: Airports.label(
+                      trip['destination']?.toString(),
                     ),
-                    leading: CircleAvatar(
-                      child:
-                          StatusLook.mark(
-                            tripLook(TripRules.status(trip, now)),
-                          ) ??
-                          Icon(
-                            trip['visibility'] == 'private'
-                                ? Icons.lock_outline
-                                : tripModeIcon(trip['travel_mode']?.toString()),
-                          ),
-                    ),
-                    title: Text(
-                      tt(trip['title'].toString()),
-                      style: StatusLook.title(
-                        context,
-                        tripLook(TripRules.status(trip, now)),
-                        Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    subtitle: Text(
-                      tt(
-                        [
-                          if ((trip['destination'] ?? '').toString().isNotEmpty)
-                            Airports.label(trip['destination'].toString()),
-                          tripStages[TripRules.status(trip, now)] ?? 'Planning',
-                          if (trip['start_on'] != null)
-                            trip['start_on'].toString() +
-                                (trip['end_on'] != null
-                                    ? ' – ' + trip['end_on'].toString()
-                                    : ''),
-                          if (trip['visibility'] == 'private') 'Only me',
-                        ].join(' · '),
-                      ),
-                      maxLines: 4,
-                    ),
-                    trailing: ItemMenu(
-                      kind: 'trip',
-                      recordId: trip['id'].toString(),
-                      title: trip['title']?.toString(),
-                      onOpen: () => open(trip),
-                      openLabel: tt('Open'),
-                      table: 'shared_trips',
-                      moreActions: [
-                        if ((OneSpaceEnv.usesLegacyBackend ||
-                                trip['private_space_id'] == null) &&
-                            space != null &&
-                            trip['archived_at'] == null &&
-                            CounterSource.trip(trip) != null)
-                          ItemMenuAction(
-                            'Add to counters',
-                            Icons.hourglass_bottom_outlined,
-                            () => CounterSourceActions.open(
-                              context,
-                              space!,
-                              CounterSource.trip(trip),
-                            ),
-                          ),
-                      ],
-                      removed: trip['archived_at'] != null,
-                      onChanged: load,
-                    ),
-                    onTap: () => open(trip),
+                    mode: tripModeIcon(trip['travel_mode']?.toString()),
+                    oneWay: trip['trip_type'] == 'one_way',
                   ),
+                  leading: PlanSymbol(
+                    child:
+                        StatusLook.mark(
+                          tripLook(TripRules.status(trip, now)),
+                        ) ??
+                        Icon(
+                          trip['visibility'] == 'private'
+                              ? Icons.lock_outline
+                              : Icons.luggage_outlined,
+                        ),
+                  ),
+                  title: Text(
+                    tt(trip['title'].toString()),
+                    style: StatusLook.title(
+                      context,
+                      tripLook(TripRules.status(trip, now)),
+                      Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  subtitle: Text(
+                    tt(
+                      [
+                        tripStages[TripRules.status(trip, now)] ?? 'Planning',
+                        if (trip['start_on'] != null)
+                          trip['start_on'].toString() +
+                              (trip['end_on'] != null
+                                  ? ' – ' + trip['end_on'].toString()
+                                  : ''),
+                        if (trip['visibility'] == 'private') 'Only me',
+                      ].join(' · '),
+                    ),
+                    maxLines: 4,
+                  ),
+                  trailing: ItemMenu(
+                    kind: 'trip',
+                    recordId: trip['id'].toString(),
+                    title: trip['title']?.toString(),
+                    onOpen: () => open(trip),
+                    openLabel: tt('Open'),
+                    table: 'shared_trips',
+                    moreActions: [
+                      if ((OneSpaceEnv.usesLegacyBackend ||
+                              trip['private_space_id'] == null) &&
+                          space != null &&
+                          trip['archived_at'] == null &&
+                          CounterSource.trip(trip) != null)
+                        ItemMenuAction(
+                          'Add to counters',
+                          Icons.hourglass_bottom_outlined,
+                          () => CounterSourceActions.open(
+                            context,
+                            space!,
+                            CounterSource.trip(trip),
+                          ),
+                        ),
+                    ],
+                    removed: trip['archived_at'] != null,
+                    onChanged: load,
+                  ),
+                  onTap: () => open(trip),
                 ),
           ],
         ),
@@ -704,15 +707,30 @@ class _TripEditorState extends State<TripEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          TextField(
-            controller: title,
-            maxLength: 160,
-            autofocus: !editing,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tt('Trip name *'),
-              hintText: tt('A family visit, a weekend away, a summer holiday…'),
-              border: const OutlineInputBorder(),
+          PlanTitleField(
+            icon: Icons.flight_takeoff_rounded,
+            child: TextField(
+              controller: title,
+              maxLength: 160,
+              autofocus: !editing,
+              textCapitalization: TextCapitalization.sentences,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                labelText: tt('Trip name *'),
+                hintText: tt(
+                  'A family visit, a weekend away, a summer holiday…',
+                ),
+                border: InputBorder.none,
+              ),
             ),
           ),
           ChoiceRow<String>(
@@ -1428,30 +1446,15 @@ class _TripDetailState extends State<TripDetail> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (from.isNotEmpty || to.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 6),
-            child: Row(
-              children: [
-                Icon(
-                  tripModeIcon(t['travel_mode']?.toString()),
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    tt(
-                      [
-                        if (from.isNotEmpty) from,
-                        if (to.isNotEmpty) to,
-                      ].join(t['trip_type'] == 'one_way' ? '  →  ' : '  ⇄  '),
-                    ),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
+        if (from.isNotEmpty || to.isNotEmpty) ...[
+          JourneyRoute(
+            origin: from,
+            destination: to,
+            mode: tripModeIcon(t['travel_mode']?.toString()),
+            oneWay: t['trip_type'] == 'one_way',
           ),
+          const SizedBox(height: 14),
+        ],
         Wrap(
           spacing: 6,
           runSpacing: 4,

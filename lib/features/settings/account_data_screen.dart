@@ -1,3 +1,5 @@
+import '../profile/account_surfaces.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -279,15 +281,12 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(
-                              Icons.download_outlined,
-                              color: theme.colorScheme.primary,
-                            ),
+                            const AccountGlyph(Icons.download_outlined),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 tt('Download my data'),
-                                style: theme.textTheme.titleMedium,
+                                style: theme.textTheme.titleLarge,
                               ),
                             ),
                           ],
@@ -340,7 +339,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                               Expanded(
                                 child: Text(
                                   tt('Delete my account'),
-                                  style: theme.textTheme.titleMedium,
+                                  style: theme.textTheme.titleLarge,
                                 ),
                               ),
                             ],

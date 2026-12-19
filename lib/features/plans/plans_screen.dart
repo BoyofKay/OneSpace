@@ -1,3 +1,4 @@
+import '../plans/plan_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
 import '../../core/editor_scaffold.dart';
@@ -443,12 +444,27 @@ class _PlansScreenState extends State<PlansScreen> {
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 96),
           children: [
+            PlanTabs(
+              options: _filterGroups().first.options,
+              value: _filter.name,
+              onChanged: (v) =>
+                  setState(() => _filter = TaskFilter.values.byName(v)),
+            ),
             TextField(
               onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 labelText: tt('Search lists'),
-                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(19),
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -643,12 +659,29 @@ class _PlansScreenState extends State<PlansScreen> {
                 _expandedLists.remove(task.id);
               }
             }),
-            leading:
-                StatusLook.mark(task.status.name) ??
-                const Icon(Icons.format_list_bulleted_outlined),
+            leading: PlanSymbol(
+              color: task.priority == TaskPriority.high
+                  ? Theme.of(context).colorScheme.error
+                  : null,
+              child:
+                  StatusLook.mark(task.status.name) ??
+                  Icon(
+                    _expandedLists.contains(task.id)
+                        ? Icons.keyboard_arrow_up
+                        : Icons.checklist_rounded,
+                  ),
+            ),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 10, 6, 10),
             title: Text(
               tt(task.title),
-              style: StatusLook.title(context, task.status.name),
+              style: StatusLook.title(
+                context,
+                task.status.name,
+                Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
             subtitle: details.isEmpty ? null : Text(tt(details.join(' · '))),
             trailing: !canEdit

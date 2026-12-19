@@ -1,3 +1,5 @@
+import 'package:onespace/features/connect/connect_surfaces.dart';
+
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 
@@ -852,23 +854,20 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
-            Text(
-              tt(
+            ConnectCover(
+              title: tt(
                 widget.manageOnly
                     ? 'My gesture library'
                     : 'Small gestures, felt across any distance.',
               ),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              tt(
+              caption: tt(
                 widget.manageOnly
                     ? 'Each gesture type has one randomized message pool. Edit or hide built-in messages and add your own.'
                     : 'Tap a gesture to send it. Manage your gesture library in Settings.',
               ),
+              accent: rose,
+              icon: Icons.volunteer_activism_rounded,
             ),
-            const SizedBox(height: 16),
             if (!widget.manageOnly) ...[
               FilledButton.tonalIcon(
                 onPressed: _createCustom,
@@ -908,59 +907,22 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
                 ),
               if (!widget.manageOnly) const SizedBox(height: 12),
               if (!widget.manageOnly)
-                LayoutBuilder(
-                  builder: (ctx, size) => GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: sendable.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: size.maxWidth > 640 ? 3 : 2,
-                      childAspectRatio: 1.28,
-                      crossAxisSpacing: 9,
-                      mainAxisSpacing: 9,
-                    ),
-                    itemBuilder: (ctx, index) {
-                      final option = sendable[index], color = _tint(option.id);
-                      return Card(
-                        elevation: 0,
-                        clipBehavior: Clip.antiAlias,
-                        color: Color.alphaBlend(
-                          color.withValues(alpha: .15),
-                          Theme.of(context).colorScheme.surface,
+                ConnectShelf(
+                  children: [
+                    for (final option in sendable)
+                      ConnectTile(
+                        accent: _tint(option.id),
+                        title: tt(option.title),
+                        busy: busyKind == option.id,
+                        onTap: busyKind == null ? () => _send(option) : null,
+                        symbol: GestureKindSymbol(
+                          kind: option.id,
+                          color: _tint(option.id),
+                          size: 29,
                         ),
-                        child: InkWell(
-                          onTap: busyKind == null ? () => _send(option) : null,
-                          child: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                CircleAvatar(
-                                  radius: 24,
-                                  backgroundColor: color.withValues(alpha: .18),
-                                  child: GestureKindSymbol(
-                                    kind: option.id,
-                                    color: color,
-                                    size: 25,
-                                  ),
-                                ),
-                                const SizedBox(height: 9),
-                                Text(
-                                  tt(option.title),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                      ),
+                  ],
                 ),
-
               if (widget.manageOnly) gestureLibrary(),
             ],
           ],
@@ -1014,6 +976,18 @@ class _GestureEditorPageState extends State<GestureEditorPage>
     body: ListView(
       padding: const EdgeInsets.all(18),
       children: [
+        AnimatedBuilder(
+          animation: Listenable.merge([name, body]),
+          builder: (context, _) => ConnectCover(
+            compactPreview: true,
+            title: name.text.trim().isEmpty
+                ? tt(widget.options[kind] ?? 'Theme')
+                : name.text.trim(),
+            caption: body.text.trim().isEmpty ? null : body.text.trim(),
+            icon: Icons.favorite_rounded,
+            accent: GestureTheme.forKind(kind).color,
+          ),
+        ),
         TextField(
           controller: name,
           maxLength: 60,

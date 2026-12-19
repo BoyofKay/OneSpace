@@ -136,11 +136,31 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Change password'))),
+      appBar: AppBar(
+        title: Text(OneSpacePhrases.arabic ? 'الأمان' : 'Security'),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer,
+                  child: const Icon(Icons.lock_outline_rounded),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    tt('Change password'),
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
             AutofillGroup(
               child: Column(
                 children: [

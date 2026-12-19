@@ -702,12 +702,13 @@ class FormSection extends StatelessWidget {
   final String title;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6, bottom: 10),
-    child: Text(
-      tt(title),
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.w700,
+    padding: const EdgeInsets.only(top: 14, bottom: 12),
+    child: Semantics(
+      header: true,
+      child: Text(
+        tt(title),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
   );

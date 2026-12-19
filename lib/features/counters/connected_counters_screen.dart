@@ -290,8 +290,13 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
                 return Card(
                   elevation: 0,
                   child: ListTile(
-                    leading: Icon(
-                      t.shared ? Icons.people_outline : Icons.lock_outline,
+                    leading: CircleAvatar(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
+                      child: Icon(
+                        t.shared ? Icons.people_outline : Icons.lock_outline,
+                      ),
                     ),
                     title: Text(
                       t.title,

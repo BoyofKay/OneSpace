@@ -215,7 +215,7 @@ class _PersonalDaysOffScreenState extends State<PersonalDaysOffScreen> {
         children: [
           Text(
             tt('Exceptions to my usual working days'),
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 6),
           Text(

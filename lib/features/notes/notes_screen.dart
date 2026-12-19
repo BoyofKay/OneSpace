@@ -1,3 +1,4 @@
+import 'library_surfaces.dart';
 import '../../core/item_menu.dart';
 import '../../core/editor_scaffold.dart';
 
@@ -206,15 +207,9 @@ class _NotesScreenState extends State<NotesScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 104),
+          physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            Text(
-              tr(context, 'notesTitle'),
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            Text(tr(context, 'notesSubtitle')),
-            const SizedBox(height: 14),
             if (_error != null)
               Text(
                 tt(_error!),
@@ -248,7 +243,11 @@ class _NotesScreenState extends State<NotesScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 10),
+              LibraryFilter(
+                options: _filterGroups().first.options,
+                value: _scope,
+                onChanged: (v) => setState(() => _scope = v),
+              ),
               StreamBuilder<List<Map<String, dynamic>>>(
                 stream: _stream,
                 builder: (context, snapshot) {
@@ -271,7 +270,8 @@ class _NotesScreenState extends State<NotesScreen> {
                       ),
                     );
                   }
-                  return Column(
+                  return LibraryShelf(
+                    minWidth: 180,
                     children: shown.map((note) {
                       final archived = note['archived_at'] != null;
                       final body = note['body'] as String? ?? '';
@@ -288,56 +288,36 @@ class _NotesScreenState extends State<NotesScreen> {
                             createdBy: note['created_by'] as String,
                             userId: _client.auth.currentUser!.id,
                           );
-                      return Card(
-                        elevation: 0,
-                        child: Column(
-                          children: [
-                            ListTile(
-                              leading: Icon(
-                                note['pinned'] == true
-                                    ? Icons.push_pin
-                                    : Icons.sticky_note_2_outlined,
-                              ),
-                              title: Text(
-                                tt(note['title'] as String),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                tt(
-                                  [
-                                    tr(context, note['visibility'] as String),
-                                    if (archived) tr(context, 'archived'),
-                                    if (!canEdit) tr(context, 'viewOnly'),
-                                    if (body.isNotEmpty)
-                                      body.replaceAll('\n', ' '),
-                                  ].join(' • '),
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: ItemMenu(
-                                kind: 'note',
-                                recordId: note['id'].toString(),
-                                title: note['title']?.toString(),
-                                onOpen: () => _openEditor(note: note),
-                                openLabel: canEdit ? 'Edit' : 'Open',
-                                table: canEdit ? 'notes' : null,
-                                removed: archived,
-                                onChanged: _load,
-                              ),
-                              onTap: () => _openEditor(note: note),
-                            ),
-                            if (canShare)
-                              Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: PrivateShareButton(
-                                  objectType: 'note',
-                                  objectId: note['id'] as String,
-                                ),
-                              ),
-                          ],
+                      return NotePaper(
+                        key: ValueKey(note['id']),
+                        title: note['title'] as String,
+                        body: body,
+                        pinned: note['pinned'] == true,
+                        updated: DateTime.tryParse(
+                          (note['updated_at'] ?? '').toString(),
                         ),
+                        scope: [
+                          tr(context, note['visibility'] as String),
+                          if (archived) tr(context, 'archived'),
+                          if (!canEdit) tr(context, 'viewOnly'),
+                        ].join(' · '),
+                        menu: ItemMenu(
+                          kind: 'note',
+                          recordId: note['id'].toString(),
+                          title: note['title']?.toString(),
+                          onOpen: () => _openEditor(note: note),
+                          openLabel: canEdit ? 'Edit' : 'Open',
+                          table: canEdit ? 'notes' : null,
+                          removed: archived,
+                          onChanged: _load,
+                        ),
+                        onTap: () => _openEditor(note: note),
+                        share: canShare
+                            ? PrivateShareButton(
+                                objectType: 'note',
+                                objectId: note['id'] as String,
+                              )
+                            : null,
                       );
                     }).toList(),
                   );
@@ -786,12 +766,29 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _title,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              minLines: 1,
+              maxLines: 3,
+              textInputAction: TextInputAction.next,
               maxLength: 120,
               readOnly: !_canEdit,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: tr(context, 'noteTitle'),
-                border: const OutlineInputBorder(),
+                filled: false,
+                border: const UnderlineInputBorder(),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 10),

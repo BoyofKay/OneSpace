@@ -4,6 +4,7 @@ import 'package:onespace/l10n/phrases.dart';
 import '../../l10n/onespace_strings.dart';
 import '../calendar/calendar_screen.dart';
 import '../hubs/experience.dart';
+import '../hubs/illustrated_hub.dart';
 import '../hubs/overview.dart';
 import '../occasions/occasions_screen.dart';
 import '../plans/plans_screen.dart';
@@ -40,6 +41,13 @@ class CoordinateHubState extends State<CoordinateHub> {
     active: widget.active,
     refreshToken: widget.refreshToken,
     title: tt('Plan'),
+    cover: HubCover(
+      kind: CoverKind.agenda,
+      eyebrow: MaterialLocalizations.of(context).formatFullDate(DateTime.now()),
+      title: OneSpacePhrases.lang == 'ar' ? 'ما خطتك القادمة؟' : 'What’s next?',
+      action: tt('New event'),
+      onTap: () => widget.onAdd(QuickAddKind.event),
+    ),
     preview: _preview,
     tools: _tools,
   );
@@ -142,7 +150,7 @@ class CoordinateHubState extends State<CoordinateHub> {
 
   Widget _tools(OverviewData? data) {
     final colors = Theme.of(context).colorScheme;
-    return HomeSection(
+    return DestinationGrid(
       heading: tt('Planning tools'),
       children: [
         HomeAction(
@@ -163,7 +171,7 @@ class CoordinateHubState extends State<CoordinateHub> {
           title: tt('Reminders'),
           onTap: () => widget.onOpen(const RemindersScreen()),
         ),
-        const Divider(indent: 16, endIndent: 16),
+
         HomeAction(
           icon: Icons.hub_outlined,
           title: tt('Activities'),

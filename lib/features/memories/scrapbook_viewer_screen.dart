@@ -241,6 +241,17 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                   ),
                 ),
                 Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 12,
+                  ),
+                  child: LinearProgressIndicator(
+                    value: (index + 1) / pages.length,
+                    minHeight: 5,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,

@@ -8,6 +8,7 @@ import '../connect/partner_gestures_screen.dart';
 import '../connect/shared_experiences_screen.dart';
 import '../quick_add/quick_add_sheet.dart';
 import 'experience.dart';
+import 'illustrated_hub.dart';
 import '../../core/current_space_cache.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -39,18 +40,17 @@ class SectionHub extends StatelessWidget {
           children: [
             HomeHeading(tt('Connect')),
             HomePanes(
-              lead: HomeSection(
-                heading: tt('Daily check-in'),
-                emphasis: colors.tertiary,
+              lead: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeCallToAction(
-                    icon: request == null ? Icons.mood_outlined : Icons.reply,
+                  HubCover(
+                    kind: CoverKind.feeling,
+                    eyebrow: tt('Daily check-in'),
                     title: request == null
                         ? tt('How are you feeling today?')
                         : tt('Your partner asked how you are feeling'),
-                    action: request == null ? 'Log a feeling' : 'Respond',
-                    color: colors.tertiary,
-                    onPressed: () {
+                    action: tt(request == null ? 'Log a feeling' : 'Respond'),
+                    onTap: () {
                       if (request != null) {
                         onOpen(CheckinsScreen(initialRequestId: request));
                       } else {
@@ -58,7 +58,7 @@ class SectionHub extends StatelessWidget {
                       }
                     },
                   ),
-                  const Divider(indent: 16, endIndent: 16),
+                  const SizedBox(height: 14),
                   HomeAction(
                     title: tt('Daily check-ins'),
                     icon: Icons.history_rounded,
@@ -82,12 +82,13 @@ class SectionHub extends StatelessWidget {
                   ),
                 ],
               ),
-              support: HomeSection(
+              support: DestinationGrid(
                 heading: tt('Letters and experiences'),
                 children: [
                   HomeAction(
                     icon: Icons.mark_email_unread_outlined,
                     title: tt('Letters'),
+                    count: unread > 0 ? unread : null,
                     detail: unread > 0
                         ? tt('{} unread').replaceFirst(
                             '{}',

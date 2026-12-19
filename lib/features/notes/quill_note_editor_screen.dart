@@ -343,13 +343,30 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
               ),
             TextField(
               controller: title,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+              minLines: 1,
+              maxLines: 3,
+              textInputAction: TextInputAction.next,
               maxLength: 120,
               autofocus: !editing,
               readOnly: !isEditingAllowed,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: tt('Title *'),
-                border: OutlineInputBorder(),
+                filled: false,
+                border: const UnderlineInputBorder(),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -367,12 +384,17 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
             ],
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-                borderRadius: BorderRadius.circular(12),
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: Theme.of(context).shadowColor.withValues(alpha: .06),
+                    blurRadius: 24,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
               child: SizedBox(
                 height: MediaQuery.sizeOf(context).height * .42,

@@ -1,3 +1,5 @@
+import 'account_surfaces.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,7 +14,7 @@ import 'profile_settings_screen.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
-/// R61/R64: the "Me" tab (bottom right): profile, settings, language, help &
+/// Profile, settings, language, help &
 /// support and my data; troubleshooting and sign out at the very bottom.
 class MeScreen extends StatefulWidget {
   const MeScreen({super.key});
@@ -65,132 +67,147 @@ class _MeScreenState extends State<MeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final email = Supabase.instance.client.auth.currentUser?.email ?? '';
+    void editProfile() =>
+        _open(_page(tr(context, 'profile'), const ProfileSettingsScreen()));
+    void preferences() => _open(const OneSpaceSettingsScreen());
+    void language() => _open(
+      _page(
+        'Language and currency',
+        const ProfileSettingsScreen(settingsOnly: true, section: 'language'),
+      ),
+    );
     Widget tile(
       IconData icon,
       String title,
       String subtitle,
       VoidCallback onTap,
     ) => ListTile(
-      leading: Icon(icon),
+      leading: AccountGlyph(icon),
       title: Text(tt(title)),
       subtitle: Text(tt(subtitle)),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
       onTap: onTap,
     );
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 32),
       children: [
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: theme.colorScheme.primaryContainer,
-              child: Text(
-                tt(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: theme.colorScheme.onPrimaryContainer,
+        AccountCover(
+          title: name.isEmpty ? tr(context, 'profile') : name,
+          detail: name == email ? null : email,
+          emblem: Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: const Color(0xfff7f6f2),
+                child: Text(
+                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: const Color(0xff25254b),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tt(name.isEmpty ? tr(context, 'profile') : name),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                  if (email.isNotEmpty)
-                    Text(tt(email), style: theme.textTheme.bodySmall),
-                  if (founder)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Container(
-                        key: const Key('founderBadge'),
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          8,
-                          3,
-                          10,
-                          3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.workspace_premium_outlined,
-                              size: 16,
-                              color: theme.colorScheme.onSecondaryContainer,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
+              const Spacer(),
+              IconButton.filledTonal(
+                tooltip: tr(context, 'profile'),
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: editProfile,
+              ),
+            ],
+          ),
+          footer: founder
+              ? Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: DecoratedBox(
+                    key: const Key('founderBadge'),
+                    decoration: BoxDecoration(
+                      color: const Color(0xfff8d9e0),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.workspace_premium_outlined,
+                            size: 18,
+                            color: Color(0xff482037),
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
                               tt('Founder Member'),
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.onSecondaryContainer,
+                                color: const Color(0xff482037),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
+                  ),
+                )
+              : null,
+        ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, box) {
+            final horizontal =
+                box.maxWidth >= 300 &&
+                MediaQuery.textScalerOf(context).scale(16) < 23;
+            final settings = AccountShortcut(
+              icon: Icons.settings_outlined,
+              title: tt('Settings'),
+              onTap: preferences,
+            );
+            final locale = AccountShortcut(
+              icon: Icons.translate,
+              title: tt('Language and currency'),
+              onTap: language,
+            );
+            if (!horizontal)
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [settings, const SizedBox(height: 10), locale],
+              );
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: settings),
+                  const SizedBox(width: 12),
+                  Expanded(child: locale),
                 ],
               ),
-            ),
-          ],
+            );
+          },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Card(
-          elevation: 0,
+          margin: EdgeInsets.zero,
           child: Column(
             children: [
               tile(
                 Icons.person_outline,
                 tr(context, 'profile'),
                 'Name, partner and password',
-                () => _open(
-                  _page(tr(context, 'profile'), const ProfileSettingsScreen()),
-                ),
+                editProfile,
               ),
-              const Divider(height: 1),
+              const Divider(indent: 70),
               tile(
-                Icons.settings_outlined,
-                'Settings',
-                'Relationship, theme, schedule, holidays, weather',
-                () => _open(const OneSpaceSettingsScreen()),
-              ),
-              const Divider(height: 1),
-              tile(
-                Icons.translate,
-                'Language and currency',
-                'English · العربية · SAR, USD…',
-                () => _open(
-                  _page(
-                    'Language and currency',
-                    const ProfileSettingsScreen(
-                      settingsOnly: true,
-                      section: 'language',
-                    ),
-                  ),
-                ),
+                Icons.shield_outlined,
+                'Your data and account',
+                'Download my data · Delete my account',
+                () => _open(const AccountDataScreen()),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
-          child: Text(
-            tt('Help and support'),
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ),
+        const SizedBox(height: 18),
+        AccountSectionTitle(tt('Help and support')),
         Card(
           elevation: 0,
           child: Column(
@@ -201,35 +218,35 @@ class _MeScreenState extends State<MeScreen> {
                 'How OneSpace works, privacy, notifications',
                 () => _open(const FaqScreen()),
               ),
-              const Divider(height: 1),
+              const Divider(height: 1, indent: 70),
               tile(
                 Icons.mail_outline,
                 'Contact us',
                 'Questions, feedback or ideas',
                 () => _open(const SupportFormScreen(kind: 'contact')),
               ),
-              const Divider(height: 1),
+              const Divider(height: 1, indent: 70),
               tile(
                 Icons.bug_report_outlined,
                 'Report a technical issue',
                 'Something is broken or looks wrong',
                 () => _open(const SupportFormScreen(kind: 'issue')),
               ),
-              const Divider(height: 1),
+              const Divider(height: 1, indent: 70),
               tile(
                 Icons.forum_outlined,
                 'Your messages',
                 'What you sent us and its status',
                 () => _open(const MySupportRequestsScreen()),
               ),
-              const Divider(height: 1),
+              const Divider(height: 1, indent: 70),
               tile(
                 Icons.new_releases_outlined,
                 "What's new",
                 'The latest changes in OneSpace',
                 () => WhatsNew.show(context),
               ),
-              const Divider(height: 1),
+              const Divider(height: 1, indent: 70),
               tile(
                 Icons.privacy_tip_outlined,
                 'About and privacy',
@@ -239,19 +256,7 @@ class _MeScreenState extends State<MeScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        Card(
-          elevation: 0,
-          child: tile(
-            Icons.shield_outlined,
-            'Your data and account',
-            'Download my data · Delete my account',
-            () => _open(const AccountDataScreen()),
-          ),
-        ),
-        const SizedBox(height: 28),
-        const Divider(),
-        const SizedBox(height: 8),
+        const SizedBox(height: 20),
         OutlinedButton.icon(
           onPressed: () async {
             await UsageEvents.instance.flushBeforeSignOut();
