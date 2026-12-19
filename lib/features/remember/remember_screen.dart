@@ -16,8 +16,6 @@ import '../memories/memories_screen.dart';
 import '../memories/memory_view_screen.dart';
 import '../notes/notes_screen.dart';
 import '../places/places_screen.dart';
-import '../quick_add/quick_add_sheet.dart';
-import '../search/global_search_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
 import '../sharing/share_grant_watcher.dart';
 
@@ -57,12 +55,10 @@ class RememberScreen extends StatefulWidget {
     required this.active,
     required this.refreshToken,
     required this.onOpen,
-    required this.onAdd,
   });
   final bool active;
   final int refreshToken;
   final ValueChanged<Widget> onOpen;
-  final ValueChanged<QuickAddKind> onAdd;
   @override
   State<RememberScreen> createState() => _RememberScreenState();
 }
@@ -237,7 +233,7 @@ class _RememberScreenState extends State<RememberScreen>
               title: (row['name'] ?? row['title'] ?? '').toString(),
               date: date.toLocal(),
               excerpt: excerpt,
-              path: covers[id],
+              path: i == 1 ? covers[id] : null,
               private: row['visibility'] == 'private',
             ),
           );
@@ -271,7 +267,6 @@ class _RememberScreenState extends State<RememberScreen>
       _reset();
     },
     onOpen: widget.onOpen,
-    onAdd: widget.onAdd,
   );
 }
 
@@ -281,7 +276,6 @@ class LibraryJournal extends StatefulWidget {
     super.key,
     required this.entries,
     required this.onOpen,
-    required this.onAdd,
     required this.onRefresh,
     required this.onPrivate,
     this.onlyMine = false,
@@ -290,7 +284,6 @@ class LibraryJournal extends StatefulWidget {
   });
   final List<LibraryEntry> entries;
   final ValueChanged<Widget> onOpen;
-  final ValueChanged<QuickAddKind> onAdd;
   final Future<void> Function() onRefresh;
   final VoidCallback onPrivate;
   final bool onlyMine, loading, failed;
@@ -312,11 +305,9 @@ class _LibraryJournalState extends State<LibraryJournal> {
                   (view != LibraryView.photos || e.path != null)),
         )
         .toList();
-    final hero = widget.entries.where((e) => e.path != null).firstOrNull;
-    final rows = filtered
-        .where((e) => e != hero || view == LibraryView.photos)
-        .take(6)
-        .toList();
+    // Keep the latest photo in its chronological position. A separate
+    // featured cover previously displayed it twice in the Photos filter.
+    final rows = filtered.take(6).toList();
     final tabTitles = [
       tt('All'),
       _copy('Photos', 'الصور'),
@@ -324,57 +315,41 @@ class _LibraryJournalState extends State<LibraryJournal> {
       _copy('Places', 'الأماكن'),
     ];
     final large = MediaQuery.textScalerOf(context).scale(16) > 20;
-    final heading = Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              tt('Library'),
-              style: TextStyle(
-                fontFamily: 'Editorial',
-                fontSize: large ? 32 : 46,
-                height: 1.12,
-                letterSpacing: OneSpacePhrases.arabic ? 0 : -1.4,
-                fontWeight: FontWeight.w700,
-                color: c.onSurface,
-              ),
-            ),
-          ),
-        ),
-        IconButton.filledTonal(
-          tooltip: tt('Search our space'),
-          icon: const SpaceIcon(Icons.search_rounded),
-          onPressed: () => widget.onOpen(const GlobalSearchScreen()),
-        ),
-        const SizedBox(width: 6),
-        IconButton.filledTonal(
-          isSelected: widget.onlyMine,
-          tooltip: _copy('Only my private items', 'عناصري الخاصة فقط'),
-          icon: const SpaceIcon(Icons.lock_outline_rounded),
-          selectedIcon: const SpaceIcon(Icons.lock_rounded),
-          onPressed: widget.onPrivate,
-        ),
-      ],
-    );
     final lead = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        heading,
-        const SizedBox(height: 16),
-        if (widget.onlyMine)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              _copy('Showing your private items', 'عرض عناصرك الخاصة'),
-              style: theme.textTheme.labelLarge,
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  tt('Library'),
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                    fontSize: large ? 32 : 42,
+                    height: 1.08,
+                    letterSpacing: OneSpacePhrases.arabic ? 0 : -1.4,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
-          ),
-        _Cover(
-          entry: hero,
-          onTap: () => hero == null
-              ? widget.onAdd(QuickAddKind.memory)
-              : widget.onOpen(hero.destination()),
+            if (!large)
+              ExcludeSemantics(
+                child: TweenAnimationBuilder<double>(
+                  duration: MediaQuery.accessibleNavigationOf(context)
+                      ? Duration.zero
+                      : folioMotion(context, 460),
+                  curve: Curves.easeOutCubic,
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  builder: (context, value, _) => CustomPaint(
+                    size: const Size(116, 77),
+                    painter: _OpenBook(c, value, OneSpacePhrases.arabic),
+                  ),
+                ),
+              ),
+          ],
         ),
         _Collections(onOpen: widget.onOpen),
       ],
@@ -382,20 +357,41 @@ class _LibraryJournalState extends State<LibraryJournal> {
     final recent = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            _copy('Recently saved', 'حُفظ مؤخرًا'),
-            style: TextStyle(
-              fontFamily: 'Editorial',
-              fontSize: 28,
-              height: 1.1,
-              fontWeight: FontWeight.w600,
-              color: c.onSurface,
+        // This filter only scopes the recent entries, never the full
+        // collections or a destination opened from those collections.
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  _copy('Recently saved', 'حُفظ مؤخرًا'),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                    fontSize: 26,
+                    height: 1.1,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
-          ),
+            IconButton.filledTonal(
+              isSelected: widget.onlyMine,
+              tooltip: widget.onlyMine
+                  ? _copy('Show all recent items', 'عرض كل العناصر الأخيرة')
+                  : _copy('Only my private items', 'عناصري الخاصة فقط'),
+              icon: const SpaceIcon(Icons.lock_outline_rounded),
+              selectedIcon: const SpaceIcon(Icons.lock_rounded),
+              onPressed: widget.onPrivate,
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
+        if (widget.onlyMine)
+          Text(
+            _copy('Showing your private items', 'عرض عناصرك الخاصة'),
+            style: theme.textTheme.labelLarge,
+          ),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 6,
           runSpacing: 4,
@@ -427,7 +423,13 @@ class _LibraryJournalState extends State<LibraryJournal> {
           ],
         ),
         const SizedBox(height: 10),
-        if (widget.loading) const LinearProgressIndicator(),
+        if (widget.loading)
+          const Center(
+            child: SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
         if (widget.failed)
           TextButton.icon(
             onPressed: widget.onRefresh,
@@ -473,9 +475,7 @@ class _LibraryJournalState extends State<LibraryJournal> {
               );
             },
           ),
-        ] else if (!widget.loading &&
-            !widget.failed &&
-            (view != LibraryView.all || hero == null))
+        ] else if (!widget.loading && !widget.failed)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
@@ -488,141 +488,94 @@ class _LibraryJournalState extends State<LibraryJournal> {
       onRefresh: widget.onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 110),
+        padding: const EdgeInsetsDirectional.fromSTEB(17, 10, 17, 40),
         children: [HomePanes(lead: lead, support: recent)],
       ),
     );
   }
 }
 
-class _Cover extends StatelessWidget {
-  const _Cover({required this.entry, required this.onTap});
-  final LibraryEntry? entry;
-  final VoidCallback onTap;
+/// A small open journal drawn directly on the canvas. The leaves unfold
+/// once on entry and use the active theme inks, including in dark mode.
+class _OpenBook extends CustomPainter {
+  const _OpenBook(this.colors, this.progress, this.rtl);
+  final ColorScheme colors;
+  final double progress;
+  final bool rtl;
+
   @override
-  Widget build(BuildContext context) {
-    final e = entry;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final height = (box.maxWidth * .50).clamp(165.0, 290.0);
-        return Semantics(
-          button: true,
-          child: Material(
-            color: Theme.of(context).colorScheme.inverseSurface,
-            borderRadius: BorderRadius.circular(26),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: e?.path == null
-                      ? Image.asset(
-                          'assets/editorial/flower.jpg',
-                          fit: BoxFit.cover,
-                          excludeFromSemantics: true,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        )
-                      : IgnorePointer(
-                          child: SignedMemoryPhoto(
-                            key: ValueKey(e!.path),
-                            path: e.path!,
-                            height: height,
-                          ),
-                        ),
-                ),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: .72),
-                        ],
-                        stops: const [.33, 1],
-                      ),
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 12,
-                  end: 12,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0x66000000),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: SpaceIcon(
-                        e == null
-                            ? Icons.add_a_photo_outlined
-                            : Icons.arrow_forward_rounded,
-                        color: Colors.white,
-                        size: 21,
-                      ),
-                    ),
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: height,
-                    minWidth: box.maxWidth,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const SizedBox(height: 32),
-                        if (e?.private == true)
-                          SpaceIcon(
-                            Icons.lock_outline,
-                            size: 16,
-                            color: Colors.white,
-                            semanticLabel: tt('Only me'),
-                          ),
-                        Text(
-                          e?.title ?? _copy('Your memories', 'ذكرياتك'),
-                          style: const TextStyle(
-                            fontFamily: 'Editorial',
-                            color: Colors.white,
-                            fontSize: 31,
-                            height: 1.1,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          e == null
-                              ? _copy('Add a story', 'أضف قصة')
-                              : MaterialLocalizations.of(context)
-                                    .formatMediumDate(e.date),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(onTap: onTap),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  void paint(Canvas canvas, Size size) {
+    final ink = colors.primary;
+    final shade = colors.tertiary;
+    final paper = Color.lerp(colors.surface, colors.onSurface, .065)!;
+    final edge = Color.lerp(paper, shade, .28)!;
+    Paint paint(Color color) => Paint()..color = color;
+    canvas.save();
+    canvas.scale(size.width / 116, size.height / 77);
+    canvas.translate(58, 40);
+    if (rtl) canvas.scale(-1, 1);
+    canvas.rotate(-.10);
+    canvas.drawOval(
+      const Rect.fromLTWH(-49, 16, 96, 15),
+      paint(ink.withValues(alpha: .10)),
     );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-50, -17, 100, 41),
+        const Radius.circular(4),
+      ),
+      paint(ink),
+    );
+    for (final side in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.scale(side, 1);
+      for (int i = 0; i < 3; i++) {
+        final lift = (i + 1) * (2.0 + 1.8 * progress);
+        final end = 47.0 - 1.7 * i;
+        final page = Path()
+          ..moveTo(0, -14)
+          ..quadraticBezierTo(19, -20 - lift, end, -16 - lift)
+          ..lineTo(end, 21 - lift * .55)
+          ..quadraticBezierTo(21, 16 - lift, 0, 22)
+          ..close();
+        canvas.drawPath(page, paint(Color.lerp(edge, paper, i / 2)!));
+        canvas.drawPath(
+          page,
+          paint(ink.withValues(alpha: .26))
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = .75,
+        );
+      }
+      for (int row = 0; row < 4; row++) {
+        final y = -9.0 + row * 5.2;
+        canvas.drawPath(
+          Path()
+            ..moveTo(7, y)
+            ..quadraticBezierTo(17, y - 4, row == 3 ? 24 : 36, y - 3),
+          paint(ink.withValues(alpha: .30))
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.3
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+      canvas.restore();
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(11, -24)
+        ..lineTo(19, -26)
+        ..lineTo(19, 2)
+        ..lineTo(15, -2)
+        ..lineTo(11, 4)
+        ..close(),
+      paint(shade),
+    );
+    canvas.restore();
   }
+
+  @override
+  bool shouldRepaint(_OpenBook old) =>
+      colors != old.colors || progress != old.progress || rtl != old.rtl;
 }
 
 class _Record extends StatelessWidget {
@@ -787,7 +740,7 @@ class _Collections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         Semantics(
           header: true,
           child: Text(

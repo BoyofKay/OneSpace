@@ -1,108 +1,48 @@
+import '../../theme/header_art.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A double orbit that settles over each account cover once. No continuous
-/// ticker and no change to the position of interactive content.
+/// Account artwork sits behind the title and dissolves into the page.
 class AccountOrbit extends StatelessWidget {
-  const AccountOrbit({
-    super.key,
-    required this.child,
-    this.photograph,
-    this.accent,
-  });
+  const AccountOrbit({super.key, required this.child, this.accent});
   final Widget child;
-  final String? photograph;
   final Color? accent;
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final ink = accent ?? c.primary;
-    final reduce =
+    final still =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.accessibleNavigationOf(context);
-    final image = photograph;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(27),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: RepaintBoundary(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.topStart,
-                      end: AlignmentDirectional.bottomEnd,
-                      colors: [
-                        Color.alphaBlend(
-                          ink.withValues(alpha: .055),
-                          c.surface,
-                        ),
-                        Color.alphaBlend(
-                          c.tertiary.withValues(alpha: .17),
-                          c.surface,
-                        ),
-                      ],
-                    ),
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (image != null) ...[
-                        Image.asset(
-                          image,
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(0, .18),
-                          errorBuilder: (_, error, stack) =>
-                              const ColoredBox(color: Color(0xff2a2645)),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0x63211734),
-                                Color(0xd9191731),
-                                Color(0xee151429),
-                              ],
-                              stops: [0, .64, 1],
-                            ),
-                          ),
-                        ),
-                      ],
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: reduce ? 1.0 : 0.0, end: 1.0),
-                        duration: reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 850),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, t, _) => CustomPaint(
-                          painter: _OrbitPainter(
-                            image == null ? ink : Colors.white,
-                            Directionality.of(context) == TextDirection.rtl,
-                            t,
-                            image != null,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: HeaderFade(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: still ? 1.0 : 0.0, end: 1),
+              duration: still
+                  ? Duration.zero
+                  : const Duration(milliseconds: 750),
+              curve: Curves.easeOutCubic,
+              builder: (context, t, _) => CustomPaint(
+                painter: _OrbitPainter(
+                  accent ?? Theme.of(context).colorScheme.primary,
+                  Directionality.of(context) == TextDirection.rtl,
+                  t,
                 ),
               ),
             ),
           ),
-          child,
-        ],
-      ),
+        ),
+        child,
+      ],
     );
   }
 }
 
 class _OrbitPainter extends CustomPainter {
-  const _OrbitPainter(this.ink, this.rtl, this.progress, this.overPhoto);
+  const _OrbitPainter(this.ink, this.rtl, this.progress);
   final Color ink;
-  final bool rtl, overPhoto;
+  final bool rtl;
   final double progress;
   @override
   void paint(Canvas canvas, Size size) {
@@ -124,14 +64,14 @@ class _OrbitPainter extends CustomPainter {
       brush
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = ink.withValues(alpha: overPhoto ? 0.35 : .20);
+        ..color = ink.withValues(alpha: .20);
       canvas.drawOval(oval, brush);
       brush
         ..style = PaintingStyle.fill
-        ..color = ink.withValues(alpha: overPhoto ? 0.04 : .045);
+        ..color = ink.withValues(alpha: .045);
       canvas.drawOval(oval, brush);
     }
-    brush.color = ink.withValues(alpha: overPhoto ? 0.92 : .48);
+    brush.color = ink.withValues(alpha: .48);
     canvas.drawCircle(const Offset(-79, 0), 3.5, brush);
     canvas.drawCircle(const Offset(-31, 0), 2, brush);
     canvas.translate(-66, 12);
@@ -148,10 +88,7 @@ class _OrbitPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_OrbitPainter old) =>
-      old.progress != progress ||
-      old.ink != ink ||
-      old.rtl != rtl ||
-      old.overPhoto != overPhoto;
+      old.progress != progress || old.ink != ink || old.rtl != rtl;
 }
 
 class AccountCover extends StatelessWidget {
@@ -162,13 +99,13 @@ class AccountCover extends StatelessWidget {
     this.emblem,
     this.footer,
     this.brand = false,
-    this.photograph,
+    this.illustrated = false,
   });
   final String title;
   final String? detail;
   final Widget? emblem, footer;
   final bool brand;
-  final String? photograph;
+  final bool illustrated;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -177,76 +114,107 @@ class AccountCover extends StatelessWidget {
     final compact =
         MediaQuery.sizeOf(context).height < 680 ||
         MediaQuery.viewInsetsOf(context).bottom > 0;
-    final image = photograph != null;
+    final photo = brand || illustrated;
+    final wideType = MediaQuery.textScalerOf(context).scale(16) > 21;
+    final titleStyle = theme.textTheme.headlineMedium?.copyWith(
+      fontFamily: rtl && !brand ? null : 'Editorial',
+      fontSize: brand ? (compact ? 30 : 34) : 26,
+      letterSpacing: rtl && !brand ? 0 : -.65,
+      height: 1.18,
+      fontWeight: FontWeight.w700,
+      color: c.onSurface,
+    );
     final heading = Semantics(
       header: true,
-      child: Text(
-        title,
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontFamily: rtl ? null : 'Editorial',
-          fontSize: brand ? 36 : 27,
-          height: 1.13,
-          letterSpacing: rtl ? 0 : -.5,
-          fontWeight: FontWeight.w600,
-          color: image ? Colors.white : c.onSurface,
-        ),
+      child: brand
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(title, style: titleStyle, maxLines: 1),
+            )
+          : Text(title, style: titleStyle),
+    );
+    final shortCover = compact && photo;
+    final body = Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        0,
+        compact ? 6 : 16,
+        0,
+        compact ? 8 : 16,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (shortCover && brand && emblem != null)
+            Row(
+              children: [
+                SizedBox.square(
+                  dimension: 32,
+                  child: FittedBox(child: emblem!),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: heading),
+              ],
+            )
+          else ...[
+            if (!shortCover && emblem != null) ...[
+              emblem!,
+              const SizedBox(height: 10),
+            ],
+            heading,
+          ],
+          if (detail?.isNotEmpty == true) ...[
+            const SizedBox(height: 6),
+            Text(
+              detail!,
+              // The brand tagline stays in English in both locales.
+              textDirection: brand ? TextDirection.ltr : null,
+              textAlign: brand && rtl ? TextAlign.right : TextAlign.start,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: c.onSurface,
+                height: 1.42,
+              ),
+            ),
+          ],
+          if (footer != null) ...[const SizedBox(height: 14), footer!],
+        ],
       ),
     );
-    return AccountOrbit(
-      photograph: photograph,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          19,
-          image && !compact ? 54 : 16,
-          19,
-          18,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    if (!photo)
+      return AccountOrbit(
+        child: SizedBox(width: double.infinity, child: body),
+      );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final quiet = wideType || !brand || compact;
+        return Stack(
+          clipBehavior: Clip.none,
+          alignment: AlignmentDirectional.centerStart,
           children: [
-            if (brand && emblem != null)
-              LayoutBuilder(
-                builder: (context, box) {
-                  if (box.maxWidth <
-                      MediaQuery.textScalerOf(context).scale(36) * 6.75) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [emblem!, const SizedBox(height: 10), heading],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      emblem!,
-                      const SizedBox(width: 11),
-                      Expanded(child: heading),
-                    ],
-                  );
-                },
-              )
-            else ...[
-              if (emblem != null) ...[
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: emblem!,
-                ),
-                const SizedBox(height: 10),
-              ],
-              heading,
-            ],
-            if (detail?.isNotEmpty == true) ...[
-              const SizedBox(height: 7),
-              Text(
-                detail!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: image ? Colors.white : c.onSurface,
-                  height: 1.44,
+            PositionedDirectional(
+              top: -12,
+              bottom: -12,
+              start: -16,
+              end: -16,
+              child: HeaderPhotograph(quiet: quiet),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: compact ? 76 : 152),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: quiet ? 0 : box.maxWidth * .39,
+                  ),
+                  child: SizedBox(width: double.infinity, child: body),
                 ),
               ),
-            ],
-            if (footer != null) ...[const SizedBox(height: 14), footer!],
+            ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

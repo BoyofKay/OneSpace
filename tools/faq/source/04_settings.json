@@ -71,8 +71,8 @@
     [
      "p",
      {
-      "en": "Each of you sets work and sleep hours in Me → Settings → Schedule & days off. Times show in each phone’s own time zone.",
-      "ar": "يحدد كل منكما ساعات العمل والنوم في أنا ← الإعدادات ← الجدول وأيام الإجازة، وتظهر الأوقات بتوقيت كل هاتف.",
+      "en": "Each of you can set work and sleep hours in Me → Settings → Daily schedule → Working hours & sleep. Times appear in each phone’s own time zone.",
+      "ar": "يمكن لكل منكما ضبط ساعات العمل والنوم في «أنا» ← «الإعدادات» ← «الجدول اليومي» ← «ساعات العمل والنوم». تظهر الأوقات حسب المنطقة الزمنية لكل هاتف.",
       "es": "Cada uno fija sus horas de trabajo y sueño en Yo → Ajustes → Horario y días libres. Las horas se muestran en la zona de cada teléfono.",
       "fr": "Chacun règle ses heures de travail et de sommeil dans Moi → Réglages → Horaires et congés. Les heures s’affichent dans le fuseau de chaque téléphone.",
       "de": "Jeder legt Arbeits- und Schlafzeiten unter Ich → Einstellungen → Zeitplan & freie Tage fest. Zeiten erscheinen in der Zeitzone des jeweiligen Telefons."
@@ -104,8 +104,8 @@
     [
      "p",
      {
-      "en": "Me → Language and currency. Each of you chooses English or Arabic and your preferred currency.",
-      "ar": "أنا ← اللغة والعملة. يختار كل منكما العربية أو الإنجليزية وعملته المفضلة.",
+      "en": "Open Me → Settings → Language and currency. Each of you can choose English or Arabic and a preferred currency.",
+      "ar": "افتح «أنا» ← «الإعدادات» ← «اللغة والعملة». يمكن لكل منكما اختيار العربية أو الإنجليزية والعملة المفضلة لديه.",
       "es": "Yo → Idioma y moneda. Cada uno elige inglés o árabe y su moneda preferida.",
       "fr": "Moi → Langue et devise. Chacun choisit l’anglais ou l’arabe et sa devise préférée.",
       "de": "Ich → Sprache und Währung. Jeder wählt Englisch oder Arabisch und seine bevorzugte Währung."
@@ -137,8 +137,8 @@
     [
      "p",
      {
-      "en": "Open Me → Appearance & themes. Choose an everyday theme or a special day. Each theme includes its colors and artwork. Phone, Light and Dark work with every theme. Choose By date for automatic changes, then use the button at the bottom to save. Cancel leaves your theme unchanged.",
-      "ar": "افتح أنا ← المظهر والسمات. اختر مظهرًا يوميًا أو إحدى المناسبات. لكل مظهر ألوانه ورسوماته ويمكنك استخدامه مع إعداد الهاتف أو الوضع الفاتح أو الداكن. اختر «حسب التاريخ» للتبديل التلقائي، ثم اضغط على الزر أسفل الشاشة للحفظ. عند الإلغاء يبقى مظهرك الحالي.",
+      "en": "Tap OneSpace on Today to open Me, then choose Appearance & themes. Pick a theme under Everyday or Special days to change the colors and artwork together. Choose Phone, Light or Dark, then save. For automatic changes, choose By date and tap Use automatic themes. Cancel keeps your previous look.",
+      "ar": "اضغط على OneSpace في «اليوم» لفتح «أنا»، ثم اختر «المظهر والسمات». اختر سمة من «كل يوم» أو «المناسبات» لتتغير الألوان والصور معًا. اختر «حسب الهاتف» أو «فاتح» أو «داكن» ثم احفظ. للتبديل التلقائي، اختر «حسب التاريخ» واضغط على «تفعيل التبديل التلقائي». يحتفظ «إلغاء» بمظهرك السابق.",
       "es": "Abre Yo → Apariencia y temas. Elige un tema diario o para una ocasión especial. Cada tema incluye colores e ilustraciones y funciona en modo claro, oscuro o según el teléfono. Elige Por fecha para cambiar automáticamente. Guarda con el botón inferior o cancela para conservar tu tema.",
       "fr": "Ouvrez Moi → Apparence et thèmes. Choisissez un thème quotidien ou festif. Chaque thème associe couleurs et illustrations et suit le téléphone ou le mode clair ou sombre. Choisissez Selon la date pour changer automatiquement. Enregistrez en bas de l’écran ou annulez pour conserver votre thème.",
       "de": "Öffne Ich → Darstellung und Themen. Wähle ein Alltagsmotiv oder ein Motiv für besondere Tage. Farben und Illustrationen passen sich dem Gerät oder dem hellen oder dunklen Modus an. Wähle Nach Datum für den automatischen Wechsel. Speichere unten oder brich ab, um dein bisheriges Motiv zu behalten."
@@ -160,8 +160,8 @@
     [
      "p",
      {
-      "en": "Yes: Me → Settings → Show in my phone calendar. Your events, trips, occasions and special dates appear in a separate “OneSpace” calendar.",
-      "ar": "نعم: أنا ← الإعدادات ← عرض في تقويم هاتفي. تظهر مواعيدك ورحلاتك ومناسباتك وتواريخك الخاصة في تقويم منفصل باسم «OneSpace».",
+      "en": "Yes. Open Me → Settings → Daily schedule → Show in my phone calendar. Events, trips, occasions and special dates appear in a separate OneSpace calendar.",
+      "ar": "نعم. افتح «أنا» ← «الإعدادات» ← «الجدول اليومي» ← «عرض في تقويم هاتفي». تظهر الأحداث والرحلات والمناسبات والتواريخ المميزة في تقويم مستقل باسم OneSpace.",
       "es": "Sí: Yo → Ajustes → Mostrar en el calendario del teléfono. Tus eventos, viajes, ocasiones y fechas especiales aparecen en un calendario «OneSpace» aparte.",
       "fr": "Oui : Moi → Réglages → Afficher dans l’agenda du téléphone. Vos événements, voyages, occasions et dates spéciales apparaissent dans un agenda « OneSpace » distinct.",
       "de": "Ja: Ich → Einstellungen → Im Telefonkalender anzeigen. Termine, Reisen, Anlässe und besondere Daten erscheinen in einem eigenen „OneSpace“-Kalender."
@@ -193,8 +193,8 @@
     [
      "p",
      {
-      "en": "OneSpace is designed for phones and stays in portrait. It runs on supported tablets in portrait too.",
-      "ar": "صُمّم OneSpace للهواتف ويبقى بالوضع العمودي، ويعمل على الأجهزة اللوحية المدعومة بالوضع العمودي أيضًا.",
+      "en": "OneSpace works in portrait on phones and supported tablets. Wider screens can show two panels side by side and move the navigation tabs to the side.",
+      "ar": "يعمل OneSpace بالوضع الرأسي على الهواتف والأجهزة اللوحية المدعومة. على الشاشات الواسعة، قد تظهر لوحتان متجاورتان وتنتقل تبويبات التنقل إلى جانب الشاشة.",
       "es": "OneSpace está pensado para móviles y se queda en vertical. También funciona en tabletas compatibles en vertical.",
       "fr": "OneSpace est conçu pour les téléphones et reste en portrait. Il fonctionne aussi sur les tablettes compatibles en portrait.",
       "de": "OneSpace ist für Telefone gemacht und bleibt im Hochformat. Auf unterstützten Tablets läuft es ebenfalls im Hochformat."

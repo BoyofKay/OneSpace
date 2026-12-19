@@ -45,7 +45,6 @@ import '../share_in/items_to_sort_screen.dart';
 import '../memories/memories_screen.dart';
 import '../../core/partner_time_zones.dart';
 import '../../core/performance_timings.dart';
-import '../../theme/appearance_settings_screen.dart';
 import '../../core/current_space_cache.dart';
 import '../../core/home_member_names.dart';
 import '../../l10n/onespace_strings.dart';
@@ -64,7 +63,6 @@ class SharedSpaceScreen extends StatefulWidget {
     this.onOpenLetters,
     this.onOpenCoordinate,
     this.onOpenWorld,
-    this.onOpenProfile,
     this.onConnectionChanged,
     this.refreshToken = 0,
   });
@@ -77,7 +75,6 @@ class SharedSpaceScreen extends StatefulWidget {
   final VoidCallback? onOpenLetters;
   final VoidCallback? onOpenCoordinate;
   final VoidCallback? onOpenWorld;
-  final VoidCallback? onOpenProfile;
   final ValueChanged<ConnectionSummary?>? onConnectionChanged;
 
   final int refreshToken;
@@ -132,8 +129,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   bool dismissedAddressedInvite = false;
   bool loading = true;
   bool membershipResolved = false;
-  bool summaryLoading = false;
-  String? summaryIssue;
   int _requestVersion = 0;
   TodayScope _scope = TodayScope.all;
   TodayVisibility? _visibility;
@@ -166,8 +161,9 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     if (!mounted ||
         request != _scopeRequest ||
         spaceId != space ||
-        client.auth.currentUser?.id != user)
+        client.auth.currentUser?.id != user) {
       return;
+    }
     setState(() => _visibility = result);
   }
 
@@ -395,9 +391,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     if (!mounted || request != _requestVersion) return;
     setState(() {
       loading = spaceId == null;
-      summaryLoading = spaceId != null;
       issue = null;
-      summaryIssue = null;
       focusLoading = focusItems.isEmpty;
       focusError = null;
     });
@@ -489,7 +483,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       if (!mounted || request != _requestVersion) return;
       setState(() {
         loading = false;
-        summaryLoading = false;
         focusLoading = false;
         if (spaceId != null) {
           // B-07: keep the saved copy on screen with "Last updated · Retry".
@@ -567,7 +560,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         nextMeetOn = null;
         pendingInviteExpiry = null;
         membershipResolved = true;
-        summaryLoading = false;
         loading = false;
       });
       unawaited(_checkPendingInvite());
@@ -656,7 +648,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       lastMetOn = DateTime.tryParse(data['last_met_on']?.toString() ?? '');
       nextMeetOn = DateTime.tryParse(data['next_meet_on']?.toString() ?? '');
       membershipResolved = true;
-      summaryLoading = false;
       loading = false;
     });
     if (_scope != TodayScope.all) unawaited(_loadVisibility());
@@ -1669,14 +1660,16 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 36),
         children: [
           if (spaceId == null) HomeHeading(tt('My OneSpace')),
-          if (spaceId != null &&
-              (offline || (lastUpdated != null && summaryLoading)))
+          // Pull-to-refresh already provides progress. Keep the header still
+          // during background updates and surface the saved-copy warning only
+          // when the network is unavailable.
+          if (spaceId != null && offline)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
                   SpaceIcon(
-                    offline ? Icons.cloud_off_outlined : Icons.sync,
+                    Icons.cloud_off_outlined,
                     size: 16,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1691,13 +1684,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
-                  if (offline)
-                    TextButton(onPressed: _load, child: Text(tt('Retry'))),
+                  TextButton(onPressed: _load, child: Text(tt('Retry'))),
                 ],
               ),
             ),
           const AccountNoticeBanner(),
-          const SeasonalThemePreview(compact: true),
           if (issue != null &&
               !(spaceId == null &&
                   InvitationLinkInbox.instance.pendingCode != null)) ...[
@@ -1978,7 +1969,15 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       ),
                     ),
                   if (loadingScope)
-                    const LinearProgressIndicator()
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
                   else
                     TodayCalendarSection(
                       key: ValueKey(_scope),

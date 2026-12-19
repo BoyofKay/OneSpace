@@ -54,9 +54,9 @@ class SpaceLook {
       BackgroundStyle.petals,
     ),
     SpaceLook._(
-      'cairo',
-      'Old Cairo',
-      'القاهرة القديمة',
+      'meadow',
+      'Golden meadow',
+      'مرج ذهبي',
       OneSpacePalette.desertSand,
       BackgroundStyle.pattern,
     ),

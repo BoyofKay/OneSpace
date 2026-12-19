@@ -195,11 +195,13 @@ class MetaStrip extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
+    final first = DateTime(now.year - 2);
+    final last = DateTime(now.year + 10);
     final day = await showDatePicker(
       context: context,
-      initialDate: value.date ?? now,
-      firstDate: DateTime(now.year - 2),
-      lastDate: DateTime(now.year + 10),
+      initialDate: _pickerStart(value.date ?? now, first, last),
+      firstDate: first,
+      lastDate: last,
     );
     if (day == null || !context.mounted) return;
     var picked = day;
@@ -210,11 +212,10 @@ class MetaStrip extends StatelessWidget {
           value.date ?? now.add(const Duration(hours: 1)),
         ),
       );
-      if (t != null) {
-        picked = DateTime(day.year, day.month, day.day, t.hour, t.minute);
-      }
+      if (t == null) return;
+      picked = DateTime(day.year, day.month, day.day, t.hour, t.minute);
     }
-    onChanged(value.copyWith(date: picked));
+    if (context.mounted) onChanged(value.copyWith(date: picked));
   }
 
   @override
@@ -317,7 +318,7 @@ class MetaStrip extends StatelessWidget {
                         : loc.formatShortDate(value.date!),
                   ),
           ),
-          tooltip: dateLabel,
+          tooltip: tt(dateLabel),
           onPressed: () => _pickDate(context),
           onDeleted: value.date == null
               ? null
@@ -326,14 +327,11 @@ class MetaStrip extends StatelessWidget {
       ...extras,
     ];
     if (chips.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Wrap(
-        spacing: 7,
-        runSpacing: 2,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: chips,
-      ),
+    return Wrap(
+      spacing: 7,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: chips,
     );
   }
 }
@@ -492,6 +490,7 @@ class ChoicePickerField<T> extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      useSafeArea: true,
       builder: (_) => _PickerSheet<T>(
         title: label,
         options: options,
@@ -518,7 +517,7 @@ class ChoicePickerField<T> extends StatelessWidget {
         child: InputDecorator(
           decoration: InputDecoration(
             enabled: enabled,
-            labelText: required ? '$label *' : label,
+            labelText: tt(required ? '$label *' : label),
             prefixIcon: SpaceIcon(
               icons[selected] ?? icon ?? Icons.list_alt_outlined,
             ),
@@ -557,78 +556,96 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
   String q = '';
   @override
   Widget build(BuildContext context) {
+    final query = q.trim().toLowerCase();
     final entries = widget.options.entries
         .where(
-          (e) =>
-              q.isEmpty || tt(e.value).toLowerCase().contains(q.toLowerCase()),
+          (entry) =>
+              query.isEmpty || tt(entry.value).toLowerCase().contains(query),
         )
         .toList();
-    return SafeArea(
-      child: SizedBox(
-        height: (MediaQuery.sizeOf(context).height * .72).clamp(
-          0.0,
-          100.0 +
-              60 * (widget.options.length + (widget.noneLabel == null ? 0 : 1)),
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tt(widget.title),
-                    style: Theme.of(context).textTheme.headlineSmall,
+    final searchable = widget.options.length > 8;
+    // Keep the search and the choices on a single scrollable surface. The
+    // keyboard can leave less space than the combined title and search field.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .76,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 14),
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  tt(widget.title),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
+              if (searchable)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: TextField(
+                    onChanged: (v) => setState(() => q = v),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      prefixIcon: const SpaceIcon(Icons.search),
+                      hintText: tt('Search'),
+                      isDense: true,
+                    ),
                   ),
-                  if (widget.options.length > 8)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: TextField(
-                        autofocus: false,
-                        onChanged: (v) => setState(() => q = v),
-                        decoration: InputDecoration(
-                          prefixIcon: SpaceIcon(Icons.search),
-                          hintText: tt('Search'),
-                          isDense: true,
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                children: [
-                  if (widget.noneLabel != null && q.isEmpty)
-                    ListTile(
-                      leading: const SpaceIcon(Icons.remove_circle_outline),
-                      title: Text(tt(widget.noneLabel!)),
-                      trailing: widget.selected == null
-                          ? const SpaceIcon(Icons.check)
-                          : null,
-                      onTap: () => Navigator.pop(context, _Pick<T>(null)),
-                    ),
-                  for (final e in entries)
-                    ListTile(
-                      leading: SpaceIcon(
-                        widget.icons[e.key] ?? Icons.circle_outlined,
-                      ),
-                      title: Text(tt(e.value)),
-                      trailing: e.key == widget.selected
-                          ? const SpaceIcon(Icons.check)
-                          : null,
-                      onTap: () => Navigator.pop(context, _Pick<T>(e.key)),
-                    ),
-                ],
-              ),
-            ),
-          ],
+                ),
+              if (widget.noneLabel != null && query.isEmpty)
+                ListTile(
+                  leading: const SpaceIcon(Icons.remove_circle_outline),
+                  title: Text(tt(widget.noneLabel!)),
+                  selected: widget.selected == null,
+                  trailing: widget.selected == null
+                      ? const SpaceIcon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.pop(context, _Pick<T>(null)),
+                ),
+              if (entries.isEmpty && query.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child: Text(
+                    OneSpacePhrases.arabic
+                        ? 'لا توجد نتائج مطابقة'
+                        : 'No matches found',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              for (final entry in entries)
+                ListTile(
+                  leading: SpaceIcon(
+                    widget.icons[entry.key] ?? Icons.circle_outlined,
+                  ),
+                  title: Text(tt(entry.value)),
+                  selected: entry.key == widget.selected,
+                  trailing: entry.key == widget.selected
+                      ? const SpaceIcon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.pop(context, _Pick<T>(entry.key)),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// The selected date may predate today's lower bound when editing an overdue
+/// reminder. Clamp the calendar's initial page only. Cancel keeps the original.
+DateTime _pickerStart(DateTime value, DateTime first, DateTime last) {
+  final day = DateUtils.dateOnly(value);
+  if (day.isBefore(DateUtils.dateOnly(first))) return first;
+  if (day.isAfter(DateUtils.dateOnly(last))) return last;
+  return day;
 }
 
 /// A required or optional date (or date + time) inside the form body —
@@ -663,11 +680,13 @@ class DateField extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(19),
         onTap: () async {
+          final start = first ?? DateTime(now.year - 5);
+          final end = last ?? DateTime(now.year + 10);
           final d = await showDatePicker(
             context: context,
-            initialDate: value ?? now,
-            firstDate: first ?? DateTime(now.year - 5),
-            lastDate: last ?? DateTime(now.year + 10),
+            initialDate: _pickerStart(value ?? now, start, end),
+            firstDate: start,
+            lastDate: end,
           );
           if (d == null || !context.mounted) return;
           var picked = d;
@@ -676,15 +695,14 @@ class DateField extends StatelessWidget {
               context: context,
               initialTime: TimeOfDay.fromDateTime(value ?? now),
             );
-            if (t != null) {
-              picked = DateTime(d.year, d.month, d.day, t.hour, t.minute);
-            }
+            if (t == null) return;
+            picked = DateTime(d.year, d.month, d.day, t.hour, t.minute);
           }
-          onChanged(picked);
+          if (context.mounted) onChanged(picked);
         },
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: required ? '$label *' : label,
+            labelText: tt(required ? '$label *' : label),
             prefixIcon: SpaceIcon(
               withTime ? Icons.schedule : Icons.event_outlined,
             ),
@@ -694,7 +712,7 @@ class DateField extends StatelessWidget {
                     icon: const SpaceIcon(Icons.close),
                     onPressed: () => onChanged(null),
                   )
-                : null,
+                : const SpaceIcon(Icons.keyboard_arrow_down_rounded),
           ),
           child: Text(tt(text)),
         ),

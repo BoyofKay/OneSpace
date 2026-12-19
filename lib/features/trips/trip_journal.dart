@@ -3,47 +3,20 @@ import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
+import '../plans/plan_surfaces.dart';
+
 String journeyCopy(String en, String ar) => OneSpacePhrases.arabic ? ar : en;
 String journeyValue(Object? value) => value?.toString().trim() ?? '';
-
-/// Decorative covers are bundled locally. Never show a guessed landmark for an
-/// unknown destination, or use a private ticket or scan as decoration.
-String? destinationArt(String raw) {
-  final destination = raw
-      .toLowerCase()
-      .trim()
-      .split(RegExp('[,،·]'))
-      .first
-      .trim();
-  if (const {
-    'lhr',
-    'lgw',
-    'lcy',
-    'stn',
-    'ltn',
-    'lon',
-    'sen',
-    'london',
-    'لندن',
-  }.contains(destination)) {
-    if (RegExp(r'ontario|canada|كندا').hasMatch(raw.toLowerCase())) return null;
-    return 'assets/editorial/london.jpg';
-  }
-  if (const {'cai', 'cairo', 'القاهرة', 'القاهره'}.contains(destination)) {
-    return 'assets/editorial/cairo.jpg';
-  }
-  return null;
-}
 
 String journeyDates(BuildContext context, Map<String, dynamic> trip) {
   final loc = MaterialLocalizations.of(context);
   final from = DateTime.tryParse(journeyValue(trip['start_on']));
   final until = DateTime.tryParse(journeyValue(trip['end_on']));
   if (from == null) return tt('Departure date not set');
-  final start = loc.formatShortMonthDay(from);
+  final start = loc.formatShortDate(from);
   return until == null || from == until || trip['trip_type'] == 'one_way'
       ? start
-      : '$start – ${loc.formatShortMonthDay(until)}';
+      : '$start – ${loc.formatShortDate(until)}';
 }
 
 String journeyTime(BuildContext context, Object? raw) {
@@ -67,168 +40,69 @@ TextStyle journeyHeading(BuildContext context, double size, {Color? color}) =>
       color: color ?? Theme.of(context).colorScheme.onSurface,
     );
 
-class JourneyBackdrop extends StatelessWidget {
-  const JourneyBackdrop({
-    super.key,
-    required this.destination,
-    required this.child,
-  });
-  final String destination;
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    final art = destinationArt(destination);
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xff755a6b), Color(0xff3d2435)],
-              ),
-            ),
-          ),
-        ),
-        if (art == null)
-          const Positioned.fill(child: SceneArt(mode: SceneMode.travel)),
-        if (art != null)
-          Positioned.fill(
-            child: Image.asset(
-              art,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-              errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-            ),
-          ),
-        if (art == null)
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.bottomStart,
-                  end: AlignmentDirectional.topEnd,
-                  colors: [
-                    Color(0xff072c42),
-                    Color(0xe2154a5a),
-                    Color(0x8c115868),
-                    Color(0x67207881),
-                  ],
-                  stops: [0, .46, .83, 1],
-                ),
-              ),
-            ),
-          )
-        else
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, .35, 1],
-                  colors: [
-                    Color(0xad051421),
-                    Color(0x95051421),
-                    Color(0xe7051421),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        child,
-      ],
-    );
-  }
-}
-
+/// Extend the theme over the top inset and fade it into the page. Never
+/// infer a destination from the title or use a travel document as artwork.
 class JourneyMasthead extends StatelessWidget {
-  const JourneyMasthead({super.key, required this.trip, required this.menu});
-  final Map<String, dynamic> trip;
-  final Widget menu;
+  const JourneyMasthead({
+    super.key,
+    required this.overview,
+    required this.menu,
+  });
+  final Widget overview, menu;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final destination = journeyValue(trip['destination']);
-    final title = journeyValue(trip['title']);
-    Widget control(Widget child) => Material(
-      color: const Color(0x5c241923),
-      shape: const CircleBorder(),
-      child: IconTheme(
-        data: const IconThemeData(color: Colors.white),
-        child: IconButtonTheme(
-          data: IconButtonThemeData(
-            style: IconButton.styleFrom(foregroundColor: Colors.white),
-          ),
-          child: child,
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            colors.primaryContainer.withValues(alpha: .38),
+            colors.surface.withValues(alpha: 0),
+          ],
         ),
       ),
-    );
-    return JourneyBackdrop(
-      destination: destination.isEmpty ? title : destination,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
+          PositionedDirectional(
+            top: 0,
+            start: 0,
+            end: 0,
+            height: 175,
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => const RadialGradient(
+                center: AlignmentDirectional.topEnd,
+                radius: .92,
+                colors: [
+                  Color(0x80ffffff),
+                  Color(0x33ffffff),
+                  Colors.transparent,
+                ],
+              ).createShader(bounds, textDirection: Directionality.of(context)),
+              child: const SceneArt(mode: SceneMode.travel),
+            ),
+          ),
           SafeArea(
             bottom: false,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(19, 12, 19, 0),
-              child: Row(
-                children: [
-                  control(const BackButton(color: Colors.white)),
-                  const Spacer(),
-                  control(menu),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(
-            height: (MediaQuery.sizeOf(context).height * .105).clamp(
-              42.0,
-              115.0,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              title.isEmpty ? destination : title,
-              style: journeyHeading(context, 46, color: Colors.white),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Wrap(
-              spacing: 7,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (trip['visibility'] == 'private')
-                  SpaceIcon(
-                    Icons.lock_outline_rounded,
-                    color: Colors.white,
-                    size: 17,
-                    semanticLabel: tt('Only me'),
-                  ),
-                Text(
-                  journeyDates(context, trip),
-                  style: const TextStyle(
-                    fontSize: 17,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 850),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [const BackButton(), const Spacer(), menu]),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: overview,
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 22),
-          Container(
-            height: 24,
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
               ),
             ),
           ),
@@ -242,69 +116,23 @@ class JourneyTabs extends StatelessWidget {
   const JourneyTabs({
     super.key,
     required this.selected,
+    required this.itineraryCount,
     required this.onChanged,
   });
-  final int selected;
+  final int selected, itineraryCount;
   final ValueChanged<int> onChanged;
+
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final labels = [
-      journeyCopy('Itinerary', 'خطة الرحلة'),
-      journeyCopy('Bookings', 'الحجوزات'),
-      journeyCopy('Places', 'الأماكن'),
-    ];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (int i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: selected == i,
-                button: true,
-                child: InkWell(
-                  onTap: () => onChanged(i),
-                  child: AnimatedContainer(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    constraints: const BoxConstraints(minHeight: 52),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 9,
-                      horizontal: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected == i
-                          ? scheme.primaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      labels[i],
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: selected == i
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                        color: selected == i
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PlanTabs(
+    options: {
+      '0': journeyCopy('Itinerary', 'خطة الرحلة'),
+      '1': journeyCopy('Bookings', 'الحجوزات'),
+      '2': journeyCopy('Places', 'الأماكن'),
+    },
+    value: selected.toString(),
+    counts: {'0': itineraryCount},
+    onChanged: (value) => onChanged(int.parse(value)),
+  );
 }
 
 class JourneyDay extends StatelessWidget {

@@ -5,9 +5,6 @@ import 'account_surfaces.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/core/world_currencies.dart';
 
-import 'change_password_screen.dart';
-import '../spaces/my_space_screen.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../l10n/onespace_locale_controller.dart';
@@ -320,12 +317,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-  }
-
-  void _changePassword() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const ChangePasswordScreen()),
-    );
   }
 
   @override
@@ -673,38 +664,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 : const SpaceIcon(Icons.check_rounded),
             label: Text(
               widget.settingsOnly ? tt('Save') : tr(context, 'saveProfile'),
-            ),
-          ),
-        ],
-        if (!widget.settingsOnly) ...[
-          const SizedBox(height: 22),
-          AccountSectionTitle(tt('My account')),
-          AccountPanel(
-            padding: const EdgeInsets.symmetric(horizontal: 13),
-            child: Column(
-              children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const AccountGlyph(Icons.people_outline),
-                  title: Text(tt('My Space')),
-                  subtitle: Text(tt('Your partner and space membership')),
-                  trailing: const SpaceIcon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const MySpaceScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const AccountGlyph(Icons.lock_outline),
-                  title: Text(tt('Change password')),
-                  subtitle: Text(tt('Update your own sign-in password')),
-                  trailing: const SpaceIcon(Icons.chevron_right),
-                  onTap: _changePassword,
-                ),
-              ],
             ),
           ),
         ],

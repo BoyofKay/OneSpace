@@ -12,6 +12,7 @@ enum OneSpacePalette {
   oceanTeal,
   sageGarden,
   lavenderDusk,
+  // Persisted v1 key. The visible design is now Golden meadow.
   desertSand,
 }
 
@@ -191,7 +192,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     BackgroundStyle.hearts => 'Little hearts',
     BackgroundStyle.stars => 'Starry night',
     BackgroundStyle.waves => 'Soft waves',
-    BackgroundStyle.pattern => 'Arabesque',
+    BackgroundStyle.pattern => 'Wild grasses',
     BackgroundStyle.petals => 'Watercolor leaves',
     BackgroundStyle.plain => 'Plain',
   };
@@ -214,7 +215,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     OneSpacePalette.oceanTeal => 'Ocean Teal',
     OneSpacePalette.sageGarden => 'Sage Garden',
     OneSpacePalette.lavenderDusk => 'Lavender Dusk',
-    OneSpacePalette.desertSand => 'Desert Sand',
+    OneSpacePalette.desertSand => 'Golden meadow',
   };
   static Color paletteSeed(OneSpacePalette value) => switch (value) {
     OneSpacePalette.porcelain => const Color(0xFF783853),
@@ -227,7 +228,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     OneSpacePalette.oceanTeal => const Color(0xFF1F6E78),
     OneSpacePalette.sageGarden => const Color(0xFF5E8C61),
     OneSpacePalette.lavenderDusk => const Color(0xFF8A6FC2),
-    OneSpacePalette.desertSand => const Color(0xFFB98348),
+    OneSpacePalette.desertSand => const Color(0xFFAB7023),
   };
 
   /// Background and card colours per palette (light, dark).
@@ -275,8 +276,8 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
               : (const Color(0xFFF6F3FC), Colors.white),
         OneSpacePalette.desertSand =>
           dark
-              ? (const Color(0xFF1C1611), const Color(0xFF2E251C))
-              : (const Color(0xFFFBF6EE), Colors.white),
+              ? (const Color(0xFF191A13), const Color(0xFF292A20))
+              : (const Color(0xFFFCF8EC), const Color(0xFFFFFEF9)),
       };
   static String seasonName(SeasonChoice value) => switch (value) {
     SeasonChoice.off => 'Off',

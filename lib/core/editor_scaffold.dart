@@ -101,135 +101,193 @@ class EditorScaffold extends StatelessWidget {
             ),
             actions: actions,
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: PageArrival(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                    child: body,
+          body: _EditorLayout(
+            content: body,
+            meta: meta,
+            hint: complete ? null : missingHint,
+            actions: Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: saving
+                        ? null
+                        : () => Navigator.of(context).maybePop(),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(tt('Cancel'), textAlign: TextAlign.center),
                   ),
                 ),
-              ),
-              SafeArea(
-                top: false,
-                child: Center(
-                  heightFactor: 1,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: 720,
-                      maxHeight:
-                          (MediaQuery.sizeOf(context).height -
-                                  MediaQuery.viewInsetsOf(context).bottom -
-                                  kToolbarHeight -
-                                  MediaQuery.paddingOf(context).vertical)
-                              .clamp(0.0, double.infinity) *
-                          .42,
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      disabledForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
+                      disabledBackgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
                     ),
-                    child: SingleChildScrollView(
-                      reverse: true,
-                      child: Material(
-                        elevation: 1,
-                        shadowColor: theme.colorScheme.shadow.withValues(
-                          alpha: .10,
-                        ),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(29),
-                          ),
-                        ),
-                        color: theme.colorScheme.surface,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            18,
-                            10,
-                            18,
-                            10,
-                          ),
-                          child: Column(
+                    onPressed: canSave ? onSave : null,
+                    child: saving
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (meta != null)
-                                Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: meta!,
+                              if (canSave && saveLabel == 'Save') ...[
+                                const SpaceIcon(Icons.check_rounded, size: 18),
+                                const SizedBox(width: 7),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  tt(saveLabel),
+                                  textAlign: TextAlign.center,
                                 ),
-                              if (missingHint != null && !complete)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 6),
-                                  child: Text(
-                                    tt(missingHint!),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TextButton(
-                                      onPressed: saving
-                                          ? null
-                                          : () =>
-                                                Navigator.of(context)
-                                                    .maybePop(),
-                                      child: Text(tt('Cancel')),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    flex: 2,
-                                    child: FilledButton(
-                                      style: FilledButton.styleFrom(
-                                        shape: const StadiumBorder(),
-                                        minimumSize: const Size(48, 50),
-                                      ),
-                                      onPressed: canSave ? onSave : null,
-                                      child: saving
-                                          ? const SizedBox(
-                                              width: 18,
-                                              height: 18,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if (canSave) ...[
-                                                  const SpaceIcon(
-                                                    Icons.check_rounded,
-                                                    size: 18,
-                                                  ),
-                                                  const SizedBox(width: 7),
-                                                ],
-                                                Flexible(
-                                                  child: Text(
-                                                    tt(saveLabel),
-                                                    textAlign: TextAlign.center,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                    ),
-                                  ),
-                                ],
                               ),
+                              if (canSave && saveLabel == 'Next') ...[
+                                const SizedBox(width: 7),
+                                const SpaceIcon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 18,
+                                ),
+                              ],
                             ],
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     },
   );
+}
+
+/// Keep controls in the resized body so a software keyboard cannot cover
+/// the save action. On shallow screens, place metadata alongside the buttons.
+class _EditorLayout extends StatelessWidget {
+  const _EditorLayout({
+    required this.content,
+    required this.actions,
+    this.meta,
+    this.hint,
+  });
+  final Widget content;
+  final Widget? meta, actions;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return SafeArea(
+      top: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final compact = box.maxHeight < 365;
+              final sideBySide = compact && box.maxWidth >= 580 && meta != null;
+              final showHint = hint != null && !compact;
+              final fields = meta == null
+                  ? null
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: compact
+                          ? SingleChildScrollView(
+                              primary: false,
+                              scrollDirection: Axis.horizontal,
+                              child: meta,
+                            )
+                          : meta,
+                    );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: PageArrival(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () =>
+                            FocusManager.instance.primaryFocus?.unfocus(),
+                        child: content,
+                      ),
+                    ),
+                  ),
+                  if (actions != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: box.maxHeight * (compact ? .5 : .43),
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              scheme.surface.withValues(alpha: .26),
+                              scheme.surface.withValues(alpha: .88),
+                            ],
+                          ),
+                        ),
+                        child: SingleChildScrollView(
+                          reverse: true,
+                          primary: false,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: compact ? 3 : 9,
+                          ),
+                          child: sideBySide
+                              ? Row(
+                                  children: [
+                                    Expanded(child: fields!),
+                                    const SizedBox(width: 12),
+                                    SizedBox(width: 245, child: actions!),
+                                  ],
+                                )
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ?fields,
+                                    if (showHint)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 5,
+                                        ),
+                                        child: Text(
+                                          tt(hint!),
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: scheme.onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ),
+                                    actions!,
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// "Title *" for a required field label.
@@ -444,6 +502,7 @@ class _FormPageState extends State<_FormPage> {
     onSave: () =>
         Navigator.pop(context, [for (final c in controllers) c.text.trim()]),
     body: ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(18),
       children: [
         if (widget.intro != null)
@@ -499,40 +558,22 @@ class EditorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: title),
-    body: SafeArea(
-      child: PageArrival(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: SingleChildScrollView(
-              padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
-              child: content,
-            ),
-          ),
-        ),
+    body: _EditorLayout(
+      content: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
+        child: content,
       ),
-    ),
-    bottomNavigationBar: SafeArea(
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
+      actions: actions.isEmpty
+          ? null
+          : Row(
+              children: [
+                for (var i = 0; i < actions.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: actions[i]),
+                ],
+              ],
             ),
-          ),
-        ),
-        child: Row(
-          children: [
-            for (var i = 0; i < actions.length; i++) ...[
-              if (i > 0) const SizedBox(width: 12),
-              Expanded(child: actions[i]),
-            ],
-          ],
-        ),
-      ),
     ),
   );
 }

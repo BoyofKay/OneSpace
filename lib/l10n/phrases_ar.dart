@@ -6,7 +6,8 @@ const Map<String, String> arPhrases = {
   'Search settings': 'البحث في الإعدادات',
   'Colors, background and dark mode': 'الألوان والخلفية والوضع الداكن',
   'Personal': 'تفضيلاتي',
-  'Seasonal decorations are on. Turn them off to see your background.': 'الزينة الموسمية مفعّلة. أوقفها لرؤية خلفيتك.',
+  'Seasonal decorations are on. Turn them off to see your background.':
+      'الزينة الموسمية مفعّلة. أوقفها لرؤية خلفيتك.',
   'Could not save your look. Try again.': 'تعذّر حفظ المظهر. حاول مرة أخرى.',
   'Restore default look': 'استعادة المظهر الافتراضي',
   'Seasons': 'المواسم',
@@ -20,8 +21,10 @@ const Map<String, String> arPhrases = {
   'New note': 'ملاحظة جديدة',
   'Collections': 'المجموعات',
   'Stories, scrapbooks and daily selfies': 'قصص وألبومات وصور سيلفي يومية',
-  'Review who can see each item before saving.': 'راجع من يمكنه رؤية كل عنصر قبل حفظه.',
-  'Could not open the editor. Please try again.': 'تعذّر فتح المحرر. حاول مرة أخرى.',
+  'Review who can see each item before saving.':
+      'راجع من يمكنه رؤية كل عنصر قبل حفظه.',
+  'Could not open the editor. Please try again.':
+      'تعذّر فتح المحرر. حاول مرة أخرى.',
   'Could not load the preview.': 'تعذّر تحميل المعاينة.',
   'At a glance': 'نظرة سريعة',
   'Due dates': 'مواعيد الاستحقاق',
@@ -36,7 +39,8 @@ const Map<String, String> arPhrases = {
   'Journal and conversations': 'اليوميات والمحادثات',
   'Save a private draft': 'احفظ مسودة خاصة',
   'Choose a gesture': 'اختر لمسة حب',
-  'Send gestures once your partner joins.': 'يمكنك إرسال لمسات الحب بعد انضمام شريكك.',
+  'Send gestures once your partner joins.':
+      'يمكنك إرسال لمسات الحب بعد انضمام شريكك.',
   'Letters and experiences': 'الرسائل والتجارب',
   '{} unread': 'غير المقروءة · {}',
   'Revisit memories': 'استرجع الذكريات',
@@ -124,7 +128,7 @@ const Map<String, String> arPhrases = {
   'Account or privacy': 'الحساب أو الخصوصية',
   'App version, phone type, language and loading times. No content or names.':
       'إصدار التطبيق ونوع الهاتف واللغة وأوقات التحميل. بلا محتوى أو أسماء.',
-  'Arabesque': 'زخرفة عربية',
+  'Wild grasses': 'أعشاب برية',
   'Background': 'الخلفية',
   'Watercolor leaves': 'أوراق بألوان مائية',
   'Calm circles': 'دوائر هادئة',
@@ -134,7 +138,7 @@ const Map<String, String> arPhrases = {
   'Could not send. Check your connection and try again.':
       'تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى.',
   'Crash or freeze': 'توقف أو تجمّد',
-  'Desert Sand': 'رمال الصحراء',
+  'Golden meadow': 'مرج ذهبي',
   'Complaint': 'شكوى',
   'Share usage statistics': 'مشاركة إحصاءات الاستخدام',
   'Which tabs you open, how long the app is open and notification taps. Never your content.': 'أي التبويبات تفتحها، ومدة فتح التطبيق، والنقر على الإشعارات. لا يُرسل أي من محتواك أبدًا.',

@@ -137,8 +137,8 @@
     [
      "p",
      {
-      "en": "This does not apply to deleting a shared space or an account: that cannot be undone.",
-      "ar": "لا ينطبق ذلك على حذف المساحة المشتركة أو الحساب، فهذا لا يمكن التراجع عنه.",
+      "en": "Restoring individual items does not apply to a deleted shared space or account. You can cancel an account deletion request within 7 days. Once deletion is complete, it is permanent.",
+      "ar": "لا يمكنك استخدام استعادة العناصر الفردية لاسترجاع مساحة مشتركة أو حساب محذوف. يمكنك إلغاء طلب حذف الحساب خلال 7 أيام. بعد اكتمال الحذف يصبح نهائيًا.",
       "es": "No se aplica al borrar un espacio compartido o una cuenta: eso no se puede deshacer.",
       "fr": "Cela ne vaut pas pour la suppression d’un espace commun ou d’un compte : elle est irréversible.",
       "de": "Das gilt nicht für das Löschen eines gemeinsamen Raums oder Kontos: Das lässt sich nicht rückgängig machen."

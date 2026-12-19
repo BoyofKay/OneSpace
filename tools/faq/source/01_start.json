@@ -289,8 +289,8 @@
     [
      "p",
      {
-      "en": "Yes. Once your partner has joined, set how you live in either place:",
-      "ar": "نعم. بعد انضمام شريكك اضبط طريقة عيشكما من أي من المكانين:",
+      "en": "Yes. After your partner joins, you can set how you live in either of these places.",
+      "ar": "نعم. بعد انضمام شريكك، يمكنكما تحديد وضع المعيشة بإحدى الطريقتين التاليتين.",
       "es": "Sí. Cuando tu pareja se haya unido, indica cómo vivís en cualquiera de estos sitios:",
       "fr": "Oui. Une fois votre partenaire inscrit, indiquez votre situation à l’un de ces endroits :",
       "de": "Ja. Sobald dein Partner dabei ist, lege an einer dieser Stellen fest, wie ihr lebt:"
@@ -300,15 +300,15 @@
      "bullets",
      [
       {
-       "en": "Me → Settings → Our relationship → Living arrangement & meeting dates (also your last visit and next reunion).",
-       "ar": "أنا ← الإعدادات ← علاقتنا ← طريقة العيش ومواعيد اللقاء (وفيها أيضًا آخر زيارة واللقاء القادم).",
+       "en": "Tap OneSpace at the top of Today to open Me. Choose Settings → Our relationship → Living arrangement & meeting dates. You can also set your last visit and next reunion here.",
+       "ar": "اضغط على شعار OneSpace أعلى «اليوم» لفتح «أنا». اختر «الإعدادات» ← «علاقتنا» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنك أيضًا تحديد آخر زيارة واللقاء القادم.",
        "es": "Yo → Ajustes → Nuestra relación → Forma de convivencia y fechas de encuentro (también la última visita y el próximo reencuentro).",
        "fr": "Moi → Réglages → Notre relation → Mode de vie et dates de rencontre (avec la dernière visite et les prochaines retrouvailles).",
        "de": "Ich → Einstellungen → Unsere Beziehung → Wohnsituation & Treffen (auch letzter Besuch und nächstes Wiedersehen)."
       },
       {
-       "en": "On Today, tap the home or airplane icon and choose Together or Apart.",
-       "ar": "في «اليوم» اضغط أيقونة البيت أو الطائرة واختر «معًا» أو «بعيدين».",
+       "en": "On Today, tap the shared photo or its ⋯ button and choose Together or Apart. If you are viewing My space, switch to All first.",
+       "ar": "في «اليوم»، اضغط على صورة العلاقة أو زر ⋯ عليها، ثم اختر «معًا» أو «منفصلان». إذا كان العرض على «مساحتي»، فاختر «الكل» أولًا.",
        "es": "En Hoy, toca el icono de casa o de avión y elige Juntos o Separados.",
        "fr": "Dans Aujourd’hui, touchez l’icône maison ou avion et choisissez Ensemble ou À distance.",
        "de": "Tippe in Heute auf das Haus- oder Flugzeugsymbol und wähle Zusammen oder Getrennt."
@@ -342,36 +342,36 @@
      "bullets",
      [
       {
-       "en": "Today: what needs you now, what is coming up, and updates since you were away.",
-       "ar": "اليوم: ما يحتاجك الآن وما هو قادم والتحديثات منذ غيابك.",
+       "en": "Today shows what’s next, what needs your attention and what changed while you were away.",
+       "ar": "يعرض «اليوم» ما هو قادم وما يحتاج انتباهك والمستجدات منذ غيابك.",
        "es": "Hoy: lo que te necesita ahora, lo próximo y las novedades desde tu última visita.",
        "fr": "Aujourd’hui : ce qui vous attend, ce qui arrive et les nouveautés depuis votre absence.",
        "de": "Heute: was dich jetzt braucht, was ansteht und was seit deinem letzten Besuch passiert ist."
       },
       {
-       "en": "Remember: calendar, to-do lists, reminders, notes, counters, occasions, places and contact cards.",
-       "ar": "نتذكّر: التقويم وقوائم المهام والتذكيرات والملاحظات والعدّادات والمناسبات والأماكن وبطاقات جهات الاتصال.",
+       "en": "Plan brings together Calendar, To-do lists, Reminders, Activities, Trips and Occasions.",
+       "ar": "تجمع «الخطة» التقويم وقوائم المهام والتذكيرات والأنشطة والرحلات والمناسبات.",
        "es": "Recordar: calendario, tareas, recordatorios, notas, contadores, ocasiones, lugares y fichas de contacto.",
        "fr": "Se souvenir : agenda, tâches, rappels, notes, compteurs, occasions, lieux et fiches contact.",
        "de": "Merken: Kalender, To-dos, Erinnerungen, Notizen, Zähler, Anlässe, Orte und Kontaktkarten."
       },
       {
-       "en": "Coordinate: Activities (plans and decisions) and trips.",
-       "ar": "ننسّق: الأنشطة (الخطط والقرارات) والرحلات.",
+       "en": "Connect is where you’ll find Letters, love gestures, Daily check-ins, Shared experiences, Scrapbooks and Selfie calendar.",
+       "ar": "في «تواصل» تجد الرسائل ولفتات الحب والتواصل اليومي والتجارب المشتركة وألبومات الذكريات وتقويم الصور الشخصية.",
        "es": "Organizar: actividades (planes y decisiones) y viajes.",
        "fr": "Organiser : activités (projets et décisions) et voyages.",
        "de": "Planen: Aktivitäten (Pläne und Entscheidungen) und Reisen."
       },
       {
-       "en": "Connect: letters, a little love, daily check-ins, shared experiences and memories.",
-       "ar": "نتواصل: الرسائل ولمسة حب والتواصل اليومي والتجارب المشتركة والذكريات.",
+       "en": "Library holds Memories, Notes, Our places, Contact cards, Counters and Items to sort. Tap the lock beside Recently saved to show just your private items in that section.",
+       "ar": "تضم «المكتبة» الذكريات والملاحظات وأماكننا وبطاقات جهات الاتصال والعدّادات وعناصر للفرز. اضغط على القفل بجوار «حُفظ مؤخرًا» لعرض عناصرك الخاصة فقط في هذا القسم.",
        "es": "Conectar: cartas, un poco de cariño, check-ins diarios, experiencias compartidas y recuerdos.",
        "fr": "Échanger : lettres, petites attentions, nouvelles du jour, expériences partagées et souvenirs.",
        "de": "Verbinden: Briefe, ein bisschen Liebe, tägliche Check-ins, gemeinsame Erlebnisse und Erinnerungen."
       },
       {
-       "en": "Me (the person button at the top of the screen): profile, settings, help and your data.",
-       "ar": "أنا (زر الشخص أعلى الشاشة): الملف الشخصي والإعدادات والمساعدة وبياناتك.",
+       "en": "Tap the OneSpace logo on Today to open Me. You can edit your profile, change the appearance, open settings, get help or manage your account.",
+       "ar": "اضغط على شعار OneSpace في «اليوم» لفتح «أنا». يمكنك تعديل ملفك الشخصي وتغيير المظهر وفتح الإعدادات وطلب المساعدة وإدارة حسابك.",
        "es": "Yo (el botón de persona arriba en la pantalla): perfil, ajustes, ayuda y tus datos.",
        "fr": "Moi (le bouton en forme de personne en haut de l’écran) : profil, réglages, aide et vos données.",
        "de": "Ich (die Personen-Schaltfläche oben auf dem Bildschirm): Profil, Einstellungen, Hilfe und deine Daten."

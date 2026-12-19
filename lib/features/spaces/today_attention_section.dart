@@ -184,6 +184,25 @@ class TodayCalendarSection extends StatefulWidget {
 
 class _TodayCalendarSectionState extends State<TodayCalendarSection> {
   bool expanded = false;
+  static final _airportPair = RegExp(r'^[A-Z]{3}\s*[→↔]\s*[A-Z]{3}$');
+
+  // Keep the travel direction and arrow glyph when an Arabic device displays
+  // Latin airport codes or the system font lacks mathematical symbols.
+  Widget _title(String value, TextStyle? style) {
+    final route = _airportPair.hasMatch(value.trim());
+    return Text(
+      value,
+      textDirection: route ? TextDirection.ltr : null,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: route
+          ? (style ?? const TextStyle()).copyWith(
+              fontFamilyFallback: [...?style?.fontFamilyFallback, 'Editorial'],
+            )
+          : style,
+    );
+  }
+
   DateTime? _start(TodayCalendarEntry entry) {
     final t = entry.source == 'calendar' ? widget.times[entry.id] : null;
     return t != null && DateUtils.isSameDay(t, entry.date) ? t : null;
@@ -192,13 +211,34 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
-    final entries =
+    final agenda =
         widget.entries
             .where((e) => e.date.isBefore(DateUtils.addDaysToDate(today, 8)))
             .toList()
           ..sort(
             (a, b) => (_start(a) ?? a.date).compareTo(_start(b) ?? b.date),
           );
+    // A trip and its first itinerary item can arrive in either order. They
+    // share one destination. Match only visible rows by trip and local day,
+    // never by title, and leave other days and unlinked events independent.
+    final starts = <(String, DateTime), TodayCalendarEntry>{
+      if (widget.onOpenTrip != null)
+        for (final row in agenda)
+          if (row.source == 'trip' && row.tripId?.isNotEmpty == true)
+            (row.tripId!, DateUtils.dateOnly(row.date)): row,
+    };
+    final details = <TodayCalendarEntry, List<String>>{};
+    final entries = <TodayCalendarEntry>[];
+    for (final row in agenda) {
+      final parent = row.source == 'trip_item' && row.tripId != null
+          ? starts[(row.tripId!, DateUtils.dateOnly(row.date))]
+          : null;
+      if (parent == null) {
+        entries.add(row);
+      } else {
+        (details[parent] ??= []).add(row.title);
+      }
+    }
     final visible = expanded ? entries : entries.take(2).toList();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -228,14 +268,15 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                   ),
                   const SizedBox(width: 14),
                   const Spacer(),
-                  IconButton(
-                    tooltip: tt('Open shared calendar'),
-                    onPressed: widget.onOpen,
-                    icon: const SpaceIcon(
-                      Icons.calendar_month_outlined,
-                      size: 22,
+                  if (entries.isNotEmpty)
+                    IconButton(
+                      tooltip: tt('Open shared calendar'),
+                      onPressed: widget.onOpen,
+                      icon: const SpaceIcon(
+                        Icons.calendar_month_outlined,
+                        size: 22,
+                      ),
                     ),
-                  ),
                 ],
               ),
               ...widget.leading,
@@ -250,7 +291,13 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                   ),
                 ),
               for (var i = 0; i < visible.length; i++)
-                _row(visible[i], i == 0, i == visible.length - 1, today),
+                _row(
+                  visible[i],
+                  i == 0,
+                  i == visible.length - 1,
+                  today,
+                  details[visible[i]] ?? const [],
+                ),
               if (entries.length > 2)
                 TextButton(
                   onPressed: () => setState(() => expanded = !expanded),
@@ -271,7 +318,13 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
     );
   }
 
-  Widget _row(TodayCalendarEntry entry, bool first, bool last, DateTime today) {
+  Widget _row(
+    TodayCalendarEntry entry,
+    bool first,
+    bool last,
+    DateTime today,
+    List<String> itinerary,
+  ) {
     final t = _start(entry);
     final localizations = MaterialLocalizations.of(context);
     final overdue = entry.date.isBefore(today);
@@ -335,13 +388,27 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                 const SizedBox(width: 6),
                 Expanded(
                   flex: 7,
-                  child: Text(
-                    entry.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: itinerary.isEmpty ? 0 : 7,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _title(
+                          entry.title,
+                          const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        for (final stop in itinerary)
+                          _title(
+                            stop,
+                            Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                      ],
                     ),
                   ),
                 ),

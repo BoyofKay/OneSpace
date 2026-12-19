@@ -1059,7 +1059,6 @@ class AboutPrivacyScreen extends StatelessWidget {
           AccountCover(
             title: 'OneSpace',
             brand: true,
-            photograph: 'assets/editorial/coast.jpg',
             detail: "${tr(context, 'tagline')} · ${AppInfo.version}",
             emblem: ClipRRect(
               borderRadius: BorderRadius.circular(16),

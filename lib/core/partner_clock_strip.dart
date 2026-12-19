@@ -225,19 +225,21 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
                 const SizedBox(width: 5),
               ],
               Expanded(
-                child: Wrap(
-                  spacing: 5,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       place,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       clock,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 15,
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -289,8 +291,8 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
                     if (other != null) ...[
                       Container(
                         width: 1,
-                        height: 20,
-                        color: Theme.of(context).dividerColor,
+                        height: 40,
+                        color: Theme.of(context).colorScheme.outlineVariant,
                         margin: const EdgeInsets.symmetric(horizontal: 9),
                       ),
                       _column(other, otherTime, mine: false),

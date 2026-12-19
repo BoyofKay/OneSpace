@@ -46,7 +46,11 @@ class OneSpaceCanvas extends StatelessWidget {
             BackgroundStyle.plain => ColoredBox(color: paper),
             BackgroundStyle.petals => PetalCanvas(paper: paper, ink: ink),
             BackgroundStyle.pattern => CustomPaint(
-              painter: _Arabesque(paper, ink),
+              painter: _MeadowPaper(
+                paper,
+                ink,
+                Directionality.of(context) == TextDirection.rtl,
+              ),
             ),
             _ => PaintedPaper(style: style, paper: paper, ink: ink),
           };
@@ -73,6 +77,8 @@ class OneSpaceCanvas extends StatelessWidget {
                           landscape == null ||
                           landscape == 'saved' ||
                           landscape == 'porcelain' ||
+                          // The stars background already paints its own moon.
+                          landscape == 'midnight' ||
                           style == BackgroundStyle.plain
                       ? art
                       : Stack(
@@ -87,19 +93,8 @@ class OneSpaceCanvas extends StatelessWidget {
                                 ),
                                 child: AspectRatio(
                                   aspectRatio: 360 / 170,
-                                  child: ShaderMask(
-                                    blendMode: BlendMode.dstIn,
-                                    shaderCallback: (rect) =>
-                                        const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            Color(0x26FFFFFF),
-                                            Color(0x42FFFFFF),
-                                            Color(0x00FFFFFF),
-                                          ],
-                                          stops: [0, .46, 1],
-                                        ).createShader(rect),
+                                  child: LandscapeWash(
+                                    ambient: true,
                                     child: LookLandscape(
                                       id: landscape!,
                                       dark: theme.brightness == Brightness.dark,
@@ -121,46 +116,80 @@ class OneSpaceCanvas extends StatelessWidget {
   }
 }
 
-/// A tiled eight-point rosette. Edges fade towards the reading column.
-class _Arabesque extends CustomPainter {
-  const _Arabesque(this.paper, this.ink);
+/// Sparse wild grasses in the margin. Old custom combinations using the
+/// persisted pattern key retain their palette, with a neutral botanical print.
+class _MeadowPaper extends CustomPainter {
+  const _MeadowPaper(this.paper, this.ink, this.rtl);
   final Color paper, ink;
+  final bool rtl;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final bounds = Offset.zero & size;
+    final dark = ThemeData.estimateBrightnessForColor(paper) == Brightness.dark;
+    final amber = Color.lerp(ink, const Color(0xffffbf58), .48)!;
+    final green = Color.lerp(ink, const Color(0xff687b40), .78)!;
     canvas.drawRect(bounds, Paint()..color = paper);
-    final r = size.shortestSide.clamp(100, 440) / 10;
-    final cell = 2 * r;
+    canvas.save();
+    canvas.clipRect(bounds);
+    if (rtl) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            amber.withValues(alpha: dark ? .13 : .21),
+            paper,
+            green.withValues(alpha: dark ? .18 : .11),
+          ],
+        ).createShader(bounds),
+    );
+    canvas.translate(0, size.height);
+    final scale = math.min(size.shortestSide, 580.0) / 390;
+    canvas.scale(scale);
     final pen = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (double x = 0; x < size.width + cell; x += cell) {
-      for (double y = 0; y < size.height + cell; y += cell) {
-        final edge = math
-            .max(
-              (2 * x / size.width - 1).abs(),
-              (2 * y / size.height - 1).abs(),
-            )
-            .clamp(0.0, 1.0);
-        pen.color = ink.withValues(alpha: .022 + .114 * edge * edge);
-        final flower = Path();
-        for (int i = 0; i < 16; i++) {
-          final a = i * math.pi / 8;
-          final length = i.isEven ? r : r * .53;
-          final dx = x + math.cos(a) * length, dy = y + math.sin(a) * length;
-          if (i == 0) {
-            flower.moveTo(dx, dy);
-          } else {
-            flower.lineTo(dx, dy);
-          }
-        }
-        canvas.drawPath(flower..close(), pen);
-        canvas.drawCircle(Offset(x, y), r * .22, pen);
-        canvas.drawCircle(Offset(x + r, y + r), r * .41, pen);
+      ..strokeCap = StrokeCap.round;
+    for (final (x, height, bend) in [
+      (8.0, 281.0, 26.0),
+      (18.0, 295.0, -33.0),
+      (26.0, 170.0, 30.0),
+      (41.0, 235.0, 49.0),
+      (65.0, 133.0, 105.0),
+      (95.0, 110.0, 157.0),
+    ]) {
+      final stem = Path()
+        ..moveTo(x, 1)
+        ..quadraticBezierTo(x - 45, -height * .54, bend, -height);
+      final tint = x > 41 ? amber : green;
+      canvas.drawPath(
+        stem,
+        pen
+          ..color = tint.withValues(alpha: .23)
+          ..strokeWidth = 1.8,
+      );
+      final curve = stem.computeMetrics().first;
+      final seed = Paint()..color = tint.withValues(alpha: .22);
+      for (int node = 0; node < 12; node++) {
+        final tangent = curve.getTangentForOffset(curve.length - node * 4 - .4);
+        if (tangent == null) continue;
+        canvas.save();
+        canvas.translate(tangent.position.dx, tangent.position.dy);
+        canvas.rotate(tangent.vector.direction + (node.isEven ? -.52 : .52));
+        canvas.drawOval(const Rect.fromLTWH(-1, -2.2, 14, 4.4), seed);
+        canvas.restore();
       }
     }
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_Arabesque old) => old.ink != ink || old.paper != paper;
+  bool shouldRepaint(_MeadowPaper old) =>
+      old.ink != ink || old.paper != paper || old.rtl != rtl;
 }

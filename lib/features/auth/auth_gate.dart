@@ -599,9 +599,6 @@ class _SignInScreenState extends State<SignInScreen> {
                   title: tt('OneSpace'),
                   detail: tr(context, 'tagline'),
                   brand: true,
-                  photograph: registering
-                      ? 'assets/editorial/letter.jpg'
-                      : 'assets/editorial/coast.jpg',
                   emblem: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Image.asset(
@@ -1034,7 +1031,7 @@ class ConfirmEmailStep extends StatelessWidget {
             children: [
               AccountCover(
                 title: tt('Confirm your email address'),
-                photograph: 'assets/editorial/letter.jpg',
+                illustrated: true,
                 emblem: const AccountGlyph(
                   Icons.mark_email_read_outlined,
                   inverted: true,

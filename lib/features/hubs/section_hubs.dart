@@ -1,8 +1,8 @@
+import 'package:onespace/theme/destination_mark.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../memories/memories_screen.dart';
 import '../memories/scrapbook_studio_screen.dart';
 import '../memories/selfie_calendar_screen.dart';
 import '../checkins/checkins_screen.dart';
@@ -24,15 +24,9 @@ import 'package:onespace/core/space_members_cache.dart';
 /// Start a conversation or respond to an existing request. The check-in
 /// screen rechecks the recipient and expiry before it opens a response.
 class SectionHub extends StatelessWidget {
-  const SectionHub({
-    super.key,
-    required this.summary,
-    required this.onOpen,
-    required this.onAdd,
-  });
+  const SectionHub({super.key, required this.summary, required this.onOpen});
   final ConnectionSummary? summary;
   final ValueChanged<Widget> onOpen;
-  final ValueChanged<QuickAddKind> onAdd;
 
   // Resolve the active membership at the time of the tap. A solo account
   // must never pass its private account identifier as a shared space ID.
@@ -75,26 +69,23 @@ class SectionHub extends StatelessWidget {
       fontWeight: FontWeight.w600,
       height: 1.13,
     );
-    Widget row(IconData icon, String label, VoidCallback action) => ConnectTile(
-      title: label,
-      navigate: true,
-      symbol: SpaceIcon(icon, size: 25, color: scheme.onSurface),
-      accent:
-          icon == Icons.favorite_border_rounded ||
-              icon == Icons.mail_outline_rounded
-          ? rose
-          : icon == Icons.history_rounded || icon == Icons.mood_outlined
-          ? scheme.tertiary
-          : scheme.primary,
-      onTap: action,
-    );
+    Widget row(DestinationArt art, String label, VoidCallback action) =>
+        ConnectTile(
+          title: label,
+          navigate: true,
+          symbol: DestinationMark(art),
+          accent: art == DestinationArt.checkIns || art == DestinationArt.selfie
+              ? scheme.tertiary
+              : scheme.primary,
+          onTap: action,
+        );
     return ValueListenableBuilder<bool?>(
       valueListenable: CurrentSpaceCache.paired,
       builder: (context, paired, _) {
         final request = paired == true ? summary?.requestId : null;
         final unread = paired == true ? summary?.unread ?? 0 : 0;
         return ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(17, 10, 17, 108),
+          padding: const EdgeInsetsDirectional.fromSTEB(17, 10, 17, 40),
           children: [
             HomePanes(
               lead: Column(
@@ -113,13 +104,10 @@ class SectionHub extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
                   _EnvelopePreview(
                     unread: unread,
                     paired: paired == true,
-                    onTap: unread > 0
-                        ? () => onOpen(const CoupleLettersScreen())
-                        : () => onAdd(QuickAddKind.letter),
+                    onTap: () => onOpen(const CoupleLettersScreen()),
                   ),
                   const SizedBox(height: 15),
                   if (request != null)
@@ -139,30 +127,31 @@ class SectionHub extends StatelessWidget {
                         ),
                       ],
                     ),
-                  WritingSheet(
-                    tint: scheme.tertiary,
-                    children: [
-                      Text(
-                        ar ? 'كيف تشعر؟' : 'How are you feeling?',
-                        style: headline,
-                      ),
-                      const SizedBox(height: 14),
-                      MoodFaces(
-                        onChanged: (value) => _openScoped(
-                          context,
-                          (id) =>
-                              CheckinEditor(spaceId: id, initialMood: value),
-                        ),
-                      ),
-                      if (paired != true)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton(
-                            onPressed: () => onAdd(QuickAddKind.feeling),
-                            child: Text(tt('Log a feeling')),
-                          ),
-                        ),
-                    ],
+                  Text(
+                    ar ? 'كيف تشعر؟' : 'How are you feeling?',
+                    style: headline,
+                  ),
+                  const SizedBox(height: 14),
+                  MoodFaces(
+                    onChanged: (value) => _openScoped(
+                      context,
+                      (id) => CheckinEditor(spaceId: id, initialMood: value),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ListTile(
+                    leading: SpaceIcon(
+                      Icons.favorite_border_rounded,
+                      color: scheme.primary,
+                    ),
+                    title: Text(
+                      paired == true
+                          ? (ar ? 'أرسل بعض الحب' : 'Send a little love')
+                          : tt('A little love'),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    trailing: const SpaceIcon(Icons.arrow_forward_rounded),
+                    onTap: () => onOpen(const PartnerGesturesScreen()),
                   ),
                 ],
               ),
@@ -172,35 +161,24 @@ class SectionHub extends StatelessWidget {
                   Text(
                     paired == true
                         ? (ar ? 'لكما معًا' : 'For the two of you')
-                        : tt('Letters and experiences'),
+                        : (ar ? 'يومياتك وتجاربك' : 'Journal and experiences'),
                     style: headline,
                   ),
                   const SizedBox(height: 14),
                   ConnectShelf(
                     children: [
-                      if (paired == true)
-                        row(
-                          Icons.favorite_border_rounded,
-                          ar ? 'أرسل بعض الحب' : 'Send a little love',
-                          () => onOpen(const PartnerGesturesScreen()),
-                        ),
                       row(
-                        Icons.theaters_outlined,
+                        DestinationArt.experiences,
                         tt('Shared experiences'),
                         () => onOpen(const SharedExperiencesScreen()),
                       ),
                       row(
-                        Icons.history_rounded,
+                        DestinationArt.checkIns,
                         tt('Daily check-ins'),
                         () => onOpen(const CheckinsScreen()),
                       ),
                       row(
-                        Icons.mail_outline_rounded,
-                        tt('Letters'),
-                        () => onOpen(const CoupleLettersScreen()),
-                      ),
-                      row(
-                        Icons.auto_stories_outlined,
+                        DestinationArt.scrapbook,
                         ar ? 'ألبومات الذكريات' : 'Scrapbooks',
                         () => _openScoped(
                           context,
@@ -208,36 +186,13 @@ class SectionHub extends StatelessWidget {
                         ),
                       ),
                       row(
-                        Icons.photo_camera_front_outlined,
+                        DestinationArt.selfie,
                         ar ? 'تقويم الصور الشخصية' : 'Selfie calendar',
                         () => _openScoped(
                           context,
                           (id) => SelfieCalendarScreen(spaceId: id),
                         ),
                       ),
-                      if (unread > 0)
-                        row(
-                          Icons.edit_outlined,
-                          tt('Write a letter'),
-                          () => onAdd(QuickAddKind.letter),
-                        ),
-                      if (paired == true)
-                        row(
-                          Icons.mood_outlined,
-                          tt('Log a feeling'),
-                          () => onAdd(QuickAddKind.feeling),
-                        ),
-                      row(
-                        Icons.photo_library_outlined,
-                        tt('Revisit memories'),
-                        () => onOpen(const MemoriesScreen()),
-                      ),
-                      if (paired != true)
-                        row(
-                          Icons.favorite_border_rounded,
-                          tt('A little love'),
-                          () => onOpen(const PartnerGesturesScreen()),
-                        ),
                     ],
                   ),
                 ],
@@ -263,79 +218,107 @@ class _EnvelopePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ar = OneSpacePhrases.arabic;
-    final title = unread > 0
+    final detail = unread > 0
         ? tt('{} unread').replaceFirst(
             '{}',
             MaterialLocalizations.of(context).formatDecimal(unread),
           )
-        : tt('Write a letter');
+        : paired
+        ? (ar ? 'الرسائل والمسودات' : 'Inbox and drafts')
+        : (ar ? 'مسوداتك الخاصة' : 'Private drafts');
     return Semantics(
       button: true,
       child: LayoutBuilder(
-        builder: (context, box) => PaperSky(
-          post: true,
-          tint: rose,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 156),
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  20,
-                  20,
-                  (box.maxWidth * .4).clamp(54.0, 182.0),
-                  18,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      paired
-                          ? (ar
-                                ? 'ابقيا قريبين، وشاركا المزيد'
-                                : 'Stay close, share more')
-                          : (ar ? 'لحظة لنفسك' : 'A moment for you'),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      title,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontFamily: ar ? null : 'Editorial',
-                        height: 1.12,
-                        fontSize: 27,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        if (unread > 0) ...[
-                          Flexible(
-                            child: Text(
-                              tt('Letters'),
-                              style: theme.textTheme.labelLarge,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
+        builder: (context, box) {
+          final small =
+              box.maxWidth < 280 ||
+              MediaQuery.textScalerOf(context).scale(16) > 22;
+          return Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [
+              if (!small)
+                PositionedDirectional(
+                  end: 0,
+                  width: box.maxWidth.clamp(0.0, 380.0).toDouble(),
+                  height: 166,
+                  child: IgnorePointer(
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (area) => RadialGradient(
+                        center: Alignment(ar ? -.48 : .48, 0),
+                        radius: .50,
+                        colors: const [
+                          Colors.white,
+                          Colors.white,
+                          Colors.transparent,
                         ],
-                        SpaceIcon(
-                          Icons.arrow_forward_rounded,
-                          size: 22,
-                          color: theme.colorScheme.primary,
+                        stops: const [0, .60, 1],
+                      ).createShader(area),
+                      child: PaperSky(
+                        radius: 0,
+                        post: true,
+                        tint: theme.colorScheme.primary,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                ),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: onTap,
+                  child: Container(
+                    width: double.infinity,
+                    constraints: BoxConstraints(minHeight: small ? 100 : 166),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      0,
+                      16,
+                      small ? 0 : (box.maxWidth * .46).clamp(0.0, 174.0),
+                      16,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                tt('Letters'),
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontFamily: ar ? null : 'Editorial',
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SpaceIcon(
+                              Icons.arrow_forward_rounded,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          detail,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: unread > 0 ? FontWeight.w700 : null,
+                            color: unread > 0
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
+            ],
+          );
+        },
       ),
     );
   }

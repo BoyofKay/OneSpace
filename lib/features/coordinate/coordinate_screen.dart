@@ -1,13 +1,11 @@
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
-import 'package:onespace/theme/scene.dart';
 
 import '../plans/plan_surfaces.dart';
 
 import 'dart:async';
 
 import '../../core/item_menu.dart';
-import '../../core/editor_scaffold.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -136,7 +134,8 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   String updated(Object? raw) {
     final d = DateTime.tryParse(raw?.toString() ?? '')?.toLocal();
     if (d == null) return '';
-    return MaterialLocalizations.of(context).formatShortMonthDay(d);
+    final formatted = MaterialLocalizations.of(context).formatShortMonthDay(d);
+    return tt('Last updated {}').replaceFirst('{}', formatted);
   }
 
   String label(CoordinateActivityView view) => switch (view) {
@@ -274,21 +273,15 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SceneHeader(
-          mode: SceneMode.plan,
-          icon: Icons.hub_outlined,
-          title: tt('Activities'),
-          detail: showArchived
-              ? tt('Removed')
-              : '${tt(label(view))} · ${MaterialLocalizations.of(context).formatDecimal(shown.length)}',
-        ),
         if (showArchived)
-          Text(
-            tt('Removed Activities · Open one to restore it.'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        const SizedBox(height: 10),
-        if (!showArchived)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 14),
+            child: Text(
+              tt('Removed Activities · Open one to restore it.'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          )
+        else
           PlanTabs(
             options: {
               for (final v in CoordinateActivityView.values) v.name: label(v),
@@ -307,44 +300,35 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
               () => selected = CoordinateActivityView.values.byName(v),
             ),
           ),
-        TextField(
-          decoration: InputDecoration(
-            isDense: true,
-            prefixIcon: SpaceIcon(Icons.search),
-            labelText: tt('Search activities'),
-            filled: true,
-            fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-            border: OutlineInputBorder(
-              borderSide: BorderSide.none,
-              borderRadius: BorderRadius.circular(19),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide.none,
-              borderRadius: BorderRadius.circular(19),
-            ),
-          ),
+        PlanSearch(
+          key: const ValueKey('activities-query'),
+          label: tt('Search activities'),
           onChanged: (text) => setState(() => search = text),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 22),
-            child: Text(
-              tt(
-                search.isNotEmpty
-                    ? 'No matching Activities.'
-                    : showArchived
-                    ? 'No removed Activities to restore.'
-                    : selected == CoordinateActivityView.active
-                    ? 'No Activities in this view.'
-                    : selected == CoordinateActivityView.attention
-                    ? 'Nothing urgent or due soon.'
-                    : selected == CoordinateActivityView.finished
-                    ? 'Completed decisions and experiences will stay here.'
-                    : 'No Activities in this view.',
-              ),
-              textAlign: TextAlign.center,
-            ),
+          PlanEmpty(
+            Icons.hub_outlined,
+            search.trim().isNotEmpty
+                ? tt('No matching Activities.')
+                : showArchived
+                ? tt('No removed Activities to restore.')
+                : switch (selected) {
+                    CoordinateActivityView.active =>
+                      OneSpacePhrases.arabic
+                          ? 'لا توجد أنشطة نشطة. اضغط على + لبدء نشاط.'
+                          : 'No activities in progress. Tap + to start one.',
+                    CoordinateActivityView.attention => tt(
+                      'Nothing urgent or due soon.',
+                    ),
+                    CoordinateActivityView.finished => tt(
+                      'Completed decisions and experiences will stay here.',
+                    ),
+                    CoordinateActivityView.all =>
+                      OneSpacePhrases.arabic
+                          ? 'اضغط على + لبدء نشاطك الأول.'
+                          : 'Tap + to start your first activity.',
+                  },
           ),
         for (final activity in shown) activityTile(activity),
       ],
@@ -354,46 +338,29 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(tt('Plan')),
+      title: Text(tt('Activities')),
       actions: [
         RecordListTopActions(
           historyKinds: const ['activity'],
           historyTitle: tt('Activities'),
           showHistory: showArchived,
           onToggleHistory: () => setState(() => showArchived = !showArchived),
-          groups: [
-            FilterGroupSpec(
-              id: 'view',
-              label: tt('Activities'),
-              options: {
-                for (final v in CoordinateActivityView.values) v.name: label(v),
-              },
-              selected: selected.name,
-              defaultValue: CoordinateActivityView.active.name,
-            ),
-          ],
-          onApply: (v) => setState(
-            () => selected = CoordinateActivityView.values.byName(v['view']!),
-          ),
         ),
+        if (contentScope?.canCreatePrivate == true && !showArchived)
+          PlanAddAction(label: tt('Start activity'), onPressed: create),
       ],
     ),
-    floatingActionButton: contentScope?.canCreatePrivate != true
-        ? null
-        : AddFab(label: tt('Start activity'), onPressed: create),
     body: RefreshIndicator(
       onRefresh: load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 96),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          16,
+          4,
+          16,
+          22 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
-          if (contentScope == null ||
-              (OneSpaceEnv.usesLegacyBackend && space == null))
-            SceneHeader(
-              mode: SceneMode.plan,
-              icon: Icons.hub_outlined,
-              title: tt('Activities'),
-            ),
           if (error != null) PlanNotice(message: tt(error!), onRetry: load),
           if (loading)
             const Padding(
@@ -414,20 +381,11 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
               stream: items,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Column(
-                    children: [
-                      SceneHeader(
-                        mode: SceneMode.plan,
-                        icon: Icons.hub_outlined,
-                        title: tt('Activities'),
-                      ),
-                      PlanNotice(
-                        message: tt(
-                          'Could not load Activities. Pull down to retry.',
-                        ),
-                        onRetry: load,
-                      ),
-                    ],
+                  return PlanNotice(
+                    message: tt(
+                      'Could not load Activities. Pull down to retry.',
+                    ),
+                    onRetry: load,
                   );
                 }
                 if (!snapshot.hasData) {

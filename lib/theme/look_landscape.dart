@@ -47,8 +47,8 @@ class _Print extends CustomPainter {
         p.midnight();
       case 'olive':
         p.olive();
-      case 'cairo':
-        p.cairo();
+      case 'meadow':
+        p.meadow();
       case 'love':
         p.love();
       case 'aurora':
@@ -414,75 +414,136 @@ class _Printmaking {
     }
   }
 
-  void cairo() {
+  void meadow() {
     sky(
-      tone(0xffedce, 0x31202b),
-      tone(0xf4bd73, 0x73464b),
-      tone(0xcb684a, 0xa25b3b),
+      tone(0xfff3d9, 0x202534),
+      tone(0xffcc87, 0x684454),
+      tone(0xe78160, 0xb86b48),
     );
-    sun(247, 57, 29);
-    birds(173, 56, tone(0x904021, 0xf5d58c));
-    for (var i = 0; i < 25; i++) {
-      block(
-        i * 15.0,
-        88 + random.nextDouble() * 34,
-        16,
-        90,
-        tone(0xc77945, 0x654047),
-      );
-    }
-    final bronze = tone(0x9e522e, 0x44232e);
-    final shade = tone(0x63352b, 0x251823);
-    void dome(double x, double y, double r, int color) {
-      block(x - r, y, r * 2, 177 - y, color);
+    if (dark) stars(23);
+    sun(244, 71, 28);
+    birds(185, 47, tone(0x8a5033, 0xffe2ac));
+    // Thin horizontal wisps pick up the last light above the hill.
+    for (final (x, y, w) in [
+      (38.0, 67.0, 105.0),
+      (151.0, 77.0, 93.0),
+      (262.0, 39.0, 80.0),
+    ]) {
       shape(
         Path()
-          ..moveTo(x - r, y)
-          ..cubicTo(x - r, y - r * .75, x - 7, y - r * .82, x, y - r * 1.33)
-          ..cubicTo(x + 7, y - r * .82, x + r, y - r * .75, x + r, y)
+          ..moveTo(x, y)
+          ..quadraticBezierTo(x + w * .7, y - 6, x + w, y + 1)
           ..close(),
-        color,
+        0xffeed0,
+        .58,
       );
-      block(x - 1, y - r * 1.33 - 9, 2, 14, color);
-      dot(x, y - r * 1.33 - 9, 2.6, color);
-      block(x - r, y + 1, r * 2, 2, 0xffd897, .52);
-      for (var i = -1; i <= 1; i++) {
-        final cx = x + i * r * .5;
-        block(cx - 2.5, y + 11, 5, 9, 0xffca73, .85);
-        dot(cx, y + 11, 2.5, 0xffca73, .85);
-      }
     }
-
-    void tower(double x, double y, double s, int color) {
-      at(x, y, 0, s, () {
-        block(-5, 24, 10, 130, color);
-        block(-8, 32, 16, 5, color);
-        block(-7, 54, 14, 5, color);
-        block(-4, 16, 8, 9, color);
-        shape(
+    shape(
+      Path()
+        ..moveTo(-1, 103)
+        ..cubicTo(84, 89, 128, 78, 196, 93)
+        ..cubicTo(292, 116, 289, 85, 362, 83)
+        ..lineTo(362, 177)
+        ..lineTo(-1, 177),
+      tone(0xd58752, 0x764349),
+    );
+    shape(
+      Path()
+        ..moveTo(-1, 97)
+        ..cubicTo(119, 112, 183, 124, 280, 98)
+        ..quadraticBezierTo(329, 85, 361, 98)
+        ..lineTo(361, 177)
+        ..lineTo(-1, 177),
+      tone(0xe2a43c, 0x925e3e),
+    );
+    for (var i = 0; i < 88; i++) {
+      final x = random.nextDouble() * 360;
+      final y = 115 + 4 * math.sin(x / 70) + random.nextDouble() * 35;
+      dot(x, y, .6 + random.nextDouble() * 1.4, 0xffedbe, .80);
+    }
+    final green = tone(0x526039, 0x1b2c2c);
+    final willow = tone(0x939138, 0x49402d);
+    shape(
+      Path()
+        ..moveTo(-1, 122)
+        ..cubicTo(136, 128, 157, 163, 360, 110)
+        ..lineTo(361, 177)
+        ..lineTo(-1, 177),
+      willow,
+    );
+    shape(
+      Path()
+        ..moveTo(-1, 156)
+        ..quadraticBezierTo(220, 181, 361, 124)
+        ..lineTo(361, 177)
+        ..lineTo(-1, 177),
+      green,
+    );
+    // A curved stem and alternating oat grains, moving as a group in the wind.
+    void oat(double x, double y, double angle, double s, int pigment) {
+      at(x, y, angle, s, () {
+        stroke(
           Path()
-            ..moveTo(-5, 17)
-            ..lineTo(0, -5)
-            ..lineTo(5, 17),
-          color,
+            ..moveTo(0, 0)
+            ..quadraticBezierTo(25, 37, 19, 164),
+          pigment,
+          1.8,
         );
-        block(-1.5, 21, 3, 6, 0xffd885);
+        for (var i = 0; i < 8; i++) {
+          final t = i / 8;
+          at(16 * t, 31 * t, i.isEven ? -.39 : .83, 1, () {
+            canvas.drawOval(
+              const Rect.fromLTWH(-2.35, -11, 4.7, 13),
+              fill(pigment),
+            );
+          });
+        }
       });
     }
 
-    tower(192, 56, .88, bronze);
-    dome(218, 126, 22, bronze);
-    tower(305, 24, 1.06, shade);
-    dome(260, 116, 36, shade);
-    dome(332, 133, 20, shade);
-    shape(
-      Path()
-        ..moveTo(-1, 115)
-        ..quadraticBezierTo(133, 147, 360, 155)
-        ..lineTo(360, 178)
-        ..lineTo(-1, 178),
-      shade,
-    );
+    for (var i = 0; i < 22; i++) {
+      final x = random.nextDouble() * 360;
+      oat(
+        x,
+        115 + random.nextDouble() * 49,
+        random.nextDouble() * .48 - .35,
+        .42 + random.nextDouble() * .37,
+        i.isEven ? 0xeebb52 : green,
+      );
+    }
+    oat(285, 70, -.14, .92, green);
+    oat(321, 33, .24, 1.14, green);
+    oat(334, 87, .44, 1, 0xffdf84);
+    oat(218, 108, .12, .83, 0xffd681);
+    for (final (x, y, radius) in [
+      (153.0, 124.0, 7.0),
+      (218.0, 148.0, 8.0),
+      (258.0, 110.0, 13.0),
+      (281.0, 138.0, 8.0),
+      (335.0, 131.0, 13.0),
+      (113.0, 154.0, 6.0),
+      (37.0, 138.0, 11.0),
+    ]) {
+      stroke(
+        Path()
+          ..moveTo(x, y)
+          ..quadraticBezierTo(x + radius, y + 23, x + 16, 178),
+        green,
+        2,
+      );
+      leaf(x + 10, y + 23, -.74, radius * 1.6, green);
+      at(x, y, x * .021, radius / 13, () {
+        for (var petal = 0; petal < 8; petal++) {
+          canvas.drawOval(
+            const Rect.fromLTWH(-3.15, -13, 6.3, 11),
+            fill(petal.isEven ? 0xfff8dc : 0xffe9b5),
+          );
+          canvas.rotate(math.pi / 4);
+        }
+        dot(0, 0, 4, 0xa45528);
+        dot(-1, -1, 2.4, 0xffbc30);
+      });
+    }
   }
 
   void leaf(double x, double y, double angle, double length, int color) {
@@ -812,5 +873,64 @@ class _Printmaking {
       );
       stroke(path, 0xffffff, 1.2, .47);
     }
+  }
+}
+
+/// Dissolve only the artwork into the surrounding surface. A short clear
+/// gutter at every exposed edge also guards against fractional-pixel seams.
+class LandscapeWash extends StatelessWidget {
+  const LandscapeWash({super.key, required this.child, this.ambient = false});
+  final Widget child;
+  final bool ambient;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final start = rtl ? Alignment.centerRight : Alignment.centerLeft;
+    const clear = Color(0x00ffffff);
+    const solid = Color(0xffffffff);
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: start,
+        end: -start,
+        colors: ambient
+            ? const [clear, clear, solid]
+            : const [
+                clear,
+                clear,
+                Color(0x30ffffff),
+                solid,
+                solid,
+                clear,
+                clear,
+              ],
+        stops: ambient
+            ? const [0, .025, .63]
+            : const [0, .32, .56, .73, .86, .984, 1],
+      ).createShader(bounds),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: ambient
+              ? const [Color(0x26ffffff), Color(0x42ffffff), clear, clear]
+              : const [clear, clear, solid, solid, clear, clear],
+          stops: ambient
+              ? const [0, .44, .98, 1]
+              : const [0, .02, .23, .73, .98, 1],
+        ).createShader(bounds),
+        // A 390-wide viewport gives this wash a fractional height of 184.17.
+        // Keep the painted area inside the compositing layer so a rounded
+        // mask edge cannot leave a row of unattenuated ink on the page.
+        child: Padding(
+          padding: ambient
+              ? const EdgeInsets.only(bottom: 1.5)
+              : const EdgeInsets.all(1.5),
+          child: ClipRect(child: child),
+        ),
+      ),
+    );
   }
 }

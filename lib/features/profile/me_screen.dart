@@ -20,8 +20,7 @@ import 'profile_settings_screen.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
-/// Profile, settings, language, help &
-/// support and my data; troubleshooting and sign out at the very bottom.
+/// Home for the profile, appearance, account, settings and support.
 class MeScreen extends StatefulWidget {
   const MeScreen({super.key});
   @override
@@ -87,12 +86,6 @@ class _MeScreenState extends State<MeScreen> {
     }
 
     void preferences() => _open(const OneSpaceSettingsScreen());
-    void language() => _open(
-      _page(
-        'Language and currency',
-        const ProfileSettingsScreen(settingsOnly: true, section: 'language'),
-      ),
-    );
     Widget tile(
       IconData icon,
       String title,
@@ -138,7 +131,9 @@ class _MeScreenState extends State<MeScreen> {
               AccountShortcut(
                 icon: Icons.tune_rounded,
                 title: tt('Settings'),
-                subtitle: tt('Personalization'),
+                subtitle: OneSpacePhrases.arabic
+                    ? 'اللغة والجدول والمزيد'
+                    : 'Language, schedule & more',
                 onTap: preferences,
               ),
             ];
@@ -173,8 +168,6 @@ class _MeScreenState extends State<MeScreen> {
                 'Your partner and space membership',
                 () => _open(const MySpaceScreen()),
               ),
-              const Divider(height: 1, indent: 71, endIndent: 18),
-              tile(Icons.translate, 'Language and currency', '', language),
               const Divider(height: 1, indent: 71, endIndent: 18),
               tile(
                 Icons.lock_outline,

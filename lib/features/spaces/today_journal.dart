@@ -1,3 +1,5 @@
+import '../../theme/header_art.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -91,7 +93,7 @@ class TodayMasthead extends StatelessWidget {
                     widthFactor: 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: c.surface,
+                        color: c.primary.withValues(alpha: .07),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Padding(
@@ -195,11 +197,6 @@ class TodayPhotograph extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = theme.colorScheme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final still =
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
-    final contrast = MediaQuery.highContrastOf(context);
     final ar = OneSpacePhrases.arabic;
     return LayoutBuilder(
       builder: (context, box) {
@@ -207,89 +204,12 @@ class TodayPhotograph extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            // Extend through the page gutters. The photo dissolves on all four
-            // sides so the same pigments continue under the title and clocks.
-            PositionedDirectional(
+            const PositionedDirectional(
               start: -16,
               end: -16,
-              top: -17,
-              bottom: -15,
-              child: IgnorePointer(
-                child: RepaintBoundary(
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (rect) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black,
-                        Colors.black,
-                        Colors.transparent,
-                      ],
-                      stops: [0, .25, .68, 1],
-                    ).createShader(rect),
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (rect) => LinearGradient(
-                        begin: rtl
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black12,
-                          Colors.black,
-                          Colors.black,
-                          Colors.transparent,
-                        ],
-                        stops: const [0, .17, .61, .88, 1],
-                      ).createShader(rect),
-                      child: TweenAnimationBuilder<double>(
-                        duration: still
-                            ? Duration.zero
-                            : const Duration(milliseconds: 1600),
-                        curve: Curves.easeOutQuart,
-                        tween: Tween(begin: still ? 1.0 : 1.085, end: 1),
-                        child: Image.asset(
-                          'assets/editorial/coast.jpg',
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(.36, .12),
-                          excludeFromSemantics: true,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                        builder: (_, v, child) => Transform(
-                          alignment: Alignment.center,
-                          transform: Matrix4.diagonal3Values(
-                            rtl ? -v : v,
-                            v,
-                            1,
-                          ),
-                          child: child,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: AlignmentDirectional(-.45, 0),
-                      radius: .64,
-                      colors: [
-                        c.surface.withValues(alpha: contrast ? .98 : .81),
-                        c.surface.withValues(alpha: contrast ? .70 : .42),
-                        c.surface.withValues(alpha: 0),
-                      ],
-                      stops: const [0, .55, 1],
-                    ),
-                  ),
-                ),
-              ),
+              top: -8,
+              bottom: -8,
+              child: HeaderPhotograph(),
             ),
             Material(
               type: MaterialType.transparency,
@@ -305,7 +225,7 @@ class TodayPhotograph extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(
                       top: 30,
                       bottom: 30,
-                      end: width * .43,
+                      end: width * .45,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,7 +276,7 @@ class TodayPhotograph extends StatelessWidget {
                 onPressed: onConfigure,
                 icon: CircleAvatar(
                   radius: 15,
-                  backgroundColor: c.surface.withValues(alpha: .87),
+                  backgroundColor: c.surface.withValues(alpha: .79),
                   child: SpaceIcon(
                     Icons.more_horiz,
                     color: c.primary,

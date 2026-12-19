@@ -41,6 +41,35 @@ void main() {
     }
   });
 
+  test(
+    'Only neutral artwork and labels are offered for the old warm palette',
+    () {
+      final labels = [
+        for (final look in [...SpaceLook.everyday, ...SpaceLook.special]) ...[
+          look.id,
+          look.label(false),
+          look.label(true),
+        ],
+        ...OneSpacePalette.values.map(OneSpaceAppearance.paletteName),
+        ...BackgroundStyle.values.map(OneSpaceAppearance.backgroundName),
+      ];
+      expect(
+        labels,
+        containsAll(['meadow', 'Golden meadow', 'مرج ذهبي', 'Wild grasses']),
+      );
+      expect(
+        labels.join(' '),
+        isNot(
+          matches(
+            RegExp(
+              r'cairo|riyadh|arabesque|desert sand|egypt|saudi|القاهرة|الرياض|مصر|السعودية|رمال الصحراء|زخرفة عربية',
+              caseSensitive: false,
+            ),
+          ),
+        ),
+      );
+    },
+  );
   test('Loading any legacy combination preserves its exact values', () {
     for (final palette in OneSpacePalette.values) {
       for (final background in BackgroundStyle.values) {
@@ -63,10 +92,12 @@ void main() {
   });
 
   test('By date borrows the whole special look then restores the base', () {
-    final cairo = SpaceLook.everyday.singleWhere((look) => look.id == 'cairo');
-    final auto = SpaceLook.automatic(cairo);
+    final meadow = SpaceLook.everyday.singleWhere(
+      (look) => look.id == 'meadow',
+    );
+    final auto = SpaceLook.automatic(meadow);
     expect(auto.id, 'auto');
-    expect(auto.resolved(ordinary), same(cairo));
+    expect(auto.resolved(ordinary), same(meadow));
     expect(auto.resolved(christmas).id, 'christmas');
     expect(auto.resolved(christmas).palette, OneSpacePalette.sageGarden);
     expect(auto.resolved(christmas).background, BackgroundStyle.petals);
@@ -74,7 +105,7 @@ void main() {
       auto.resolved(christmas, personal: SeasonChoice.birthday).id,
       'birthday',
     );
-    expect(auto.resolved(DateTime(2026, 12, 28)), same(cairo));
+    expect(auto.resolved(DateTime(2026, 12, 28)), same(meadow));
     expect(auto.palette, OneSpacePalette.desertSand);
     expect(auto.background, BackgroundStyle.pattern);
     expect(auto.season, SeasonChoice.automatic);
@@ -112,7 +143,7 @@ void main() {
       final current = SpaceLook.current;
       expect(current.id, 'auto');
       expect(current.resolved(christmas).id, 'christmas');
-      expect(SpaceLook.current.resolved(ordinary).id, 'cairo');
+      expect(SpaceLook.current.resolved(ordinary).id, 'meadow');
       expect(store.mode, ThemeMode.dark);
       final disk = await SharedPreferences.getInstance();
       expect({
