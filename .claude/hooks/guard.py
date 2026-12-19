@@ -20,7 +20,7 @@ RULES = {'bash': [('deny',
            'gh\\s+api\\b(?=[^\\n]*(?:-X|--method)\\s*PATCH)(?=[^\\n]*\\b(?:visibility|private)\\b)',
            'AGENTS.md: agents never change repository visibility. Ask the owner to change it.'),
           ('ask',
-           'gh\\s+workflow\\s+run\\b[^\\n]*(android-play|ios-testflight|ios-build|prod-db-upgrade|db-backup)|actions/workflows/(android-play|ios-testflight|ios-build|prod-db-upgrade|db-backup)\\.yml/dispatches',
+           'gh\\s+workflow\\s+run\\b[^\\n]*(android-play|ios-testflight|ios-build|prod-db-upgrade)|actions/workflows/(android-play|ios-testflight|ios-build|prod-db-upgrade)\\.yml/dispatches',
            'Production build, store upload or Production database operation: needs the authorized release '
            'gate (PROJECT_BOOK §2).'),
           ('ask',

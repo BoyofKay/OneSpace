@@ -93,7 +93,10 @@ void main() {
     expect(privacy, contains('If you separate'));
     // dart format puts each entry's title on its own line (30 Nov 2026).
     expect(privacy, matches(RegExp(r"\(\s*'Removed items',")));
-    expect(privacy, contains('up to 14 days'));
+    // 19 Dec 2026: backups are Supabase's daily backups, kept 7 days (QA-only weekly export retired).
+    expect(privacy, contains('daily database backups can still hold a deleted item for up to 7 days'));
+    expect(privacy, contains('لمدة تصل إلى 7 أيام'));
+    expect(privacy, isNot(contains('up to 14 days')));
     expect(privacy, contains('العناصر المحذوفة'));
     expect(privacy, isNot(contains('Shared items stay for your partner')));
   });

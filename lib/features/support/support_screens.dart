@@ -898,7 +898,7 @@ class AboutPrivacyScreen extends StatelessWidget {
     ),
     (
       'Removed items',
-      'When you remove something, you can restore it for 30 days; a shared item can be restored by either of you. After 30 days it is deleted for good, with its photos, files and change history. Older versions of an item are kept for one year, and the latest 5 versions of every item are always kept. A short note that an item was changed or removed (never its content) stays in the change log for up to one year. Our encrypted backups can still hold a deleted item for up to 14 days; after that it is gone.',
+      'When you remove something, you can restore it for 30 days; a shared item can be restored by either of you. After 30 days it is deleted for good, with its photos, files and change history. Older versions of an item are kept for one year, and the latest 5 versions of every item are always kept. A short note that an item was changed or removed (never its content) stays in the change log for up to one year. Our hosting provider's daily database backups can still hold a deleted item for up to 7 days; after that it is gone.',
     ),
     (
       'Your choices',
@@ -932,7 +932,7 @@ class AboutPrivacyScreen extends StatelessWidget {
     ),
     (
       'العناصر المحذوفة',
-      'عندما تحذف شيئًا يمكنك استعادته خلال 30 يومًا، ويمكن لأيٍّ منكما استعادة العنصر المشترك. بعد 30 يومًا يُحذف نهائيًا مع صوره وملفاته وسجل تغييراته. تُحفظ النسخ الأقدم من العنصر لمدة سنة، وتُحفظ دائمًا آخر 5 نسخ من كل عنصر. وتبقى في سجل التغييرات ملاحظة قصيرة بأن العنصر عُدّل أو حُذف (دون محتواه) لمدة تصل إلى سنة. وقد تبقى نسخة من العنصر المحذوف في نسخنا الاحتياطية المشفّرة لمدة تصل إلى 14 يومًا، ثم تختفي.',
+      'عندما تحذف شيئًا يمكنك استعادته خلال 30 يومًا، ويمكن لأيٍّ منكما استعادة العنصر المشترك. بعد 30 يومًا يُحذف نهائيًا مع صوره وملفاته وسجل تغييراته. تُحفظ النسخ الأقدم من العنصر لمدة سنة، وتُحفظ دائمًا آخر 5 نسخ من كل عنصر. وتبقى في سجل التغييرات ملاحظة قصيرة بأن العنصر عُدّل أو حُذف (دون محتواه) لمدة تصل إلى سنة. وقد تبقى نسخة من العنصر المحذوف في النسخ الاحتياطية اليومية لقاعدة البيانات لدى مزوّد الاستضافة لمدة تصل إلى 7 أيام، ثم تختفي.',
     ),
     (
       'خياراتك',
