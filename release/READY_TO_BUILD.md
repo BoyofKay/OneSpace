@@ -1,3 +1,15 @@
+# OneSpace QA — Approved OneSpace redesign (19 Dec 2026, D178)
+Require-Firebase-Config: true
+
+Owner approved one Android QA APK for phone testing. PR #148 merged at 0fbc991 with the same source tree as f4af386. Local suite passed 507 tests. No production change or database migration.
+
+- Install over the existing OneSpace QA app. Old preferences are retained. To match the default example, open the Today menu, choose Appearance, then select Porcelain and Light and confirm.
+- Test the Today, Plan, Connect and Library journeys, creation forms, settings, search and updated appearance choices. Check Cancel, applying a look, automatic dates and reopening the app.
+- Check letter drafts, sending with a partner and gift entry from +. A gift belongs to an occasion and follows its visibility.
+- Check English and Arabic, keyboards, small and wide screens, solo and paired accounts, motion and privacy with QA test data. Device acceptance is pending.
+
+---
+
 # OneSpace QA — Editorial redesign and new identity (19 Dec 2026, D173–175)
 Require-Firebase-Config: true
 

@@ -244,13 +244,15 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D173 | 19 Dec 2026 | **OneSpace editorial design, QA only.** Owner approved six new reference screens for Today, Plan, Library, Connect, Letters and Trips. Continue across forms and secondary features with local cover artwork, serif headings, handwritten accents, botanical watercolor graphics and finite motion that respects reduced motion. Use Porcelain and Watercolor leaves by default, retaining existing saved preferences, plain mode and seasonal choices. Preserve private and shared scope, real-data boundaries and solo use. Use the approved screens as the visual standard before release. | **In review. No QA release or Production promotion.** Visual direction OVERRIDDEN by D176 (19 Dec 2026). |
 | D174 | 19 Dec 2026 | **QA identity and preferences.** The owner authorized changing the icon, logo and grouping of profile, settings and appearance. Trial a plum, ivory and peach loop mark with a heart. Keep the amber QA strip for Android and iOS launcher icons and the unbadged in-app symbol. The production icon and mark remain unchanged. Me opens Appearance and Settings directly and groups membership, language, password and data controls. Settings supports localized search. Profile saves only fields for the open section. Preview palettes, backgrounds, brightness and seasons locally before Apply. Cancel leaves the saved look intact. The illustrated horizon reflects the chosen palette. Add bundled Arabic font fallback and both Cupertino localization delegates to support Arabic. | **QA design review, pending device checks.** Visual direction OVERRIDDEN by D176 (19 Dec 2026). |
 | D175 | 19 Dec 2026 | **Release the redesigned Android QA app for owner testing.** One signed QA APK from PR #147. Owner will test on his phone and report feedback. The previous requirement to complete device review before the QA build is OVERRIDDEN by D175 (19 Dec 2026). Full signed-in device validation and acceptance remain open. | **QA release authorized. Production unchanged.** Applies to QA 498 only. Further builds on hold under D176. |
-| D176 | 19 Dec 2026 | **Whole-app design review.** The owner rejected the 0.1.498 experience on device and delegated a redesign across OneSpace. Review entire journeys, including features beyond the examples given. Preserve business rules, membership, personal and shared content, visibility and production separation. Deliver a portable interactive HTML prototype and review the new design before another QA build. | **Owner feedback received. Appearance controls OVERRIDDEN by D177 (19 Dec 2026). No new build.** |
-| D177 | 19 Dec 2026 | **Simpler appearance controls.** Owner liked the rest of the D176 prototype, found the appearance controls complicated and inconsistent, and authorized rethinking how they work. Proposed design for review pairs each theme with its artwork and colors. Phone, Light and Dark stay independent. Keep existing combinations, device storage, opt-in date rules and privacy intact. | **Revised HTML for review. QA build still on hold.** |
+| D176 | 19 Dec 2026 | **Whole-app design review.** The owner rejected the 0.1.498 experience on device and delegated a redesign across OneSpace. Review entire journeys, including features beyond the examples given. Preserve business rules, membership, personal and shared content, visibility and production separation. Deliver a portable interactive HTML prototype and review the new design before another QA build. | **Owner feedback received. Appearance controls OVERRIDDEN by D177 (19 Dec 2026). Build hold OVERRIDDEN by D178 (19 Dec 2026).** |
+| D177 | 19 Dec 2026 | **Simpler appearance controls.** Owner liked the rest of the D176 prototype, found the appearance controls complicated and inconsistent, and authorized rethinking how they work. Proposed design for review pairs each theme with its artwork and colors. Phone, Light and Dark stay independent. Keep existing combinations, device storage, opt-in date rules and privacy intact. | **Approved. QA hold OVERRIDDEN by D178 (19 Dec 2026).** |
+| D178 | 19 Dec 2026 | **Approved HTML redesign for Android QA.** Owner approved the D177 preview and requested one QA version matching the screens, forms and components. Use the approved coordinated looks, keep existing content, access rules and preferences, and verify the signed QA package. | **One QA APK authorized. Owner phone acceptance pending. No production release.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D176–177 QA build hold | 19 Dec | D178 | 19 Dec | Owner approved the revised HTML for one QA release. |
 | D176 appearance controls | 19 Dec | D177 | 19 Dec | Owner requested a simpler way to control appearance. The D176 build hold continues. |
 | D173–174 visual direction | 19 Dec | D176 | 19 Dec | Owner requested a new visual direction across all journeys and an HTML review before QA. |
 | D173–174 pre-build device review | 19 Dec | D175 | 19 Dec | Owner will test the released QA APK on his phone. |
@@ -286,9 +288,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 19 Dec 2026)
 
-**D177 Appearance revision.** The owner liked the D176 direction except for the competing appearance controls. A new HTML preview opens directly on Appearance. One selection updates the design. Brightness remains independent and By date restores the everyday look. The owner has yet to review this variation. Continue the current iteration and hold builds. No deployment, release marker, data migration or production change.
+**D178 Android QA release.** PR #148 merged at `0fbc991`. Verified the merged tree against `f4af386`. One QA build requested. Verify the job, signature, package, release asset and FAQ after publishing. Owner device UAT is open. No production deployment, iOS release or database change. The D176 and D177 build holds below are superseded.
 
-**D176 Design review.** Working branch `iteration/2026-12-19-onespace-whole-app`. Android QA 0.1.498 remains the latest release. The standalone HTML prototype simulates core journeys with temporary data and includes a gallery of Flutter renders. The interactive portion is in English. The gallery includes Arabic dark mode examples. Visual browser and signed-in device checks remain open. Feedback recorded in D177. No production changes.
+**D177 Appearance revision.** The owner liked the D176 direction except for the competing appearance controls. A new HTML preview opens directly on Appearance. One selection updates the design. Brightness remains independent and By date restores the everyday look. Owner approved this variation in D178. No deployment, release marker, data migration or production change.
+
+**D176 Design review.** Working branch `iteration/2026-12-19-onespace-whole-app`. Android QA 0.1.498 was current during the review. The standalone HTML prototype simulates core journeys with temporary data and includes a gallery of Flutter renders. The interactive portion is in English. The gallery includes Arabic dark mode examples. Visual browser and signed-in device checks remain open. Feedback recorded in D177. No production changes.
 
 **D175 Android QA phone test.** The owner requested a QA release and will do the remaining device review on his own phone. This supersedes the D173–174 pre-build visual hold. PR #147 merged at 188e2f6. Check the signed release asset for this marker before installing. No production approval or database changes.
 
@@ -847,6 +851,13 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - The iteration branch now includes eleven illustrated everyday themes, nine event and season themes and date-based switching. The prototype uses the app renderers for both brightness variants, scene art and colors. Saved combinations survive a brightness-only edit. Updated the in-app help and local FAQ source. No website publication.
 - All 500 local Flutter tests passed. After the final wording update 33 targeted tests passed. Reviewed refreshed English and Arabic theme renders and tested HTML logic across all forty theme and brightness combinations. Browser presentation and phone acceptance remain unverified. No release requested.
 
+### 19 Dec 2026 — Approved preview to Android QA (D178)
+- Merged PR #148 once. Linux source preflight run 50533121106 passed. Flutter 3.50.0 local suite passed 507 tests. Dart analysis of lib and test found no errors or warnings, with 222 informational notices.
+- Compared 136 offline Flutter renders against the approved gallery (111 English and 25 Arabic dark). 110 matched exactly. Differences include clock and date content, animated artwork, the updated Connect icons and the private draft action taking priority in both languages. Checked 427 embedded artwork, icon and theme images. The HTML sample interactions are simulations. These comparisons do not establish device equivalence.
+- Today opens Appearance directly. The wordmark opens Me. Connect includes Scrapbooks and Selfie calendar. Leaving a changed letter draft checks for unsaved work. Quick gifts choose or create an eligible occasion and inherit its scope.
+- Phone checks remain for keyboards, different sizes, motion, pairing, private and shared edits, delivery, gifts, and saved looks after upgrade. Calendar's floating action may cover part of a title at the scroll edge as in the reference.
+- Release marker for Android QA only. No changes to backend, signing, workflows, stores or production.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -854,7 +865,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
-| `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Open for design review (D176–177) |
+| `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Merged (PR #148, D178) |
 | `r46-baseline-hygiene` | 15 Nov 2026 | Merged (PR #2) |
 | `r47-reminders-for-real-life` | 15 Nov 2026 | Merged (PR #3) |
 | `r48-notifications` | 15 Nov 2026 | Merged (PR #4) |
