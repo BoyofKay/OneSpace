@@ -243,11 +243,13 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D172 | 19 Dec 2026 | **Prototype fidelity and feature screens.** Owner found that QA 497 did not deliver the whole redesign. Continue from D171 with a centered create action, contextual Today greeting, a time-zone scene for couples living apart, direct actions, illustrated hubs and feature-specific layouts and editors. OVERRIDES the Today filter omission in D171 only. Today filters reflect the permissions of the underlying records. Unknown scope stays in All. No global write defaults or data rules changed. | **Visual treatment OVERRIDDEN by D173 on 19 Dec 2026. Scope rules remain.** |
 | D173 | 19 Dec 2026 | **OneSpace editorial design, QA only.** Owner approved six new reference screens for Today, Plan, Library, Connect, Letters and Trips. Continue across forms and secondary features with local cover artwork, serif headings, handwritten accents, botanical watercolor graphics and finite motion that respects reduced motion. Use Porcelain and Watercolor leaves by default, retaining existing saved preferences, plain mode and seasonal choices. Preserve private and shared scope, real-data boundaries and solo use. Use the approved screens as the visual standard before release. | **In review. No QA release or Production promotion.** |
 | D174 | 19 Dec 2026 | **QA identity and preferences.** The owner authorized changing the icon, logo and grouping of profile, settings and appearance. Trial a plum, ivory and peach loop mark with a heart. Keep the amber QA strip for Android and iOS launcher icons and the unbadged in-app symbol. The production icon and mark remain unchanged. Me opens Appearance and Settings directly and groups membership, language, password and data controls. Settings supports localized search. Profile saves only fields for the open section. Preview palettes, backgrounds, brightness and seasons locally before Apply. Cancel leaves the saved look intact. The illustrated horizon reflects the chosen palette. Add bundled Arabic font fallback and both Cupertino localization delegates to support Arabic. | **QA design review, pending device checks.** |
+| D175 | 19 Dec 2026 | **Release the redesigned Android QA app for owner testing.** One signed QA APK from PR #147. Owner will test on his phone and report feedback. The previous requirement to complete device review before the QA build is OVERRIDDEN by D175 (19 Dec 2026). Full signed-in device validation and acceptance remain open. | **QA release authorized. Production unchanged.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D173–174 pre-build device review | 19 Dec | D175 | 19 Dec | Owner will test the released QA APK on his phone. |
 | D168 trial artwork | 17 Dec | D174 | 19 Dec | New QA artwork, preserving environment separation. |
 | D171 appearance and D172 visual treatment | 19 Dec | D173 | 19 Dec | Approved editorial references, custom artwork, forms and motion. |
 | D171 Today filter omission | 19 Dec | D172 | 19 Dec | Today view filters with caller-scoped visibility lookup. |
@@ -280,7 +282,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 19 Dec 2026)
 
-**D173 and D174 QA design review.** PR #147 supersedes the intermediate proposal. Device review of the full screen inventory is pending. Do not trigger a build before visual validation.
+**D175 Android QA phone test.** The owner requested a QA release and will do the remaining device review on his own phone. This supersedes the D173–174 pre-build visual hold. PR #147 merged at 188e2f6. Check the signed release asset for this marker before installing. No production approval or database changes.
 
 - **D172** — QA redesign revision after feedback on 497. Check actual device layouts, both languages, dark mode, accessibility, solo and paired users, visibility and offline behavior. Existing appearance preferences retained. Old FAQ routes still await coordinated review. No Production or database deployment.
 
@@ -826,6 +828,9 @@ Every merged pull request in the three repositories, by day, plus QA app release
 
 ### 19 Dec 2026 — Identity and preferences (iteration/2026-12-19-prototype-fidelity)
 - D174. Updated QA launcher and in-app branding, profile, settings, localized search, section-specific saves, the theme preview and bilingual help. Xcode selects AppIconQA for QA and the existing AppIcon for Production. Android uses flavors. Existing production icon catalog retained. Source checks and Flutter previews cannot establish installed app or signed-in parity. No release marker changed.
+
+### 19 Dec 2026 — Android QA release request (D175)
+- PR #147 merged once at 188e2f6 with the same tree as reviewed 86df3c5. Local regression suite passed 484 tests. GitHub iOS source check 50522075501 succeeded. The owner requested an Android QA release for personal phone testing. This marker is the single QA trigger. No store release, production deployment or Apple binary requested.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.

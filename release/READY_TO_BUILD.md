@@ -1,3 +1,15 @@
+# OneSpace QA — Editorial redesign and new identity (19 Dec 2026, D173–175)
+Require-Firebase-Config: true
+
+Owner authorized a single Android QA APK for device testing. PR #147 merged at 188e2f6. Verified source tree matches 86df3c5. Local Flutter suite passed all 484 tests. No database changes or production release.
+
+- Install over the existing OneSpace QA app. The launcher now uses a plum heart loop with an amber QA badge.
+- Existing appearance preferences stay in place. To try the new default, open Today, tap the logo, then Appearance & themes. Tap Restore default look and Apply.
+- Test Today, Plan, Connect, Library, trip itineraries, letters, creation forms, profile and settings search. Check new backgrounds and transitions in light and dark modes.
+- Review English and Arabic layouts, the keyboard, privacy controls and both solo and paired behavior. Device acceptance is pending owner feedback.
+
+---
+
 # OneSpace QA — Experience 2.0 (D171, 19 Dec 2026, one APK)
 Require-Firebase-Config: true
 
