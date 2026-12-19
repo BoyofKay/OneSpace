@@ -1,3 +1,14 @@
+# OneSpace QA — Header, navigation and planning review (20 Dec 2026, D180)
+Require-Firebase-Config: true
+
+Owner authorized one Android QA APK for phone testing. PR #149 merged at 51c1a78. Verified that its source tree equals the approved c416842 preview. The local suite passed all 527 tests. No database or production changes.
+
+- Install over OneSpace QA. Saved preferences remain. For the English preview open Today → OneSpace → Me → Appearance & themes, choose Porcelain and Light, then confirm. The Arabic preview uses Porcelain and Dark.
+- Check refresh edges, changing looks, month artwork, Plan, the central +, Trips and the grouped same-day itinerary. Check the shared and private views, saved drafts and keyboard behavior in English and Arabic using QA data.
+- Appearance has its main entry in Me. Find Items to sort in Library. Physical phone acceptance remains open.
+
+---
+
 # OneSpace QA — Approved OneSpace redesign (19 Dec 2026, D178)
 Require-Firebase-Config: true
 
