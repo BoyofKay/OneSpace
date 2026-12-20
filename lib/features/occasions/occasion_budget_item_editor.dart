@@ -177,6 +177,7 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
     final theme = Theme.of(context);
     final idea = occasionItemStages.containsKey(status);
     return EditorScaffold(
+      illustration: Icons.card_giftcard_outlined,
       title: widget.existing == null
           ? tt('Add a gift option')
           : tt('Edit gift'),
@@ -467,6 +468,7 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
     final currency = (widget.item['currency'] ?? widget.plan['currency'] ?? '')
         .toString();
     return EditorScaffold(
+      illustration: Icons.shopping_bag_outlined,
       title: buying ? tt('Mark as purchased') : tt('Order and delivery'),
       isNew: buying,
       isChanged: () => changed,

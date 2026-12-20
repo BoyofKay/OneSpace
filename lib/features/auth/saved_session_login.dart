@@ -203,13 +203,10 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
                               autofillHints: const [AutofillHints.password],
                               decoration: InputDecoration(
                                 labelText: tr(context, 'password'),
-                                prefixIcon:
-                                    MediaQuery.sizeOf(context).width < 380 ||
-                                        MediaQuery.textScalerOf(context)
-                                                .scale(16) >
-                                            20
-                                    ? null
-                                    : const SpaceIcon(Icons.lock_outline),
+                                prefixIcon: const SpaceIcon(
+                                  Icons.lock_outline,
+                                  size: 20,
+                                ),
                                 suffixIcon: IconButton(
                                   tooltip: _obscure
                                       ? (OneSpacePhrases.arabic

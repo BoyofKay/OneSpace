@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:onespace/theme/onespace_appearance.dart';
 
 void main() {
-  test('Eleven themes are available without tying palettes to gender', () {
-    expect(OneSpacePalette.values.length, 11);
+  test('Twelve themes are available without tying palettes to gender', () {
+    expect(OneSpacePalette.values.length, 12);
     for (final palette in OneSpacePalette.values) {
       final light = OneSpaceTheme.build(
         palette: palette,
@@ -49,7 +49,7 @@ void main() {
       SeasonChoice.off,
     );
   });
-  test('Brand default and all ten saved presets are available', () {
+  test('Daybreak and the original saved palette names are available', () {
     expect(
       OneSpacePalette.values.map(OneSpaceAppearance.paletteName).toList(),
       [
@@ -64,6 +64,7 @@ void main() {
         'Sage Garden',
         'Lavender Dusk',
         'Golden meadow',
+        'Daybreak Blue',
       ],
     );
   });

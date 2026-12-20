@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import '../plans/plan_surfaces.dart';
+import 'journey_sections.dart';
 
 String journeyCopy(String en, String ar) => OneSpacePhrases.arabic ? ar : en;
 String journeyValue(Object? value) => value?.toString().trim() ?? '';
@@ -115,23 +116,35 @@ class JourneyMasthead extends StatelessWidget {
 class JourneyTabs extends StatelessWidget {
   const JourneyTabs({
     super.key,
+    required this.phase,
     required this.selected,
     required this.itineraryCount,
+    required this.personal,
     required this.onChanged,
   });
-  final int selected, itineraryCount;
-  final ValueChanged<int> onChanged;
+  final JourneyPhase phase;
+  final JourneySection selected;
+  final int itineraryCount;
+  final bool personal;
+  final ValueChanged<JourneySection> onChanged;
+
+  String label(JourneySection section) => switch (section) {
+    JourneySection.itinerary => journeyCopy('Itinerary', 'خط السير'),
+    JourneySection.documents => tt('Travel documents'),
+    JourneySection.plans => journeyCopy('Trip plans', 'خطط الرحلة'),
+    JourneySection.bookings => journeyCopy('Bookings', 'الحجوزات'),
+    JourneySection.places => journeyCopy('Places', 'الأماكن'),
+    JourneySection.conversation => tt(
+      personal ? 'My trip notes' : 'Conversation',
+    ),
+  };
 
   @override
   Widget build(BuildContext context) => PlanTabs(
-    options: {
-      '0': journeyCopy('Itinerary', 'خطة الرحلة'),
-      '1': journeyCopy('Bookings', 'الحجوزات'),
-      '2': journeyCopy('Places', 'الأماكن'),
-    },
-    value: selected.toString(),
-    counts: {'0': itineraryCount},
-    onChanged: (value) => onChanged(int.parse(value)),
+    options: {for (final tab in phase.sections) tab.name: label(tab)},
+    value: selected.name,
+    counts: {JourneySection.itinerary.name: itineraryCount},
+    onChanged: (value) => onChanged(JourneySection.values.byName(value)),
   );
 }
 

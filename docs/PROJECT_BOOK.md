@@ -32,7 +32,7 @@ Four tabs. Each feature below is its own screen, its own data and its own FAQ/tu
 | **Plan** | Calendar · To-do lists and checklists · Reminders · Activities (plans and decisions) · Trips · Occasions |
 | **Connect** | Letters · A little love (gestures) · Daily check-ins (feelings journal) · Shared experiences · Scrapbooks · Selfie calendar |
 | **Library** | Memories · Notes · Our places (map, visited and bucket list) · Contact cards · Counters and timelines · Items to sort |
-| **Me** | Profile · Appearance & themes · Settings (relationship, schedules, language and currency, phone calendar, special dates) · Help · Your messages · Data and account |
+| **Me** | Profile · My Space (living arrangement and meeting dates) · Appearance & themes (light and dark pair, seasons and holidays) · Settings (schedules, language and currency, phone calendar, special dates) · Help · Your messages · Your data and account (share usage statistics) |
 | Across the app | Central + (Quick add) · Share into OneSpace → Items to sort · Create from this · links between items · Voice commands (**hidden, coming soon**) |
 
 **Our places and Contact cards are two different features.** Older documents (A32 `WORLD_CONTACTS_INDEX`, "World People & Contacts", "Remember/World") come from the retired "World" tab, which held trips, people and contacts together; contact cards used to live in the code folder `lib/features/world/` for that historical reason, while places are in `lib/features/places/`. That history is why agents grouped places with contacts. **Fixed 27 Nov 2026:** the `world` folder no longer exists — trips are in `lib/features/trips/`, contact cards in `lib/features/contacts/` (`ContactCardsScreen`, `ContactCardEntry`). Treat them separately.
@@ -132,7 +132,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 ## 3. Current release targets
 
 - **Tagline:** Two of Us. One Space. (exact, D83)
-- **QA:** Android `qa-0.1.500` from `63e3f49`, D180. Owner device acceptance pending.
+- **QA:** Android `qa-0.1.500` from `63e3f49`, D180. Phone feedback addressed in D181 source. No later build in this iteration.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
 - **Store status (17 Dec 2026):** Android live on Google Play (D159), iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
@@ -245,15 +245,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D174 | 19 Dec 2026 | **QA identity and preferences.** The owner authorized changing the icon, logo and grouping of profile, settings and appearance. Trial a plum, ivory and peach loop mark with a heart. Keep the amber QA strip for Android and iOS launcher icons and the unbadged in-app symbol. The production icon and mark remain unchanged. Me opens Appearance and Settings directly and groups membership, language, password and data controls. Settings supports localized search. Profile saves only fields for the open section. Preview palettes, backgrounds, brightness and seasons locally before Apply. Cancel leaves the saved look intact. The illustrated horizon reflects the chosen palette. Add bundled Arabic font fallback and both Cupertino localization delegates to support Arabic. | **QA design review, pending device checks.** Visual direction OVERRIDDEN by D176 (19 Dec 2026). |
 | D175 | 19 Dec 2026 | **Release the redesigned Android QA app for owner testing.** One signed QA APK from PR #147. Owner will test on his phone and report feedback. The previous requirement to complete device review before the QA build is OVERRIDDEN by D175 (19 Dec 2026). Full signed-in device validation and acceptance remain open. | **QA release authorized. Production unchanged.** Applies to QA 498 only. Further builds on hold under D176. |
 | D176 | 19 Dec 2026 | **Whole-app design review.** The owner rejected the 0.1.498 experience on device and delegated a redesign across OneSpace. Review entire journeys, including features beyond the examples given. Preserve business rules, membership, personal and shared content, visibility and production separation. Deliver a portable interactive HTML prototype and review the new design before another QA build. | **Owner feedback received. Appearance controls OVERRIDDEN by D177 (19 Dec 2026). Build hold OVERRIDDEN by D178 (19 Dec 2026).** |
-| D177 | 19 Dec 2026 | **Simpler appearance controls.** Owner liked the rest of the D176 prototype, found the appearance controls complicated and inconsistent, and authorized rethinking how they work. Proposed design for review pairs each theme with its artwork and colors. Phone, Light and Dark stay independent. Keep existing combinations, device storage, opt-in date rules and privacy intact. | **Approved. QA hold OVERRIDDEN by D178 (19 Dec 2026).** |
+| D177 | 19 Dec 2026 | **Simpler appearance controls.** Owner liked the rest of the D176 prototype, found the appearance controls complicated and inconsistent, and authorized rethinking how they work. Proposed design for review pairs each theme with its artwork and colors. Phone, Light and Dark stay independent. Keep existing combinations, device storage, opt-in date rules and privacy intact. | **Approved. QA hold OVERRIDDEN by D178 (19 Dec 2026). Independent brightness OVERRIDDEN by D181 (20 Dec 2026).** |
 | D178 | 19 Dec 2026 | **Approved HTML redesign for Android QA.** Owner approved the D177 preview and requested one QA version matching the screens, forms and components. Use the approved coordinated looks, keep existing content, access rules and preferences, and verify the signed QA package. | **Released as Android QA 0.1.499. Owner device feedback led to D179. No production release.** |
 | D179 | 20 Dec 2026 | **QA consistency review after 0.1.499.** The owner requested a broader review of header integration, refresh lines, Plan, theme and month artwork, duplicate actions, Trips, appearance and sorting. Exclude Egypt- and Saudi Arabia-related themes. This supersedes D102. Retain saved settings compatibility, Arabic, geographic data and regional calendar functions. | **Review completed. Build status OVERRIDDEN by D180 (20 Dec 2026).** |
 | D180 | 20 Dec 2026 | **One Android QA release for phone testing.** The owner requested that the build match the reviewed OneSpace-Consistency.html screens and interactions. Preserve existing preferences, access rules, backend separation and signing identity. This supersedes the review hold in D179 only. | **Released as qa-0.1.500. Device UAT open.** |
+| D181 | 20 Dec 2026 | **Phone feedback after QA 0.1.500.** One iteration for sign-in, Today, forms, Trips, Connect, Library, account navigation and appearance. Keep the updated icons, the 0.1.499 overflow menu and floating creation. Save one light and one dark theme. Use the local clock in Automatic. Every holiday gets both versions. Use seasonal photography including varied couples, and scenery for solo or unknown status. Personal illustrations chosen by each person are a later phase. | **Source and review only. Supersedes D177 brightness behavior.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D177 independent brightness | 19 Dec | D181 | 20 Dec | Everyday themes belong to one brightness group. Save a pair, with local automatic switching or a fixed choice. Special dates support both. |
 | D179 QA review hold | 20 Dec | D180 | 20 Dec | Owner authorized a single Android QA release based on the reviewed source. |
 | D102 theme artwork | 26 Nov | D179 | 20 Dec | Retire regional artwork and labels. Keep stored selections compatible. |
 | D176–177 QA build hold | 19 Dec | D178 | 19 Dec | Owner approved the revised HTML for one QA release. |
@@ -291,6 +293,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 20 Dec 2026)
+
+**D181 phone feedback.** Source is ahead of the installed QA app. Fresh installs use Daybreak Blue and Midnight Blue. Automatic switches at 06:00 and 18:00 local time. Fixed Light and Dark are available. An old everyday theme moves into its own brightness group, retaining any saved background. The other group starts with its blue default. An old fixed mode incompatible with its ordinary theme follows the theme's group. The existing opt-in calendar and pinned occasions remain separate from the everyday pair. Appearance is in Me. Living arrangement is in My Space. Share usage statistics is in Your data and account. Illustrated personal avatars are deferred. No regional themes added.
+
+**Open validation.** Test upgrade from 0.1.500 on a phone, Android back gestures and keyboard dismissal, time changes, camera and two-account sync, permissions, inline mentions and trip documents. Trip conversation shares the activity controls for supported features. No new voice or linked-reply storage. No release marker, database, backend, signing, store, website, production or privacy changes. The older QA references below describe their own builds.
 
 **D180 Android QA.** [OneSpace QA 0.1.500](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.500) is available for phone testing. [Run 50552219114](https://github.com/BoyofKay/OneSpace/actions/runs/50552219114) published the signed APK for `onespace.qa` from `63e3f49`. PR #149 merged the reviewed app without any content changes. For the reference view, open OneSpace on Today, then Appearance & themes in Me, and choose Porcelain with Light (English reference) or Dark (Arabic reference). Existing device preferences survive an update. Owner device UAT remains open. No store release, production, website, iOS binary, backend or database changes.
 
@@ -884,6 +890,13 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - D109 comparison covered all 55 shared-source entries. The 28 revised English and Arabic answers appear in the review file. The website still reflects the previous navigation. Leave shared publication pending separate approval.
 - Device testing remains open for the upgrade, saved themes, live refresh, keyboards, scrolling and two-account interactions. No production promotion or approved tag.
 
+### 20 Dec 2026 — Phone feedback and paired themes (D181)
+
+- Simplified sign-up, restored password icons, and returned system Back from recovery to sign-in. Brought back the Today photo menu. Default hero scenes follow the season, day and night. Shared portraits require a known pair. No inference from profile data. Added 60 higher-resolution photographic scenes in 15 bundled sheets, new vector art, eight light and four dark everyday themes, plus eleven day and night pairs for seasons and occasions.
+- Moved due dates into list and activity forms. Shared editors dismiss the keyboard before a picker and suggest a partner inline where permitted. Updated background illustrations, floating add actions, overdue cues and trips. Itinerary, Travel documents and Trip plans stay together. Flight days open documents and put today's relevant documents first.
+- Added a distinct gesture preview, matched adjacent tile heights, opened today's selfie from the month view, shared month artwork, and displayed both partners' eligible selfie previews together. Revised counters, profile navigation, search and bilingual help.
+- Local Flutter suite passed all 581 tests. Static analysis had 193 informational messages and no errors or warnings. OneSpace-Phone-Review.html uses English and Arabic Flutter renders with sample data. It includes component comparisons. It is a separate review file, outside the app. No QA APK in this iteration.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -891,6 +904,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-20-phone-feedback` | 20 Dec 2026 | D181 phone feedback, source only |
 | `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Merged (PR #149, D180) |
 | `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Merged (PR #148, D178) |
 | `r46-baseline-hygiene` | 15 Nov 2026 | Merged (PR #2) |

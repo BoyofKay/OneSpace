@@ -44,12 +44,13 @@ class TodayMasthead extends StatelessWidget {
     required this.scope,
     required this.onChanged,
     this.compact = false,
+    this.personal = false,
   });
   final DateTime date;
   final String greeting;
   final TodayScope scope;
   final ValueChanged<TodayScope> onChanged;
-  final bool compact;
+  final bool compact, personal;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -65,6 +66,39 @@ class TodayMasthead extends StatelessWidget {
       ),
     );
     final c = theme.colorScheme;
+    final heading = Semantics(
+      header: true,
+      label: greeting,
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: split < 0 ? greeting : greeting.substring(0, split + 1),
+            ),
+            if (split >= 0)
+              TextSpan(
+                text: ' ${greeting.substring(split + 2)}',
+                style: TextStyle(
+                  color: c.primary,
+                  fontStyle: ar ? FontStyle.normal : FontStyle.italic,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+          ],
+        ),
+        style: theme.textTheme.headlineMedium?.copyWith(
+          fontFamily: ar ? null : 'Editorial',
+          fontSize: personal
+              ? 27
+              : ar
+              ? 30
+              : 31,
+          letterSpacing: ar ? 0 : -1.2,
+          height: 1.24,
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -131,35 +165,7 @@ class TodayMasthead extends StatelessWidget {
               ),
           ],
         ),
-        Semantics(
-          header: true,
-          label: greeting,
-          excludeSemantics: true,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: split < 0 ? greeting : greeting.substring(0, split + 1),
-                ),
-                if (split >= 0)
-                  TextSpan(
-                    text: ' ${greeting.substring(split + 2)}',
-                    style: TextStyle(
-                      color: c.primary,
-                      fontStyle: ar ? FontStyle.normal : FontStyle.italic,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-              ],
-            ),
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontFamily: ar ? null : 'Editorial',
-              fontSize: ar ? 30 : 31,
-              letterSpacing: ar ? 0 : -1.2,
-              height: 1.24,
-            ),
-          ),
-        ),
+        if (personal) PersonalMasthead(child: heading) else heading,
         if (!compact) ...[
           const SizedBox(height: 12),
           Row(
@@ -182,6 +188,43 @@ class TodayMasthead extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Personal space gets a quiet seasonal view behind the greeting. No
+/// relationship prompt or shared imagery is shown before membership is known.
+class PersonalMasthead extends StatelessWidget {
+  const PersonalMasthead({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    alignment: AlignmentDirectional.centerStart,
+    children: [
+      PositionedDirectional(
+        start: -16,
+        end: -16,
+        top: -10,
+        bottom: -8,
+        child: HeaderPhotograph(
+          quiet: MediaQuery.textScalerOf(context).scale(16) > 21,
+        ),
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 142),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: FractionallySizedBox(
+            widthFactor: MediaQuery.textScalerOf(context).scale(16) > 21
+                ? .88
+                : .53,
+            alignment: AlignmentDirectional.centerStart,
+            child: child,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class TodayPhotograph extends StatelessWidget {
@@ -209,7 +252,7 @@ class TodayPhotograph extends StatelessWidget {
               end: -16,
               top: -8,
               bottom: -8,
-              child: HeaderPhotograph(),
+              child: HeaderPhotograph(paired: true),
             ),
             Material(
               type: MaterialType.transparency,

@@ -1,5 +1,6 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
+
+import '../../core/editor_scaffold.dart' show EditorHeading;
 
 import '../profile/account_surfaces.dart';
 
@@ -552,8 +553,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  SceneHeader(
-                    mode: SceneMode.connect,
+                  EditorHeading(
                     title: tt('Birthdays, anniversary & special dates'),
                     icon: Icons.auto_awesome_rounded,
                     detail: tt(

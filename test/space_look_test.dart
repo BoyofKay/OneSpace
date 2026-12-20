@@ -41,6 +41,24 @@ void main() {
     }
   });
 
+  test('All four seasons can be pinned independently of the calendar', () {
+    for (final (season, en, ar) in [
+      (SeasonChoice.winter, 'Winter', 'الشتاء'),
+      (SeasonChoice.spring, 'Spring', 'الربيع'),
+      (SeasonChoice.summer, 'Summer', 'الصيف'),
+      (SeasonChoice.autumn, 'Autumn', 'الخريف'),
+    ]) {
+      final look = SpaceLook.special.singleWhere((l) => l.season == season);
+      expect(look.en, en);
+      expect(look.ar, ar);
+      expect(look.resolved(christmas), same(look));
+    }
+    final auto = SpaceLook.automatic(SpaceLook.lightDefault);
+    expect(auto.resolved(DateTime(2026, 7, 12)), SpaceLook.lightDefault);
+    expect(auto.resolved(DateTime(2026, 10, 12)), SpaceLook.lightDefault);
+    expect(auto.resolved(DateTime(2026, 10, 31)).id, 'halloween');
+  });
+
   test(
     'Only neutral artwork and labels are offered for the old warm palette',
     () {
@@ -129,7 +147,7 @@ void main() {
   );
 
   test(
-    'Current reads saved settings without changing appearance or mode',
+    'The saved everyday palette keeps its identity and original preferences',
     () async {
       const prefs = {
         'appearance.palette.v1': 'desertSand',
@@ -140,11 +158,12 @@ void main() {
       SharedPreferences.setMockInitialValues(prefs);
       final store = OneSpaceAppearance.instance;
       await store.load();
-      final current = SpaceLook.current;
-      expect(current.id, 'auto');
-      expect(current.resolved(christmas).id, 'christmas');
-      expect(SpaceLook.current.resolved(ordinary).id, 'meadow');
-      expect(store.mode, ThemeMode.dark);
+      expect(store.season, SeasonChoice.automatic);
+      expect(store.lookAt(christmas).id, 'christmas');
+      expect(store.lookAt(ordinary).id, 'meadow');
+      expect(store.mode, ThemeMode.light);
+      expect(store.darkLook.id, 'midnight');
+      expect(SpaceLook.current, store.lookAt(DateTime.now()));
       final disk = await SharedPreferences.getInstance();
       expect({
         for (final key in disk.getKeys()) key: disk.getString(key),

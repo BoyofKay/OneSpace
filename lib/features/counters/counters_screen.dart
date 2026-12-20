@@ -188,7 +188,7 @@ class CountersRules {
     final date = DateTime.parse(r['on_date'].toString());
     final created = DateTime.tryParse((r['created_at'] ?? '').toString())
         ?.toLocal();
-    final base = (String pid, bool yearly) => CounterPoint(
+    CounterPoint base(String pid, bool yearly) => CounterPoint(
       id: pid,
       title: (r['title'] ?? '').toString(),
       date: date,
@@ -207,6 +207,50 @@ class CountersRules {
       date.day,
     ).isAfter(DateTime(today.year, today.month, today.day));
     return [if (pastDay) base(id, false), base('yearly:$id', true)];
+  }
+}
+
+/// Named timelines have their own page. Switching the current view only
+/// rearranges these counters and keeps the same filter.
+class CounterViewActions extends StatelessWidget {
+  const CounterViewActions({
+    super.key,
+    required this.timeline,
+    required this.onOpenTimelines,
+    required this.onSwitch,
+  });
+
+  final bool timeline;
+  final VoidCallback? onOpenTimelines;
+  final VoidCallback onSwitch;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = tt('Timelines');
+    final roomy =
+        MediaQuery.sizeOf(context).width >=
+        360 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1, 2);
+    const book = SpaceIcon(Icons.auto_stories_outlined);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (roomy)
+          TextButton.icon(
+            icon: book,
+            label: Text(label),
+            onPressed: onOpenTimelines,
+          )
+        else
+          IconButton(icon: book, tooltip: label, onPressed: onOpenTimelines),
+        IconButton(
+          tooltip: tt(timeline ? 'Show as cards' : 'Show as a timeline'),
+          icon: SpaceIcon(
+            timeline ? Icons.view_agenda_outlined : Icons.timeline,
+          ),
+          onPressed: onSwitch,
+        ),
+      ],
+    );
   }
 }
 
@@ -382,11 +426,10 @@ class _CountersScreenState extends State<CountersScreen> {
       appBar: AppBar(
         title: Text(tt('Counters')),
         actions: [
-          // 26 Nov 2026 (D100): named timelines, several per counter.
-          IconButton(
-            tooltip: tt('Timelines'),
-            icon: const SpaceIcon(Icons.linear_scale),
-            onPressed: space == null && scope == null
+          CounterViewActions(
+            timeline: timeline,
+            onSwitch: () => setState(() => timeline = !timeline),
+            onOpenTimelines: space == null && scope == null
                 ? null
                 : () async {
                     await Navigator.of(context).push(
@@ -405,13 +448,6 @@ class _CountersScreenState extends State<CountersScreen> {
                     );
                     await _load();
                   },
-          ),
-          IconButton(
-            tooltip: tt(timeline ? 'Show as cards' : 'Show as a timeline'),
-            icon: SpaceIcon(
-              timeline ? Icons.view_agenda_outlined : Icons.timeline,
-            ),
-            onPressed: () => setState(() => timeline = !timeline),
           ),
         ],
       ),
@@ -534,7 +570,7 @@ class _CountersScreenState extends State<CountersScreen> {
 }
 
 Widget _emoji(CounterPoint p, {double size = 22}) => p.emoji.isEmpty
-    ? SpaceIcon(Icons.push_pin_rounded, size: size)
+    ? SpaceIcon(Icons.hourglass_bottom_outlined, size: size)
     : Text(p.emoji, style: TextStyle(fontSize: size));
 
 /// The small line under a title: which date it is and where it comes from.
@@ -545,7 +581,7 @@ String _subtitle(BuildContext context, CounterPoint point) {
   if (point.yearly) {
     return [
       loc.formatMediumDate(point.target(now)),
-      if (occasion != null) occasion,
+      ?occasion,
       if (point.yearKnown)
         tt('first on {}').replaceFirst('{}', loc.formatMediumDate(point.date))
       else
@@ -1521,6 +1557,198 @@ Widget _dayCard(
   ),
 );
 
+/// The editable date doubles as the preview. Recurring counters count down
+/// to their next occurrence while keeping the original year visible.
+class CounterDatePreview extends StatelessWidget {
+  const CounterDatePreview({
+    super.key,
+    required this.date,
+    required this.yearly,
+    required this.emoji,
+    required this.onEmoji,
+    required this.onPickDate,
+  });
+
+  final DateTime? date;
+  final bool yearly;
+  final String emoji;
+  final ValueChanged<String> onEmoji;
+  final VoidCallback onPickDate;
+
+  Future<void> _chooseIcon(BuildContext context, String label) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: Theme.of(sheet).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final icon in {
+                    ...CounterCategories.suggestions,
+                    if (emoji.isNotEmpty) emoji,
+                  })
+                    IconButton.filledTonal(
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(52, 52),
+                      ),
+                      isSelected: emoji == icon,
+                      icon: Text(icon, style: const TextStyle(fontSize: 24)),
+                      onPressed: () =>
+                          Navigator.pop(sheet, emoji == icon ? '' : icon),
+                    ),
+                ],
+              ),
+              if (emoji.isNotEmpty)
+                TextButton(
+                  onPressed: () => Navigator.pop(sheet, ''),
+                  child: Text(tt('Clear')),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected != null && context.mounted) onEmoji(selected);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final today = DateTime.now();
+    final point = date == null
+        ? null
+        : CounterPoint(id: 'preview', title: '', date: date!, yearly: yearly);
+    final target = point?.target(today);
+    final span = target == null ? null : SmartSpan.between(today, target);
+    final label = OneSpacePhrases.arabic
+        ? 'اختر رمز العدّاد'
+        : 'Choose counter icon';
+    final loc = MaterialLocalizations.of(context);
+    final large = MediaQuery.textScalerOf(context).scale(16) > 22;
+    return FolioSheet(
+      kind: span != null && !span.future && !span.isToday
+          ? FolioKind.page
+          : FolioKind.time,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Flex(
+        direction: large ? Axis.vertical : Axis.horizontal,
+        crossAxisAlignment: large
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          Tooltip(
+            message: label,
+            child: InkResponse(
+              onTap: () => _chooseIcon(context, label),
+              child: Stack(
+                children: [
+                  CounterDial(
+                    progress: point?.progress(today),
+                    size: 68,
+                    child: AnimatedSwitcher(
+                      duration: folioMotion(context),
+                      child: emoji.isEmpty
+                          ? const SpaceIcon(Icons.hourglass_bottom_outlined)
+                          : Text(
+                              emoji,
+                              key: ValueKey(emoji),
+                              style: const TextStyle(fontSize: 28),
+                            ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: 0,
+                    bottom: 0,
+                    child: CircleAvatar(
+                      radius: 11,
+                      backgroundColor: colors.primary,
+                      child: SpaceIcon(
+                        Icons.edit_outlined,
+                        color: colors.onPrimary,
+                        size: 14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12, height: 8),
+          Flexible(
+            flex: large ? 0 : 1,
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: onPickDate,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (date != null)
+                              Text(
+                                loc.formatShortDate(date!),
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            Text(
+                              span?.sentence ??
+                                  tt(requiredLabel('Choose a date')),
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontFamily: 'Editorial',
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (date != null &&
+                                yearly &&
+                                !DateUtils.isSameDay(target, date))
+                              Text(
+                                tt('Next time: {}').replaceFirst(
+                                  '{}',
+                                  loc.formatShortDate(target!),
+                                ),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SpaceIcon(
+                        Icons.edit_calendar_outlined,
+                        color: colors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class CounterEditor extends StatefulWidget {
   const CounterEditor({
     super.key,
@@ -1555,7 +1783,7 @@ class _CounterEditorState extends State<CounterEditor>
   late List<String> people;
   List<Map<String, dynamic>> places = [];
   SpacePeople? who;
-  bool saving = false;
+  bool saving = false, choosingSource = false;
   String? error;
 
   @override
@@ -1600,13 +1828,15 @@ class _CounterEditorState extends State<CounterEditor>
     placeId = e['place_id']?.toString();
     yearly = e['yearly'] == true;
     pinned = e['pinned'] == true;
-    shared = (e['visibility'] ?? 'shared') == 'shared';
+    shared =
+        (e['visibility'] ?? 'shared') == 'shared' &&
+        (widget.existing != null || widget.scope?.canCreateShared != false);
     people = List<String>.from(e['people'] as List? ?? const []);
     SpacePeople.load().then((p) {
       if (mounted) setState(() => who = p);
     });
     final sc = widget.scope;
-    final me = db.auth.currentUser?.id;
+    final me = sc?.privateSpaceId ?? db.auth.currentUser?.id;
     var placeQuery = db.from('places').select('id,name,visibility');
     placeQuery = sc == null
         ? placeQuery.eq('space_id', widget.spaceId)
@@ -1640,32 +1870,74 @@ class _CounterEditorState extends State<CounterEditor>
         ];
 
   Future<void> _chooseSource() async {
-    final source = await pickCounterSource(context, widget.spaceId);
+    if (choosingSource || saving) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => choosingSource = true);
+    CounterSource? result;
+    try {
+      result = await pickCounterSource(
+        context,
+        widget.spaceId,
+        scope: widget.scope,
+      );
+    } finally {
+      if (mounted) setState(() => choosingSource = false);
+    }
+    final source = result;
     if (!mounted || source == null) return;
-    final e = source.prefill;
     setState(() {
-      title.text = e['title'].toString();
+      title.text = source.title;
       date = source.date;
       time = null;
       emoji = source.emoji;
       category = source.category;
       yearly = source.yearly;
-      shared = source.shared;
+      // Never expand a private draft's audience when copying a date.
+      if (widget.scope != null && shared && !source.shared) placeId = null;
+      shared = shared && source.shared;
     });
   }
 
   Future<void> _pickDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final first = DateTime(1900);
+    final last = DateTime(2100);
+    final day = date ?? DateTime.now();
     final d = await showDatePicker(
       context: context,
-      initialDate: date ?? DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100),
+      initialDate: day.isBefore(first)
+          ? first
+          : day.isAfter(last)
+          ? last
+          : day,
+      firstDate: first,
+      lastDate: last,
     );
-    if (d != null) setState(() => date = d);
+    if (mounted && d != null) setState(() => date = d);
+  }
+
+  Future<void> _pickTime() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: time ?? const TimeOfDay(hour: 19, minute: 0),
+    );
+    if (mounted && picked != null) setState(() => time = picked);
+  }
+
+  void _addPerson() {
+    final name = personName.text.trim();
+    if (name.isEmpty || people.contains(name) || people.length >= 20) return;
+    setState(() {
+      people.add(name);
+      personName.clear();
+    });
   }
 
   Future<void> _save() async {
-    if (saving || date == null || title.text.trim().isEmpty) return;
+    if (saving || choosingSource || date == null || title.text.trim().isEmpty) {
+      return;
+    }
     setState(() {
       saving = true;
       error = null;
@@ -1721,11 +1993,16 @@ class _CounterEditorState extends State<CounterEditor>
 
   @override
   Widget build(BuildContext context) {
-    final loc = MaterialLocalizations.of(context);
+    final theme = Theme.of(context);
     final me = who?.me;
     final partnerName = who?.paired == true ? who!.partnerName : null;
-    final span = date == null ? null : SmartSpan.between(DateTime.now(), date!);
+    final hasStory =
+        description.text.trim().isNotEmpty ||
+        placeText.text.trim().isNotEmpty ||
+        placeId != null ||
+        people.isNotEmpty;
     return EditorScaffold(
+      illustration: Icons.hourglass_bottom_outlined,
       title: widget.existing == null ? 'New counter' : 'Edit counter',
       isNew: widget.existing == null,
       saving: saving,
@@ -1733,10 +2010,12 @@ class _CounterEditorState extends State<CounterEditor>
       // A prefilled source is an intentional new item even without further edits.
       isChanged: () =>
           widget.existing == null && widget.source != null ? true : changed,
-      isComplete: () => title.text.trim().isNotEmpty && date != null,
+      isComplete: () =>
+          !choosingSource && title.text.trim().isNotEmpty && date != null,
       onSave: _save,
       meta: MetaStrip(
         personal: widget.spaceId.isEmpty,
+        enabled: widget.existing == null || widget.scope == null,
         value: MetaValues(shared: shared),
         people: who,
         showBelongs: false,
@@ -1747,179 +2026,180 @@ class _CounterEditorState extends State<CounterEditor>
         }),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
         children: [
           FolioSpread(
             main: [
-              FolioSection(
-                kind: FolioKind.time,
-                intro: Row(
-                  children: [
-                    CounterDial(
-                      progress: null,
-                      size: 58,
-                      child: AnimatedSwitcher(
-                        duration: folioMotion(context),
-                        child: emoji.isEmpty
-                            ? const SpaceIcon(Icons.push_pin_rounded)
-                            : Text(
-                                emoji,
-                                key: ValueKey(emoji),
-                                style: const TextStyle(fontSize: 25),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        span == null
-                            ? tt('Counter')
-                            : span.isToday
-                            ? tt('Today')
-                            : span.sentence,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontFamily: 'Editorial',
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+              TextField(
+                controller: title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Editorial',
+                  fontWeight: FontWeight.w700,
                 ),
-                children: [
-                  if (widget.existing == null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: OutlinedButton.icon(
-                        onPressed: _chooseSource,
-                        icon: const SpaceIcon(Icons.library_add_outlined),
-                        label: Text(
-                          tt(
-                            'Choose from calendar, dates, occasions, flights or trips',
-                          ),
-                        ),
-                      ),
-                    ),
-                  TextField(
-                    controller: title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontFamily: 'Editorial',
-                      fontSize: 27,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    minLines: 1,
-                    maxLines: 3,
-                    textInputAction: TextInputAction.next,
-                    maxLength: 120,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: tt(
-                        requiredLabel('What happened or is coming'),
-                      ),
-                      hintText: tt('Our first date, the wedding, moving in…'),
-                      filled: false,
-                      border: const UnderlineInputBorder(),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.outlineVariant,
-                        ),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.primary,
-                          width: 2,
-                        ),
-                      ),
+                minLines: 1,
+                maxLines: 3,
+                textInputAction: TextInputAction.done,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt(requiredLabel('Title')),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  hintText: OneSpacePhrases.arabic
+                      ? 'يوم التخرّج…'
+                      : 'Graduation day…',
+                  hintStyle: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  filled: false,
+                  border: const UnderlineInputBorder(),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.outlineVariant,
                     ),
                   ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _pickDate,
-                        icon: const SpaceIcon(Icons.event_outlined),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.primary,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              CounterDatePreview(
+                date: date,
+                yearly: yearly,
+                emoji: emoji,
+                onEmoji: (value) => setState(() => emoji = value),
+                onPickDate: _pickDate,
+              ),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  if (widget.existing == null)
+                    Tooltip(
+                      message: tt(
+                        'Choose from calendar, dates, occasions, flights or trips',
+                      ),
+                      child: TextButton.icon(
+                        onPressed: choosingSource || saving
+                            ? null
+                            : _chooseSource,
+                        icon: SpaceIcon(
+                          choosingSource
+                              ? Icons.hourglass_bottom_outlined
+                              : Icons.auto_stories_outlined,
+                          size: 19,
+                        ),
                         label: Text(
-                          date == null
-                              ? tt(requiredLabel('Date'))
-                              : loc.formatMediumDate(date!),
+                          choosingSource
+                              ? (OneSpacePhrases.arabic
+                                    ? 'جارٍ تحميل التواريخ…'
+                                    : 'Loading dates…')
+                              : (OneSpacePhrases.arabic
+                                    ? 'من تاريخ محفوظ'
+                                    : 'Use a saved date'),
                         ),
                       ),
-                      OutlinedButton.icon(
-                        icon: const SpaceIcon(Icons.schedule),
-                        label: Text(
-                          time == null ? tt('Time') : time!.format(context),
+                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: TextButton.icon(
+                          icon: const SpaceIcon(Icons.schedule, size: 19),
+                          label: Text(
+                            time?.format(context) ??
+                                (OneSpacePhrases.arabic
+                                    ? 'أضف وقتًا'
+                                    : 'Add time'),
+                          ),
+                          onPressed: _pickTime,
                         ),
-                        onPressed: () async {
-                          final t = await showTimePicker(
-                            context: context,
-                            initialTime:
-                                time ?? const TimeOfDay(hour: 19, minute: 0),
-                          );
-                          if (t != null) setState(() => time = t);
-                        },
                       ),
                       if (time != null)
                         IconButton(
-                          icon: const SpaceIcon(Icons.close),
                           tooltip: tt('Clear'),
+                          icon: const SpaceIcon(Icons.close),
                           onPressed: () => setState(() => time = null),
                         ),
                     ],
                   ),
                 ],
               ),
-              FolioSection(
-                kind: FolioKind.time,
-                title: tt('Look'),
+              const SizedBox(height: 12),
+              ChoicePickerField<String>(
+                label: 'Kind',
+                selected: category,
+                options: CounterCategories.labels,
+                icons: const {
+                  'love': Icons.favorite_border,
+                  'family': Icons.people_outline,
+                  'home': Icons.home_outlined,
+                  'travel': Icons.luggage_outlined,
+                  'work': Icons.work_outline,
+                  'study': Icons.auto_stories_outlined,
+                  'health': Icons.eco_outlined,
+                  'life': Icons.star_outline,
+                  'other': Icons.push_pin_outlined,
+                },
+                onSelected: (v) {
+                  if (v == null) return;
+                  setState(() {
+                    category = v;
+                    if (emoji.isEmpty) emoji = CounterCategories.emoji[v] ?? '';
+                  });
+                },
+              ),
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
                 children: [
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      for (final e in CounterCategories.suggestions)
-                        ChoiceChip(
-                          label: Text(e, style: const TextStyle(fontSize: 18)),
-                          selected: emoji == e,
-                          onSelected: (_) =>
-                              setState(() => emoji = emoji == e ? '' : e),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ChoiceRow<String>(
-                    label: 'Kind',
-                    selected: category,
-                    options: CounterCategories.labels,
-                    onSelected: (v) => setState(() {
-                      if (v == null) return;
-                      category = v;
-                      if (emoji.isEmpty)
-                        emoji = CounterCategories.emoji[v] ?? '';
-                    }),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
+                  OptionChip(
+                    label: 'Every year',
+                    help: tt('Count down to the next time it comes round'),
+                    icon: Icons.repeat_rounded,
                     value: yearly,
                     onChanged: (v) => setState(() => yearly = v),
-                    title: Text(tt('Every year')),
-                    subtitle: Text(
-                      tt('Count down to the next time it comes round'),
-                    ),
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
+                  OptionChip(
+                    label: 'Pin to the top',
+                    help: tt('Shown big at the top of Counters'),
+                    icon: Icons.push_pin_outlined,
                     value: pinned,
                     onChanged: (v) => setState(() => pinned = v),
-                    title: Text(tt('Pin to the top')),
-                    subtitle: Text(tt('Shown big at the top of Counters')),
                   ),
                 ],
               ),
+              const SizedBox(height: 14),
             ],
             side: [
-              FolioSection(
-                kind: FolioKind.page,
-                title: tt('The story'),
+              ExpansionTile(
+                initiallyExpanded: hasStory,
+                maintainState: true,
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(top: 12, bottom: 16),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: SpaceIcon(
+                  Icons.sticky_note_2_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                title: Text(
+                  tt('More details'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  [
+                    tt('The story'),
+                    tt('Place'),
+                    tt('Who was there'),
+                  ].join(' · '),
+                ),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TextField(
                     controller: description,
@@ -1927,60 +2207,39 @@ class _CounterEditorState extends State<CounterEditor>
                     maxLines: 6,
                     maxLength: 4000,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: tt('Description'),
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: tt('Description')),
                   ),
                   if (_places.isNotEmpty)
-                    DropdownButtonFormField<String?>(
-                      key: ValueKey('counter-places-$shared'),
-                      initialValue: _places.any((p) => p['id'] == placeId)
+                    ChoicePickerField<String>(
+                      label: 'One of our places',
+                      icon: Icons.map_outlined,
+                      selected: _places.any((p) => p['id'] == placeId)
                           ? placeId
                           : null,
-                      decoration: InputDecoration(
-                        labelText: tt('One of our places'),
-                        border: const OutlineInputBorder(),
-                      ),
-                      items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(tt('None')),
-                        ),
-                        for (final p in _places)
-                          DropdownMenuItem<String?>(
-                            value: p['id'].toString(),
-                            child: Text(p['name'].toString()),
-                          ),
-                      ],
-                      onChanged: (v) => setState(() => placeId = v),
+                      noneLabel: 'None',
+                      options: {
+                        for (final place in _places)
+                          place['id'].toString(): place['name'].toString(),
+                      },
+                      onSelected: (v) => setState(() => placeId = v),
                     ),
                   if (placeId == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: TextField(
-                        controller: placeText,
-                        maxLength: 200,
-                        decoration: InputDecoration(
-                          labelText: tt('Place'),
-                          prefixIcon: const SpaceIcon(Icons.place_outlined),
-                          border: const OutlineInputBorder(),
-                        ),
+                    TextField(
+                      controller: placeText,
+                      maxLength: 200,
+                      decoration: InputDecoration(
+                        labelText: tt('Place'),
+                        prefixIcon: const SpaceIcon(Icons.place_outlined),
                       ),
                     ),
-                ],
-              ),
-              FolioSection(
-                kind: FolioKind.people,
-                title: tt('Who was there'),
-                children: [
+                  const FormSection('Who was there'),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: [
                       for (final name in {
                         if (me != null) tt('Me'),
-                        if (partnerName != null) partnerName,
+                        ?partnerName,
                         ...people,
                       })
                         FilterChip(
@@ -1992,33 +2251,18 @@ class _CounterEditorState extends State<CounterEditor>
                         ),
                     ],
                   ),
+                  const SizedBox(height: 10),
                   TextField(
                     controller: personName,
                     decoration: InputDecoration(
                       hintText: tt('Add someone else'),
                       suffixIcon: IconButton(
-                        icon: const SpaceIcon(Icons.add),
-                        onPressed: () {
-                          final n = personName.text.trim();
-                          if (n.isNotEmpty &&
-                              !people.contains(n) &&
-                              people.length < 20) {
-                            setState(() {
-                              people.add(n);
-                              personName.clear();
-                            });
-                          }
-                        },
+                        tooltip: tt('Add someone else'),
+                        icon: const SpaceIcon(Icons.person_add_alt_outlined),
+                        onPressed: _addPerson,
                       ),
                     ),
-                    onSubmitted: (n) {
-                      if (n.trim().isNotEmpty && !people.contains(n.trim())) {
-                        setState(() {
-                          people.add(n.trim());
-                          personName.clear();
-                        });
-                      }
-                    },
+                    onSubmitted: (_) => _addPerson(),
                   ),
                 ],
               ),

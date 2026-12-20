@@ -52,11 +52,17 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   DateTime _lastInteraction = DateTime.now();
   DateTime? _backgroundedAt;
   Timer? _idleTimer;
+  DateTime _momentDay = DateTime.now();
+  bool _automatic =
+      OneSpaceAppearance.instance.season == SeasonChoice.automatic;
+  String? _momentOwner;
+  Object? _momentRequest;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    OneSpaceAppearance.instance.addListener(_checkPersonalDay);
     final auth = Supabase.instance.client.auth;
     _locked = auth.currentSession != null;
     if (!_locked) _startIdleTimer();
@@ -70,6 +76,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
             _recovery = true;
             _locked = false;
           });
+          _forgetPersonalMoment();
           // Verified Supabase recovery callback: remove Profile and other
           // routes so that ResetPasswordScreen is immediately visible.
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -86,7 +93,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         } else if (state.event == AuthChangeEvent.signedOut) {
           // Never reuse an earlier account's partner identity or space ID.
           CurrentSpaceCache.instance.clear();
-          OneSpaceAppearance.instance.setPersonalSeason(null);
+          _forgetPersonalMoment();
           _idleTimer?.cancel();
           OneSpaceLocaleController.instance.selectLanguage(null);
           PreferredCurrency.reset();
@@ -172,31 +179,71 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     }
   }
 
+  void _forgetPersonalMoment() {
+    // Pending responses belong to the old day, account or unlocked session.
+    _momentRequest = null;
+    _momentOwner = null;
+    OneSpaceAppearance.instance.setPersonalSeason(null);
+  }
+
+  // Reuse the app's local clock. Day/night changes, preview colors and
+  // notifications from setPersonalSeason do not need a network request.
+  void _checkPersonalDay() {
+    final now = DateTime.now();
+    final automatic =
+        OneSpaceAppearance.instance.season == SeasonChoice.automatic;
+    if (DateUtils.isSameDay(now, _momentDay) && _automatic == automatic) return;
+    _momentDay = now;
+    _automatic = automatic;
+    // Yesterday's occasion must disappear even when offline at midnight.
+    _forgetPersonalMoment();
+    if (automatic) unawaited(_refreshPersonalMoment());
+  }
+
+  bool get _canReadMoments =>
+      mounted && _automatic && !_locked && !_coveredForBackground && !_recovery;
+
   /// A private/specific annual celebration changes only THIS phone's theme.
   /// Supabase RLS filters the user's allowed occasions before resolution.
   Future<void> _refreshPersonalMoment() async {
-    if (_locked) return;
+    if (!_canReadMoments) return;
     final client = Supabase.instance.client;
     final user = client.auth.currentUser?.id;
     if (user == null) return;
+    if (_momentOwner != null && _momentOwner != user) _forgetPersonalMoment();
+    if (_momentRequest != null) return;
+    _momentOwner = user;
+    final request = _momentRequest = Object();
+    bool current() =>
+        identical(request, _momentRequest) &&
+        _canReadMoments &&
+        client.auth.currentUser?.id == user &&
+        DateUtils.isSameDay(_momentDay, DateTime.now());
+
     try {
       final space = await CurrentSpaceCache.instance.get();
-      if (space == null || client.auth.currentUser?.id != user) return;
+      if (!current()) return;
+      if (space == null) {
+        OneSpaceAppearance.instance.setPersonalSeason(null);
+        return;
+      }
       final rows = await client
           .from('occasion_plans')
           .select('kind,occasion_on,annual,status,archived_at')
           .eq('space_id', space)
           .isFilter('archived_at', null)
           .limit(300);
-      if (!mounted || _locked || client.auth.currentUser?.id != user) return;
+      if (!current()) return;
       OneSpaceAppearance.instance.setPersonalSeason(
         OccasionThemeResolver.forDate(
           List<Map<String, dynamic>>.from(rows),
-          DateTime.now(),
+          _momentDay,
         ),
       );
     } catch (_) {
       // Theme/biometric unlock must never depend on the network.
+    } finally {
+      if (identical(request, _momentRequest)) _momentRequest = null;
     }
   }
 
@@ -220,6 +267,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       }
       // Never let an active session's UI remain exposed after inactivity.
       setState(() => _locked = true);
+      _forgetPersonalMoment();
     });
   }
 
@@ -257,6 +305,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         unawaited(_refreshPersonalMoment());
         unawaited(PhoneCalendarSync.syncNow());
       } else {
+        _forgetPersonalMoment();
         unawaited(_dropSessionIfAccountGone());
       }
     }
@@ -265,6 +314,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   @override
   void dispose() {
     _idleTimer?.cancel();
+    OneSpaceAppearance.instance.removeListener(_checkPersonalDay);
     WidgetsBinding.instance.removeObserver(this);
     _subscription?.cancel();
     super.dispose();
@@ -362,7 +412,6 @@ class _SignInScreenState extends State<SignInScreen> {
   bool loading = false;
   bool hidePassword = true;
   bool awaitingConfirmation = false;
-  bool showingRecovery = false;
   bool rememberAtSignup = true;
   bool agreedTerms = false;
   String? _rememberedFirstName;
@@ -551,12 +600,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (showingRecovery) {
-      return ForgotPasswordScreen(
-        initialEmail: emailController.text.trim(),
-        onBack: () => setState(() => showingRecovery = false),
-      );
-    }
     if (awaitingConfirmation) {
       return ConfirmEmailStep(
         email: emailController.text.trim().toLowerCase(),
@@ -580,6 +623,19 @@ class _SignInScreenState extends State<SignInScreen> {
           info = null;
           error = null;
         }),
+      );
+    }
+
+    Widget transition(Widget child) {
+      if (MediaQuery.disableAnimationsOf(context) ||
+          MediaQuery.accessibleNavigationOf(context)) {
+        return child;
+      }
+      return AnimatedSize(
+        alignment: Alignment.topCenter,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        child: child,
       );
     }
 
@@ -640,15 +696,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 const SizedBox(height: 16),
                 AccountPanel(
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 19, 16, 7),
-                  child: AnimatedSize(
-                    alignment: Alignment.topCenter,
-                    duration:
-                        MediaQuery.disableAnimationsOf(context) ||
-                            MediaQuery.accessibleNavigationOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    child: Column(
+                  child: transition(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
@@ -734,111 +783,152 @@ class _SignInScreenState extends State<SignInScreen> {
                                       : null,
                                 ),
                                 const SizedBox(height: 12),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextFormField(
-                                        key: const Key('loginPassword'),
-                                        controller: passwordController,
-                                        autocorrect: false,
-                                        enableSuggestions: false,
-                                        obscureText: hidePassword,
-                                        autofillHints: [
-                                          registering
-                                              ? AutofillHints.newPassword
-                                              : AutofillHints.password,
+                                LayoutBuilder(
+                                  builder: (context, box) {
+                                    final field = TextFormField(
+                                      key: const Key('loginPassword'),
+                                      controller: passwordController,
+                                      autocorrect: false,
+                                      enableSuggestions: false,
+                                      obscureText: hidePassword,
+                                      autofillHints: [
+                                        registering
+                                            ? AutofillHints.newPassword
+                                            : AutofillHints.password,
+                                      ],
+                                      decoration: InputDecoration(
+                                        labelText: tr(context, 'password'),
+                                        prefixIcon: const SpaceIcon(
+                                          Icons.lock_outline,
+                                          size: 20,
+                                        ),
+                                        errorMaxLines: 4,
+                                        suffixIcon: IconButton(
+                                          tooltip: hidePassword
+                                              ? (OneSpacePhrases.arabic
+                                                    ? 'إظهار كلمة المرور'
+                                                    : 'Show password')
+                                              : (OneSpacePhrases.arabic
+                                                    ? 'إخفاء كلمة المرور'
+                                                    : 'Hide password'),
+                                          icon: SpaceIcon(
+                                            hidePassword
+                                                ? Icons.visibility_outlined
+                                                : Icons.visibility_off_outlined,
+                                          ),
+                                          onPressed: () => setState(
+                                            () => hidePassword = !hidePassword,
+                                          ),
+                                        ),
+                                      ),
+                                      validator: (value) =>
+                                          value == null || value.isEmpty
+                                          ? tr(context, 'passwordRequired')
+                                          : registering && value.length < 8
+                                          ? tr(context, 'passwordTooShort')
+                                          : null,
+                                    );
+                                    if (registering) return field;
+                                    // Keep both password icons, the whole label and
+                                    // the biometric action on narrow phones.
+                                    if (box.maxWidth < 275 ||
+                                        MediaQuery.textScalerOf(context)
+                                                .scale(16) >
+                                            20) {
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          field,
+                                          const SizedBox(height: 10),
+                                          FilledButton.tonalIcon(
+                                            key: const Key('loginFingerprint'),
+                                            icon: const SpaceIcon(
+                                              Icons.fingerprint,
+                                              size: 26,
+                                            ),
+                                            label: Text(
+                                              tr(context, 'pinOrBiometric'),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                            onPressed: loading
+                                                ? null
+                                                : _deviceUnlock,
+                                          ),
                                         ],
-                                        decoration: InputDecoration(
-                                          labelText: tr(context, 'password'),
-                                          prefixIcon:
-                                              MediaQuery.sizeOf(context).width <
-                                                      370 ||
-                                                  MediaQuery.textScalerOf(
-                                                        context,
-                                                      ).scale(16) >
-                                                      20
-                                              ? null
-                                              : const SpaceIcon(
-                                                  Icons.lock_outline,
-                                                  size: 20,
-                                                ),
-                                          errorMaxLines: 4,
-                                          suffixIcon: IconButton(
-                                            tooltip: hidePassword
-                                                ? (OneSpacePhrases.arabic
-                                                      ? 'إظهار كلمة المرور'
-                                                      : 'Show password')
-                                                : (OneSpacePhrases.arabic
-                                                      ? 'إخفاء كلمة المرور'
-                                                      : 'Hide password'),
-                                            icon: SpaceIcon(
-                                              hidePassword
-                                                  ? Icons.visibility_outlined
-                                                  : Icons
-                                                        .visibility_off_outlined,
+                                      );
+                                    }
+                                    return Row(
+                                      children: [
+                                        Expanded(child: field),
+                                        const SizedBox(width: 10),
+                                        SizedBox(
+                                          width: 56,
+                                          height: 56,
+                                          child: OutlinedButton(
+                                            key: const Key('loginFingerprint'),
+                                            style: OutlinedButton.styleFrom(
+                                              padding: EdgeInsets.zero,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(19),
+                                              ),
+                                              backgroundColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .primaryContainer,
+                                              foregroundColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimaryContainer,
+                                              side: BorderSide.none,
                                             ),
-                                            onPressed: () => setState(
-                                              () =>
-                                                  hidePassword = !hidePassword,
+                                            onPressed: loading
+                                                ? null
+                                                : _deviceUnlock,
+                                            child: SpaceIcon(
+                                              Icons.fingerprint,
+                                              semanticLabel: tr(
+                                                context,
+                                                'pinOrBiometric',
+                                              ),
+                                              size: 30,
                                             ),
                                           ),
                                         ),
-                                        validator: (value) =>
-                                            value == null || value.isEmpty
-                                            ? tr(context, 'passwordRequired')
-                                            : registering && value.length < 8
-                                            ? tr(context, 'passwordTooShort')
-                                            : null,
-                                      ),
-                                    ),
-                                    if (!registering) ...[
-                                      const SizedBox(width: 10),
-                                      SizedBox(
-                                        width: 56,
-                                        height: 56,
-                                        child: OutlinedButton(
-                                          key: const Key('loginFingerprint'),
-                                          style: OutlinedButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(19),
-                                            ),
-                                            backgroundColor: Theme.of(context)
-                                                .colorScheme
-                                                .primaryContainer,
-                                            foregroundColor: Theme.of(context)
-                                                .colorScheme
-                                                .onPrimaryContainer,
-                                            side: BorderSide.none,
-                                          ),
-                                          onPressed: loading
-                                              ? null
-                                              : _deviceUnlock,
-                                          child: SpaceIcon(
-                                            Icons.fingerprint,
-                                            semanticLabel: tr(
-                                              context,
-                                              'pinOrBiometric',
-                                            ),
-                                            size: 30,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
+                                      ],
+                                    );
+                                  },
                                 ),
                                 if (registering)
-                                  CheckboxListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    value: rememberAtSignup,
-                                    title: Text(tr(context, 'rememberEmail')),
-                                    onChanged: loading
-                                        ? null
-                                        : (value) => setState(
-                                            () => rememberAtSignup =
-                                                value ?? false,
+                                  MergeSemantics(
+                                    child: InkWell(
+                                      onTap: loading
+                                          ? null
+                                          : () => setState(
+                                              () => rememberAtSignup =
+                                                  !rememberAtSignup,
+                                            ),
+                                      child: Row(
+                                        children: [
+                                          Checkbox(
+                                            value: rememberAtSignup,
+                                            onChanged: loading
+                                                ? null
+                                                : (value) => setState(
+                                                    () => rememberAtSignup =
+                                                        value ?? false,
+                                                  ),
                                           ),
+                                          Expanded(
+                                            child: Text(
+                                              tr(context, 'rememberEmail'),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 if (registering)
                                   TermsAgreement(
@@ -908,7 +998,18 @@ class _SignInScreenState extends State<SignInScreen> {
                           TextButton(
                             onPressed: loading
                                 ? null
-                                : () => setState(() => showingRecovery = true),
+                                : () {
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                    final email = emailController.text.trim();
+                                    Navigator.of(context).push<void>(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ForgotPasswordScreen(
+                                          initialEmail: email,
+                                        ),
+                                      ),
+                                    );
+                                  },
                             child: Text(tr(context, 'forgotPassword')),
                           ),
                         ],
@@ -920,13 +1021,21 @@ class _SignInScreenState extends State<SignInScreen> {
                                 : () async {
                                     setState(() => loading = true);
                                     await signOutThisPhone();
-                                    if (mounted)
+                                    if (mounted) {
                                       setState(() => loading = false);
+                                    }
                                   },
                             child: Text(tt('Sign out and use another account')),
                           ),
                         if (widget.onSessionUnlocked == null)
                           OutlinedButton(
+                            key: const Key('authSwitch'),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 12,
+                              ),
+                            ),
                             onPressed: loading
                                 ? null
                                 : () => setState(() {
@@ -942,6 +1051,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ? 'alreadyRegistered'
                                     : 'needAccount',
                               ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
                       ],
@@ -1000,6 +1110,7 @@ class _SignInScreenState extends State<SignInScreen> {
 /// underneath the still-active Create Account form.
 class ConfirmEmailStep extends StatelessWidget {
   const ConfirmEmailStep({
+    super.key,
     required this.email,
     required this.pendingInvitation,
     required this.loading,

@@ -1513,8 +1513,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           groups: _filterGroups(),
           onApply: (v) => setState(() => _who = v['who']!),
         ),
-        if ((_spaceId != null || _personalReady) && !_showArchived)
-          PlanAddAction(label: tt('Add event'), onPressed: () => _openEditor()),
       ],
       bottom: filterShowingBar(
         _filterGroups(),
@@ -1525,6 +1523,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }),
       ),
     ),
+    floatingActionButton: (_spaceId != null || _personalReady) && !_showArchived
+        ? PlanAddAction(label: tt('Add event'), onPressed: () => _openEditor())
+        : null,
     body: RefreshIndicator(
       onRefresh: _load,
       child: ListView(
@@ -1532,7 +1533,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           16,
           4,
           16,
-          22 + MediaQuery.paddingOf(context).bottom,
+          100 + MediaQuery.paddingOf(context).bottom,
         ),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [

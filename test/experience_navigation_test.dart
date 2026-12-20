@@ -61,8 +61,10 @@ void main() {
       final appearance = OneSpaceAppearance.instance;
       SharedPreferences.setMockInitialValues({});
       await appearance.load();
-      expect(appearance.palette, OneSpacePalette.porcelain);
-      expect(appearance.background, BackgroundStyle.petals);
+      expect(appearance.darkLook.palette, OneSpacePalette.midnightBlue);
+      expect(appearance.lightLook.palette, OneSpacePalette.skyBlue);
+      expect(appearance.darkLook.background, BackgroundStyle.stars);
+      expect(appearance.lightLook.background, BackgroundStyle.waves);
       expect(appearance.season, SeasonChoice.off);
       SharedPreferences.setMockInitialValues({
         'appearance.palette.v1': 'desertSand',
@@ -71,10 +73,10 @@ void main() {
         'appearance.mode.v1': 'dark',
       });
       await appearance.load();
-      expect(appearance.palette, OneSpacePalette.desertSand);
-      expect(appearance.background, BackgroundStyle.pattern);
+      expect(appearance.lightLook.palette, OneSpacePalette.desertSand);
+      expect(appearance.lightLook.background, BackgroundStyle.pattern);
       expect(appearance.season, SeasonChoice.automatic);
-      expect(appearance.mode, ThemeMode.dark);
+      expect(appearance.mode, ThemeMode.light);
     },
   );
 

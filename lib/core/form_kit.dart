@@ -12,9 +12,18 @@ import 'package:onespace/l10n/phrases.dart';
 /// * Small sets (≤ 6 options) → [ChoiceRow] (chips).
 /// * Long sets → [ChoicePickerField] (one tile that opens a searchable list).
 /// * No dropdowns.
-/// * The three details almost every item shares — who can see it, who it
-///   belongs to and an optional date — sit in one [MetaStrip] right above
-///   Cancel/Save, always in the same place and order.
+/// * Visibility and ownership live in [MetaStrip] above Cancel/Save.
+/// * Deadlines belong in a [DateField] alongside scheduling controls.
+
+// Pickers can also be opened by assistive activation without a touch event.
+// Keep keyboard focus on a trigger reached through Tab, but do not return
+// focus to an unrelated text field after a picker is closed.
+void _releaseTextFocus() {
+  final focus = FocusManager.instance.primaryFocus;
+  if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
+    focus!.unfocus();
+  }
+}
 
 /// Who is in the space: me and my partner (with the name I use for them).
 class SpacePeople {
@@ -194,6 +203,7 @@ class MetaStrip extends StatelessWidget {
   final String dateLabel;
 
   Future<void> _pickDate(BuildContext context) async {
+    _releaseTextFocus();
     final now = DateTime.now();
     final first = DateTime(now.year - 2);
     final last = DateTime(now.year + 10);
@@ -369,6 +379,7 @@ class _MenuChip<T> extends StatelessWidget {
         )
       : PopupMenuButton<T>(
           tooltip: tooltip,
+          onOpened: _releaseTextFocus,
           initialValue: selected,
           onSelected: onSelected,
           itemBuilder: (_) => [
@@ -486,6 +497,7 @@ class ChoicePickerField<T> extends StatelessWidget {
   final String? noneLabel;
 
   Future<void> _open(BuildContext context) async {
+    _releaseTextFocus();
     final result = await showModalBottomSheet<_Pick<T>>(
       context: context,
       isScrollControlled: true,
@@ -658,13 +670,14 @@ class DateField extends StatelessWidget {
     required this.onChanged,
     this.required = false,
     this.withTime = false,
+    this.enabled = true,
     this.first,
     this.last,
   });
   final String label;
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
-  final bool required, withTime;
+  final bool required, withTime, enabled;
   final DateTime? first, last;
   @override
   Widget build(BuildContext context) {
@@ -679,29 +692,33 @@ class DateField extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
         borderRadius: BorderRadius.circular(19),
-        onTap: () async {
-          final start = first ?? DateTime(now.year - 5);
-          final end = last ?? DateTime(now.year + 10);
-          final d = await showDatePicker(
-            context: context,
-            initialDate: _pickerStart(value ?? now, start, end),
-            firstDate: start,
-            lastDate: end,
-          );
-          if (d == null || !context.mounted) return;
-          var picked = d;
-          if (withTime) {
-            final t = await showTimePicker(
-              context: context,
-              initialTime: TimeOfDay.fromDateTime(value ?? now),
-            );
-            if (t == null) return;
-            picked = DateTime(d.year, d.month, d.day, t.hour, t.minute);
-          }
-          if (context.mounted) onChanged(picked);
-        },
+        onTap: !enabled
+            ? null
+            : () async {
+                _releaseTextFocus();
+                final start = first ?? DateTime(now.year - 5);
+                final end = last ?? DateTime(now.year + 10);
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: _pickerStart(value ?? now, start, end),
+                  firstDate: start,
+                  lastDate: end,
+                );
+                if (d == null || !context.mounted) return;
+                var picked = d;
+                if (withTime) {
+                  final t = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.fromDateTime(value ?? now),
+                  );
+                  if (t == null) return;
+                  picked = DateTime(d.year, d.month, d.day, t.hour, t.minute);
+                }
+                if (context.mounted) onChanged(picked);
+              },
         child: InputDecorator(
           decoration: InputDecoration(
+            enabled: enabled,
             labelText: tt(required ? '$label *' : label),
             prefixIcon: SpaceIcon(
               withTime ? Icons.schedule : Icons.event_outlined,
@@ -710,7 +727,7 @@ class DateField extends StatelessWidget {
                 ? IconButton(
                     tooltip: tt('Clear'),
                     icon: const SpaceIcon(Icons.close),
-                    onPressed: () => onChanged(null),
+                    onPressed: enabled ? () => onChanged(null) : null,
                   )
                 : const SpaceIcon(Icons.keyboard_arrow_down_rounded),
           ),

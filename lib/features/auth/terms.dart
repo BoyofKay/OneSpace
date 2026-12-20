@@ -2,6 +2,7 @@ import 'package:onespace/theme/space_icon.dart';
 
 import '../profile/account_surfaces.dart';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -138,8 +139,8 @@ class TermsScreen extends StatelessWidget {
   }
 }
 
-/// "I agree to the Terms of use and the Privacy summary" with links.
-class TermsAgreement extends StatelessWidget {
+/// One sentence with two independent links and a single consent control.
+class TermsAgreement extends StatefulWidget {
   const TermsAgreement({
     super.key,
     required this.value,
@@ -147,39 +148,75 @@ class TermsAgreement extends StatelessWidget {
   });
   final bool value;
   final ValueChanged<bool>? onChanged;
+
+  @override
+  State<TermsAgreement> createState() => _TermsAgreementState();
+}
+
+class _TermsAgreementState extends State<TermsAgreement> {
+  late final _terms = TapGestureRecognizer()
+    ..onTap = () => _open(const TermsScreen());
+  late final _privacy = TapGestureRecognizer()
+    ..onTap = () => _open(const AboutPrivacyScreen());
+
+  void _open(Widget page) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  @override
+  void dispose() {
+    _terms.dispose();
+    _privacy.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ar = OneSpacePhrases.arabic;
     final link = TextStyle(
       color: Theme.of(context).colorScheme.primary,
       decoration: TextDecoration.underline,
+      fontWeight: FontWeight.w600,
     );
-    void open(Widget page) =>
-        Navigator.of(context)
-            .push<void>(MaterialPageRoute<void>(builder: (_) => page));
+    final sentence = TextSpan(
+      children: [
+        TextSpan(
+          text: ar
+              ? 'عمري 18 عامًا أو أكثر وأوافق على '
+              : 'I’m 18 or older and accept the ',
+        ),
+        TextSpan(
+          text: ar ? 'الشروط' : 'Terms',
+          style: link,
+          recognizer: _terms,
+        ),
+        TextSpan(text: ar ? ' و' : ' and '),
+        TextSpan(
+          text: tt('Privacy summary'),
+          style: link,
+          recognizer: _privacy,
+        ),
+        const TextSpan(text: '.'),
+      ],
+    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Checkbox(
-          value: value,
-          onChanged: onChanged == null ? null : (v) => onChanged!(v ?? false),
+          value: widget.value,
+          semanticLabel: sentence.toPlainText(),
+          onChanged: widget.onChanged == null
+              ? null
+              : (v) => widget.onChanged!(v ?? false),
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Wrap(
-              children: [
-                Text(tt('I agree to the ')),
-                InkWell(
-                  onTap: () => open(const TermsScreen()),
-                  child: Text(tt('Terms of use'), style: link),
-                ),
-                Text(tt(' and the ')),
-                InkWell(
-                  onTap: () => open(const AboutPrivacyScreen()),
-                  child: Text(tt('Privacy summary'), style: link),
-                ),
-                Text(tt(', and I am 18 or older.')),
-              ],
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text.rich(
+              sentence,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
         ),

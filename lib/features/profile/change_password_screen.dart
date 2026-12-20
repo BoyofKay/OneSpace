@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth_redirect.dart';
+import '../../core/editor_scaffold.dart' show EditorIllustration;
 import 'password_change_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -128,11 +129,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     InputDecoration inputDecoration(String label) => InputDecoration(
       labelText: tt(label),
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      prefixIcon:
-          MediaQuery.sizeOf(context).width < 420 ||
-              MediaQuery.textScalerOf(context).scale(16) > 20
-          ? null
-          : const SpaceIcon(Icons.key_rounded),
+      prefixIcon: const SpaceIcon(Icons.lock_outline, size: 20),
       suffixIcon: IconButton(
         tooltip: tt(_showPasswords ? 'Hide passwords' : 'Show passwords'),
         onPressed: () => setState(() => _showPasswords = !_showPasswords),
@@ -145,17 +142,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text(OneSpacePhrases.arabic ? 'الأمان' : 'Security'),
+        flexibleSpace: const EditorIllustration(Icons.lock_outline_rounded),
+        title: Text(tt('Change password')),
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            AccountCover(
-              title: tt('Change password'),
-              emblem: const AccountGlyph(Icons.lock_outline_rounded),
-            ),
-            const SizedBox(height: 22),
             AccountPanel(
               child: AutofillGroup(
                 child: Column(

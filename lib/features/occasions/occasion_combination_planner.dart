@@ -1,5 +1,6 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
+
+import '../../core/editor_scaffold.dart' show EditorHeading;
 
 import '../plans/plan_surfaces.dart';
 
@@ -100,10 +101,9 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
           MediaQuery.viewInsetsOf(context).bottom + 24,
         ),
         children: [
-          SceneHeader(
+          EditorHeading(
             title: tt('Build a proposed gift list'),
             icon: Icons.card_giftcard_outlined,
-            mode: SceneMode.plan,
             detail: tt(
               'Try different combinations before deciding. No orders or budget reservations are created.',
             ),

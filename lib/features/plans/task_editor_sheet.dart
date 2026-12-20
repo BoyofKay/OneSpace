@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/onespace_strings.dart';
 import 'task_date_rules.dart';
 import 'checklist_schedule.dart';
-import '../mentions/partner_mention_button.dart';
+import '../mentions/inline_mention_field.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
@@ -306,6 +306,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
     final existing = widget.existing;
     final shared = _visibility == TaskVisibility.shared;
     return EditorScaffold(
+      illustration: Icons.checklist_rounded,
       title: existing == null ? tt('New list') : tt('Edit list'),
       isNew: existing == null,
       isChanged: () => changed,
@@ -316,9 +317,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
       meta: MetaStrip(
         personal: !widget.allowShared,
         people: _people,
-        dateLabel: tt('Due date'),
+        showDate: false,
         enabled: !_saving,
-        value: MetaValues(shared: shared, belongsTo: _assignedTo, date: _date),
+        value: MetaValues(shared: shared, belongsTo: _assignedTo),
         onChanged: (v) => setState(() {
           if (existing == null) {
             _visibility = widget.allowShared && v.shared
@@ -328,11 +329,11 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
           _assignedTo = _visibility == TaskVisibility.private
               ? null
               : v.belongsTo;
-          _date = v.date;
         }),
       ),
       body: SafeArea(
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
           children: [
             if (!widget.allowShared)
@@ -372,16 +373,20 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
             ),
             if (existing == null) ...[
               const SizedBox(height: 6),
-              TextField(
+              MentionInput(
+                spaceId: shared ? widget.spaceId : null,
                 controller: _items,
-                minLines: 4,
-                maxLines: 12,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: tt("What's on the list?"),
-                  hintText: tt('One item per line'),
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
+                child: TextField(
+                  controller: _items,
+                  minLines: 4,
+                  maxLines: 12,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: tt("What's on the list?"),
+                    hintText: tt('One item per line'),
+                    alignLabelWithHint: true,
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ),
               ValueListenableBuilder<TextEditingValue>(
@@ -427,20 +432,19 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
                   );
                 },
               ),
-              if (shared)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: PartnerMentionButton(
-                    spaceId: widget.spaceId ?? '',
-                    controller: _items,
-                    enabled: true,
-                  ),
-                ),
+
               const SizedBox(height: 12),
             ],
             PlanChapter(
               Icons.tune_rounded,
               OneSpacePhrases.arabic ? 'تنظيم القائمة' : 'List details',
+            ),
+            DateField(
+              label: tt('Due date'),
+              value: _date,
+              first: TaskDateRules.localToday(DateTime.now()),
+              enabled: !_saving,
+              onChanged: (date) => setState(() => _date = date),
             ),
             ChoiceRow<TaskPriority>(
               label: tt('Priority'),

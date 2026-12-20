@@ -14,7 +14,7 @@ import 'note_draft_rules.dart';
 import 'note_photos_panel.dart';
 import 'note_references_panel.dart';
 import 'note_format_bar.dart';
-import '../mentions/rich_note_mention_button.dart';
+import '../mentions/inline_mention_field.dart';
 
 import 'dart:async';
 
@@ -301,6 +301,7 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
   Widget build(BuildContext context) {
     final isEditingAllowed = canEdit && !archived;
     return EditorScaffold(
+      illustration: Icons.edit_note_outlined,
       title: editing ? tt('Edit note') : tt('Add note'),
       isNew: !editing,
       isChanged: () => changed,
@@ -388,14 +389,6 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
                       ),
                       const SizedBox(height: 10),
                       if (isEditingAllowed) ...[
-                        if (visibility == 'shared')
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: RichNoteMentionButton(
-                              spaceId: widget.spaceId,
-                              controller: editor,
-                            ),
-                          ),
                         // R68: friendly formatting bar (words under every button).
                         NoteFormatBar(controller: editor),
                       ],
@@ -414,11 +407,27 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
                             ),
                           ],
                         ),
-                        child: SizedBox(
-                          height: MediaQuery.sizeOf(context).height * .42,
-                          child: quill.QuillEditor.basic(
-                            controller: editor,
-                            config: const quill.QuillEditorConfig(),
+                        child: MentionInput.rich(
+                          spaceId: isEditingAllowed && visibility == 'shared'
+                              ? widget.spaceId
+                              : null,
+                          controller: editor,
+                          document: () => editor.document.toPlainText(),
+                          selection: () => editor.selection,
+                          replace: (range, insertion) => editor.replaceText(
+                            range.start,
+                            range.end - range.start,
+                            insertion,
+                            TextSelection.collapsed(
+                              offset: range.start + insertion.length,
+                            ),
+                          ),
+                          child: SizedBox(
+                            height: MediaQuery.sizeOf(context).height * .42,
+                            child: quill.QuillEditor.basic(
+                              controller: editor,
+                              config: const quill.QuillEditorConfig(),
+                            ),
                           ),
                         ),
                       ),

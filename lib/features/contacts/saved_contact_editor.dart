@@ -250,6 +250,7 @@ class _SavedContactEditorState extends State<SavedContactEditor>
   Widget build(BuildContext context) {
     final fromActivity = widget.existing != null && !widget.existing!.direct;
     return EditorScaffold(
+      illustration: Icons.contacts_outlined,
       title: widget.existing == null
           ? tt('Add contact card')
           : tt('Edit contact card'),

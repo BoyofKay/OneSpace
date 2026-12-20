@@ -2,8 +2,8 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
-/// Keep one named creation action in the toolbar. A floating button can
-/// obscure the final column of the calendar, the legend or an item menu.
+/// One creation action at the lower trailing edge. The list reserves space
+/// for the last item to scroll above the button, including the system inset.
 class PlanAddAction extends StatelessWidget {
   const PlanAddAction({
     super.key,
@@ -15,19 +15,42 @@ class PlanAddAction extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: 6),
-    child: IconButton.filled(
-      tooltip: label,
-      onPressed: onPressed,
-      icon: SpaceIcon(
-        Icons.add,
-        color: onPressed == null
-            ? null
-            : Theme.of(context).colorScheme.onPrimary,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    final measure = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final compact =
+        measure.width + 88 > MediaQuery.sizeOf(context).width * .72 ||
+        measure.height > 36;
+    measure.dispose();
+    final icon = SpaceIcon(
+      Icons.add,
+      color: Theme.of(context).colorScheme.onPrimary,
+    );
+    final colors = Theme.of(context).colorScheme;
+    return Opacity(
+      opacity: onPressed == null ? .52 : 1,
+      child: compact
+          ? FloatingActionButton(
+              tooltip: label,
+              onPressed: onPressed,
+              foregroundColor: colors.onPrimary,
+              backgroundColor: colors.primary,
+              child: icon,
+            )
+          : FloatingActionButton.extended(
+              tooltip: label,
+              onPressed: onPressed,
+              foregroundColor: colors.onPrimary,
+              backgroundColor: colors.primary,
+              icon: icon,
+              label: Text(label),
+            ),
+    );
+  }
 }
 
 /// The status belongs to this strip. Other criteria live in the filter menu.

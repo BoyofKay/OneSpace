@@ -555,6 +555,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
         ? {'I cannot sign in': 'I cannot sign in', ...topics}
         : topics;
     return EditorScaffold(
+      illustration: Icons.mail_outline,
       title: issue ? 'Report a technical issue' : 'Contact us',
       isNew: true,
       saving: saving,

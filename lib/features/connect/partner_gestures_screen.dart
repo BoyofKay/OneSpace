@@ -524,6 +524,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
           fullscreenDialog: true,
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => EditorPage(
+              illustration: Icons.favorite_border_rounded,
               title: Text(tt('Edit ') + option.title),
               content: WritingSheet(
                 tint: _tint(option.id),
@@ -879,7 +880,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
               accent: rose,
               icon: Icons.volunteer_activism_rounded,
             ),
-            if (!widget.manageOnly) ...[
+            if (!widget.manageOnly && recipientId != null) ...[
               FilledButton.tonalIcon(
                 onPressed: _createCustom,
                 icon: const SpaceIcon(Icons.add_reaction_outlined),
@@ -973,6 +974,7 @@ class _GestureEditorPageState extends State<GestureEditorPage>
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.volunteer_activism_outlined,
     title: widget.original == null ? tt('Add new gesture') : tt('Edit gesture'),
     isNew: widget.original == null,
     isChanged: () => changed,

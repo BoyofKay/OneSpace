@@ -4,7 +4,7 @@ import 'package:onespace/theme/onespace_appearance.dart';
 import 'package:onespace/theme/theme_contrast_audit.dart';
 
 void main() {
-  test('all four palettes and all seasonal modes retain accessible text', () {
+  test('all twelve palettes and all seasonal modes retain accessible text', () {
     for (final palette in OneSpacePalette.values) {
       for (final brightness in Brightness.values) {
         for (final season in SeasonChoice.values) {

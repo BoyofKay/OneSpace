@@ -165,7 +165,9 @@ class _MeScreenState extends State<MeScreen> {
               tile(
                 Icons.people_outline,
                 tt('My Space'),
-                'Your partner and space membership',
+                OneSpacePhrases.arabic
+                    ? 'العضوية ووضع المعيشة ومواعيد اللقاء'
+                    : 'Membership, living arrangement & meetings',
                 () => _open(const MySpaceScreen()),
               ),
               const Divider(height: 1, indent: 71, endIndent: 18),
@@ -179,7 +181,9 @@ class _MeScreenState extends State<MeScreen> {
               tile(
                 Icons.shield_outlined,
                 'Your data and account',
-                'Download my data · Delete my account',
+                OneSpacePhrases.arabic
+                    ? 'إحصاءات الاستخدام وتنزيل البيانات وحذف الحساب'
+                    : 'Usage statistics, data export & account deletion',
                 () => _open(const AccountDataScreen()),
               ),
             ],

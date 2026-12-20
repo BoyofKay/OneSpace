@@ -3,7 +3,6 @@ import 'package:onespace/theme/space_icon.dart';
 import '../profile/account_surfaces.dart';
 
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import '../../core/app_env.dart';
+import '../../core/usage_events.dart';
 
 /// R59 (D47): Download my data · Delete my account.
 ///
@@ -284,6 +284,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     ),
                   ),
                 const SizedBox(height: 8),
+                const UsageSharingPanel(),
+                const SizedBox(height: 12),
                 AccountOrbit(
                   child: Padding(
                     padding: const EdgeInsets.all(19),
@@ -398,4 +400,28 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
             ),
     );
   }
+}
+
+/// Device-wide consent retains the existing preference and queue semantics.
+class UsageSharingPanel extends StatelessWidget {
+  const UsageSharingPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) => AccountPanel(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: ValueListenableBuilder<bool>(
+      valueListenable: UsageEvents.instance.enabled,
+      builder: (context, on, _) => SwitchListTile(
+        secondary: const AccountGlyph(Icons.insights_outlined),
+        title: Text(tt('Share usage statistics')),
+        subtitle: Text(
+          tt(
+            'Which tabs you open, how long the app is open and notification taps. Never your content.',
+          ),
+        ),
+        value: on,
+        onChanged: (v) => UsageEvents.instance.setEnabled(v),
+      ),
+    ),
+  );
 }

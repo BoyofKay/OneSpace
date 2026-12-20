@@ -1,12 +1,11 @@
 import 'package:onespace/theme/space_icon.dart';
 
 import 'trip_journal.dart';
+import 'journey_sections.dart';
 import '../../core/item_menu.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/app_env.dart';
-
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +38,7 @@ class TravelDocumentService {
   final SupabaseClient db;
   static const picker = MethodChannel('onespace/travel_documents');
 
-  Future<_PickedTravelFile?> pick() async {
+  Future<_PickedTravelFile?> _pick() async {
     final result = await picker.invokeMethod<Map<dynamic, dynamic>>(
       'pickDocument',
     );
@@ -60,7 +59,7 @@ class TravelDocumentService {
     );
   }
 
-  Future<void> upload({
+  Future<void> _upload({
     required String tripId,
     required _PickedTravelFile file,
     required String title,
@@ -149,50 +148,25 @@ class TripDocumentsSection extends StatefulWidget {
   final String tripId;
   final ValueChanged<Map<String, dynamic>>? onPreview;
   final List<Map<String, dynamic>> itineraryItems;
-  @override
-  State<TripDocumentsSection> createState() => _TripDocumentsSectionState();
-}
-
-class _TripDocumentsSectionState extends State<TripDocumentsSection> {
-  final db = Supabase.instance.client;
-  late final TravelDocumentService service;
-  late Stream<List<Map<String, dynamic>>> changes;
-  bool showArchived = false, collapsed = false, busy = false;
-  String? error;
-
-  @override
-  void initState() {
-    super.initState();
-    service = TravelDocumentService(db);
-    changes = db
-        .from('trip_attachments')
-        .stream(primaryKey: ['id'])
-        .eq('trip_id', widget.tripId)
-        .order('created_at', ascending: false);
-  }
-
-  @override
-  void didUpdateWidget(covariant TripDocumentsSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.tripId != widget.tripId) {
-      changes = db
-          .from('trip_attachments')
-          .stream(primaryKey: ['id'])
-          .eq('trip_id', widget.tripId)
-          .order('created_at', ascending: false);
+  // The tab's floating action remains reachable even when the lazy list
+  // hasn't mounted the document stream yet.
+  static Future<void> attach(
+    BuildContext context,
+    String tripId,
+    List<Map<String, dynamic>> itineraryItems,
+  ) async {
+    final service = TravelDocumentService(Supabase.instance.client);
+    void show(String message) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tt(message))));
+      }
     }
-  }
 
-  Future<void> add() async {
-    if (busy) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
     try {
-      final chosen = await service.pick();
+      final chosen = await service._pick();
       if (chosen == null) return;
-      if (!mounted) return;
+      if (!context.mounted) return;
       var title = TripDocumentRules.safeTitle(chosen.filename);
       var kind = chosen.mime == 'application/pdf' ? 'itinerary' : 'photo';
       var location = 'whole_trip';
@@ -201,6 +175,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
           fullscreenDialog: true,
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => EditorPage(
+              illustration: Icons.description_outlined,
               title: Text(tt('Attach travel document')),
               content: SingleChildScrollView(
                 child: Column(
@@ -237,7 +212,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                       icon: Icons.luggage_outlined,
                       options: {
                         'whole_trip': 'The whole trip',
-                        for (final item in widget.itineraryItems.where(
+                        for (final item in itineraryItems.where(
                           (item) => item['archived_at'] == null,
                         ))
                           item['id'].toString(): item['title'].toString(),
@@ -267,37 +242,61 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
           ),
         ),
       );
-      if (accepted != true) return;
+      if (accepted != true || !context.mounted) return;
       if (title.trim().isEmpty) {
-        if (mounted) setState(() => error = 'Document title cannot be empty.');
+        show('Document title cannot be empty.');
         return;
       }
-      await service.upload(
-        tripId: widget.tripId,
+      await service._upload(
+        tripId: tripId,
         file: chosen,
         title: title.trim(),
         kind: kind,
         itineraryItemId: location == 'whole_trip' ? null : location,
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tt('Travel document added securely.'))),
-        );
-      }
+      show('Travel document added securely.');
     } on PlatformException catch (e) {
-      if (mounted) {
-        setState(() => error = e.message ?? 'Document picker is unavailable.');
-      }
+      show(e.message ?? 'Document picker is unavailable.');
     } on FormatException catch (e) {
-      if (mounted) setState(() => error = e.message);
+      show(e.message);
     } on PostgrestException catch (e) {
-      if (mounted) setState(() => error = e.message);
+      show(e.message);
     } catch (_) {
-      if (mounted) {
-        setState(() => error = 'Unable to attach the document. Try again.');
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
+      show('Unable to attach the document. Try again.');
+    }
+  }
+
+  @override
+  State<TripDocumentsSection> createState() => _TripDocumentsSectionState();
+}
+
+class _TripDocumentsSectionState extends State<TripDocumentsSection> {
+  final db = Supabase.instance.client;
+  late final TravelDocumentService service;
+  late Stream<List<Map<String, dynamic>>> changes;
+  bool showArchived = false, busy = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    service = TravelDocumentService(db);
+    changes = db
+        .from('trip_attachments')
+        .stream(primaryKey: ['id'])
+        .eq('trip_id', widget.tripId)
+        .order('created_at', ascending: false);
+  }
+
+  @override
+  void didUpdateWidget(covariant TripDocumentsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.tripId != widget.tripId) {
+      changes = db
+          .from('trip_attachments')
+          .stream(primaryKey: ['id'])
+          .eq('trip_id', widget.tripId)
+          .order('created_at', ascending: false);
     }
   }
 
@@ -315,6 +314,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
         fullscreenDialog: true,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, update) => EditorPage(
+            illustration: Icons.description_outlined,
             title: Text(tt('Edit document')),
             content: SingleChildScrollView(
               child: Column(
@@ -480,217 +480,136 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // R67: documents are the most important part of a trip, so they sit in
-    // their own tinted card near the top, with Attach as the main button.
-    return Card(
-      elevation: 0,
-      color: Color.alphaBlend(
-        scheme.tertiary.withValues(alpha: .075),
-        scheme.surface,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header on one line; tapping it folds the card.
-            InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => setState(() => collapsed = !collapsed),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 19,
-                      backgroundColor: scheme.tertiaryContainer,
-                      child: SpaceIcon(
-                        Icons.folder_special_outlined,
-                        color: scheme.onTertiaryContainer,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        tt('Travel documents'),
-                        style: journeyHeading(context, 24),
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: collapsed ? 0 : .5,
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 190),
-                      child: SpaceIcon(
-                        Icons.expand_more,
-                        semanticLabel: tt(
-                          collapsed
-                              ? 'Show travel documents'
-                              : 'Hide travel documents',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (!collapsed) ...[
-              Text(
-                tt(
-                  'Boarding passes, tickets, visas and bookings. Only people who can see this trip can open them.',
-                ),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 8),
-              if (error != null)
-                Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Text(
-                    tt(error!),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
-              if (busy) const LinearProgressIndicator(),
-              StreamBuilder<List<Map<String, dynamic>>>(
-                stream: changes,
-                builder: (ctx, snapshot) {
-                  if (snapshot.hasError) {
-                    return Text(
-                      tt('Documents unavailable. Check your connection.'),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final visible = snapshot.data!
-                      .where((r) => showArchived || r['archived_at'] == null)
-                      .toList();
-                  if (visible.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(
-                        tt('No travel documents yet. Attach a PDF or a photo.'),
-                      ),
-                    );
-                  }
-                  return Column(
-                    children: [
-                      for (final doc in visible)
-                        Card(
-                          elevation: 0,
-                          margin: const EdgeInsets.only(bottom: 6),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: scheme.surface,
-                              child: SpaceIcon(
-                                doc['mime_type'] == 'application/pdf'
-                                    ? Icons.picture_as_pdf_outlined
-                                    : Icons.image_outlined,
-                                color: scheme.secondary,
-                              ),
-                            ),
-                            title: Text(
-                              tt(doc['title'].toString()),
-                              maxLines: 2,
-                            ),
-                            subtitle: Text(
-                              tt(
-                                [
-                                  tripDocumentKinds[doc['kind']] ?? 'Document',
-                                  attachedTo(doc),
-                                  if (doc['archived_at'] != null) 'Removed',
-                                ].join(' · '),
-                              ),
-                              maxLines: 2,
-                            ),
-                            onTap: doc['archived_at'] != null
-                                ? null
-                                : () => view(doc),
-                            trailing: AnchoredMenuButton<String>(
-                              tooltip: tt('More'),
-                              onSelected: (choice) {
-                                if (choice == 'preview') {
-                                  widget.onPreview?.call(doc);
-                                } else if (choice == 'edit') {
-                                  edit(doc);
-                                } else if (choice == 'archive') {
-                                  toggleArchive(doc);
-                                }
-                              },
-                              itemBuilder: (_) => [
-                                if (widget.onPreview != null &&
-                                    doc['archived_at'] == null &&
-                                    doc['kind'] == 'photo' &&
-                                    journeyValue(doc['mime_type'])
-                                        .startsWith('image/') &&
-                                    widget.itineraryItems.any(
-                                      (item) =>
-                                          item['id'] != null &&
-                                          item['id'] == doc['item_id'] &&
-                                          item['archived_at'] == null,
-                                    ))
-                                  iconMenuItem(
-                                    'preview',
-                                    Icons.image_outlined,
-                                    journeyCopy(
-                                      'Preview on itinerary until closed',
-                                      'اعرض الصورة في الخطة حتى الإغلاق',
-                                    ),
-                                  ),
-                                iconMenuItem('edit', MenuIcons.edit, 'Edit'),
-                                doc['archived_at'] != null
-                                    ? iconMenuItem(
-                                        'archive',
-                                        MenuIcons.restore,
-                                        'Restore',
-                                      )
-                                    : iconMenuItem(
-                                        'archive',
-                                        MenuIcons.remove,
-                                        'Remove',
-                                      ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 4),
-              // Actions sit at the end of the card.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  TextButton.icon(
-                    onPressed: () =>
-                        setState(() => showArchived = !showArchived),
-                    icon: SpaceIcon(
-                      showArchived ? Icons.delete : Icons.delete_outline,
-                    ),
-                    label: Text(
-                      tt(showArchived ? 'Hide removed' : 'Show removed'),
-                    ),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: busy ? null : add,
-                    icon: const SpaceIcon(Icons.attach_file),
-                    label: Text(tt('Attach')),
-                  ),
-                ],
-              ),
-            ],
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tt(
+            'Boarding passes, tickets, visas and bookings. Only people who can see this trip can open them.',
+          ),
+          style: Theme.of(context).textTheme.bodySmall,
         ),
-      ),
+        const SizedBox(height: 8),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.all(6),
+            child: Text(
+              tt(error!),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        if (busy) const LinearProgressIndicator(),
+        StreamBuilder<List<Map<String, dynamic>>>(
+          stream: changes,
+          builder: (ctx, snapshot) {
+            if (snapshot.hasError) {
+              return Text(tt('Documents unavailable. Check your connection.'));
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final visible = journeyDocuments(
+              documents: snapshot.data!,
+              stops: widget.itineraryItems,
+              now: DateTime.now(),
+              showRemoved: showArchived,
+            );
+            if (visible.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                  tt('No travel documents yet. Attach a PDF or a photo.'),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                for (final doc in visible)
+                  Card(
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 6),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: scheme.surface,
+                        child: SpaceIcon(
+                          doc['mime_type'] == 'application/pdf'
+                              ? Icons.picture_as_pdf_outlined
+                              : Icons.image_outlined,
+                          color: scheme.secondary,
+                        ),
+                      ),
+                      title: Text(tt(doc['title'].toString()), maxLines: 2),
+                      subtitle: Text(
+                        tt(
+                          [
+                            tripDocumentKinds[doc['kind']] ?? 'Document',
+                            attachedTo(doc),
+                            if (doc['archived_at'] != null) 'Removed',
+                          ].join(' · '),
+                        ),
+                        maxLines: 2,
+                      ),
+                      onTap: doc['archived_at'] != null
+                          ? null
+                          : () => view(doc),
+                      trailing: AnchoredMenuButton<String>(
+                        tooltip: tt('More'),
+                        onSelected: (choice) {
+                          if (choice == 'preview') {
+                            widget.onPreview?.call(doc);
+                          } else if (choice == 'edit') {
+                            edit(doc);
+                          } else if (choice == 'archive') {
+                            toggleArchive(doc);
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          if (widget.onPreview != null &&
+                              doc['archived_at'] == null &&
+                              doc['kind'] == 'photo' &&
+                              journeyValue(doc['mime_type'])
+                                  .startsWith('image/') &&
+                              widget.itineraryItems.any(
+                                (item) =>
+                                    item['id'] != null &&
+                                    item['id'] == doc['item_id'] &&
+                                    item['archived_at'] == null,
+                              ))
+                            iconMenuItem(
+                              'preview',
+                              Icons.image_outlined,
+                              journeyCopy(
+                                'Preview on itinerary until closed',
+                                'اعرض الصورة في الخطة حتى الإغلاق',
+                              ),
+                            ),
+                          iconMenuItem('edit', MenuIcons.edit, 'Edit'),
+                          doc['archived_at'] != null
+                              ? iconMenuItem(
+                                  'archive',
+                                  MenuIcons.restore,
+                                  'Restore',
+                                )
+                              : iconMenuItem(
+                                  'archive',
+                                  MenuIcons.remove,
+                                  'Remove',
+                                ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 4),
+        TextButton.icon(
+          onPressed: () => setState(() => showArchived = !showArchived),
+          icon: SpaceIcon(showArchived ? Icons.delete : Icons.delete_outline),
+          label: Text(tt(showArchived ? 'Hide removed' : 'Show removed')),
+        ),
+      ],
     );
   }
 }
@@ -729,8 +648,9 @@ class _TripPhotoPreviewState extends State<TripPhotoPreview> {
     if (doc == null ||
         !mounted ||
         user != db.auth.currentUser?.id ||
-        !journeyValue(doc['mime_type']).startsWith('image/'))
+        !journeyValue(doc['mime_type']).startsWith('image/')) {
       return null;
+    }
     return TravelDocumentService(db).privateUrl(
       doc['object_path'].toString(),
       bucketId: doc['storage_bucket_id']?.toString(),
@@ -752,8 +672,9 @@ class _TripPhotoPreviewState extends State<TripPhotoPreview> {
             FutureBuilder<String?>(
               future: photo,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done)
+                if (snapshot.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 if (!snapshot.hasData) return unavailable;
                 return Image.network(
                   snapshot.data!,

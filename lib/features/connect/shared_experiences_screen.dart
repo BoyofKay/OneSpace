@@ -26,7 +26,7 @@ import '../../core/record_list_top_actions.dart';
 import 'experience_picker_rules.dart';
 import 'experience_interest_rules.dart';
 import 'experience_comment_rules.dart';
-import '../mentions/partner_mention_button.dart';
+
 import '../mentions/inline_mention_field.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -1449,6 +1449,7 @@ class _ExperienceEditorState extends State<ExperienceEditor>
   Widget build(BuildContext context) {
     final w = words;
     return EditorScaffold(
+      illustration: Icons.confirmation_number_outlined,
       title: widget.original == null
           ? tt('Add experience')
           : tt('Edit experience'),
@@ -1591,25 +1592,24 @@ class _ExperienceEditorState extends State<ExperienceEditor>
                   value: enjoyed,
                   onChanged: (v) => setState(() => enjoyed = v),
                 ),
-              TextField(
+              MentionInput(
+                spaceId:
+                    (OneSpaceEnv.usesLegacyBackend || visibility == 'shared')
+                    ? widget.spaceId
+                    : null,
                 controller: description,
                 maxLength: 5000,
-                minLines: 2,
-                maxLines: 6,
-                decoration: InputDecoration(
-                  labelText: tt('Why this one?'),
-                  alignLabelWithHint: true,
-                ),
-              ),
-              if (widget.spaceId.isNotEmpty &&
-                  (OneSpaceEnv.usesLegacyBackend || visibility == 'shared'))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: PartnerMentionButton(
-                    spaceId: widget.spaceId,
-                    controller: description,
+                child: TextField(
+                  controller: description,
+                  maxLength: 5000,
+                  minLines: 2,
+                  maxLines: 6,
+                  decoration: InputDecoration(
+                    labelText: tt('Why this one?'),
+                    alignLabelWithHint: true,
                   ),
                 ),
+              ),
             ],
           ),
           if (error != null)

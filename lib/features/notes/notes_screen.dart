@@ -19,13 +19,12 @@ import 'note_draft_rules.dart';
 import 'notes_library_rules.dart';
 import 'note_photos_panel.dart';
 import 'quill_note_editor_screen.dart';
-import '../mentions/partner_mention_button.dart';
+import '../mentions/inline_mention_field.dart';
 import '../sharing/object_permissions.dart';
 import '../sharing/private_share_button.dart';
 import '../sharing/share_grant_watcher.dart';
 
 import 'package:onespace/l10n/phrases.dart';
-import 'package:onespace/core/space_members_cache.dart';
 import 'package:onespace/core/storage_scopes_cache.dart';
 
 /// Partner-visible and creator-only notes. Live list updates are streamed, while
@@ -368,9 +367,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   bool _busy = false;
   bool _preview = false;
   String? _error;
-  String? _noteMention;
-  int _noteMentionStart = -1;
-  String? _partnerFullName;
   StreamSubscription<List<Map<String, dynamic>>>? _revocationWatcher;
 
   bool get _editing => widget.existing != null;
@@ -394,7 +390,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     );
     _visibility = widget.existing?['visibility'] as String? ?? 'shared';
     _pinned = widget.existing?['pinned'] == true;
-    _resolvePartner();
     if (_editing && !_canEdit) {
       _revocationWatcher = watchObjectShares(
         client: _client,
@@ -449,70 +444,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       text: _body.text.replaceRange(start, end, replacement),
       selection: TextSelection.collapsed(offset: start + replacement.length),
     );
-  }
-
-  Future<void> _resolvePartner() async {
-    final me = _client.auth.currentUser?.id;
-    if (me == null) return;
-    final cached = CurrentSpaceCache.instance.memberNamesFor(widget.spaceId);
-    final existing = cached?.entries
-        .where((e) => e.key != me)
-        .map((e) => e.value)
-        .firstOrNull;
-    if (existing != null) {
-      if (mounted) setState(() => _partnerFullName = existing);
-      return;
-    }
-    try {
-      final members = await SpaceMembersCache.of(_client, widget.spaceId);
-      final partner = members.where((r) => r['user_id'] != me).firstOrNull;
-      if (partner == null) return;
-      final profile = await _client
-          .from('profiles')
-          .select('display_name')
-          .eq('id', partner['user_id'].toString())
-          .single();
-      if (mounted) {
-        setState(() => _partnerFullName = profile['display_name']?.toString());
-      }
-    } catch (_) {}
-  }
-
-  void _onNoteText(String text) {
-    if (_visibility != 'shared' || _partnerFullName == null) return;
-    final caret = _body.selection.isValid
-        ? _body.selection.baseOffset
-        : text.length;
-    final before = text.substring(0, caret.clamp(0, text.length));
-    final hit = RegExp(r'(^|\s)@([^\s@]*)$').firstMatch(before);
-    final partial = hit?.group(2) ?? '';
-    final show =
-        hit != null &&
-        _partnerFullName!.toLowerCase().startsWith(partial.toLowerCase());
-    setState(() {
-      _noteMention = show ? _partnerFullName : null;
-      _noteMentionStart = show ? caret - partial.length - 1 : -1;
-    });
-  }
-
-  void _acceptNoteMention() {
-    final name = _noteMention;
-    if (name == null || _noteMentionStart < 0) return;
-    final caret = _body.selection.isValid
-        ? _body.selection.baseOffset
-        : _body.text.length;
-    final end = caret.clamp(_noteMentionStart, _body.text.length);
-    final insertion = '@' + name + ' ';
-    _body.value = TextEditingValue(
-      text: _body.text.replaceRange(_noteMentionStart, end, insertion),
-      selection: TextSelection.collapsed(
-        offset: _noteMentionStart + insertion.length,
-      ),
-    );
-    setState(() {
-      _noteMention = null;
-      _noteMentionStart = -1;
-    });
   }
 
   Widget _formattingToolbar() => SingleChildScrollView(
@@ -766,6 +697,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const EditorIllustration(Icons.edit_note_outlined),
         title: Text(tr(context, _editing ? 'editNote' : 'newNote')),
       ),
       body: SafeArea(
@@ -856,38 +788,28 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                         ),
                       )
                     else
-                      TextField(
+                      MentionInput(
+                        spaceId:
+                            _canEdit && !_archived && _visibility == 'shared'
+                            ? widget.spaceId
+                            : null,
                         controller: _body,
-                        onChanged: _onNoteText,
-                        readOnly: !_canEdit,
                         maxLength: 30000,
-                        maxLines: 18,
-                        minLines: 7,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: tr(context, 'noteBody'),
-                          hintText: tt(
-                            'Write your thoughts. Select text then tap a formatting action above.',
+                        child: TextField(
+                          controller: _body,
+                          readOnly: !_canEdit,
+                          maxLength: 30000,
+                          maxLines: 18,
+                          minLines: 7,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'noteBody'),
+                            hintText: tt(
+                              'Write your thoughts. Select text then tap a formatting action above.',
+                            ),
+                            border: const OutlineInputBorder(),
+                            alignLabelWithHint: true,
                           ),
-                          border: const OutlineInputBorder(),
-                          alignLabelWithHint: true,
-                        ),
-                      ),
-                    PartnerMentionButton(
-                      spaceId: widget.spaceId,
-                      controller: _body,
-                      enabled: _canEdit && _visibility == 'shared',
-                    ),
-                    if (_noteMention != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: ActionChip(
-                          avatar: const SpaceIcon(
-                            Icons.alternate_email,
-                            size: 17,
-                          ),
-                          label: Text(tt(_noteMention!)),
-                          onPressed: _acceptNoteMention,
                         ),
                       ),
                   ],

@@ -6,15 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth_redirect.dart';
+import '../../core/editor_scaffold.dart' show EditorIllustration;
 
 import 'package:onespace/l10n/phrases.dart';
 
 /// Signed-out password recovery. Email delivery depends on Supabase Auth settings.
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({super.key, this.initialEmail = '', this.onBack});
+  const ForgotPasswordScreen({super.key, this.initialEmail = ''});
 
   final String initialEmail;
-  final VoidCallback? onBack;
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -74,10 +74,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               shrinkWrap: true,
               children: [
                 AccountCover(
+                  illustrated: true,
                   title: tt(
                     _sent ? 'Check your email' : 'Forgot your password?',
                   ),
@@ -132,7 +133,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                 const SizedBox(height: 10),
                 OutlinedButton(
-                  onPressed: widget.onBack ?? () => Navigator.of(context).pop(),
+                  onPressed: () => Navigator.of(context).maybePop(),
                   child: Text(tt('Back to sign in')),
                 ),
               ],
@@ -217,7 +218,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Set a new password'))),
+      appBar: AppBar(
+        flexibleSpace: const EditorIllustration(Icons.shield_outlined),
+        title: Text(tt('Set a new password')),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -236,9 +240,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AccountCover(
-                            title: tt('Secure your OneSpace account'),
-                            detail: tt(
+                          Text(
+                            tt(
                               'Choose a new password to finish account recovery.',
                             ),
                           ),
@@ -259,13 +262,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             autofillHints: const [AutofillHints.newPassword],
                             decoration: InputDecoration(
                               labelText: tt('New password (8+ characters)'),
-                              prefixIcon:
-                                  MediaQuery.sizeOf(context).width < 360 ||
-                                      MediaQuery.textScalerOf(context)
-                                              .scale(16) >
-                                          20
-                                  ? null
-                                  : const SpaceIcon(Icons.lock_outline_rounded),
+                              prefixIcon: const SpaceIcon(
+                                Icons.lock_outline,
+                                size: 20,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -277,13 +277,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             obscureText: true,
                             decoration: InputDecoration(
                               labelText: tt('Confirm new password'),
-                              prefixIcon:
-                                  MediaQuery.sizeOf(context).width < 360 ||
-                                      MediaQuery.textScalerOf(context)
-                                              .scale(16) >
-                                          20
-                                  ? null
-                                  : const SpaceIcon(Icons.lock_outline_rounded),
+                              prefixIcon: const SpaceIcon(
+                                Icons.lock_outline,
+                                size: 20,
+                              ),
                             ),
                           ),
                           if (_error != null) ...[

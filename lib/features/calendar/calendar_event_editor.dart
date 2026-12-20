@@ -14,7 +14,7 @@ import '../../core/zone_time.dart';
 import '../../core/app_env.dart';
 import '../sharing/object_permissions.dart';
 import 'calendar_rules.dart';
-import '../mentions/partner_mention_button.dart';
+import '../mentions/inline_mention_field.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -439,6 +439,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.edit_calendar_outlined,
     title: _editing ? tt('Edit event') : tt('Add event'),
     isNew: !_editing,
     isChanged: () => changed,
@@ -681,28 +682,27 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
             ),
           ),
           PlanChapter(Icons.notes_rounded, tt('More details')),
-          TextField(
+          MentionInput(
+            spaceId: _visibility == 'shared' && _canEdit
+                ? widget.spaceId
+                : null,
             controller: _details,
             maxLength: 2000,
-            minLines: 2,
-            maxLines: 6,
-            readOnly: !_canEdit,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: tr(context, 'eventDetails'),
-              border: const OutlineInputBorder(),
-              alignLabelWithHint: true,
-            ),
-          ),
-          if (_visibility == 'shared' && widget.spaceId.isNotEmpty)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: PartnerMentionButton(
-                spaceId: widget.spaceId,
-                controller: _details,
-                enabled: _canEdit,
+            child: TextField(
+              controller: _details,
+              maxLength: 2000,
+              minLines: 2,
+              maxLines: 6,
+              readOnly: !_canEdit,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: tr(context, 'eventDetails'),
+                border: const OutlineInputBorder(),
+                alignLabelWithHint: true,
               ),
             ),
+          ),
+
           if (_editing)
             Text(
               tt('Who can see it was set when it was created.'),

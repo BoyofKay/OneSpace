@@ -514,11 +514,33 @@ class CoordinateHubState extends State<CoordinateHub>
           ],
           if (overdue.isNotEmpty)
             ExpansionTile(
-              tilePadding: EdgeInsets.zero,
+              tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+              collapsedBackgroundColor: colors.errorContainer.withValues(
+                alpha: .52,
+              ),
+              backgroundColor: colors.errorContainer.withValues(alpha: .52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              leading: CircleAvatar(
+                radius: 16,
+                backgroundColor: colors.error,
+                child: SpaceIcon(
+                  Icons.alarm_rounded,
+                  color: colors.onError,
+                  size: 20,
+                ),
+              ),
+              collapsedIconColor: colors.error,
+              iconColor: colors.error,
               title: Text(
                 '${tt("Overdue")} · ${loc.formatDecimal(overdue.length)}',
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colors.error,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               children: [

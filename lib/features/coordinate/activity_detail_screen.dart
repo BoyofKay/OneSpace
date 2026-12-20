@@ -32,7 +32,7 @@ import 'activity_voice_player.dart';
 import 'activity_inline_voice_composer.dart';
 import 'activity_voice_recorder_sheet.dart';
 import 'activity_voice_service.dart';
-import 'activity_message_identity.dart';
+import 'conversation_surfaces.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
@@ -104,8 +104,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
   bool sending = false;
   bool voiceMode = false;
   bool showRemovedComponents = false;
-  String? mentionSuggestion;
-  int mentionOffset = -1;
   String? conversationSpaceId;
 
   /// R66: for the Belongs to menu.
@@ -187,6 +185,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }) async {
     final values = await showFormPage(
       context,
+      illustration: Icons.edit_note_outlined,
       title: label,
       isNew: initial.isEmpty,
       fields: [
@@ -199,6 +198,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Future<void> editActivity(Map<String, dynamic> item) async {
     final values = await showFormPage(
       context,
+      illustration: Icons.explore_outlined,
       title: tt('Edit activity'),
       fields: [
         FormFieldSpec(
@@ -812,56 +812,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
-  /// Suggest only when @ starts a message token, never in email addresses.
-  void _onComposerChanged(String text) {
-    final caret = composer.selection.isValid
-        ? composer.selection.baseOffset
-        : text.length;
-    final before = text.substring(0, caret.clamp(0, text.length));
-    final hit = RegExp(r'(^|\s)@([^\s@]*)$').firstMatch(before);
-    final names = CurrentSpaceCache.instance.memberNamesFor(
-      conversationSpaceId ?? '',
-    );
-    final partner = names?.entries
-        .where((entry) => entry.key != me)
-        .map((entry) => entry.value)
-        .firstOrNull;
-    final partial = hit?.group(2) ?? '';
-    final show =
-        hit != null &&
-        partner != null &&
-        partner.toLowerCase().startsWith(partial.toLowerCase());
-    final position = show ? caret - partial.length - 1 : -1;
-    if (mentionSuggestion != (show ? partner : null) ||
-        mentionOffset != position) {
-      setState(() {
-        mentionSuggestion = show ? partner : null;
-        mentionOffset = position;
-      });
-    }
-  }
-
-  void _acceptMention() {
-    final name = mentionSuggestion;
-    if (name == null || mentionOffset < 0) return;
-    final caret = composer.selection.isValid
-        ? composer.selection.baseOffset
-        : composer.text.length;
-    final end = caret.clamp(mentionOffset, composer.text.length);
-    final insertion = '@' + name + ' ';
-    composer.value = TextEditingValue(
-      text: composer.text.replaceRange(mentionOffset, end, insertion),
-      selection: TextSelection.collapsed(
-        offset: mentionOffset + insertion.length,
-      ),
-    );
-    setState(() {
-      mentionSuggestion = null;
-      mentionOffset = -1;
-    });
-    composerFocus.requestFocus();
-  }
-
   void focusOnComponent(Map<String, dynamic> item) {
     setState(() {
       onComponent = item['id'] as String;
@@ -1316,15 +1266,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
         'reply_to': replyingTo,
         'component_id': onComponent,
       });
-      composer.clear();
-      if (mounted) {
-        setState(() {
-          replyingTo = null;
-          replyPreview = null;
-          onComponent = null;
-          onComponentTitle = null;
-        });
-      }
+      if (!mounted) return;
+      if (composer.text.trim() == message) composer.clear();
+      setState(clearReply);
     } catch (_) {
       if (mounted) {
         setState(() => issue = 'Message was not sent. Please retry.');
@@ -1699,20 +1643,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   ),
                 ),
               if (items.isEmpty) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        tt('Add to this Activity'),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: tt('Add a component'),
-                      onPressed: chooseAdd,
-                      icon: const SpaceIcon(Icons.add_circle_outline),
-                    ),
-                  ],
+                Text(
+                  tt('Add to this Activity'),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -1784,20 +1717,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 const SizedBox(height: 10),
               ],
               if (references.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        tt('Notes & references'),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: tt('Add reference'),
-                      onPressed: chooseAdd,
-                      icon: const SpaceIcon(Icons.add),
-                    ),
-                  ],
+                Text(
+                  tt('Notes & references'),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 for (final reference in references)
                   ...attachedTree(reference, visible, votes),
@@ -1869,279 +1791,62 @@ class _ActivityScreenState extends State<ActivityScreen> {
     List<Map<String, dynamic>> messages,
     List<Map<String, dynamic>> componentItems,
   ) {
-    final owner = msg['author_id']?.toString();
-    final mine = owner == me;
-    final memberNames = CurrentSpaceCache.instance.memberNamesFor(
-      spaceId ?? '',
-    );
-    final avatarText = ActivityMessageIdentity.initials(
-      authorId: owner,
-      currentUserId: me,
-      memberNames: memberNames,
-    );
-    final isVoice = (msg['voice_path']?.toString() ?? '').isNotEmpty;
-    final replyQuote = ActivityConversationReferences.quotedMessage(
-      msg,
-      messages,
-    );
-    final target = ActivityConversationReferences.componentName(
-      msg,
-      componentItems,
-    );
-
-    return Align(
-      alignment: mine
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      child: GestureDetector(
-        // Let tapping a voice bubble control playback; long-press still replies.
-        onTap: isVoice ? null : () => startReply(msg),
-        onLongPress: () async {
-          final action = await showModalBottomSheet<String>(
-            context: context,
-            showDragHandle: true,
-            builder: (ctx) => SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(
-                      leading: const SpaceIcon(Icons.reply_outlined),
-                      title: Text(tt('Reply')),
-                      onTap: () => Navigator.pop(ctx, 'reply'),
-                    ),
-                    if (!isVoice)
-                      ListTile(
-                        leading: const SpaceIcon(Icons.copy_outlined),
-                        title: Text(tt('Copy message')),
-                        onTap: () => Navigator.pop(ctx, 'copy'),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          );
-          if (!mounted) return;
-          if (action == 'copy') {
-            await Clipboard.setData(
-              ClipboardData(text: msg['body']?.toString() ?? ''),
-            );
-          } else if (action == 'reply') {
-            startReply(msg);
-          }
-        },
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 350),
-          margin: const EdgeInsets.only(bottom: 7),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(
-            color: mine
-                ? Theme.of(context).colorScheme.primaryContainer
-                : Theme.of(context).colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 6,
-                children: [
-                  CircleAvatar(
-                    radius: 12,
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    child: Text(
-                      tt(avatarText),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    tt(when(msg['created_at'])),
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ],
-              ),
-              if (replyQuote != null || target != null) ...[
-                const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 6, 4),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      left: BorderSide(
-                        width: 2,
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (target != null)
-                        Text(
-                          '${tt('About')}: $target',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      if (replyQuote != null)
-                        Text(
-                          tt(replyQuote),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 4),
-              if ((msg['voice_path']?.toString() ?? '').isNotEmpty)
-                ActivityVoicePlayer(
-                  objectPath: msg['voice_path'].toString(),
-                  seconds: (msg['voice_seconds'] as num?)?.toInt() ?? 0,
-                )
-              else
-                Text(
-                  tt(msg['body']?.toString() ?? ''),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-            ],
-          ),
-        ),
-      ),
+    final voice = (msg['voice_path']?.toString() ?? '').isNotEmpty;
+    return ConversationBubble(
+      author: msg['author_id']?.toString(),
+      me: me,
+      memberNames: CurrentSpaceCache.instance.memberNamesFor(spaceId ?? ''),
+      body: msg['body']?.toString() ?? '',
+      createdAt: msg['created_at'],
+      onReply: () => startReply(msg),
+      replyQuote: ActivityConversationReferences.quotedMessage(msg, messages),
+      target: ActivityConversationReferences.componentName(msg, componentItems),
+      voice: voice
+          ? ActivityVoicePlayer(
+              objectPath: msg['voice_path'].toString(),
+              seconds: (msg['voice_seconds'] as num?)?.toInt() ?? 0,
+            )
+          : null,
     );
   }
 
-  Widget bottomComposer() => SafeArea(
-    top: false,
-    child: Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.shadow.withValues(alpha: .08),
-            blurRadius: 22,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (replyingTo != null || onComponent != null)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tt(
-                      replyingTo != null
-                          ? 'Replying to: ' + (replyPreview ?? 'message')
-                          : tt('Discussing: ') +
-                                (onComponentTitle ?? tt('attached item')),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ),
-                IconButton(
-                  icon: const SpaceIcon(Icons.close, size: 16),
-                  tooltip: tt('Cancel reply'),
-                  onPressed: () => setState(() {
-                    replyingTo = null;
-                    replyPreview = null;
-                    onComponent = null;
-                    onComponentTitle = null;
-                  }),
-                ),
-              ],
-            ),
-          if (mentionSuggestion != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Card(
-                elevation: 2,
-                child: InkWell(
-                  onTap: _acceptMention,
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SpaceIcon(Icons.alternate_email, size: 18),
-                        const SizedBox(width: 8),
-                        Flexible(child: Text(tt(mentionSuggestion!))),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (voiceMode)
-            ActivityInlineVoiceComposer(
-              activityId: widget.id,
-              replyToId: replyingTo,
-              componentId: onComponent,
-              onFinished: () {
-                setState(() {
-                  voiceMode = false;
-                  replyingTo = null;
-                  replyPreview = null;
-                  onComponent = null;
-                  onComponentTitle = null;
-                });
-              },
-              onCancel: () => setState(() => voiceMode = false),
-            )
-          else
-            Row(
-              children: [
-                IconButton(
-                  tooltip: tt('Record voice message'),
-                  onPressed: sending
-                      ? null
-                      : () {
-                          FocusScope.of(context).unfocus();
-                          setState(() => voiceMode = true);
-                        },
-                  icon: const SpaceIcon(Icons.mic_none_outlined),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: composer,
-                    focusNode: composerFocus,
-                    onChanged: _onComposerChanged,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 5000,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.newline,
-                    decoration: InputDecoration(
-                      hintText: tt('Message your partner…'),
-                      isDense: true,
-                      counterText: '',
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                    ),
-                  ),
-                ),
-                IconButton.filled(
-                  tooltip: tt('Send message'),
-                  onPressed: sending ? null : send,
-                  icon: const SpaceIcon(Icons.send_rounded),
-                ),
-              ],
-            ),
-        ],
-      ),
-    ),
+  void clearReply() {
+    replyingTo = null;
+    replyPreview = null;
+    onComponent = null;
+    onComponentTitle = null;
+  }
+
+  Widget bottomComposer() => ConversationComposer(
+    spaceId: conversationSpaceId,
+    controller: composer,
+    focusNode: composerFocus,
+    maxLength: 5000,
+    replyLabel: replyingTo != null
+        ? tt('Replying to: ${replyPreview ?? 'message'}')
+        : onComponent != null
+        ? tt('Discussing: ') + (onComponentTitle ?? tt('attached item'))
+        : null,
+    onCancelReply: () => setState(clearReply),
+    onVoice: () {
+      FocusScope.of(context).unfocus();
+      setState(() => voiceMode = true);
+    },
+    onSend: sending ? null : send,
+    recording: voiceMode
+        ? ActivityInlineVoiceComposer(
+            activityId: widget.id,
+            replyToId: replyingTo,
+            componentId: onComponent,
+            onFinished: () {
+              setState(() {
+                voiceMode = false;
+                clearReply();
+              });
+            },
+            onCancel: () => setState(() => voiceMode = false),
+          )
+        : null,
   );
 
   static String activityWord(String v) => ActivityScreenWords.word(v);
@@ -2242,11 +1947,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   icon: const SpaceIcon(Icons.event_busy_outlined),
                   onPressed: () => changeField(item, 'due_on', null),
                 ),
-              FilledButton.tonalIcon(
-                label: Text(tt('Add')),
-                icon: const SpaceIcon(Icons.add_rounded),
-                onPressed: chooseAdd,
-              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -2437,71 +2137,67 @@ class _ActivityScreenState extends State<ActivityScreen> {
             ),
           ],
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 15),
-                children: [
-                  SceneHeader(
-                    title: tt(item['title']?.toString() ?? 'Activity'),
-                    icon: _personalActivity
-                        ? Icons.lock_outline
-                        : Icons.hub_outlined,
-                    mode: SceneMode.plan,
-                    detail: _personalActivity ? tt('Only me') : tt('Shared'),
-                  ),
-                  const SizedBox(height: 12),
-                  LinkedItemsStrip(
-                    key: _links,
-                    kind: LinkKind.activity,
-                    id: widget.id,
-                  ),
-                  toolbar(item),
-                  if (issue != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        tt(issue!),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 12),
-                    child: InkWell(
-                      onTap: () => editBody(item),
-                      child: Text(
-                        tt(
-                          (item['body']?.toString() ?? '').isEmpty
-                              ? 'Tap to add details…'
-                              : item['body'].toString(),
-                        ),
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ),
-                  ),
-                  componentSection(),
-                  decisionSection(item['space_id']?.toString()),
-                  // A personal activity has no one to talk to: no chat, no voice notes.
-                  if (!_personalActivity)
-                    conversation(item['space_id']?.toString()),
-                  const SizedBox(height: 12),
-                  Text(
-                    tt(
-                      'Created by ${author(item['created_by']?.toString(), item['space_id']?.toString())}'
-                      ' · ${when(item['created_at'])}',
-                    ),
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ],
+        body: ConversationBody(
+          onAdd: voiceMode ? null : chooseAdd,
+          composer: _personalActivity ? null : bottomComposer(),
+          content: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 100),
+            children: [
+              SceneHeader(
+                title: tt(item['title']?.toString() ?? 'Activity'),
+                icon: _personalActivity
+                    ? Icons.lock_outline
+                    : Icons.hub_outlined,
+                mode: SceneMode.plan,
+                detail: _personalActivity ? tt('Only me') : tt('Shared'),
               ),
-            ),
-            if (!_personalActivity) bottomComposer(),
-          ],
+              const SizedBox(height: 12),
+              LinkedItemsStrip(
+                key: _links,
+                kind: LinkKind.activity,
+                id: widget.id,
+              ),
+              toolbar(item),
+              if (issue != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    tt(issue!),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 12),
+                child: InkWell(
+                  onTap: () => editBody(item),
+                  child: Text(
+                    tt(
+                      (item['body']?.toString() ?? '').isEmpty
+                          ? 'Tap to add details…'
+                          : item['body'].toString(),
+                    ),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+              ),
+              componentSection(),
+              decisionSection(item['space_id']?.toString()),
+              // A personal activity has no one to talk to: no chat, no voice notes.
+              if (!_personalActivity)
+                conversation(item['space_id']?.toString()),
+              const SizedBox(height: 12),
+              Text(
+                tt(
+                  'Created by ${author(item['created_by']?.toString(), item['space_id']?.toString())}'
+                  ' · ${when(item['created_at'])}',
+                ),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ],
+          ),
         ),
       );
     },

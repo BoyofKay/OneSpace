@@ -15,6 +15,7 @@ import '../connect/connect_surfaces.dart';
 import '../../core/account_content_scope.dart';
 
 import '../connect/paper_sky.dart';
+import '../connect/gesture_preview.dart';
 
 import '../../core/current_space_cache.dart';
 
@@ -139,18 +140,8 @@ class SectionHub extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  ListTile(
-                    leading: SpaceIcon(
-                      Icons.favorite_border_rounded,
-                      color: scheme.primary,
-                    ),
-                    title: Text(
-                      paired == true
-                          ? (ar ? 'أرسل بعض الحب' : 'Send a little love')
-                          : tt('A little love'),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    trailing: const SpaceIcon(Icons.arrow_forward_rounded),
+                  GesturePreview(
+                    paired: paired == true,
                     onTap: () => onOpen(const PartnerGesturesScreen()),
                   ),
                 ],

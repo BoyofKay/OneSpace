@@ -1,3 +1,7 @@
+import 'core/editor_scaffold.dart' show EditorFocusPolicy;
+import 'features/share_in/items_to_sort_screen.dart';
+import 'theme/appearance_settings_screen.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 
 import 'core/media_cache.dart';
@@ -46,7 +50,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'features/auth/auth_gate.dart';
 import 'theme/onespace_appearance.dart';
-import 'theme/space_look.dart';
 import 'theme/onespace_canvas.dart';
 import 'core/weather_unit_preference.dart';
 import 'core/back_exit_policy.dart';
@@ -350,7 +353,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
   }
 }
 
-class OneSpaceApp extends StatelessWidget {
+class OneSpaceApp extends StatefulWidget {
   const OneSpaceApp({super.key});
   static const localizationDelegates = const [
     GlobalMaterialLocalizations.delegate,
@@ -362,22 +365,70 @@ class OneSpaceApp extends StatelessWidget {
   ];
 
   @override
+  State<OneSpaceApp> createState() => _OneSpaceAppState();
+}
+
+/// The whole app, including open routes and overlays, changes on the same
+/// local clock tick. Calendar boundaries are local instants across DST.
+class _OneSpaceAppState extends State<OneSpaceApp> with WidgetsBindingObserver {
+  Timer? _boundary;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _schedule();
+  }
+
+  void _schedule() {
+    _boundary?.cancel();
+    final now = DateTime.now();
+    final next = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour < 6
+          ? 6
+          : now.hour < 18
+          ? 18
+          : 24,
+    );
+    _boundary = Timer(next.difference(now), () {
+      if (!mounted) return;
+      _schedule();
+      OneSpaceAppearance.instance.refreshClock();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _schedule();
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _boundary?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: OneSpaceAppearance.instance,
       builder: (context, _) {
         final appearance = OneSpaceAppearance.instance;
-        final look = SpaceLook.current.resolved(
-          DateTime.now(),
-          personal: appearance.personalSeason,
-        );
+        final now = DateTime.now();
+        final look = appearance.lookAt(now);
         return ValueListenableBuilder<Locale?>(
           valueListenable: OneSpaceLocaleController.instance,
           builder: (context, currentLocale, child) => MaterialApp(
             title: tt('OneSpace'),
             locale: currentLocale,
             supportedLocales: const [Locale('en'), Locale('ar')],
-            localizationsDelegates: localizationDelegates,
+            localizationsDelegates: OneSpaceApp.localizationDelegates,
             debugShowCheckedModeBanner: false,
             theme: OneSpaceTheme.build(
               palette: look.palette,
@@ -389,14 +440,16 @@ class OneSpaceApp extends StatelessWidget {
               brightness: Brightness.dark,
               season: look.season,
             ),
-            themeMode: appearance.mode,
+            themeMode: appearance.modeAt(now),
             builder: (context, child) {
               OneSpacePhrases.follow(context);
               return OneSpaceCanvas(
                 season: look.season,
                 style: look.background,
                 landscape: look.id,
-                child: child ?? const SizedBox.shrink(),
+                child: EditorFocusPolicy(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
             themeAnimationDuration:
@@ -806,11 +859,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                                   ),
                                 ),
                                 Flexible(child: wordmark),
-                                const SizedBox(width: 4),
-                                const SpaceIcon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 18,
-                                ),
                               ],
                             ),
                           ),
@@ -825,15 +873,41 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                       icon: const SpaceIcon(Icons.search_rounded),
                       onPressed: () => open(const GlobalSearchScreen()),
                     ),
-                    if (Voice.enabled)
-                      IconButton(
-                        tooltip: tt('Voice command'),
-                        icon: const SpaceIcon(Icons.mic_none_rounded),
-                        onPressed: () => VoiceAssistant.start(
-                          context,
-                          goToday: () => navigate(HomeDestination.today),
+                    PopupMenuButton<String>(
+                      icon: const SpaceIcon(Icons.more_horiz_rounded),
+                      onSelected: (v) {
+                        if (v == 'voice') {
+                          VoiceAssistant.start(
+                            context,
+                            goToday: () => navigate(HomeDestination.today),
+                          );
+                        }
+                        if (v == 'sort') open(const ItemsToSortScreen());
+                        if (v == 'me') openMe();
+                        if (v == 'appearance') {
+                          open(const AppearanceSettingsScreen());
+                        }
+                      },
+                      itemBuilder: (ctx) => [
+                        PopupMenuItem(
+                          value: 'me',
+                          child: Text(tr(context, 'meTab')),
                         ),
-                      ),
+                        PopupMenuItem(
+                          value: 'appearance',
+                          child: Text(tr(context, 'themeSettings')),
+                        ),
+                        PopupMenuItem(
+                          value: 'sort',
+                          child: Text(tt('Items to sort')),
+                        ),
+                        if (Voice.enabled)
+                          PopupMenuItem(
+                            value: 'voice',
+                            child: Text(tt('Voice command')),
+                          ),
+                      ],
+                    ),
                   ],
                 ],
               ),

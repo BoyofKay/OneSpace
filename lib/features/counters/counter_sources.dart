@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
 
+import '../../core/account_content_scope.dart';
 import '../../core/form_kit.dart';
 import '../settings/special_dates.dart';
 
@@ -156,27 +157,30 @@ class CounterSource {
 /// A flight inherits its trip's visibility.
 Future<CounterSource?> pickCounterSource(
   BuildContext context,
-  String spaceId,
-) async {
+  String spaceId, {
+  AccountContentScope? scope,
+}) async {
   final db = Supabase.instance.client;
   final sources = <CounterSource>[];
   try {
+    // Use the same private and shared scopes as the counters list. In solo
+    // mode there is no couple UUID to submit as a filter.
+    final privateId = scope?.privateSpaceId;
+    final sharedId = scope == null ? spaceId : scope.sharedSpaceId;
+    Future<List<Map<String, dynamic>>> datedRows(String table, String fields) {
+      final query = db.from(table).select(fields).isFilter('archived_at', null);
+      if (privateId == null) return query.eq('space_id', sharedId!);
+      if (sharedId == null) return query.eq('private_space_id', privateId);
+      return query.or('private_space_id.eq.$privateId,space_id.eq.$sharedId');
+    }
+
     final results = await Future.wait([
-      db
-          .from('space_events')
-          .select('id,title,event_date,starts_at,recurrence,visibility')
-          .eq('space_id', spaceId)
-          .isFilter('archived_at', null),
-      db
-          .from('occasion_plans')
-          .select('id,title,occasion_on,annual,visibility')
-          .eq('space_id', spaceId)
-          .isFilter('archived_at', null),
-      db
-          .from('shared_trips')
-          .select('id,title,start_on,visibility')
-          .eq('space_id', spaceId)
-          .isFilter('archived_at', null),
+      datedRows(
+        'space_events',
+        'id,title,event_date,starts_at,recurrence,visibility',
+      ),
+      datedRows('occasion_plans', 'id,title,occasion_on,annual,visibility'),
+      datedRows('shared_trips', 'id,title,start_on,visibility'),
     ]);
     for (final r in results[0]) {
       final v = CounterSource.event(r);
@@ -220,14 +224,19 @@ Future<CounterSource?> pickCounterSource(
       }
     }
     final people = await SpacePeople.load();
-    for (final d in await loadSpecialDates(spaceId)) {
+    final dates = sharedId == null
+        ? await loadPersonBirthdays()
+        : await loadSpecialDates(sharedId);
+    for (final d in dates) {
       sources.add(CounterSource.special(d, people));
     }
-    final sp = await db
-        .from('spaces')
-        .select('last_met_on,next_meet_on')
-        .eq('id', spaceId)
-        .maybeSingle();
+    final sp = sharedId == null
+        ? null
+        : await db
+              .from('spaces')
+              .select('last_met_on,next_meet_on')
+              .eq('id', sharedId)
+              .maybeSingle();
     if (sp != null) {
       for (final k in ['last', 'next']) {
         final v = CounterSource.meeting(sp, k);
@@ -270,10 +279,11 @@ Future<CounterSource?> pickCounterSource(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (ctx) => SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(ctx).height * .72,
-        child: Column(
+        child: ListView(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -282,43 +292,33 @@ Future<CounterSource?> pickCounterSource(
                 style: Theme.of(ctx).textTheme.titleLarge,
               ),
             ),
-            Expanded(
-              child: sources.isEmpty
-                  ? Center(
-                      child: Text(tt('No dated items to choose from yet.')),
-                    )
-                  : ListView(
-                      children: [
-                        for (final group in groups)
-                          if (sources.any((s) => s.kind == group)) ...[
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 5),
-                              child: Text(
-                                tt(names[group]!),
-                                style: Theme.of(ctx).textTheme.titleMedium,
-                              ),
-                            ),
-                            for (final s in sources.where(
-                              (s) => s.kind == group,
-                            ))
-                              ListTile(
-                                leading: Text(
-                                  s.emoji,
-                                  style: const TextStyle(fontSize: 23),
-                                ),
-                                title: Text(s.title),
-                                subtitle: Text(
-                                  '${MaterialLocalizations.of(ctx).formatMediumDate(s.date)}'
-                                  '${s.yearly ? ' · ${tt('Every year')}' : ''}'
-                                  '${s.shared ? '' : ' · ${tt('Only me')}'}',
-                                ),
-                                trailing: const SpaceIcon(Icons.chevron_right),
-                                onTap: () => Navigator.pop(ctx, s),
-                              ),
-                          ],
-                      ],
+            if (sources.isEmpty)
+              Center(child: Text(tt('No dated items to choose from yet.'))),
+            for (final group in groups)
+              if (sources.any((s) => s.kind == group)) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 5),
+                  child: Text(
+                    tt(names[group]!),
+                    style: Theme.of(ctx).textTheme.titleMedium,
+                  ),
+                ),
+                for (final s in sources.where((s) => s.kind == group))
+                  ListTile(
+                    leading: Text(
+                      s.emoji,
+                      style: const TextStyle(fontSize: 23),
                     ),
-            ),
+                    title: Text(s.title),
+                    subtitle: Text(
+                      '${MaterialLocalizations.of(ctx).formatMediumDate(s.date)}'
+                      '${s.yearly ? ' · ${tt('Every year')}' : ''}'
+                      '${s.shared && scope?.canCreateShared != false ? '' : ' · ${tt('Only me')}'}',
+                    ),
+                    trailing: const SpaceIcon(Icons.chevron_right),
+                    onTap: () => Navigator.pop(ctx, s),
+                  ),
+              ],
           ],
         ),
       ),

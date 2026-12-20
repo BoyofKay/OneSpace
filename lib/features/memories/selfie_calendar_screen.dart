@@ -1,18 +1,16 @@
-import 'package:onespace/theme/space_icon.dart';
-
-import '../connect/paper_sky.dart';
-
 import 'package:material_ui/material_ui.dart';
+import 'package:onespace/l10n/onespace_strings.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/theme/calendar_landscape.dart';
+import 'package:onespace/theme/space_icon.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/app_env.dart';
 import '../calendar/calendar_rules.dart';
-import 'memory_photo_service.dart';
+import 'memory_cover.dart';
 import 'memory_view_screen.dart';
+import 'selfie_studio_screen.dart';
 
-/// The daily-selfie pattern: one month at a time, a small photo on each day
-/// someone took a selfie (mine and, when shared, my partner's). Tap a day to
-/// open that selfie.
 class SelfieCalendarScreen extends StatefulWidget {
   const SelfieCalendarScreen({super.key, required this.spaceId});
   final String spaceId;
@@ -21,18 +19,17 @@ class SelfieCalendarScreen extends StatefulWidget {
 }
 
 class SelfieDay {
-  const SelfieDay(this.memoryId, this.createdBy, this.photoPath);
+  const SelfieDay(this.memoryId, this.createdBy, this.cover);
   final String memoryId, createdBy;
-  final String? photoPath;
+  final MemoryCover? cover;
 }
 
 class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
   final db = Supabase.instance.client;
-  late final MemoryPhotoService photos = MemoryPhotoService(db);
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
   Map<int, List<SelfieDay>> days = const {};
-  final Map<String, Future<String>> _urls = {};
-  bool loading = true;
+  bool loading = true, opening = false;
+  int generation = 0;
   String? error;
 
   @override
@@ -42,52 +39,63 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
   }
 
   Future<void> _load() async {
+    final request = ++generation;
+    final viewer = db.auth.currentUser?.id;
+    final start = month;
+    bool current() =>
+        mounted && generation == request && db.auth.currentUser?.id == viewer;
     setState(() {
       loading = true;
       error = null;
+      days = const {};
     });
     try {
-      final end = DateTime(month.year, month.month + 1);
-      // RLS returns only selfies I may see: mine, and shared ones.
-      final rows = await db
+      if (viewer == null) throw StateError('Signed out');
+      // One snapshot covers each visible memory and both contributors.
+      // Neither archived photos nor another month's results can reappear.
+      var query = db
           .from('memories')
-          .select('id,created_by,memory_date')
+          .select(
+            'id,created_by,memory_date,memory_type,visibility,'
+            'memory_photos(memory_id,created_by,object_path,archived_at,display_order)',
+          );
+      if (OneSpaceEnv.usesLegacyBackend) {
+        query = query.eq('space_id', widget.spaceId);
+      }
+      final rows = await query
           .eq('memory_type', 'daily_selfie')
           .isFilter('archived_at', null)
-          .gte('memory_date', CalendarRules.sqlDate(month))
-          .lt('memory_date', CalendarRules.sqlDate(end))
+          .gte('memory_date', CalendarRules.sqlDate(start))
+          .lt(
+            'memory_date',
+            CalendarRules.sqlDate(DateTime(start.year, start.month + 1)),
+          )
           .order('memory_date');
-      final ids = [for (final r in rows) r['id'].toString()];
-      final pics = ids.isEmpty
-          ? const <Map<String, dynamic>>[]
-          : List<Map<String, dynamic>>.from(
-              await db
-                  .from('memory_photos')
-                  .select('memory_id,object_path,display_order')
-                  .inFilter('memory_id', ids)
-                  .order('display_order'),
-            );
+      if (!current()) return;
       final out = <int, List<SelfieDay>>{};
-      for (final r in rows) {
-        final date = DateTime.tryParse(r['memory_date']?.toString() ?? '');
+      for (final row in rows) {
+        final date = DateTime.tryParse(row['memory_date']?.toString() ?? '');
         if (date == null) continue;
-        final id = r['id'].toString();
-        final path = pics
-            .where((p) => p['memory_id'].toString() == id)
-            .map((p) => p['object_path']?.toString())
-            .firstOrNull;
+        final cover = memoryCover(
+          memory: row,
+          photos: (row['memory_photos'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>(),
+          viewer: viewer,
+        );
         (out[date.day] ??= []).add(
-          SelfieDay(id, r['created_by']?.toString() ?? '', path),
+          SelfieDay(
+            row['id'].toString(),
+            row['created_by']?.toString() ?? '',
+            cover,
+          ),
         );
       }
-      if (mounted) {
-        setState(() {
-          days = out;
-          loading = false;
-        });
-      }
+      setState(() {
+        days = out;
+        loading = false;
+      });
     } catch (_) {
-      if (mounted) {
+      if (current()) {
         setState(() {
           loading = false;
           error = 'Could not load your selfies. Pull to try again.';
@@ -96,249 +104,371 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
     }
   }
 
-  Future<String> _url(String path) => _urls[path] ??= photos.signedUrl(path);
-
   void _shift(int by) {
-    setState(() => month = DateTime(month.year, month.month + by));
+    month = DateTime(month.year, month.month + by);
     _load();
   }
 
-  Future<void> _open(SelfieDay d) async {
+  Future<void> _add() async {
+    if (opening) return;
+    setState(() => opening = true);
+    try {
+      final saved = await openDailySelfie(context, widget.spaceId);
+      if (mounted && saved) {
+        final today = DateTime.now();
+        month = DateTime(today.year, today.month);
+        await _load();
+      }
+    } finally {
+      if (mounted) setState(() => opening = false);
+    }
+  }
+
+  Future<void> _open(List<SelfieDay> entries) async {
+    // A private and a shared entry on the same date are still independent.
+    final selected = entries.length == 1
+        ? entries.first
+        : await showModalBottomSheet<SelfieDay>(
+            context: context,
+            useSafeArea: true,
+            showDragHandle: true,
+            builder: (context) => ListView(
+              shrinkWrap: true,
+              children: [
+                for (final e in entries)
+                  ListTile(
+                    leading: SizedBox.square(
+                      dimension: 48,
+                      child: _Portrait(e, 48),
+                    ),
+                    title: Text(
+                      tt(
+                        e.createdBy == db.auth.currentUser?.id
+                            ? 'You'
+                            : 'Your partner',
+                      ),
+                    ),
+                    trailing: const SpaceIcon(Icons.arrow_forward_rounded),
+                    onTap: () => Navigator.pop(context, e),
+                  ),
+              ],
+            ),
+          );
+    if (!mounted || selected == null) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            MemoryViewScreen(spaceId: widget.spaceId, memoryId: d.memoryId),
+        builder: (_) => MemoryViewScreen(
+          spaceId: widget.spaceId,
+          memoryId: selected.memoryId,
+        ),
       ),
     );
     if (mounted) _load();
   }
 
-  Widget _thumb(SelfieDay d, double size) {
-    final scheme = Theme.of(context).colorScheme;
-    final fallback = SpaceIcon(
-      Icons.photo_camera_front_outlined,
-      size: size * .6,
-      color: scheme.primary,
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: d.photoPath == null
-            ? fallback
-            : FutureBuilder<String>(
-                future: _url(d.photoPath!),
-                builder: (_, s) => s.hasData
-                    ? Image.network(
-                        s.data!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => fallback,
-                      )
-                    : ColoredBox(color: scheme.surfaceContainerHighest),
-              ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final loc = MaterialLocalizations.of(context);
-    final me = db.auth.currentUser?.id;
-    final first = DateTime(month.year, month.month);
-    final count = DateTime(month.year, month.month + 1, 0).day;
-    // Monday-first grid.
-    final lead = (first.weekday + 6) % 7;
-    final taken = days.length;
     final now = DateTime.now();
     final isCurrent = month.year == now.year && month.month == now.month;
+    final label = OneSpacePhrases.arabic
+        ? 'أضف سيلفي اليوم'
+        : 'Add today’s selfie';
+    final compact =
+        MediaQuery.textScalerOf(context).scale(16) > 22 ||
+        MediaQuery.sizeOf(context).width < 320;
+    final action = opening ? null : _add;
     return Scaffold(
       appBar: AppBar(title: Text(tt('Daily selfies'))),
+      floatingActionButton: compact
+          ? FloatingActionButton(
+              tooltip: label,
+              onPressed: action,
+              child: const SpaceIcon(Icons.add_a_photo_outlined),
+            )
+          : FloatingActionButton.extended(
+              onPressed: action,
+              label: Text(label),
+              icon: const SpaceIcon(Icons.add_a_photo_outlined),
+            ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 110),
           children: [
-            PhotoCaption(
-              title: loc.formatMonthYear(month),
-              detail:
-                  tt('Days with a selfie this month: ') +
-                  loc.formatDecimal(taken),
+            SelfieMonthHeading(
+              month: month,
+              previous: () => _shift(-1),
+              next: isCurrent ? null : () => _shift(1),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton.icon(
-                    icon: const SpaceIcon(Icons.chevron_left),
-                    onPressed: () => _shift(-1),
-                    label: Text(
-                      tt('Previous month'),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: TextButton.icon(
-                    icon: const SpaceIcon(Icons.chevron_right),
-                    onPressed: isCurrent ? null : () => _shift(1),
-                    label: Text(tt('Next month'), textAlign: TextAlign.center),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final d in [
-                  'Mon',
-                  'Tue',
-                  'Wed',
-                  'Thu',
-                  'Fri',
-                  'Sat',
-                  'Sun',
-                ])
-                  Expanded(
-                    child: Text(
-                      tt(d),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 6),
             if (loading)
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else
-              LayoutBuilder(
-                builder: (context, box) {
-                  final cell = box.maxWidth / 7;
-                  final dayHeight =
-                      cell + MediaQuery.textScalerOf(context).scale(12) * 1.4;
-                  return Wrap(
-                    children: [
-                      for (var i = 0; i < lead; i++)
-                        SizedBox(width: cell, height: dayHeight),
-                      for (var day = 1; day <= count; day++)
-                        SizedBox(
-                          width: cell,
-                          height: dayHeight,
-                          child: Builder(
-                            builder: (_) {
-                              final list = days[day] ?? const <SelfieDay>[];
-                              final mine = list
-                                  .where((d) => d.createdBy == me)
-                                  .firstOrNull;
-                              final theirs = list
-                                  .where((d) => d.createdBy != me)
-                                  .firstOrNull;
-                              final main = mine ?? theirs;
-                              final today = isCurrent && day == now.day;
-                              return InkWell(
-                                key: ValueKey('selfie-day-$day'),
-                                onTap: main == null ? null : () => _open(main),
-                                borderRadius: BorderRadius.circular(8),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(2),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        '$day',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                              fontWeight: today
-                                                  ? FontWeight.bold
-                                                  : null,
-                                              color: today
-                                                  ? theme.colorScheme.primary
-                                                  : null,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Expanded(
-                                        child: main == null
-                                            ? Center(
-                                                child: Container(
-                                                  width: 6,
-                                                  height: 6,
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: theme
-                                                        .colorScheme
-                                                        .outlineVariant,
-                                                  ),
-                                                ),
-                                              )
-                                            : Stack(
-                                                clipBehavior: Clip.none,
-                                                children: [
-                                                  Positioned.fill(
-                                                    child: _thumb(main, cell),
-                                                  ),
-                                                  if (mine != null &&
-                                                      theirs != null)
-                                                    Positioned(
-                                                      right: -2,
-                                                      bottom: -2,
-                                                      child: GestureDetector(
-                                                        onTap: () =>
-                                                            _open(theirs),
-                                                        child: Container(
-                                                          decoration: BoxDecoration(
-                                                            border: Border.all(
-                                                              color: theme
-                                                                  .colorScheme
-                                                                  .surface,
-                                                              width: 2,
-                                                            ),
-                                                            borderRadius:
-                                                                BorderRadius.circular(
-                                                                  6,
-                                                                ),
-                                                          ),
-                                                          child: _thumb(
-                                                            theirs,
-                                                            cell * .45,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                    ],
-                  );
-                },
+            else if (error != null)
+              Text(
+                tt(error!),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              )
+            else ...[
+              SelfieMonthGrid(
+                month: month,
+                now: now,
+                days: days,
+                onOpen: _open,
+                onAdd: _add,
               ),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  tt(error!),
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
+              const SizedBox(height: 16),
+              Text(
+                tt('Days with a selfie this month: ') +
+                    MaterialLocalizations.of(context)
+                        .formatDecimal(days.length),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
-            const SizedBox(height: 12),
-            Text(
-              tt(
-                'Tap a day to open that selfie. A small photo in the corner is your partner’s.',
-              ),
-              style: theme.textTheme.bodySmall,
-            ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Use the same print and period controls as Plan's calendar, including RTL.
+class SelfieMonthHeading extends StatelessWidget {
+  const SelfieMonthHeading({
+    super.key,
+    required this.month,
+    required this.previous,
+    required this.next,
+  });
+  final DateTime month;
+  final VoidCallback previous;
+  final VoidCallback? next;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    Widget arrow(bool back) => IconButton(
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surface.withValues(alpha: .75),
+        foregroundColor: colors.onSurface,
+      ),
+      tooltip: tr(context, back ? 'previousMonth' : 'nextMonth'),
+      onPressed: back ? previous : next,
+      icon: SpaceIcon(back ? Icons.chevron_left : Icons.chevron_right),
+    );
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: CalendarLandscape(month: month.month),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 22),
+          child: Row(
+            children: [
+              arrow(true),
+              Expanded(
+                flex: 5,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    MaterialLocalizations.of(context).formatMonthYear(month),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              if (MediaQuery.textScalerOf(context).scale(16) <= 21)
+                const Spacer(flex: 2),
+              arrow(false),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class SelfieMonthGrid extends StatelessWidget {
+  const SelfieMonthGrid({
+    super.key,
+    required this.month,
+    required this.now,
+    required this.days,
+    required this.onOpen,
+    required this.onAdd,
+  });
+  final DateTime month, now;
+  final Map<int, List<SelfieDay>> days;
+  final ValueChanged<List<SelfieDay>> onOpen;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final lead = DateTime(month.year, month.month).weekday % 7;
+    final count = DateUtils.getDaysInMonth(month.year, month.month);
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final loc = MaterialLocalizations.of(context);
+    return Column(
+      children: [
+        Row(
+          children: [
+            for (final day in const [
+              'sun',
+              'mon',
+              'tue',
+              'wed',
+              'thu',
+              'fri',
+              'sat',
+            ])
+              Expanded(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tr(context, day),
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, box) {
+            final size = (box.maxWidth / 7 - 4).clamp(24.0, 110.0);
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                mainAxisExtent:
+                    size + MediaQuery.textScalerOf(context).scale(16) * 1.6 + 6,
+              ),
+              itemCount: lead + count,
+              itemBuilder: (context, index) {
+                final day = index - lead + 1;
+                if (day < 1) return const SizedBox.shrink();
+                final entries = days[day] ?? const <SelfieDay>[];
+                final date = DateTime(month.year, month.month, day);
+                final today = DateUtils.isSameDay(date, now);
+                final tap = entries.isNotEmpty
+                    ? () => onOpen(entries)
+                    : today
+                    ? onAdd
+                    : null;
+                return Semantics(
+                  label: entries.isEmpty && today
+                      ? tt('Add your selfie')
+                      : loc.formatFullDate(date),
+                  button: tap != null,
+                  child: InkWell(
+                    key: ValueKey('selfie-day-$day'),
+                    onTap: tap,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Column(
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              loc.formatDecimal(day),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: today ? FontWeight.bold : null,
+                                color: today ? c.primary : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Expanded(
+                            child: entries.isEmpty
+                                ? Center(
+                                    child: today
+                                        ? CircleAvatar(
+                                            backgroundColor: c.primaryContainer,
+                                            child: SpaceIcon(
+                                              Icons.add_a_photo_outlined,
+                                              color: c.onPrimaryContainer,
+                                              size: 20,
+                                            ),
+                                          )
+                                        : Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: c.outlineVariant,
+                                            ),
+                                          ),
+                                  )
+                                : Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      _Portrait(entries.first, size),
+                                      if (entries.length > 1)
+                                        Align(
+                                          alignment:
+                                              AlignmentDirectional.bottomEnd,
+                                          child: CircleAvatar(
+                                            radius: 10,
+                                            backgroundColor: c.primary,
+                                            child: SpaceIcon(
+                                              Icons.collections_outlined,
+                                              color: c.onPrimary,
+                                              size: 13,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Portrait extends StatelessWidget {
+  const _Portrait(this.entry, this.size);
+  final SelfieDay entry;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final photo = entry.cover;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: photo == null
+            ? SpaceIcon(
+                Icons.photo_camera_front_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              )
+            : MemoryCoverPhoto(
+                path: photo.path,
+                otherPath: photo.otherPath,
+                height: size,
+                thumbnail: true,
+              ),
       ),
     );
   }

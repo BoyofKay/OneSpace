@@ -173,6 +173,7 @@ Future<void> openNotificationTarget(
     );
   } else if (type == 'trip') {
     screen = TripsScreen(
+      focusConversation: kind == 'trip_message',
       initialTripId: (item['trip_id'] ?? objectId)?.toString(),
     );
   } else if (type == 'experience') {

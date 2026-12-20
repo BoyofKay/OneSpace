@@ -17,6 +17,101 @@ import 'memory_photo_service.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
+/// The memory owner and the author of each attached portrait can differ.
+/// Count a contribution to a partner's memory, too, but never an archived photo.
+bool selfieHasAuthor(Map<String, dynamic> row, String user) =>
+    row['created_by'] == user ||
+    ((row['memory_photos'] as List?) ?? const []).any(
+      (photo) =>
+          photo is Map &&
+          photo['archived_at'] == null &&
+          photo['created_by'] == user,
+    );
+
+/// Match only a shared selfie in this account's current shared space. The
+/// editor receives the answer before it opens, so a delayed lookup cannot
+/// turn an already composed private photo into a shared upload.
+String? joinableSelfie(
+  Iterable<Map<String, dynamic>> today,
+  String viewer,
+  String spaceId,
+) {
+  if (spaceId.isEmpty || viewer.isEmpty) return null;
+  for (final row in today) {
+    if (row['visibility'] == 'shared' &&
+        row['space_id'] == spaceId &&
+        row['created_by'] != null &&
+        row['archived_at'] == null &&
+        !selfieHasAuthor(row, viewer)) {
+      return row['id']?.toString();
+    }
+  }
+  return null;
+}
+
+/// The calendar and Memories use the same daily limit, editor and visibility
+/// rules. Always check today's date, even while browsing a past month.
+Future<bool> openDailySelfie(BuildContext context, String spaceId) async {
+  if (OneSpaceEnv.usesLegacyBackend && spaceId.isEmpty) return false;
+  final client = Supabase.instance.client;
+  final viewer = client.auth.currentUser?.id;
+  if (viewer == null) return false;
+  final List<Map<String, dynamic>> today;
+  try {
+    var query = client
+        .from('memories')
+        .select(
+          'id,created_by,space_id,visibility,memory_photos(created_by,archived_at)',
+        );
+    if (OneSpaceEnv.usesLegacyBackend) query = query.eq('space_id', spaceId);
+    today = await query
+        .eq('memory_type', 'daily_selfie')
+        .eq('memory_date', CalendarRules.sqlDate(DateTime.now()))
+        .isFilter('archived_at', null);
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tt('Could not open the editor. Please try again.')),
+        ),
+      );
+    }
+    return false;
+  }
+  if (!context.mounted || client.auth.currentUser?.id != viewer) return false;
+  if (!OneSpaceEnv.usesLegacyBackend &&
+      today.any((row) => selfieHasAuthor(row, viewer))) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        icon: const SpaceIcon(Icons.photo_camera_front_outlined),
+        title: Text(tt('You already took today’s selfie')),
+        content: Text(
+          tt(
+            'You can take the next one tomorrow. Open today’s selfie to see it or share it.',
+          ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tt('OK')),
+          ),
+        ],
+      ),
+    );
+    return false;
+  }
+  final joinId = joinableSelfie(today, viewer, spaceId);
+  final saved = await Navigator.of(context).push<bool>(
+    MaterialPageRoute<bool>(
+      builder: (_) =>
+          SelfieStudioScreen(spaceId: spaceId, addToMemoryId: joinId),
+    ),
+  );
+  return saved == true;
+}
+
 /// R55: a purpose-built studio for the Daily selfie.
 ///
 /// Front camera first, a polaroid preview, a one-line caption, who can see
@@ -57,17 +152,15 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
   }
 
   /// R70: today's shared selfie from my partner that still waits for mine.
-  String? _joinId;
+  String? get _joinId => widget.addToMemoryId;
 
   @override
   void initState() {
     super.initState();
-    _joinId = widget.addToMemoryId;
     if (!OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty) {
       _private = true;
     }
     _loadWeek();
-    if (_joinId == null) _findTodayToJoin();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _take(ImageSource.camera),
     );
@@ -83,7 +176,11 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
     try {
       // Every selfie since the account was created, so the strip can go back.
       final from = CalendarRules.sqlDate(_accountStart);
-      var query = _db.from('memories').select('created_by,memory_date');
+      var query = _db
+          .from('memories')
+          .select(
+            'created_by,memory_date,memory_photos(created_by,archived_at)',
+          );
       if (OneSpaceEnv.usesLegacyBackend) {
         query = query.eq('space_id', widget.spaceId);
       }
@@ -96,35 +193,6 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
       }
     } catch (_) {
       /* the strip is a nicety; the studio still works */
-    }
-  }
-
-  Future<void> _findTodayToJoin() async {
-    if (widget.spaceId.isEmpty) return; // No current couple to join.
-    final me = _db.auth.currentUser?.id;
-    if (me == null) return;
-    try {
-      final rows = await _db
-          .from('memories')
-          .select('id,created_by,memory_photos(created_by,archived_at)')
-          .eq('space_id', widget.spaceId)
-          .eq('memory_type', 'daily_selfie')
-          .eq('visibility', 'shared')
-          .isFilter('archived_at', null)
-          .eq('memory_date', CalendarRules.sqlDate(DateTime.now()))
-          .limit(5);
-      for (final r in rows) {
-        final pics = (r['memory_photos'] as List? ?? const [])
-            .where((p) => p is Map && p['archived_at'] == null)
-            .toList();
-        if (r['created_by'] != me &&
-            !pics.any((p) => (p as Map)['created_by'] == me)) {
-          if (mounted) setState(() => _joinId = r['id'].toString());
-          return;
-        }
-      }
-    } catch (_) {
-      /* a new selfie is made instead */
     }
   }
 
@@ -237,11 +305,20 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
     final days = List.generate(7, (i) => end.subtract(Duration(days: 6 - i)));
     final canGoBack = days.first.isAfter(_accountStart);
     final loc = MaterialLocalizations.of(context);
-    bool posted(DateTime d, bool mine) => _week.any(
-      (r) =>
-          r['memory_date']?.toString() == CalendarRules.sqlDate(d) &&
-          (r['created_by'] == me) == mine,
-    );
+    bool posted(DateTime d, bool mine) => _week.any((r) {
+      if (me == null || r['memory_date'] != CalendarRules.sqlDate(d)) {
+        return false;
+      }
+      if (mine) return selfieHasAuthor(r, me);
+      return r['created_by'] != me ||
+          ((r['memory_photos'] as List?) ?? const []).any(
+            (p) =>
+                p is Map &&
+                p['archived_at'] == null &&
+                p['created_by'] != null &&
+                p['created_by'] != me,
+          );
+    });
     Widget dot(bool on, Color c) => Container(
       width: 9,
       height: 9,
@@ -298,7 +375,8 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
                   Row(
                     children: [
                       dot(posted(d, true), scheme.primary),
-                      dot(posted(d, false), scheme.tertiary),
+                      if (widget.spaceId.isNotEmpty)
+                        dot(posted(d, false), scheme.tertiary),
                     ],
                   ),
                   Text(
@@ -315,13 +393,17 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
             dot(true, scheme.primary),
             const SizedBox(width: 4),
             Text(tt('You'), style: Theme.of(context).textTheme.labelSmall),
-            const SizedBox(width: 14),
-            dot(true, scheme.tertiary),
-            const SizedBox(width: 4),
-            Text(
-              tt(widget.partnerName ?? 'Your partner'),
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
+            if (widget.spaceId.isNotEmpty) ...[
+              const SizedBox(width: 14),
+              dot(true, scheme.tertiary),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  tt(widget.partnerName ?? 'Your partner'),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ],
           ],
         ),
       ],
@@ -332,6 +414,7 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return EditorScaffold(
+      illustration: Icons.photo_camera_front_outlined,
       title: tt('Daily selfie'),
       isNew: true,
       isChanged: () => _photo != null,

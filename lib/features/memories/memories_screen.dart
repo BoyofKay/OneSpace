@@ -25,6 +25,7 @@ import '../sharing/object_permissions.dart';
 import '../sharing/private_share_button.dart';
 import '../sharing/share_grant_watcher.dart';
 import 'memory_photo_gallery.dart';
+import 'memory_cover.dart';
 import 'memory_photo_layout_rules.dart';
 import 'scrapbook_studio_screen.dart';
 import 'scrapbook_viewer_screen.dart';
@@ -124,8 +125,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           final photoRows = await _client
               .from('memory_photos')
               .select(
-                'memory_id,people_tags,place_tag,other_tags,object_path,archived_at,display_order',
+                'memory_id,created_by,people_tags,place_tag,other_tags,object_path,archived_at,display_order',
               )
+              .isFilter('archived_at', null)
+              .order('created_at', ascending: false)
               .limit(500);
           if (mounted) {
             setState(
@@ -237,38 +240,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   /// R55: Daily selfie opens its own studio (front camera, polaroid
   /// preview, caption, who can see it, this week's strip).
   Future<void> _dailySelfie() async {
-    final space = _spaceId;
-    if (space == null && OneSpaceEnv.usesLegacyBackend) return;
-    if (!OneSpaceEnv.usesLegacyBackend && await _hasOwnSelfieToday()) {
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          scrollable: true,
-          icon: const SpaceIcon(Icons.photo_camera_front_outlined),
-          title: Text(tt('You already took today’s selfie')),
-          content: Text(
-            tt(
-              'One daily selfie a day keeps the story honest. '
-              'You can take the next one tomorrow. Open today’s selfie to see it or share it.',
-            ),
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(tt('OK')),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => SelfieStudioScreen(spaceId: space ?? ''),
-      ),
-    );
-    if (saved == true && mounted) await _load();
+    final saved = await openDailySelfie(context, _spaceId ?? '');
+    if (saved && mounted) await _load();
   }
 
   /// Sends my partner a notification asking for their part of a shared
@@ -297,26 +270,6 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           ),
         );
       }
-    }
-  }
-
-  /// QA: one daily selfie per person per day, private or shared. Joining the
-  /// partner's shared selfie of the day happens from that memory.
-  Future<bool> _hasOwnSelfieToday() async {
-    final me = Supabase.instance.client.auth.currentUser?.id;
-    if (me == null) return false;
-    try {
-      final rows = await Supabase.instance.client
-          .from('memories')
-          .select('id')
-          .eq('created_by', me)
-          .eq('memory_type', 'daily_selfie')
-          .eq('memory_date', CalendarRules.sqlDate(DateTime.now()))
-          .isFilter('archived_at', null)
-          .limit(1);
-      return rows.isNotEmpty;
-    } catch (_) {
-      return false;
     }
   }
 
@@ -383,11 +336,17 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           key: const Key('selfieCalendar'),
           tooltip: tt('Daily selfies'),
           icon: const SpaceIcon(Icons.photo_camera_front_outlined),
-          onPressed: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => SelfieCalendarScreen(spaceId: _spaceId ?? ''),
-            ),
-          ),
+          onPressed: _loading
+              ? null
+              : () async {
+                  await Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          SelfieCalendarScreen(spaceId: _spaceId ?? ''),
+                    ),
+                  );
+                  if (mounted) await _load();
+                },
         ),
         RecordListTopActions(
           historyKinds: const ['memory'],
@@ -544,17 +503,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 final userId = _client.auth.currentUser?.id ?? '';
                 // Bound full-size image requests on a long journal. The
                 // untouched photo viewer still provides the entire gallery.
-                final covers = <String, Map<String, dynamic>>{};
+                final grouped = <String, List<Map<String, dynamic>>>{};
                 for (final photo in _photoMetadata) {
-                  if (photo['archived_at'] != null ||
-                      (photo['object_path'] ?? '').toString().isEmpty)
-                    continue;
-                  final id = photo['memory_id'].toString();
-                  final old = covers[id];
-                  if (old == null ||
-                      ((photo['display_order'] as num?) ?? 0) <
-                          ((old['display_order'] as num?) ?? 0))
-                    covers[id] = photo;
+                  (grouped[photo['memory_id'].toString()] ??= []).add(photo);
                 }
                 var remainingCovers = 4;
                 return LibraryShelf(
@@ -580,9 +531,11 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                         );
                     final date = memory['memory_date'] as String? ?? '';
                     final body = memory['body'] as String? ?? '';
-                    final cover =
-                        covers[memory['id'].toString()]?['object_path']
-                            ?.toString();
+                    final cover = memoryCover(
+                      memory: memory,
+                      photos: grouped[memory['id'].toString()] ?? const [],
+                      viewer: userId,
+                    );
                     final parsed = DateTime.tryParse(date);
                     final kind = memory['memory_type'];
                     final pinned = memory['pinned'] == true;
@@ -613,9 +566,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                           if (cover != null &&
                               memory['archived_at'] == null &&
                               remainingCovers-- > 0)
-                            SignedMemoryPhoto(
-                              key: ValueKey(cover),
-                              path: cover,
+                            MemoryCoverPhoto(
+                              path: cover.path,
+                              otherPath: cover.otherPath,
                               height: 208,
                             ),
                           InkWell(
@@ -1017,6 +970,7 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.photo_album_outlined,
     title: _editing ? tt('Edit story') : tt('New story'),
     isNew: !_editing,
     isChanged: () => changed,

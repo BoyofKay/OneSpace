@@ -22,7 +22,7 @@ import '../calendar/calendar_screen.dart';
 import '../plans/plans_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../connect/partner_gestures_screen.dart';
-import '../mentions/partner_mention_button.dart';
+import '../mentions/inline_mention_field.dart';
 import '../../core/device_time_zone.dart';
 import '../../core/partner_time_zones.dart';
 import 'reminder_repeat_rules.dart';
@@ -30,6 +30,34 @@ import 'reminder_repeat_rules.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/space_members_cache.dart';
 import 'package:onespace/core/storage_scopes_cache.dart';
+
+/// A past start time alone cannot make a repeating reminder overdue. Use
+/// the recipient's open occurrence, keeping snoozes and follow-ups quiet.
+enum ReminderAlert {
+  none,
+  overdue,
+  dueNow;
+
+  static ReminderAlert resolve({
+    required DateTime now,
+    required DateTime? due,
+    required bool active,
+    required bool repeating,
+    required Map<String, dynamic>? recipient,
+  }) {
+    if (!active) return none;
+    bool upcoming(String field) =>
+        DateTime.tryParse('${recipient?[field]}')?.isAfter(now) ?? false;
+    if (upcoming('snoozed_until') ||
+        (recipient?['state'] == 'follow_up' && upcoming('next_alert_at'))) {
+      return none;
+    }
+    if (repeating) {
+      return recipient?['open_occurrence_at'] != null ? dueNow : none;
+    }
+    return due != null && due.isBefore(now) ? overdue : none;
+  }
+}
 
 /// R22: first-class shared and personal reminders. The database owns
 /// per-recipient state, privacy checks, delivery and immutable history.
@@ -547,7 +575,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
   }
 
   /// The time block at the start of a reminder card.
-  Widget _timeBadge(DateTime? at, bool alert, bool urgent, bool done) {
+  Widget _timeBadge(DateTime? at, ReminderAlert alert, bool urgent, bool done) {
     final colors = Theme.of(context).colorScheme;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -571,15 +599,15 @@ class _RemindersScreenState extends State<RemindersScreen> {
     }
     final tone = done
         ? colors.surfaceContainerHighest
-        : alert
-        ? colors.errorContainer
+        : alert != ReminderAlert.none
+        ? colors.error
         : urgent
         ? colors.tertiaryContainer
         : colors.secondaryContainer;
     final ink = done
         ? colors.onSurfaceVariant
-        : alert
-        ? colors.onErrorContainer
+        : alert != ReminderAlert.none
+        ? colors.onError
         : urgent
         ? colors.onTertiaryContainer
         : colors.onSecondaryContainer;
@@ -598,12 +626,20 @@ class _RemindersScreenState extends State<RemindersScreen> {
           SpaceIcon(
             done
                 ? Icons.task_alt_rounded
-                : alert
+                : alert != ReminderAlert.none
                 ? Icons.alarm_rounded
                 : Icons.schedule_rounded,
             size: 17,
             color: ink,
           ),
+          if (alert != ReminderAlert.none)
+            Text(
+              tt(alert == ReminderAlert.overdue ? 'Overdue' : 'Due now'),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           Text(
             tt(time),
             style: theme.textTheme.labelLarge?.copyWith(
@@ -629,13 +665,21 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final closed = r['source_closed_at'] != null;
     final nextMine = DateTime.tryParse((own?['next_alert_at'] ?? '').toString())
         ?.toLocal();
-    final openMine = own?['open_occurrence_at'] != null;
-    final due = repeating
-        ? (nextMine ??
-              DateTime.tryParse(r['due_at']?.toString() ?? '')?.toLocal())
-        : DateTime.tryParse(r['due_at']?.toString() ?? '')?.toLocal();
-    final overdue =
-        !repeating && due != null && due.isBefore(DateTime.now()) && !allDone;
+    final original = DateTime.tryParse(r['due_at']?.toString() ?? '')
+        ?.toLocal();
+    final due = repeating ? nextMine ?? original : original;
+    final canRespond = r['archived_at'] == null && !closed;
+    final done = completed(r);
+    final alert = ReminderAlert.resolve(
+      now: DateTime.now(),
+      due: due,
+      active: canRespond && !done,
+      repeating: repeating,
+      recipient: own,
+    );
+    final shownTime = alert == ReminderAlert.dueNow
+        ? DateTime.tryParse('${own?['open_occurrence_at']}')?.toLocal() ?? due
+        : due;
     final history =
         List<Map<String, dynamic>>.from(
           r['reminder_actions'] as List? ?? const [],
@@ -645,10 +689,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ),
         );
     final colors = Theme.of(context).colorScheme;
-    final canRespond = r['archived_at'] == null && !closed;
     return PlanPanel(
       key: ValueKey('reminder-${r['id']}'),
-      accent: overdue || openMine
+      color: alert == ReminderAlert.none
+          ? null
+          : colors.errorContainer.withValues(alpha: .52),
+      accent: alert != ReminderAlert.none
           ? colors.error
           : r['urgent'] == true
           ? colors.tertiary
@@ -661,7 +707,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _timeBadge(due, overdue || openMine, r['urgent'] == true, allDone),
+            _timeBadge(shownTime, alert, r['urgent'] == true, done),
             const SizedBox(height: 9),
             Text(
               tt(r['title']?.toString() ?? 'Reminder'),
@@ -678,7 +724,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
           tt(
             [
               if (repeating) ReminderRepeat.describe(r['repeat_rule']),
-              if (repeating && openMine) 'Due now',
               if (!shared) 'Only me',
               if (r['urgent'] == true) 'Urgent',
               if (closed) 'Linked item closed',
@@ -894,11 +939,6 @@ class _RemindersScreenState extends State<RemindersScreen> {
             showHistory: showArchived,
             onToggleHistory: () => setState(() => showArchived = !showArchived),
           ),
-          if (space != null || !OneSpaceEnv.usesLegacyBackend)
-            PlanAddAction(
-              label: tt('Add reminder'),
-              onPressed: busy ? null : () => editor(),
-            ),
         ],
         bottom: filterShowingBar(
           const [],
@@ -909,6 +949,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
           }),
         ),
       ),
+      floatingActionButton:
+          (space != null || !OneSpaceEnv.usesLegacyBackend) && !showArchived
+          ? PlanAddAction(
+              label: tt('Add reminder'),
+              onPressed: busy ? null : () => editor(),
+            )
+          : null,
       body: RefreshIndicator(
         onRefresh: load,
         child: ListView(
@@ -918,7 +965,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             16,
             4,
             16,
-            22 + MediaQuery.paddingOf(context).bottom,
+            100 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             if (!showArchived)
@@ -1412,6 +1459,7 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
         ? null
         : sourceKind! + ':' + sourceId!;
     return EditorScaffold(
+      illustration: Icons.alarm_rounded,
       title: editing ? tt('Edit reminder') : tt('Add reminder'),
       isNew: !editing,
       isChanged: () => changed,
@@ -1519,25 +1567,24 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
                   ),
                 ),
               ),
-            TextField(
+            MentionInput(
+              spaceId: visibility == 'shared' && !saving
+                  ? widget.spaceId
+                  : null,
               controller: details,
               maxLength: 4000,
-              minLines: 2,
-              maxLines: 5,
-              decoration: InputDecoration(
-                labelText: tt('Details / instructions'),
-                alignLabelWithHint: true,
-              ),
-            ),
-            if (visibility == 'shared' && widget.spaceId.isNotEmpty)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: PartnerMentionButton(
-                  spaceId: widget.spaceId,
-                  controller: details,
-                  enabled: !saving,
+              child: TextField(
+                controller: details,
+                maxLength: 4000,
+                minLines: 2,
+                maxLines: 5,
+                decoration: InputDecoration(
+                  labelText: tt('Details / instructions'),
+                  alignLabelWithHint: true,
                 ),
               ),
+            ),
+
             const SizedBox(height: 10),
             if (loadingLinks) const LinearProgressIndicator(),
             if (!editing &&

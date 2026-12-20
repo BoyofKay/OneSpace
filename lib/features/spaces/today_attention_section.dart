@@ -51,6 +51,10 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
   Widget build(BuildContext context) {
     final items = widget.items;
     final now = DateTime.now();
+    final colors = Theme.of(context).colorScheme;
+    bool lateReminder(TodayAttentionItem item) =>
+        (item.isReminder || item.source == 'reminder') &&
+        ((item.daysUntil(now) ?? 0) < 0 || item.reason == 'Overdue reminder');
     return TodaySectionCard(
       icon: Icons.notifications_active_outlined,
       title: tt('Needs your attention'),
@@ -96,15 +100,21 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
                   ? Icons.checklist_outlined
                   : item.kind == 'mention'
                   ? Icons.alternate_email
-                  : item.isReminder
+                  : item.isReminder || item.source == 'reminder'
                   ? Icons.alarm_outlined
                   : item.daysUntil(now) != null && item.daysUntil(now)! < 0
                   ? Icons.error_outline
                   : Icons.flag_outlined,
-              tone: Theme.of(context).colorScheme.tertiary,
+              tone: lateReminder(item) ? colors.error : colors.tertiary,
+              foreground: lateReminder(item) ? colors.onError : null,
             ),
             title: Text(tt(item.title), maxLines: 2),
-            subtitle: Text(tt(item.reason ?? item.relativeLabel(now))),
+            subtitle: Text(
+              tt(item.reason ?? item.relativeLabel(now)),
+              style: lateReminder(item)
+                  ? TextStyle(color: colors.error, fontWeight: FontWeight.w800)
+                  : null,
+            ),
             onTap: () {
               if (item.source == 'reminder') {
                 widget.onOpenReminder?.call(item.id);
@@ -369,7 +379,7 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                   height: 11,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: first ? tone : colors.surface,
+                    color: first || overdue ? tone : colors.surface,
                     border: Border.all(color: tone, width: 1.5),
                   ),
                 ),
@@ -380,7 +390,7 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
                     label,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: overdue ? FontWeight.w800 : FontWeight.w500,
                       color: overdue ? tone : null,
                     ),
                   ),
@@ -558,18 +568,19 @@ class TodaySectionCard extends StatelessWidget {
 }
 
 class _TileIcon extends StatelessWidget {
-  const _TileIcon(this.icon, {required this.tone});
+  const _TileIcon(this.icon, {required this.tone, this.foreground});
   final IconData icon;
   final Color tone;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: tone.withValues(alpha: .12),
+      color: foreground == null ? tone.withValues(alpha: .12) : tone,
     ),
     padding: const EdgeInsets.all(9),
-    child: SpaceIcon(icon, size: 21, color: tone),
+    child: SpaceIcon(icon, size: 21, color: foreground ?? tone),
   );
 }
 

@@ -129,6 +129,7 @@ Future<bool> editFlightOption(
       fullscreenDialog: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, change) => EditorPage(
+          illustration: Icons.flight_rounded,
           title: Text(
             tt(prior == null ? 'Add a flight option' : 'Edit flight option'),
           ),

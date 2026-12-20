@@ -799,6 +799,7 @@ class _ShareIntakeScreenState extends State<ShareIntakeScreen> {
     final d = destination;
     final showStrip = d == null ? false : !_ownPrivacy;
     return EditorScaffold(
+      illustration: Icons.inventory_2_outlined,
       title: sorting ? tt('Sort item') : tt('Save to OneSpace'),
       isNew: true,
       isChanged: () =>

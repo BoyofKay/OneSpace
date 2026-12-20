@@ -16,7 +16,7 @@ import 'app_env.dart';
 /// `session_end` with seconds, `push_open/notification`). Events are batched and
 /// sent through `log_app_events` (signed-in users only, rate-limited server-side,
 /// kept 180 days, deleted with the account). People can switch it off in
-/// Settings → Privacy → "Share usage statistics".
+/// Me → Your data and account → "Share usage statistics".
 class UsageEvents with WidgetsBindingObserver {
   UsageEvents._();
   static final UsageEvents instance = UsageEvents._();

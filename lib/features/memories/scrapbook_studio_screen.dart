@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_env.dart';
+import '../../core/editor_scaffold.dart' show EditorIllustration;
 import '../../core/item_menu.dart';
 import 'memory_photo_gallery.dart';
 import 'memory_photo_service.dart';
@@ -995,6 +996,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     },
     child: Scaffold(
       appBar: AppBar(
+        flexibleSpace: const EditorIllustration(Icons.auto_stories_outlined),
         title: Text(
           tt(
             id == null

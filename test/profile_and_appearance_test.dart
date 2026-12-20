@@ -6,6 +6,7 @@ import 'package:onespace/features/settings/onespace_settings_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/appearance_settings_screen.dart';
 import 'package:onespace/theme/onespace_appearance.dart';
+import 'package:onespace/theme/header_art.dart';
 import 'package:onespace/theme/space_look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,8 +131,16 @@ void main() {
     'Preview is local until Apply and Cancel preserves the previous look',
     (tester) async {
       await open(tester);
-      await choose(tester, 'theme-midnight');
-      expect(OneSpaceAppearance.instance.palette, OneSpacePalette.porcelain);
+      await choose(tester, 'theme-porcelain');
+      expect(OneSpaceAppearance.instance.lightLook.id, 'daybreak');
+      expect(OneSpaceAppearance.instance.darkLook.id, 'midnight');
+      expect(
+        tester
+            .widget<ThemePhotograph>(find.byKey(const Key('preview-light')))
+            .look
+            .id,
+        'porcelain',
+      );
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.text('Open'), findsOneWidget);
@@ -143,7 +152,8 @@ void main() {
   ) async {
     await open(tester, saved: legacy);
     await choose(tester, 'resetLook');
-    expect(SpaceLook.current.id, 'saved');
+    expect(OneSpaceAppearance.instance.lightLook.id, 'saved');
+    expect(SpaceLook.current.id, 'spring');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Open'), findsOneWidget);
@@ -152,18 +162,38 @@ void main() {
       for (final key in disk.getKeys()) key: disk.getString(key),
     }, legacy);
   });
+  testWidgets(
+    'Applying reset restores both blues, local time and no seasonal override',
+    (tester) async {
+      await open(tester, saved: legacy);
+      await choose(tester, 'resetLook');
+      await applyAndReload(tester);
+      expect(OneSpaceAppearance.instance.lightLook.id, 'daybreak');
+      expect(OneSpaceAppearance.instance.darkLook.id, 'midnight');
+      expect(OneSpaceAppearance.instance.mode, ThemeMode.system);
+      expect(OneSpaceAppearance.instance.season, SeasonChoice.off);
+    },
+  );
   testWidgets('Changing only brightness keeps all legacy choices', (
     tester,
   ) async {
     await open(tester, saved: legacy);
     await choose(tester, 'mode-light');
     await applyAndReload(tester);
-    expect(SpaceLook.current.id, 'saved');
+    expect(OneSpaceAppearance.instance.lightLook.id, 'saved');
+    expect(SpaceLook.current.id, 'spring');
     final disk = await SharedPreferences.getInstance();
+    expect(OneSpaceAppearance.instance.mode, ThemeMode.light);
     expect(
-      {for (final key in disk.getKeys()) key: disk.getString(key)},
-      {...legacy, 'appearance.mode.v1': 'light'},
+      OneSpaceAppearance.instance.lightLook.palette,
+      OneSpacePalette.sageGarden,
     );
+    expect(
+      OneSpaceAppearance.instance.lightLook.background,
+      BackgroundStyle.pattern,
+    );
+    expect({for (final key in legacy.keys) key: disk.getString(key)}, legacy);
+    expect(disk.containsKey('appearance.pair.v2'), isTrue);
   });
   testWidgets('Themes and collections preserve explicitly chosen brightness', (
     tester,
@@ -179,8 +209,9 @@ void main() {
     expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
     await applyAndReload(tester);
     final store = OneSpaceAppearance.instance;
-    expect(store.palette, OneSpacePalette.sageGarden);
-    expect(store.background, BackgroundStyle.petals);
+    expect(store.lightLook.palette, OneSpacePalette.sageGarden);
+    expect(store.lightLook.background, BackgroundStyle.petals);
+    expect(store.darkLook.id, 'midnight');
     expect(store.mode, ThemeMode.dark);
     expect(store.season, SeasonChoice.spring);
     expect(SpaceLook.current.id, 'spring');
@@ -190,21 +221,23 @@ void main() {
     (tester) async {
       await open(tester);
       await choose(tester, 'theme-meadow');
+      await choose(tester, 'theme-aurora');
       await choose(tester, 'special');
       await choose(tester, 'theme-winter');
       await choose(tester, 'theme-auto');
-      expect(SpaceLook.current.id, 'porcelain');
+      expect(OneSpaceAppearance.instance.lightLook, SpaceLook.lightDefault);
+      expect(OneSpaceAppearance.instance.darkLook, SpaceLook.darkDefault);
       await applyAndReload(tester);
       final store = OneSpaceAppearance.instance;
-      expect(store.palette, OneSpacePalette.desertSand);
-      expect(store.background, BackgroundStyle.pattern);
+      expect(store.lightLook.palette, OneSpacePalette.desertSand);
+      expect(store.lightLook.background, BackgroundStyle.pattern);
+      expect(store.darkLook.id, 'aurora');
       expect(store.season, SeasonChoice.automatic);
       expect(store.mode, ThemeMode.system);
-      expect(
-        SpaceLook.current.resolved(DateTime(2026, 12, 25)).id,
-        'christmas',
-      );
-      expect(SpaceLook.current.resolved(DateTime(2026, 12, 28)).id, 'meadow');
+      expect(store.lookAt(DateTime(2026, 12, 25, 12)).id, 'christmas');
+      expect(store.lookAt(DateTime(2026, 12, 25, 23)).id, 'christmas');
+      expect(store.lookAt(DateTime(2026, 12, 28, 12)).id, 'meadow');
+      expect(store.lookAt(DateTime(2026, 12, 28, 23)).id, 'aurora');
     },
   );
   testWidgets(
@@ -229,18 +262,21 @@ void main() {
       }, saved);
     },
   );
-  testWidgets('Re-selecting phone brightness keeps the next everyday theme', (
-    tester,
-  ) async {
-    await open(tester, saved: legacy);
-    await choose(tester, 'mode-system');
-    await choose(tester, 'everyday');
-    await choose(tester, 'theme-midnight');
-    await applyAndReload(tester);
-    expect(OneSpaceAppearance.instance.mode, ThemeMode.system);
-    expect(SpaceLook.current.id, 'midnight');
-    expect(OneSpaceAppearance.instance.season, SeasonChoice.off);
-  });
+  testWidgets(
+    'Turning off the seasonal look restores the selected light and dark pair',
+    (tester) async {
+      await open(tester, saved: legacy);
+      await choose(tester, 'mode-system');
+      await choose(tester, 'theme-off');
+      await choose(tester, 'theme-coast');
+      await choose(tester, 'theme-midnight');
+      await applyAndReload(tester);
+      expect(OneSpaceAppearance.instance.mode, ThemeMode.system);
+      expect(OneSpaceAppearance.instance.darkLook.id, 'midnight');
+      expect(OneSpaceAppearance.instance.lightLook.id, 'coast');
+      expect(OneSpaceAppearance.instance.season, SeasonChoice.off);
+    },
+  );
   testWidgets(
     'Small RTL appearance layout keeps the sections accessible at large text',
     (tester) async {
@@ -249,11 +285,72 @@ void main() {
       await choose(tester, 'special');
       await choose(tester, 'theme-auto');
       await applyAndReload(tester);
-      expect(OneSpaceAppearance.instance.background, BackgroundStyle.plain);
+      expect(
+        OneSpaceAppearance.instance.lightLook.background,
+        BackgroundStyle.plain,
+      );
       expect(OneSpaceAppearance.instance.season, SeasonChoice.automatic);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Both manual modes remember the other pick and preview both seasonal variants',
+    (tester) async {
+      await open(tester);
+      final store = OneSpaceAppearance.instance;
+      await choose(tester, 'mode-light');
+      await choose(tester, 'theme-coast');
+      await choose(tester, 'theme-graphite');
+      await choose(tester, 'special');
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('applyLook')))
+            .onPressed,
+        isNull,
+      );
+      await choose(tester, 'theme-valentines');
+      for (final dark in [false, true]) {
+        final preview = tester.widget<ThemePhotograph>(
+          find.byKey(Key(dark ? 'preview-dark' : 'preview-light')),
+        );
+        expect(preview.look.season, SeasonChoice.valentines);
+        expect(preview.dark, dark);
+      }
+      await applyAndReload(tester);
+      expect(store.mode, ThemeMode.light);
+      expect(store.season, SeasonChoice.valentines);
+      expect(store.darkLook.id, 'graphite');
+      expect(store.lightLook.id, 'coast');
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await choose(tester, 'theme-off');
+      await choose(tester, 'mode-dark');
+      await applyAndReload(tester);
+      expect(store.lightLook.id, 'coast');
+      expect(store.lookAt(DateTime(2026, 7, 4, 12)).id, 'graphite');
+    },
+  );
+
+  testWidgets(
+    'A pair can be chosen and switched automatically at both local boundaries',
+    (tester) async {
+      await open(tester);
+      for (final look in SpaceLook.everyday) {
+        expect(find.byKey(Key('theme-${look.id}')), findsOneWidget);
+      }
+      expect(find.text('Light at 6 AM · Dark at 6 PM'), findsOneWidget);
+      await choose(tester, 'theme-love');
+      await choose(tester, 'theme-indigo');
+      await applyAndReload(tester);
+      final store = OneSpaceAppearance.instance;
+      expect(store.lookAt(DateTime(2026, 7, 4, 5, 59)).id, 'indigo');
+      expect(store.lookAt(DateTime(2026, 7, 4, 6)).id, 'love');
+      expect(store.lookAt(DateTime(2026, 7, 4, 17, 59)).id, 'love');
+      expect(store.lookAt(DateTime(2026, 7, 4, 18)).id, 'indigo');
+    },
+  );
+
   testWidgets(
     'Settings search finds schedule, password and palette names and clears',
     (tester) async {
@@ -280,6 +377,14 @@ void main() {
       await tester.enterText(query, 'Golden meadow');
       await tester.pumpAndSettle();
       expect(find.text('Appearance & themes'), findsOneWidget);
+      await tester.enterText(query, 'living arrangement');
+      await tester.pumpAndSettle();
+      expect(find.text('My Space'), findsOneWidget);
+      expect(find.text('Living arrangement & meeting dates'), findsNothing);
+      await tester.enterText(query, 'usage statistics');
+      await tester.pumpAndSettle();
+      expect(find.text('Your data and account'), findsOneWidget);
+      expect(find.byType(SwitchListTile), findsNothing);
       await tester.enterText(query, 'xyzxyz');
       await tester.pumpAndSettle();
       expect(find.text('No matching settings'), findsOneWidget);
