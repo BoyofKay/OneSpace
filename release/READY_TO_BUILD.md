@@ -1,3 +1,13 @@
+# OneSpace QA — Phone feedback, artwork and motion (20 Dec 2026, D183)
+Require-Firebase-Config: true
+
+Owner authorized one Android QA APK for physical phone testing. Release the reviewed D181 and D182 changes from PRs #150 and #151 at 843acc30587afee41b6d51220d0f6d31c25a65d6. The reviewed tree matches 21c0e4ba398dac5608f096c10a077ffe15e1ea94. All 604 local Flutter tests passed. Keep the QA package, backend and signing identity. No database migration or production release.
+
+- Install over OneSpace QA 0.1.500. Existing preferences carry forward. For the blue examples open Me → Appearance, choose Daybreak Blue and Midnight Blue, select Automatic and apply. Check temporary previews, Cancel, Apply, time changes and seasonal overrides.
+- Check the four tabs, floating creation, calendar artwork, motion and reduced motion, authentication and form keyboards. Test Trips, Connect, Library and profile settings in both languages with QA data only. Verify solo and paired behavior on real devices.
+
+---
+
 # OneSpace QA — Header, navigation and planning review (20 Dec 2026, D180)
 Require-Firebase-Config: true
 
