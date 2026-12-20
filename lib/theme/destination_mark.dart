@@ -1,3 +1,4 @@
+import 'package:onespace/theme/art_material.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'space_icon.dart';
@@ -73,23 +74,16 @@ class _CutPaper extends CustomPainter {
     const gold = Color(0xffffbf65);
     final ink = Color.lerp(color, const Color(0xff151329), .63)!;
     final tint = Color.lerp(color, cream, .56)!;
-    final paint = Paint();
     void box(double x, double y, double w, double h, Color c, [double r = 3]) =>
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(x, y, w, h),
-            Radius.circular(r),
-          ),
-          paint..color = c,
-        );
+        ArtMaterial.panel(canvas, Rect.fromLTWH(x, y, w, h), r, c);
     void dot(double x, double y, double radius, Color c) =>
-        canvas.drawCircle(Offset(x, y), radius, paint..color = c);
+        ArtMaterial.bead(canvas, Offset(x, y), radius, c);
     void shape(Color c, List<double> points) {
       final p = Path()..moveTo(points[0], points[1]);
       for (int i = 2; i < points.length; i += 2) {
         p.lineTo(points[i], points[i + 1]);
       }
-      canvas.drawPath(p..close(), paint..color = c);
+      canvas.drawPath(p..close(), ArtMaterial.paper(p.getBounds(), c));
     }
 
     void check(double x, double y, Color c) {
@@ -107,17 +101,16 @@ class _CutPaper extends CustomPainter {
       );
     }
 
-    canvas.drawOval(
-      const Rect.fromLTWH(-16, 15, 32, 5),
-      paint..color = ink.withValues(alpha: .14),
-    );
+    ArtMaterial.shadow(canvas, const Rect.fromLTWH(-22, 13, 44, 10), ink);
     switch (art) {
       case DestinationArt.calendar:
         canvas.rotate(-.08);
         box(-18, -15, 36, 33, color, 5);
         box(-17, -7, 34, 23, cream);
         for (final x in [-10.0, 10.0]) {
-          box(x - 1.6, -19, 3.2, 8, ink);
+          dot(x, -12, 2.6, ink);
+          box(x - 1.4, -19, 2.8, 8, gold);
+          box(x - .8, -18.6, .7, 6, cream);
         }
         for (final y in [0.0, 9.0]) {
           for (final x in [-10.0, 0.0, 10.0]) {
@@ -125,11 +118,17 @@ class _CutPaper extends CustomPainter {
           }
         }
         dot(0, 9, 4.3, color);
+        canvas.save();
+        canvas.translate(0, 9);
+        canvas.scale(.67);
+        check(-.3, .15, cream);
+        canvas.restore();
       case DestinationArt.lists:
         canvas.rotate(.13);
         box(-15, -17, 30, 36, ink);
         box(-13, -15, 26, 31, cream);
         box(-7, -20, 14, 8, color);
+        box(-3, -17, 6, 1.5, gold);
         for (final y in [-6.0, 2.0, 10.0]) {
           box(-1, y - 1.3, 11, 2.6, tint);
           if (y == 10) {
@@ -146,17 +145,31 @@ class _CutPaper extends CustomPainter {
         box(7, 12, 5, 8, ink);
         dot(0, 2, 17, ink);
         dot(0, 2, 14, cream);
+        canvas.save();
+        canvas.translate(0, 2);
+        for (int i = 0; i < 12; i++) {
+          box(-.6, -12.7, 1.2, i % 3 == 0 ? 2.9 : 1.6, ink);
+          canvas.rotate(3.141592653589793 / 6);
+        }
+        canvas.restore();
         box(-1.5, -8, 3, 12, color);
         box(-1.5, 1, 10, 3, color);
         dot(0, 2, 3, gold);
       case DestinationArt.activities:
-        // Three interlocking pieces in a small construction set.
-        box(-19, 2, 38, 15, ink);
-        box(-13, 7, 26, 10, tint);
-        box(-18, -13, 15, 15, color);
-        shape(gold, [6, -19, 19, 2, -7, 2]);
-        dot(-11, -12, 7, cream);
-        dot(-11, -12, 3, color);
+        // A compass needle matches the illustration in the activity editor.
+        canvas.rotate(.09);
+        dot(0, -16, 5, ink);
+        dot(0, -16, 2.6, gold);
+        dot(0, 1, 18, ink);
+        dot(0, 1, 16.2, gold);
+        dot(0, 1, 14.8, cream);
+        for (final v in [-11.6, 11.6]) {
+          dot(0, 1 + v, 1.3, color);
+          dot(v, 1, 1.3, color);
+        }
+        shape(color, [-3, -2, 9, -9, 3, 4]);
+        shape(ink, [-3, -2, -9, 11, 3, 4]);
+        dot(0, 1, 2.6, gold);
       case DestinationArt.trips:
         canvas.rotate(-.14);
         box(-8, -19, 16, 11, ink);
@@ -168,6 +181,8 @@ class _CutPaper extends CustomPainter {
         box(8, -11, 4, 27, ink);
         canvas.rotate(.4);
         box(-7, -6, 13, 9, cream, 1);
+        box(-5, 0, 7, 1, tint);
+        box(-5, -4, 2, 2, ink);
         dot(1, -2, 2.5, gold);
       case DestinationArt.occasions:
         canvas.rotate(.1);
@@ -179,6 +194,8 @@ class _CutPaper extends CustomPainter {
         box(-16, -5, 32, 8, ink);
         box(-19, -8, 38, 8, tint);
         box(-3, -10, 6, 28, gold, 1);
+        box(-1.9, -7, 1.2, 24, cream, 1);
+        dot(0, -9, 4, gold);
       case DestinationArt.experiences:
         // A hinged film slate.
         canvas.rotate(-.1);
@@ -226,7 +243,10 @@ class _CutPaper extends CustomPainter {
         box(-19, -11, 38, 10, tint);
         dot(1, 3, 12, cream);
         dot(1, 3, 9, ink);
-        dot(4, 0, 3.5, tint);
+        dot(1, 3, 6.5, color);
+        dot(1, 3, 4.6, ink);
+        dot(4, 0, 2.4, cream);
+        dot(-3, 5, 1, tint);
         dot(14, -6, 2.6, gold);
     }
     canvas.restore();

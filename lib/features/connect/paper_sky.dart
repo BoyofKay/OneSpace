@@ -24,7 +24,8 @@ class PaperSky extends StatelessWidget {
     final quiet =
         still ||
         MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
+        MediaQuery.accessibleNavigationOf(context) ||
+        post && MediaQuery.highContrastOf(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
@@ -45,6 +46,7 @@ class PaperSky extends StatelessWidget {
               child: IgnorePointer(
                 child: RepaintBoundary(
                   child: TweenAnimationBuilder<double>(
+                    key: ValueKey((post, photo, quiet)),
                     tween: Tween(begin: quiet ? 1.0 : 0.0, end: 1.0),
                     duration: quiet
                         ? Duration.zero
@@ -97,6 +99,11 @@ class _PaperScene extends CustomPainter {
       canvas.translate(w, 0);
       canvas.scale(-1, 1);
     }
+    if (post && !photo) {
+      _flight(canvas, w, h);
+      canvas.restore();
+      return;
+    }
     final paint = Paint();
     for (var i = 0; i < 3; i++) {
       final lift = (.13 + i * .05) * h;
@@ -116,13 +123,9 @@ class _PaperScene extends CustomPainter {
       paint.color = [sun, ink, accent][i].withValues(alpha: .065);
       canvas.drawPath(path, paint);
     }
-    final s =
-        (post || photo ? (w / 285).clamp(.46, 1.36) : (w / 285).clamp(.26, .85))
-            .toDouble();
-    canvas.translate(
-      w - (post || photo ? 74 : 38) * s,
-      post || photo ? h * .5 : 30 * s,
-    );
+    final s = (photo ? (w / 285).clamp(.46, 1.36) : (w / 285).clamp(.26, .85))
+        .toDouble();
+    canvas.translate(w - (photo ? 74 : 38) * s, photo ? h * .5 : 30 * s);
     canvas.scale(s);
     final line = Paint()
       ..style = PaintingStyle.stroke
@@ -131,7 +134,7 @@ class _PaperScene extends CustomPainter {
     for (final r in [34.0, 48.0, 70.0, 98.0]) {
       canvas.drawCircle(Offset.zero, r * (.92 + .08 * t), line);
     }
-    if (!post && !photo) {
+    if (!photo) {
       canvas.restore();
       return;
     }
@@ -184,44 +187,123 @@ class _PaperScene extends CustomPainter {
           ..close(),
         paint..color = Color.lerp(ink, Colors.white, .36)!,
       );
-    } else {
-      final body = Path()
-        ..moveTo(-46, -9)
-        ..lineTo(51, -31)
-        ..lineTo(21, 33)
-        ..lineTo(-8, 13)
-        ..lineTo(-27, 25)
-        ..lineTo(-25, 5)
-        ..close();
-      canvas.drawShadow(body, Colors.black54, 6, false);
-      canvas.drawPath(body, paint..color = const Color(0xfffffaf3));
-      canvas.drawPath(
-        Path()
-          ..moveTo(-25, 5)
-          ..lineTo(51, -31)
-          ..lineTo(-12, 9)
-          ..lineTo(-27, 25)
-          ..close(),
-        paint..color = Color.lerp(ink, Colors.white, .33)!,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(-27, 25)
-          ..lineTo(-12, 9)
-          ..lineTo(-6, 13)
-          ..close(),
-        paint..color = ink,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(-12, 9)
-          ..lineTo(51, -31)
-          ..lineTo(21, 33)
-          ..close(),
-        paint..color = Color.lerp(ink, Colors.white, .85)!,
-      );
     }
     canvas.restore();
+  }
+
+  /// Use the same trailing region in the full-width letter preview and the
+  /// narrower inbox empty state. The leading text area stays clear.
+  void _flight(Canvas canvas, double w, double h) {
+    final scale = (w / 310).clamp(.42, 1.03).clamp(0.0, h / 113);
+    canvas.translate(w - 64 * scale, h * .5);
+    canvas.scale(scale);
+    final dark = text.computeLuminance() > .5;
+    final mono = ink.r == ink.g && ink.g == ink.b;
+    final lotus = mono ? accent : const Color(0xfff45c70);
+    final pearl = Color.lerp(ink, Colors.white, dark ? .72 : .91)!;
+    final violet = Color.lerp(ink, const Color(0xff140f3f), .49)!;
+    final tint = Color.lerp(ink, pearl, .47)!;
+    final halo = Rect.fromCircle(center: Offset.zero, radius: 70);
+    canvas.drawOval(
+      halo,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [ink.withValues(alpha: .25), ink.withValues(alpha: 0)],
+        ).createShader(halo),
+    );
+    final path = Path()
+      ..moveTo(-103, 30)
+      ..cubicTo(-62, 32, -47, 8, -64, 11)
+      ..cubicTo(-80, 14, -67, 42, -28, 15)
+      ..quadraticBezierTo(-20, 9, -14, 8);
+    final metric = path.computeMetrics().first;
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.45
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
+        colors: [ink.withValues(alpha: 0), ink.withValues(alpha: .76)],
+      ).createShader(const Rect.fromLTWH(-103, 0, 81, 36));
+    for (double d = 0; d < metric.length * t; d += 6.5) {
+      canvas.drawPath(metric.extractPath(d, d + 2.3), line);
+    }
+    canvas.translate(-13 * (1 - t), 10 * (1 - t));
+    canvas.rotate(-.12 * t);
+    final body = Path()
+      ..moveTo(-46, -14)
+      ..lineTo(47, -33)
+      ..lineTo(16, 33)
+      ..lineTo(-7, 15)
+      ..lineTo(-27, 25)
+      ..lineTo(-23, 4)
+      ..close();
+    canvas.drawShadow(body, Colors.black54, 5, false);
+    void facet(Path piece, Color start, Color end, Alignment from) {
+      canvas.drawPath(
+        piece,
+        Paint()
+          ..shader = LinearGradient(
+            begin: from,
+            end: -from,
+            colors: [start, end],
+          ).createShader(piece.getBounds()),
+      );
+    }
+
+    facet(body, ink, violet, Alignment.topCenter);
+    facet(
+      Path()
+        ..moveTo(-46, -14)
+        ..lineTo(47, -33)
+        ..lineTo(-23, 4)
+        ..close(),
+      pearl,
+      tint,
+      Alignment.topCenter,
+    );
+    facet(
+      Path()
+        ..moveTo(-23, 4)
+        ..lineTo(47, -33)
+        ..lineTo(-11, 10)
+        ..lineTo(-27, 25)
+        ..close(),
+      ink,
+      violet,
+      Alignment.topLeft,
+    );
+    facet(
+      Path()
+        ..moveTo(-27, 25)
+        ..lineTo(-11, 10)
+        ..lineTo(-6, 15)
+        ..close(),
+      tint,
+      ink,
+      Alignment.bottomLeft,
+    );
+    facet(
+      Path()
+        ..moveTo(-11, 10)
+        ..lineTo(47, -33)
+        ..lineTo(16, 33)
+        ..close(),
+      Colors.white,
+      tint,
+      Alignment.topLeft,
+    );
+    final edge = Paint()
+      ..color = pearl
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(-11, 10), const Offset(47, -33), edge);
+    canvas.drawLine(const Offset(-46, -14), const Offset(47, -33), edge);
+    final seal = Path()
+      ..moveTo(11, 5)
+      ..cubicTo(6, -.5, 1, 7, 10, 13)
+      ..cubicTo(22, 9, 18, 1, 11, 5)
+      ..close();
+    facet(seal, lotus, Color.lerp(lotus, violet, .4)!, Alignment.topLeft);
   }
 
   @override

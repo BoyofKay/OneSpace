@@ -1,3 +1,5 @@
+import 'package:onespace/theme/art_material.dart';
+import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'dart:async';
@@ -340,11 +342,13 @@ class _LibraryJournalState extends State<LibraryJournal> {
             if (!large)
               ExcludeSemantics(
                 child: TweenAnimationBuilder<double>(
-                  duration: MediaQuery.accessibleNavigationOf(context)
-                      ? Duration.zero
-                      : folioMotion(context, 460),
-                  curve: Curves.easeOutCubic,
-                  tween: Tween(begin: 0.0, end: 1.0),
+                  key: ValueKey(SpaceMotion.still(context)),
+                  duration: folioMotion(context, 600),
+                  curve: SpaceMotion.settle,
+                  tween: Tween(
+                    begin: SpaceMotion.still(context) ? 1.0 : 0.0,
+                    end: 1.0,
+                  ),
                   builder: (context, value, _) => CustomPaint(
                     size: const Size(116, 77),
                     painter: _OpenBook(c, value, OneSpacePhrases.arabic),
@@ -411,7 +415,7 @@ class _LibraryJournalState extends State<LibraryJournal> {
                     ),
                   ),
                 ),
-                labelStyle: TextStyle(
+                labelStyle: theme.textTheme.labelLarge?.copyWith(
                   color: item == view ? c.onPrimary : c.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -509,30 +513,24 @@ class _OpenBook extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final ink = colors.primary;
     final shade = colors.tertiary;
-    final paper = Color.lerp(colors.surface, colors.onSurface, .065)!;
-    final edge = Color.lerp(paper, shade, .28)!;
+    final paper = Color.lerp(const Color(0xfffff9eb), colors.primary, .055)!;
+    final edge = Color.lerp(paper, shade, .33)!;
+    final cover = Color.lerp(ink, const Color(0xff28225c), .26)!;
+    final ribbon = Color.lerp(const Color(0xffff9750), colors.tertiary, .19)!;
     Paint paint(Color color) => Paint()..color = color;
     canvas.save();
     canvas.scale(size.width / 116, size.height / 77);
     canvas.translate(58, 40);
     if (rtl) canvas.scale(-1, 1);
     canvas.rotate(-.10);
-    canvas.drawOval(
-      const Rect.fromLTWH(-49, 16, 96, 15),
-      paint(ink.withValues(alpha: .10)),
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(-50, -17, 100, 41),
-        const Radius.circular(4),
-      ),
-      paint(ink),
-    );
+    ArtMaterial.shadow(canvas, const Rect.fromLTWH(-55, 11, 110, 24), cover);
+    ArtMaterial.panel(canvas, const Rect.fromLTWH(-50, -17, 100, 42), 5, cover);
+    ArtMaterial.panel(canvas, const Rect.fromLTWH(-7, -12, 14, 39), 3, cover);
     for (final side in [-1.0, 1.0]) {
       canvas.save();
       canvas.scale(side, 1);
       for (int i = 0; i < 3; i++) {
-        final lift = (i + 1) * (2.0 + 1.8 * progress);
+        final lift = (i + 1) * (1.1 + 2.7 * progress);
         final end = 47.0 - 1.7 * i;
         final page = Path()
           ..moveTo(0, -14)
@@ -540,7 +538,20 @@ class _OpenBook extends CustomPainter {
           ..lineTo(end, 21 - lift * .55)
           ..quadraticBezierTo(21, 16 - lift, 0, 22)
           ..close();
-        canvas.drawPath(page, paint(Color.lerp(edge, paper, i / 2)!));
+        final sheet = Color.lerp(edge, paper, i / 2)!;
+        canvas.drawPath(
+          page,
+          Paint()
+            ..shader = LinearGradient(
+              colors: [
+                Color.lerp(sheet, cover, .32)!,
+                sheet,
+                Colors.white,
+                sheet,
+              ],
+              stops: const [0, .17, .66, 1],
+            ).createShader(page.getBounds()),
+        );
         canvas.drawPath(
           page,
           paint(ink.withValues(alpha: .26))
@@ -548,13 +559,48 @@ class _OpenBook extends CustomPainter {
             ..strokeWidth = .75,
         );
       }
-      for (int row = 0; row < 4; row++) {
+      if (side < 0) {
+        canvas.save();
+        canvas.translate(20, -5);
+        canvas.rotate(.10 - progress * .18);
+        ArtMaterial.panel(
+          canvas,
+          const Rect.fromLTWH(-14, -10, 28, 20),
+          1.5,
+          ink,
+        );
+        ArtMaterial.bead(canvas, const Offset(5, -4), 3.4, ribbon);
+        canvas.drawPath(
+          Path()
+            ..moveTo(-14, 8)
+            ..lineTo(-3, -4)
+            ..lineTo(4, 3)
+            ..lineTo(9, 0)
+            ..lineTo(14, 8)
+            ..close(),
+          paint(edge),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(-14, 10)
+            ..lineTo(-14, 5)
+            ..lineTo(-7, 1)
+            ..lineTo(1, 7)
+            ..lineTo(7, 4)
+            ..lineTo(14, 9)
+            ..lineTo(14, 10)
+            ..close(),
+          paint(cover),
+        );
+        canvas.restore();
+      }
+      for (int row = side < 0 ? 3 : 0; row < 4; row++) {
         final y = -9.0 + row * 5.2;
         canvas.drawPath(
           Path()
             ..moveTo(7, y)
             ..quadraticBezierTo(17, y - 4, row == 3 ? 24 : 36, y - 3),
-          paint(ink.withValues(alpha: .30))
+          paint(cover.withValues(alpha: .46))
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.3
             ..strokeCap = StrokeCap.round,
@@ -570,7 +616,7 @@ class _OpenBook extends CustomPainter {
         ..lineTo(15, -2)
         ..lineTo(11, 4)
         ..close(),
-      paint(shade),
+      ArtMaterial.paper(const Rect.fromLTWH(11, -26, 8, 30), ribbon),
     );
     canvas.restore();
   }

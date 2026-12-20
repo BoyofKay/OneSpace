@@ -1,3 +1,4 @@
+import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/destination_mark.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -96,10 +97,10 @@ class PaletteTile extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
+          duration: SpaceMotion.still(context)
               ? Duration.zero
-              : const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
+              : SpaceMotion.tap,
+          curve: SpaceMotion.settle,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: AlignmentDirectional.topStart,
@@ -113,58 +114,49 @@ class PaletteTile extends StatelessWidget {
               ],
             ),
           ),
-          child: CustomPaint(
-            painter: compact
-                ? null
-                : _ArcPrint(
-                    (active ? c.onPrimary : accent).withValues(alpha: .17),
-                    Directionality.of(context) == TextDirection.rtl,
-                    tone,
-                  ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: compact
-                        ? 14
-                        : art != null
-                        ? 10
-                        : 13,
-                  ),
-                  child: compact
-                      ? Row(
-                          children: [
-                            glyph,
-                            const SizedBox(width: 10),
-                            Expanded(child: title),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                glyph,
-                                const Spacer(),
-                                if (active || selected == null)
-                                  SpaceIcon(
-                                    active
-                                        ? Icons.check_circle_outline
-                                        : Icons.arrow_forward_rounded,
-                                    size: 17,
-                                    color: ink,
-                                  ),
-                              ],
-                            ),
-                            SizedBox(height: art != null ? 10 : 16),
-                            title,
-                          ],
-                        ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: compact
+                      ? 14
+                      : art != null
+                      ? 10
+                      : 13,
                 ),
+                child: compact
+                    ? Row(
+                        children: [
+                          glyph,
+                          const SizedBox(width: 10),
+                          Expanded(child: title),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              glyph,
+                              const Spacer(),
+                              if (active || selected == null)
+                                SpaceIcon(
+                                  active
+                                      ? Icons.check_circle_outline
+                                      : Icons.arrow_forward_rounded,
+                                  size: 17,
+                                  color: ink,
+                                ),
+                            ],
+                          ),
+                          SizedBox(height: art != null ? 10 : 16),
+                          title,
+                        ],
+                      ),
               ),
             ),
           ),
@@ -172,48 +164,6 @@ class PaletteTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ArcPrint extends CustomPainter {
-  const _ArcPrint(this.ink, this.rtl, this.tone);
-  final Color ink;
-  final bool rtl;
-  final int tone;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    if (rtl) {
-      canvas.translate(size.width, 0);
-      canvas.scale(-1, 1);
-    }
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = ink;
-    for (var i = 0; i < 4; ++i) {
-      final y = 5.0 * i;
-      final x = size.width;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x * .35, -6)
-          ..cubicTo(
-            x * .64,
-            y + 2 + (tone % 3) * 8,
-            x * .55,
-            43 + y,
-            x + 10,
-            y + 24,
-          ),
-        pen,
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_ArcPrint old) =>
-      old.ink != ink || old.rtl != rtl || old.tone != tone;
 }
 
 /// A section with one reading order across all form factors.

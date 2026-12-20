@@ -183,70 +183,74 @@ class ConnectTile extends StatelessWidget {
       color: base,
       borderRadius: BorderRadius.circular(23),
       clipBehavior: Clip.antiAlias,
-      child: PaperSky(
-        tint: accent,
-        still: true,
-        radius: 23,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        alignment: Alignment.center,
-                        decoration: symbol is DestinationMark
-                            ? null
-                            : BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                color: Color.alphaBlend(
-                                  accent.withValues(alpha: .14),
-                                  base,
-                                ),
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: MediaQuery.highContrastOf(context)
+              ? null
+              : LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: [
+                    Color.alphaBlend(accent.withValues(alpha: .135), base),
+                    Color.alphaBlend(accent.withValues(alpha: .04), base),
+                  ],
+                ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: symbol is DestinationMark
+                          ? null
+                          : BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              color: Color.alphaBlend(
+                                accent.withValues(alpha: .14),
+                                base,
                               ),
-                        child: busy
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : symbol,
-                      ),
-                      const Spacer(),
-                      SpaceIcon(
-                        subtitle == null && !navigate
-                            ? Icons.send_rounded
-                            : Icons.arrow_forward_rounded,
-                        size: 18,
-                        color: ink.withValues(alpha: .68),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      height: 1.3,
+                            ),
+                      child: busy
+                          ? const SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : symbol,
                     ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(color: ink),
+                    const Spacer(),
+                    SpaceIcon(
+                      subtitle == null && !navigate
+                          ? Icons.send_rounded
+                          : Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: ink.withValues(alpha: .68),
                     ),
                   ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(color: ink),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -303,38 +307,44 @@ class LetterPaper extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) => Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            for (int i = 0; i < box.maxWidth ~/ 9; i++)
-                              Container(
-                                width: 4,
-                                height: 1,
-                                color: scheme.onSurface.withValues(alpha: .33),
-                              ),
-                          ],
+                      child: CustomPaint(
+                        size: const Size.fromHeight(16),
+                        painter: _Postmark(
+                          scheme.primary,
+                          Directionality.of(context) == TextDirection.rtl,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Transform.rotate(
-                      angle: -.12,
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: scheme.tertiaryContainer,
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: scheme.tertiary.withValues(alpha: .32),
+                    const SizedBox(width: 8),
+                    ExcludeSemantics(
+                      child: Transform.rotate(
+                        angle: Directionality.of(context) == TextDirection.rtl
+                            ? .12
+                            : -.12,
+                        child: CustomPaint(
+                          painter: _WaxSeal(
+                            draft ||
+                                    scheme.primary.r == scheme.primary.g &&
+                                        scheme.primary.g == scheme.primary.b
+                                ? scheme.primary
+                                : Color.lerp(
+                                    const Color(0xffc52f53),
+                                    scheme.tertiary,
+                                    .23,
+                                  )!,
                           ),
-                        ),
-                        child: SpaceIcon(
-                          draft
-                              ? Icons.lock_outline_rounded
-                              : Icons.favorite_rounded,
-                          size: 16,
-                          color: scheme.onTertiaryContainer,
+                          child: SizedBox.square(
+                            dimension: 34,
+                            child: Center(
+                              child: SpaceIcon(
+                                draft
+                                    ? Icons.lock_outline_rounded
+                                    : Icons.favorite_rounded,
+                                size: 15,
+                                color: const Color(0xfffff3d4),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -364,11 +374,11 @@ class FeelingScale extends StatelessWidget {
     Icons.sentiment_very_satisfied,
   ];
   static const tones = [
-    Color(0xffe8d5d9),
-    Color(0xffedd3c9),
-    Color(0xfff4dcc5),
-    Color(0xffe2dcca),
-    Color(0xfff1c7bf),
+    Color(0xffa6b7f5),
+    Color(0xff8ed2e8),
+    Color(0xffdbd8c1),
+    Color(0xffffca70),
+    Color(0xffff948d),
   ];
   @override
   Widget build(BuildContext context) => Column(
@@ -393,6 +403,10 @@ class MoodFaces extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final still =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) ||
+        MediaQuery.highContrastOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(12);
@@ -421,9 +435,9 @@ class MoodFaces extends StatelessWidget {
                       child: Column(
                         children: [
                           AnimatedContainer(
-                            duration: MediaQuery.disableAnimationsOf(context)
+                            duration: still
                                 ? Duration.zero
-                                : const Duration(milliseconds: 180),
+                                : const Duration(milliseconds: 160),
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
@@ -434,43 +448,18 @@ class MoodFaces extends StatelessWidget {
                                     : Colors.transparent,
                               ),
                             ),
-                            child: Container(
-                              width: (box.maxWidth / columns - 10).clamp(
-                                30.0,
-                                56.0,
-                              ),
-                              height: (box.maxWidth / columns - 10).clamp(
-                                30.0,
-                                56.0,
-                              ),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: RadialGradient(
-                                  center: const Alignment(-.38, -.48),
-                                  radius: 1.15,
-                                  colors: [
-                                    Color.lerp(
-                                      FeelingScale.tones[i],
-                                      Colors.white,
-                                      .54,
-                                    )!,
-                                    FeelingScale.tones[i],
-                                    Color.lerp(
-                                      FeelingScale.tones[i],
-                                      rose,
-                                      .4,
-                                    )!,
-                                  ],
+                            child: AnimatedScale(
+                              scale: selected == i + 1 ? 1 : .92,
+                              duration: still
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 290),
+                              curve: Curves.easeOutBack,
+                              child: JournalFace(
+                                mood: i + 1,
+                                size: (box.maxWidth / columns - 10).clamp(
+                                  30.0,
+                                  56.0,
                                 ),
-                              ),
-                              child: AnimatedRotation(
-                                turns: selected == i + 1 ? -.025 : 0,
-                                duration:
-                                    MediaQuery.disableAnimationsOf(context)
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 240),
-                                curve: Curves.easeOutBack,
-                                child: CustomPaint(painter: _MoodFace(i)),
                               ),
                             ),
                           ),
@@ -513,67 +502,230 @@ class JournalFace extends StatelessWidget {
     label: label,
     child: SizedBox.square(
       dimension: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: FeelingScale.tones[mood - 1],
+      child: CustomPaint(
+        painter: _MoodFace(
+          mood - 1,
+          Theme.of(context).colorScheme,
+          MediaQuery.highContrastOf(context),
         ),
-        child: CustomPaint(painter: _MoodFace(mood - 1)),
       ),
     ),
   );
 }
 
+/// The same porcelain face is used in the selector and the journal.
 class _MoodFace extends CustomPainter {
-  const _MoodFace(this.mood);
+  const _MoodFace(this.mood, this.scheme, this.contrast);
   final int mood;
+  final ColorScheme scheme;
+  final bool contrast;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = midnight
-      ..strokeWidth = 1.65
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
+    final primary = scheme.primary;
+    final mono = primary.r == primary.g && primary.g == primary.b;
+    final base = mono
+        ? const Color(0xffd2d4da)
+        : Color.lerp(FeelingScale.tones[mood], primary, .06)!;
+    final ink = mono || contrast ? Colors.black : const Color(0xff342036);
+    const bounds = Rect.fromLTWH(0, 0, 56, 56);
+    canvas.save();
     canvas.scale(size.width / 56, size.height / 56);
-    for (final x in [19.0, 37.0]) {
+    final paint = Paint();
+    final pen = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = contrast ? 3 : 2.35
+      ..strokeCap = StrokeCap.round;
+    canvas.drawOval(
+      bounds,
+      paint
+        ..shader = RadialGradient(
+          center: const Alignment(-.24, -.35),
+          radius: .70,
+          colors: [
+            Color.lerp(base, Colors.white, .58)!,
+            base,
+            Color.lerp(base, ink, .29)!,
+            Color.lerp(base, Colors.white, .32)!,
+          ],
+          stops: const [0, .63, .91, 1],
+        ).createShader(bounds),
+    );
+    paint.shader = null;
+    if (contrast) {
+      canvas.drawCircle(
+        const Offset(28, 28),
+        27,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.9,
+      );
+    } else {
+      canvas.drawPath(
+        Path()
+          ..moveTo(10, 14)
+          ..quadraticBezierTo(15, 6, 26, 5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = Colors.white54
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    for (final side in [-1.0, 1.0]) {
+      final x = 28 + 9.5 * side;
+      final cheek = Rect.fromCenter(
+        center: Offset(x + 5 * side, 31),
+        width: 11,
+        height: 7,
+      );
+      if (!contrast && !mono) {
+        canvas.drawOval(
+          cheek,
+          Paint()
+            ..shader = const RadialGradient(
+              colors: [Color(0xbaff7677), Color(0x00ff7677)],
+              radius: .6,
+            ).createShader(cheek),
+        );
+      }
       if (mood == 1 || mood == 4) {
         canvas.drawPath(
           Path()
-            ..moveTo(x - 4, 23)
-            ..quadraticBezierTo(x, mood == 1 ? 27 : 16, x + 4, 23),
-          paint,
+            ..moveTo(x - 4, 24)
+            ..quadraticBezierTo(x, mood == 1 ? 29 : 16, x + 4, 24),
+          pen,
         );
       } else {
-        canvas.drawCircle(Offset(x, 23), 1, paint);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(x, 24), width: 4.6, height: 6),
+          paint..color = ink,
+        );
+        canvas.drawCircle(
+          Offset(x - .65, 22.85),
+          .8,
+          paint..color = Colors.white,
+        );
       }
       if (mood == 0) {
-        canvas.drawLine(
-          Offset(x - 3, x == 19 ? 17 : 14),
-          Offset(x + 3, x == 19 ? 14 : 17),
-          paint,
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - 3 * side, 15)
+            ..quadraticBezierTo(x, 18.5, x + 4 * side, 18),
+          pen,
         );
       }
     }
-    for (final x in [13.0, 43.0]) {
+    if (mood == 4) {
+      final smile = Path()
+        ..moveTo(18, 34)
+        ..quadraticBezierTo(28, 36, 38, 34)
+        ..cubicTo(36, 46, 20, 46, 18, 34)
+        ..close();
+      canvas.drawPath(smile, paint..color = ink);
+      canvas.clipPath(smile);
       canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, 30), width: 7, height: 4),
-        Paint()..color = rose.withValues(alpha: .46),
+        const Rect.fromLTWH(21, 39, 15, 8),
+        paint..color = mono ? Colors.white70 : const Color(0xffff8299),
+      );
+    } else {
+      final span = [8.0, 6.0, 5.0, 8.0][mood];
+      canvas.drawPath(
+        Path()
+          ..moveTo(28 - span, 36)
+          ..quadraticBezierTo(
+            28,
+            [25.0, 31.0, 36.0, 45.0][mood],
+            28 + span,
+            36,
+          ),
+        pen,
       );
     }
-    final extent = mood == 4 ? 11.0 : 8.0;
-    canvas.drawPath(
-      Path()
-        ..moveTo(28 - extent, 35)
-        ..quadraticBezierTo(
-          28,
-          [24.0, 31.0, 35.0, 43.0, 49.0][mood],
-          28 + extent,
-          35,
-        ),
-      paint,
-    );
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_MoodFace old) => old.mood != mood;
+  bool shouldRepaint(_MoodFace old) =>
+      old.mood != mood || old.scheme != scheme || old.contrast != contrast;
+}
+
+class _Postmark extends CustomPainter {
+  const _Postmark(this.ink, this.rtl);
+  final Color ink;
+  final bool rtl;
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    canvas.save();
+    if (rtl) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .9
+      ..shader = LinearGradient(
+        colors: [ink.withValues(alpha: .04), ink.withValues(alpha: .40)],
+      ).createShader(Offset.zero & size);
+    final w = size.width;
+    final step = w / (w / 49).ceil();
+    for (final y in [3.0, 8.0, 13.0]) {
+      final wave = Path()..moveTo(0, y);
+      for (var x = 0.0; x < w - .01; x += step) {
+        wave.relativeCubicTo(.34 * step, -5, .66 * step, 5, step, 0);
+      }
+      canvas.drawPath(wave, line);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Postmark old) => old.ink != ink || old.rtl != rtl;
+}
+
+class _WaxSeal extends CustomPainter {
+  const _WaxSeal(this.color);
+  final Color color;
+  static final _edge = Path()
+    ..moveTo(16, 1)
+    ..cubicTo(22, -1, 24, 4, 28, 5)
+    ..cubicTo(34, 9, 31, 11, 33, 16)
+    ..cubicTo(35, 22, 30, 23, 29, 27)
+    ..cubicTo(26, 34, 24, 30, 19, 33)
+    ..cubicTo(13, 35, 12, 31, 8, 31)
+    ..cubicTo(2, 30, 4, 25, 1, 21)
+    ..cubicTo(-2, 16, 2, 14, 2, 10)
+    ..cubicTo(3, 5, 9, 6, 10, 3)
+    ..quadraticBezierTo(12, 1, 16, 1)
+    ..close();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shade = Color.lerp(color, Colors.black, .52)!;
+    final glint = Color.lerp(color, Colors.white, .4)!;
+    const bounds = Rect.fromLTWH(0, 0, 34, 34);
+    const center = Offset(17, 17);
+    canvas.drawShadow(_edge, Colors.black54, 2, false);
+    canvas.drawPath(
+      _edge,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [glint, color, shade, color, shade],
+        ).createShader(bounds),
+    );
+    final inset = Paint()
+      ..shader = RadialGradient(
+        colors: [Color.lerp(color, Colors.black, .30)!, shade, glint, shade],
+        stops: const [0, .55, .62, .72],
+        radius: .57,
+      ).createShader(bounds);
+    canvas.drawCircle(center, 13, inset);
+  }
+
+  @override
+  bool shouldRepaint(_WaxSeal old) => color != old.color;
 }

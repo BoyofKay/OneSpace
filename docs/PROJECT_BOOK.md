@@ -250,6 +250,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D179 | 20 Dec 2026 | **QA consistency review after 0.1.499.** The owner requested a broader review of header integration, refresh lines, Plan, theme and month artwork, duplicate actions, Trips, appearance and sorting. Exclude Egypt- and Saudi Arabia-related themes. This supersedes D102. Retain saved settings compatibility, Arabic, geographic data and regional calendar functions. | **Review completed. Build status OVERRIDDEN by D180 (20 Dec 2026).** |
 | D180 | 20 Dec 2026 | **One Android QA release for phone testing.** The owner requested that the build match the reviewed OneSpace-Consistency.html screens and interactions. Preserve existing preferences, access rules, backend separation and signing identity. This supersedes the review hold in D179 only. | **Released as qa-0.1.500. Device UAT open.** |
 | D181 | 20 Dec 2026 | **Phone feedback after QA 0.1.500.** One iteration for sign-in, Today, forms, Trips, Connect, Library, account navigation and appearance. Keep the updated icons, the 0.1.499 overflow menu and floating creation. Save one light and one dark theme. Use the local clock in Automatic. Every holiday gets both versions. Use seasonal photography including varied couples, and scenery for solo or unknown status. Personal illustrations chosen by each person are a later phase. | **Source and review only. Supersedes D177 brightness behavior.** |
+| D182 | 20 Dec 2026 | **Artwork and motion before QA.** Keep the D181 light and dark pair. Each half previews its colors independently of the saved schedule. Give each destination and editor recognizable art. Keep motion brief and respect reduced motion. The owner requested another design pass before release. | **Source and preview only. Device review pending.** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -293,6 +294,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 20 Dec 2026)
+
+**D182 visual review.** The last Android QA release remains 0.1.500. D181 and D182 are in source for review. Neither iteration changes the release markers. Try the two photo previews in Appearance, expand both galleries, and verify Cancel and Apply. Check motion, contrast, scrolling and keyboard behavior on a physical phone before promotion. D181's outstanding device checks still apply.
 
 **D181 phone feedback.** Source is ahead of the installed QA app. Fresh installs use Daybreak Blue and Midnight Blue. Automatic switches at 06:00 and 18:00 local time. Fixed Light and Dark are available. An old everyday theme moves into its own brightness group, retaining any saved background. The other group starts with its blue default. An old fixed mode incompatible with its ordinary theme follows the theme's group. The existing opt-in calendar and pinned occasions remain separate from the everyday pair. Appearance is in Me. Living arrangement is in My Space. Share usage statistics is in Your data and account. Illustrated personal avatars are deferred. No regional themes added.
 
@@ -897,6 +900,13 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - Added a distinct gesture preview, matched adjacent tile heights, opened today's selfie from the month view, shared month artwork, and displayed both partners' eligible selfie previews together. Revised counters, profile navigation, search and bilingual help.
 - Local Flutter suite passed all 581 tests. Static analysis had 193 informational messages and no errors or warnings. OneSpace-Phone-Review.html uses English and Arabic Flutter renders with sample data. It includes component comparisons. It is a separate review file, outside the app. No QA APK in this iteration.
 
+### 20 Dec 2026 — Artwork, motion and theme preview (D182)
+
+- Redrew five destination illustrations, twelve calendar scenes and twenty editor illustrations. Refined the Library collections, Plan tools, Connect stationery, faces and gestures, and the dock and Quick Add artwork. Quieted the backgrounds behind the text and photographs.
+- Short selections and page transitions leave content readable while illustrations settle. Reduced motion, accessible navigation and high contrast stop the new animation. Tapping a light or dark photo in Appearance temporarily previews that look. See all expands each group. The local clock, holiday options and saved pair are unchanged.
+- Verified 604 Flutter tests and static analysis with no errors or warnings. The 193 informational diagnostics match D181. The separate OneSpace-Motion-Review.html gallery uses Flutter widget recordings and English and Arabic screenshots with sample data. It includes a shortened Plan composition. Physical rendering performance is unverified.
+- No release request, APK, tag, signing, database or production change. Hold for owner review.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -904,7 +914,8 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
-| `iteration/2026-12-20-phone-feedback` | 20 Dec 2026 | D181 phone feedback, source only |
+| `iteration/2026-12-20-art-and-motion` | 20 Dec 2026 | D182 artwork, motion and preview, source only |
+| `iteration/2026-12-20-phone-feedback` | 20 Dec 2026 | Merged (PR #150, D181) |
 | `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Merged (PR #149, D180) |
 | `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Merged (PR #148, D178) |
 | `r46-baseline-hygiene` | 15 Nov 2026 | Merged (PR #2) |

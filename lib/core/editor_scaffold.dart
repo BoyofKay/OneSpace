@@ -1,3 +1,4 @@
+import 'package:onespace/theme/editor_art.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -33,37 +34,51 @@ class EditorIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.highContrastOf(context)) return const SizedBox.shrink();
-    final c = Theme.of(context).colorScheme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final bar = context.findAncestorWidgetOfExactType<AppBar>();
+    final heading = context.findAncestorWidgetOfExactType<EditorHeading>();
+    final theme = Theme.of(context);
+    final label = bar?.title;
+    final title = heading?.title ?? (label is Text ? label.data : null);
+    final style = heading != null
+        ? theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)
+        : label is Text && label.style != null
+        ? label.style
+        : theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
+    final trailing = (bar?.actions?.length ?? 0) * kToolbarHeight;
+    final scaler = MediaQuery.textScalerOf(context);
+    final dir = Directionality.of(context);
+    // Keep space for the route's back affordance even as it animates in.
+    // Drawing is secondary to text. In a crowded bar it becomes a watermark.
+    final start = bar == null ? 0.0 : kToolbarHeight + 16;
+    double occupied = 0;
+    if (title != null) {
+      final text = TextPainter(
+        text: TextSpan(text: title, style: style),
+        textDirection: dir,
+        textScaler: scaler,
+        maxLines: 1,
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout();
+      occupied = text.width;
+      text.dispose();
+    }
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: Align(
-          alignment: AlignmentDirectional.bottomEnd,
-          child: SizedBox(
-            width: 164,
-            height: kToolbarHeight,
-            child: CustomPaint(
-              painter: _BrushTrail(c.primary, c.tertiary, rtl),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(end: 16),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Transform.rotate(
-                      angle: rtl ? -.13 : .13,
-                      child: SpaceIcon(
-                        symbol,
-                        size: 46,
-                        color: c.primary.withValues(alpha: .19),
-                        applyTextScaling: false,
-                      ),
-                    ),
-                  ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final room = constraints.maxWidth - occupied - start - trailing;
+            final density = ((room - 44) / 48).clamp(0.0, 1.0);
+            return Padding(
+              padding: EdgeInsetsDirectional.only(end: trailing),
+              child: Align(
+                alignment: AlignmentDirectional.bottomEnd,
+                child: Opacity(
+                  opacity: .085 + density * .915,
+                  child: EditorArt(symbol: symbol),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -111,58 +126,6 @@ class EditorHeading extends StatelessWidget {
       ],
     );
   }
-}
-
-class _BrushTrail extends CustomPainter {
-  const _BrushTrail(this.ink, this.wash, this.rtl);
-  final Color ink, wash;
-  final bool rtl;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (rtl) {
-      canvas.translate(size.width, 0);
-      canvas.scale(-1, 1);
-    }
-    canvas.scale(size.width / 164, size.height / kToolbarHeight);
-    final brush = Paint()
-      ..shader = RadialGradient(
-        colors: [wash.withValues(alpha: .16), wash.withValues(alpha: 0)],
-      ).createShader(const Rect.fromLTWH(85, 0, 78, 56));
-    canvas.drawOval(const Rect.fromLTWH(85, 0, 78, 56), brush);
-    final trail = Path()
-      ..moveTo(0, 36)
-      ..cubicTo(34, 49, 33, 9, 55, 22)
-      ..cubicTo(72, 35, 40, 40, 49, 23)
-      ..cubicTo(57, 9, 81, 49, 103, 35);
-    canvas.drawPath(
-      trail,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 1.5
-        ..shader = LinearGradient(
-          colors: [ink.withValues(alpha: 0), ink.withValues(alpha: .19)],
-        ).createShader(const Rect.fromLTWH(0, 0, 103, 56)),
-    );
-    for (final (x, y, r) in [
-      (91.0, 16.0, 5.0),
-      (75.0, 46.0, 3.0),
-      (152.0, 33.0, 3.5),
-    ]) {
-      final star = Path()
-        ..moveTo(x, y - r)
-        ..quadraticBezierTo(x, y, x + r, y)
-        ..quadraticBezierTo(x, y, x, y + r)
-        ..quadraticBezierTo(x, y, x - r, y)
-        ..quadraticBezierTo(x, y, x, y - r);
-      canvas.drawPath(star, Paint()..color = wash.withValues(alpha: .32));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BrushTrail old) =>
-      old.ink != ink || old.wash != wash || old.rtl != rtl;
 }
 
 /// R55 (Ahmed, 15 Nov): every "Add new …" / "Edit …" page looks and behaves

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 /// Replay on destination changes without replacing the page or losing drafts.
 class PageArrival extends StatefulWidget {
   const PageArrival({super.key, this.destination, required this.child});
@@ -15,7 +17,7 @@ class _PageArrivalState extends State<PageArrival>
     with SingleTickerProviderStateMixin {
   late final _motion = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 340),
+    duration: SpaceMotion.arrive,
     value: 1,
   );
   bool? reduced;
@@ -23,9 +25,7 @@ class _PageArrivalState extends State<PageArrival>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final first = reduced == null;
-    reduced =
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
+    reduced = SpaceMotion.still(context);
     if (reduced!) {
       _motion.value = 1;
     } else if (first) {
@@ -52,15 +52,12 @@ class _PageArrivalState extends State<PageArrival>
     animation: _motion,
     child: widget.child,
     builder: (context, child) {
-      final t = Curves.easeOutCubic.transform(_motion.value);
+      final t = SpaceMotion.settle.transform(_motion.value);
+      // Keep the incoming page readable and aligned with the stationary
+      // dock. Do not retain the outgoing page across a scope change.
       return Transform.translate(
-        offset: Offset(
-          (Directionality.of(context) == TextDirection.rtl ? -1 : 1) *
-              12 *
-              (1 - t),
-          12 * (1 - t),
-        ),
-        child: Opacity(opacity: .72 + .28 * t, child: child),
+        offset: Offset(0, 6 * (1 - t)),
+        child: Opacity(opacity: .88 + .12 * t, child: child),
       );
     },
   );

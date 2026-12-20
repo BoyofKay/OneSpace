@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'look_landscape.dart';
+import 'motion.dart';
 import 'onespace_appearance.dart';
 import 'space_look.dart';
 
@@ -39,7 +40,7 @@ class HeaderFade extends StatelessWidget {
                   Colors.transparent,
                   Colors.transparent,
                 ],
-                stops: [0, .035, .28, .67, .965, 1],
+                stops: [0, .035, .255, .695, .965, 1],
               ).createShader(bounds),
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
@@ -56,7 +57,7 @@ class HeaderFade extends StatelessWidget {
                     Colors.transparent,
                   ],
                   stops: photo
-                      ? const [0, .06, .425, .68, .865, .997, 1]
+                      ? const [0, .06, .408, .657, .872, .991, 1]
                       : const [0, .15, .45, .66, .88, .989, 1],
                 ).createShader(bounds),
                 // Subpixel scroll offsets can round the saveLayer and the mask
@@ -177,13 +178,40 @@ HeroFrame heroFrameFor(
 }
 
 class ThemePhotograph extends StatelessWidget {
-  const ThemePhotograph({super.key, required this.look, required this.dark});
+  const ThemePhotograph({
+    super.key,
+    required this.look,
+    required this.dark,
+    this.previewDate,
+  });
+  // The preview uses the same seasonal view as an unpaired header. The
+  // picker never needs the membership or profile of either person.
+  final DateTime? previewDate;
   final SpaceLook look;
   final bool dark;
 
   @override
-  Widget build(BuildContext context) =>
-      _Exposure(look, dark, headerPhotoFor(look, dark: dark));
+  Widget build(BuildContext context) {
+    final date = previewDate;
+    final photo = date == null
+        ? headerPhotoFor(look, dark: dark)
+        : heroFrameFor(
+            look,
+            date,
+            paired: false,
+            mode: dark ? ThemeMode.dark : ThemeMode.light,
+          ).subject;
+    final still = SpaceMotion.still(context);
+    final image = _Exposure(look, dark, photo);
+    if (still || date == null) return image;
+    return AnimatedSwitcher(
+      duration: SpaceMotion.change,
+      switchInCurve: SpaceMotion.settle,
+      layoutBuilder: (current, old) =>
+          Stack(fit: StackFit.expand, children: [...old, ?current]),
+      child: KeyedSubtree(key: ValueKey(photo), child: image),
+    );
+  }
 }
 
 class _Exposure extends StatelessWidget {
@@ -251,9 +279,7 @@ class HeaderPhotograph extends StatelessWidget {
         final frame = heroFrameFor(look, now, paired: paired, mode: state.mode);
         final colors = Theme.of(context).colorScheme;
         final dark = colors.brightness == Brightness.dark;
-        final still =
-            MediaQuery.disableAnimationsOf(context) ||
-            MediaQuery.accessibleNavigationOf(context);
+        final still = SpaceMotion.still(context);
 
         final ink =
             OneSpaceAppearance.seasonAccent(look.season) ?? colors.primary;
@@ -298,7 +324,7 @@ class HeaderPhotograph extends StatelessWidget {
           quiet: quiet,
           child: AnimatedSwitcher(
             key: ValueKey(paired),
-            duration: still ? Duration.zero : const Duration(milliseconds: 360),
+            duration: still ? Duration.zero : SpaceMotion.change,
             switchInCurve: Curves.easeOutCubic,
             layoutBuilder: (child, previous) =>
                 Stack(fit: StackFit.expand, children: [...previous, ?child]),
@@ -315,7 +341,7 @@ class HeaderPhotograph extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: FractionallySizedBox(
-                        widthFactor: paired ? .57 : .67,
+                        widthFactor: paired ? .63 : .70,
                         heightFactor: 1,
                         child: ShaderMask(
                           blendMode: BlendMode.dstIn,
@@ -325,14 +351,19 @@ class HeaderPhotograph extends StatelessWidget {
                               Colors.black,
                               Colors.black,
                             ],
-                            stops: [0, .35, 1],
+                            stops: [0, .36, 1],
                           ).createShader(r),
                           child: _Exposure(look, dark, frame.subject),
                         ),
                       ),
                     ),
-                    if (dark)
-                      ColoredBox(color: colors.surface.withValues(alpha: .045)),
+                    if (!quiet && !MediaQuery.highContrastOf(context))
+                      _DaylightTrace(
+                        still: still,
+                        ink: ink,
+                        dark: dark,
+                        paired: paired,
+                      ),
                   ],
                 ),
               ),
@@ -342,4 +373,98 @@ class HeaderPhotograph extends StatelessWidget {
       },
     );
   }
+}
+
+/// A hairline of reflected light travels once around the photograph, leaving
+/// the centre free for faces. Only this foreground layer repaints.
+class _DaylightTrace extends StatelessWidget {
+  const _DaylightTrace({
+    required this.still,
+    required this.ink,
+    required this.dark,
+    required this.paired,
+  });
+  final bool still, dark, paired;
+  final Color ink;
+  @override
+  Widget build(BuildContext context) {
+    Widget frame(double progress) => CustomPaint(
+      painter: _DaylightPainter(progress, ink, dark, paired),
+      size: Size.infinite,
+    );
+    return RepaintBoundary(
+      child: still
+          ? frame(1)
+          : TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              curve: Curves.easeOutCubic,
+              duration: SpaceMotion.illustrate,
+              builder: (_, t, _) => frame(t),
+            ),
+    );
+  }
+}
+
+class _DaylightPainter extends CustomPainter {
+  const _DaylightPainter(this.t, this.ink, this.dark, this.paired);
+  final double t;
+  final Color ink;
+  final bool dark, paired;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    if (w < 150 || h < 90) return;
+    final water = Color.lerp(ink, const Color(0xfff6dbaf), .66)!;
+    const pearl = Color(0xfffff4d7);
+    final ribbon = Path()
+      ..moveTo(.44 * w, .66 * h)
+      ..cubicTo(.48 * w, .28 * h, .66 * w, .11 * h, .819 * w, .25 * h)
+      ..cubicTo(.961 * w, .381 * h, .957 * w, .70 * h, .867 * w, .837 * h);
+    final brush = Paint()
+      ..isAntiAlias = true
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .85
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
+        colors: [
+          water.withValues(alpha: 0),
+          pearl.withValues(alpha: dark ? .46 : .76),
+          pearl.withValues(alpha: .12),
+          water.withValues(alpha: 0),
+        ],
+        stops: const [0, .3, .76, 1],
+      ).createShader(Rect.fromLTWH(.43 * w, 0, .52 * w, h));
+    final arc = ribbon.computeMetrics().first;
+    canvas.drawPath(arc.extractPath(0, arc.length * t), brush);
+    final point = arc
+        .getTangentForOffset(arc.length * (.14 + .22 * t))
+        ?.position;
+    if (point == null) return;
+    final halo = Paint()
+      ..shader = RadialGradient(
+        colors: [pearl.withValues(alpha: .54), water.withValues(alpha: 0)],
+      ).createShader(Rect.fromCircle(center: point, radius: 11));
+    canvas.drawCircle(point, 11, halo);
+    canvas.save();
+    canvas.translate(point.dx, point.dy);
+    canvas.rotate((1 - t) * .65);
+    final glint = Paint()..color = pearl.withValues(alpha: .95);
+    final r = 3.7 + 1.6 * (1 - t);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, -r * 1.42)
+        ..quadraticBezierTo(.36, 0, r, 0)
+        ..quadraticBezierTo(.36, 0, 0, r * 1.42)
+        ..quadraticBezierTo(-.36, 0, -r, 0)
+        ..quadraticBezierTo(-.36, 0, 0, -r * 1.42),
+      glint,
+    );
+    if (paired) canvas.drawCircle(const Offset(-9, 5), 1.65, glint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DaylightPainter old) =>
+      old.t != t || old.ink != ink || old.dark != dark || old.paired != paired;
 }
