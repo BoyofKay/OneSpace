@@ -1,6 +1,7 @@
+import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/space_icon.dart';
 
-import '../../theme/scene.dart';
+import '../../theme/editor_art.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -80,9 +81,8 @@ class QuickAddSheet extends StatelessWidget {
     final choices = quickAddChoices(destination);
     final theme = Theme.of(context);
     final c = theme.colorScheme;
-    final still =
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
+    final still = SpaceMotion.still(context);
+    final contrast = MediaQuery.highContrastOf(context);
     final ar = OneSpacePhrases.arabic;
     final heading = switch (destination) {
       HomeDestination.today =>
@@ -93,68 +93,116 @@ class QuickAddSheet extends StatelessWidget {
       HomeDestination.connect =>
         ar ? 'ماذا تود أن تقول؟' : 'What would you like to say?',
     };
-    SceneMode mode(QuickAddKind item) => switch (item) {
-      QuickAddKind.feeling ||
-      QuickAddKind.letter ||
-      QuickAddKind.gift => SceneMode.connect,
-      QuickAddKind.note || QuickAddKind.memory => SceneMode.library,
-      QuickAddKind.trip || QuickAddKind.research => SceneMode.travel,
-      QuickAddKind.todo => SceneMode.personal,
-      _ => SceneMode.plan,
+    // Match the object printed in the destination editor. Quick add uses
+    // the ordinary action glyph as well, so a choice is still identifiable
+    // in high contrast when decorative artwork is hidden.
+    IconData illustration(QuickAddKind item) => switch (item) {
+      QuickAddKind.reminder => Icons.alarm_rounded,
+      QuickAddKind.todo => Icons.checklist_rounded,
+      QuickAddKind.event => Icons.edit_calendar_outlined,
+      QuickAddKind.note => Icons.edit_note_outlined,
+      QuickAddKind.research => Icons.explore_outlined,
+      QuickAddKind.gift => Icons.card_giftcard_outlined,
+      QuickAddKind.trip => Icons.flight_takeoff_rounded,
+      QuickAddKind.memory => Icons.photo_album_outlined,
+      QuickAddKind.feeling => Icons.mood_outlined,
+      QuickAddKind.letter => Icons.mail_outline_rounded,
     };
     Widget option(QuickAddKind item, bool featured) {
-      final ink = switch (mode(item)) {
-        SceneMode.library || SceneMode.personal => c.tertiary,
-        SceneMode.travel || SceneMode.plan => c.secondary,
-        _ => c.primary,
+      final ink = switch (item) {
+        QuickAddKind.note ||
+        QuickAddKind.memory ||
+        QuickAddKind.todo => c.tertiary,
+        QuickAddKind.feeling ||
+        QuickAddKind.letter ||
+        QuickAddKind.gift => c.primary,
+        _ => c.secondary,
       };
       final label = tt(item.label);
+      final showArt = featured && !contrast;
       return Semantics(
         button: true,
         child: Material(
-          color: Colors.transparent,
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(21),
-          child: Stack(
-            children: [
-              if (featured) Positioned.fill(child: SceneArt(mode: mode(item))),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: featured ? 16 : 10,
-                  horizontal: featured ? 14 : 5,
-                ),
-                child: featured
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+          type: MaterialType.transparency,
+          child: Ink(
+            decoration: !featured
+                ? null
+                : BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: contrast ? Border.all(color: c.onSurface) : null,
+                    gradient: contrast
+                        ? null
+                        : LinearGradient(
+                            begin: AlignmentDirectional.topEnd,
+                            end: AlignmentDirectional.bottomStart,
+                            colors: [
+                              ink.withValues(alpha: .15),
+                              ink.withValues(alpha: .055),
+                            ],
+                          ),
+                  ),
+            child: InkWell(
+              key: ValueKey(item),
+              borderRadius: BorderRadius.circular(featured ? 20 : 14),
+              onTap: () => Navigator.pop(context, item),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: showArt
+                    ? Stack(
                         children: [
-                          SpaceIcon(item.icon, color: ink, size: 27),
-                          const SizedBox(height: 19),
-                          Text(label, style: theme.textTheme.titleMedium),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          SpaceIcon(item.icon, size: 23, color: ink),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              label,
-                              style: theme.textTheme.titleSmall,
+                          PositionedDirectional(
+                            start: 44,
+                            end: 2,
+                            top: 6,
+                            height: 56,
+                            child: ExcludeSemantics(
+                              child: EditorArt(symbol: illustration(item)),
+                            ),
+                          ),
+                          // The caption has its own baseline outside the art slot.
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              14,
+                              17,
+                              10,
+                              14,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SpaceIcon(item.icon, color: ink, size: 26),
+                                const SizedBox(height: 20),
+                                Text(label, style: theme.textTheme.titleMedium),
+                              ],
                             ),
                           ),
                         ],
+                      )
+                    : Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: contrast && featured ? 10 : 5,
+                          vertical: 9,
+                        ),
+                        child: Row(
+                          children: [
+                            SpaceIcon(
+                              item.icon,
+                              size: 23,
+                              color: contrast ? c.onSurface : ink,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
               ),
-              Positioned.fill(
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    key: ValueKey(item),
-                    onTap: () => Navigator.pop(context, item),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
@@ -189,30 +237,64 @@ class QuickAddSheet extends StatelessWidget {
                         MediaQuery.textScalerOf(context).scale(16) < 21
                     ? 2
                     : 1;
-                return Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    for (int i = 0; i < choices.length; i++)
-                      TweenAnimationBuilder<double>(
-                        duration: still
-                            ? Duration.zero
-                            : Duration(milliseconds: 230 + 18 * i),
-                        tween: Tween(begin: still ? 1.0 : 0.0, end: 1),
-                        curve: Curves.easeOutCubic,
-                        builder: (_, v, child) => Transform.translate(
-                          offset: Offset(0, 12 * (1 - v)),
-                          child: child,
-                        ),
-                        child: SizedBox(
-                          width: (box.maxWidth - 12 * (columns - 1)) / columns,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: option(choices[i], i < 2),
-                          ),
-                        ),
+                // Paired actions share a height and arrive together. Keep
+                // the option widgets outside the animation's build loop.
+                final rows = [
+                  for (int i = 0; i < choices.length; i += columns)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: i == 0
+                            ? 0
+                            : i == 2
+                            ? 12
+                            : 5,
                       ),
-                  ],
+                      child: columns == 1
+                          ? option(choices[i], i < 2)
+                          : IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(child: option(choices[i], i < 2)),
+                                  const SizedBox(width: 12),
+                                  if (i + 1 < choices.length)
+                                    Expanded(
+                                      child: option(choices[i + 1], i + 1 < 2),
+                                    )
+                                  else
+                                    const Spacer(),
+                                ],
+                              ),
+                            ),
+                    ),
+                ];
+                if (still) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: rows,
+                  );
+                }
+                return TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  duration: SpaceMotion.change,
+                  builder: (context, t, _) {
+                    double offset(int row) {
+                      final delay = .34 * row / rows.length;
+                      final phase = ((t - delay) / .66).clamp(0.0, 1.0);
+                      return 10 * (1 - Curves.easeOutCubic.transform(phase));
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int i = 0; i < rows.length; i++)
+                          Transform.translate(
+                            offset: Offset(0, offset(i)),
+                            child: rows[i],
+                          ),
+                      ],
+                    );
+                  },
                 );
               },
             ),
@@ -256,6 +338,12 @@ Future<void> showQuickAdd(
       await showModalBottomSheet<QuickAddKind>(
         context: context,
         showDragHandle: true,
+        sheetAnimationStyle: SpaceMotion.still(context)
+            ? AnimationStyle.noAnimation
+            : const AnimationStyle(
+                duration: SpaceMotion.arrive,
+                reverseDuration: SpaceMotion.tap,
+              ),
         useSafeArea: true,
         isScrollControlled: true,
         constraints: BoxConstraints(

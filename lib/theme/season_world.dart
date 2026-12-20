@@ -37,13 +37,13 @@ class SeasonWorld extends StatelessWidget {
       child: RepaintBoundary(
         child: LayoutBuilder(
           builder: (context, box) {
-            // A grid of miniature swatches doesn't need nine running tickers.
+            // A grid of miniature swatches doesn't need running tickers.
             if (still || box.maxWidth < 210 || box.maxHeight < 160) {
               return picture(1);
             }
             return TweenAnimationBuilder<double>(
               key: ValueKey(season),
-              duration: const Duration(milliseconds: 1680),
+              duration: const Duration(milliseconds: 780),
               tween: Tween(begin: 0.0, end: 1.0),
               builder: (context, t, _) => picture(t),
             );
@@ -68,7 +68,9 @@ class _SeasonPainter extends CustomPainter {
     final dark = ThemeData.estimateBrightnessForColor(paper) == Brightness.dark;
     // The two 184-unit vignettes scale uniformly, even in landscape tiles.
     final preview = w < 235 || h < 190;
-    final s = preview ? math.min(w / 348, h / 314) : math.min(w / 356, h / 410);
+    final s = preview
+        ? math.min(w / 348, h / 314)
+        : math.min(1.25, math.min(w / 435, h / 524));
     final plate = _Plate(canvas, season, paper, ink, dark, t);
     canvas.save();
     canvas.clipRect(bounds);
@@ -88,45 +90,44 @@ class _SeasonPainter extends CustomPainter {
     plate.corner(false);
     canvas.restore();
 
-    // The upper corner sits behind the toolbar. The lower one sits behind
-    // text and the translucent dock, so it needs more paper over the paint.
-    // Keep the small swatches vivid where there is no text over the artwork.
+    // Keep the margins distinct and fade the middle to the base paper.
+    // Both ends feather away before reaching larger titles and dock labels.
     final outer = preview
         ? .025
         : dark
-        ? .56
-        : .50;
-    final middle = preview ? .42 : .975;
+        ? .60
+        : .575;
+    final middle = preview ? .42 : .95;
     canvas.drawRect(
       bounds,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          stops: const [0, .09, .19, .33, .67, .82, .94, 1],
+          stops: const [0, .05, .145, .32, .65, .82, .94, 1],
           colors: [
             paper.withValues(alpha: outer),
             paper.withValues(alpha: outer),
-            paper.withValues(alpha: preview ? .15 : .53),
+            paper.withValues(alpha: preview ? .15 : .82),
             paper.withValues(alpha: middle),
             paper.withValues(alpha: middle),
-            paper.withValues(alpha: preview ? .12 : .78),
-            paper.withValues(alpha: preview ? outer : .79),
-            paper.withValues(alpha: preview ? outer : .69),
+            paper.withValues(alpha: preview ? .12 : .895),
+            paper.withValues(alpha: preview ? outer : .815),
+            paper.withValues(alpha: preview ? outer : .71),
           ],
         ).createShader(bounds),
     );
     if (!preview) {
       // Keep the title legible even when it stretches into a vignette.
       final clear = paper.withValues(alpha: 0);
-      final veil = paper.withValues(alpha: .62);
+      final veil = paper.withValues(alpha: .65);
       canvas.drawRect(
         bounds,
         Paint()
           ..shader = LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
-            stops: const [0, .17, .37, .63, .83, 1],
+            stops: const [0, .07, .32, .68, .93, 1],
             colors: [clear, clear, veil, veil, clear, clear],
           ).createShader(bounds),
       );
@@ -225,10 +226,12 @@ class _Plate {
         ..shader = RadialGradient(
           colors: [
             washOf(color, opacity),
-            washOf(color, opacity * .46),
+            washOf(color, opacity * .80),
+            washOf(color, opacity * .29),
+            washOf(color, opacity * .04),
             washOf(color, 0),
           ],
-          stops: const [0, .52, 1],
+          stops: const [0, .24, .59, .86, 1],
         ).createShader(surface),
     );
   }
@@ -472,49 +475,40 @@ class _Plate {
 
   void winter(bool top) {
     if (top) {
-      moon(112, 40, 24);
-      final ridge = Path()
-        ..moveTo(14, 109)
-        ..lineTo(81, 60)
-        ..lineTo(98, 74)
-        ..lineTo(149, 22)
-        ..lineTo(191, 55)
-        ..lineTo(191, 129)
-        ..close();
-      shade(ridge, mix(main, _white, .22), second);
-      fill(
-        Path()
-          ..moveTo(121, 51)
-          ..lineTo(149, 22)
-          ..lineTo(176, 43)
-          ..lineTo(155, 37)
-          ..lineTo(152, 47)
-          ..lineTo(143, 39)
-          ..close(),
-        _white,
-      );
-      shade(
-        Path()
-          ..moveTo(9, 106)
-          ..quadraticBezierTo(60, 88, 109, 95)
-          ..quadraticBezierTo(170, 96, 190, 67)
-          ..lineTo(190, 168)
-          ..quadraticBezierTo(95, 119, 9, 106),
-        _white,
-        mix(main, _white, .6),
-      );
-      fir(173, 106, 59, deep);
-      fir(72, 107, 28, main);
-      cabin(106, 103, .76, deep);
-      cabin(141, 116, 1.05, second);
-      fir(178, 128, 54, second);
-      line(
-        Path()
-          ..moveTo(137, 119)
-          ..cubicTo(105, 127, 160, 133, 165, 141),
-        _white,
-        3,
-      );
+      // Etched snow crystals catch the light as they drift into the margin.
+      // The solid cabin stays low, clear of the header's photographed hills.
+      for (final (x, y, scale, angle) in [
+        (72.0, 23.0, .48, -.14),
+        (136.0, 44.0, 1.03, .20),
+        (171.0, 93.0, .63, -.42),
+      ]) {
+        at(x + drift * 7, y - drift * 14, scale, angle + drift * .16, () {
+          glow(0, 0, 55, main, .25);
+          final frost = dark ? mix(main, _white, .62) : mix(main, deep, .28);
+          final arm = Path()
+            ..moveTo(0, 0)
+            ..lineTo(0, -34)
+            ..moveTo(-9, -29)
+            ..lineTo(0, -21)
+            ..lineTo(9, -29)
+            ..moveTo(-5, -20)
+            ..lineTo(0, -15)
+            ..lineTo(5, -20);
+          final facet = Path()
+            ..moveTo(0, -17)
+            ..lineTo(5, -9)
+            ..lineTo(0, 0)
+            ..lineTo(-5, -9)
+            ..close();
+          for (var i = 0; i < 6; i++) {
+            shade(facet, washOf(frost, .57), _white);
+            line(arm, frost, 1.45);
+            dot(0, -35, 1.95, frost);
+            c.rotate(math.pi / 3);
+          }
+          dot(0, 0, 4, _white);
+        });
+      }
     } else {
       fill(
         Path()
@@ -938,52 +932,44 @@ class _Plate {
   }
 
   void summer(bool top) {
-    // Reflected light, a tiny sail and foam crests along the edge.
+    // A translucent sea fan catches warm light. The lower corner echoes
+    // the changing angle of the fronds in the small foam crests.
     if (top) {
-      moon(139, 44 + rise * 9, 21);
-      for (int j = 0; j < 4; j++) {
-        final y = 79.0 + j * 9;
-        final x = 48.0 + j * 25;
-        final edge = Path()
-          ..moveTo(x, y)
-          ..quadraticBezierTo(135, y - 16, 201, y - 12)
-          ..lineTo(204, y + 9)
-          ..close();
-        fill(edge, washOf(mix(main, deep, j * .25), .69));
-        line(
-          Path()
+      glow(134, 15, 94, second, .49);
+      at(194, -5, 1.0, rise * .067, () {
+        final stem = Path()
+          ..moveTo(0, 0)
+          ..quadraticBezierTo(-82, 1, -137, 70);
+        line(stem, deep, 1.25);
+        for (int i = 0; i < 10; i++) {
+          final f = (i + 1) * .088;
+          final x = -164 * f + 27 * f * f;
+          final y = 2 * f + 68 * f * f;
+          final span = (1 - f) * 61 + 12;
+          final tint = mix(main, deep, .35 + f * .62);
+          final leaf = Path()
             ..moveTo(x, y)
-            ..quadraticBezierTo(135, y - 16, 201, y - 12),
-          washOf(light, .75),
-          1.1,
-        );
-      }
-      at(98, 70, 1.0, -.07 + drift * .07, () {
-        fill(
-          Path()
-            ..moveTo(-12, 0)
-            ..lineTo(0, -25)
-            ..lineTo(0, 0)
-            ..close(),
-          light,
-        );
-        fill(
-          Path()
-            ..moveTo(3, 0)
-            ..lineTo(3, -19)
-            ..lineTo(13, 0)
-            ..close(),
-          second,
-        );
-        fill(
-          Path()
-            ..moveTo(-15, 2)
-            ..lineTo(16, 2)
-            ..lineTo(11, 7)
-            ..lineTo(-9, 7)
-            ..close(),
-          deep,
-        );
+            ..cubicTo(x - 9, y + 19, x + 9, y + span * .51, x - 22, y + span)
+            ..cubicTo(x + 11, y + span * .68, x + 3, y + 12, x + 5, y - 2)
+            ..close();
+          shade(leaf, washOf(tint, .83), washOf(main, .08));
+          line(
+            Path()
+              ..moveTo(x + 2, y)
+              ..quadraticBezierTo(x - 2, y + span * .22, x - 4, y + span * .68),
+            washOf(light, .48),
+            .77,
+          );
+          shade(
+            Path()
+              ..moveTo(x + 1, y)
+              ..quadraticBezierTo(x - 24, y - 8, x - span * .84, y + 4)
+              ..quadraticBezierTo(x - 22, y - 13, x + 9, y - 5)
+              ..close(),
+            washOf(main, .23),
+            washOf(tint, .84),
+          );
+        }
       });
     } else {
       for (int i = 0; i < 4; i++) {

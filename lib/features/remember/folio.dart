@@ -1,3 +1,6 @@
+import 'package:onespace/theme/art_material.dart';
+import 'package:onespace/theme/motion.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 enum FolioKind { story, page, map, people, time, inbox }
 
 Duration folioMotion(BuildContext context, [int milliseconds = 270]) =>
-    MediaQuery.disableAnimationsOf(context)
+    SpaceMotion.still(context)
     ? Duration.zero
     : Duration(milliseconds: milliseconds);
 
@@ -30,9 +33,10 @@ class FolioMark extends StatelessWidget {
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: folioMotion(context, 550),
-          curve: Curves.easeOutCubic,
+          key: ValueKey((kind, SpaceMotion.still(context))),
+          tween: Tween(begin: SpaceMotion.still(context) ? 1.0 : 0.0, end: 1),
+          duration: folioMotion(context, 480),
+          curve: SpaceMotion.settle,
           builder: (_, t, _) => CustomPaint(
             size: Size.square(size),
             painter: _PaperArt(kind, folioAccent(c, kind), t),
@@ -59,7 +63,7 @@ class _PaperArt extends CustomPainter {
     final tint = Color.lerp(accent, paper, .64)!;
     Paint fill(Color color) => Paint()..color = color;
     void disk(double x, double y, double r, Color color) =>
-        canvas.drawCircle(Offset(x, y), r, fill(color));
+        ArtMaterial.bead(canvas, Offset(x, y), r, color);
     void panel(
       double x,
       double y,
@@ -67,13 +71,7 @@ class _PaperArt extends CustomPainter {
       double h,
       double radius,
       Color color,
-    ) => canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(x, y, w, h),
-        Radius.circular(radius),
-      ),
-      fill(color),
-    );
+    ) => ArtMaterial.panel(canvas, Rect.fromLTWH(x, y, w, h), radius, color);
     void line(
       double x,
       double y,
@@ -93,18 +91,15 @@ class _PaperArt extends CustomPainter {
       for (int i = 2; i < xy.length; i += 2) {
         p.lineTo(xy[i], xy[i + 1]);
       }
-      canvas.drawPath(p..close(), fill(color));
+      canvas.drawPath(p..close(), ArtMaterial.paper(p.getBounds(), color));
     }
 
-    canvas.drawOval(
-      const Rect.fromLTWH(-34, 27, 68, 10),
-      fill(ink.withValues(alpha: .12 * t)),
-    );
+    ArtMaterial.shadow(canvas, const Rect.fromLTWH(-43, 22, 86, 21), ink);
     switch (kind) {
       case FolioKind.story:
-        canvas.rotate(.16);
+        canvas.rotate(.04 + .12 * t);
         panel(-27, -31, 60, 59, 5, accent);
-        canvas.rotate(-.3);
+        canvas.rotate(-.07 - .23 * t);
         panel(-33, -28, 60, 62, 5, paper);
         panel(-28, -23, 50, 42, 3, tint);
         disk(10, -12, 7, gold);
@@ -120,7 +115,7 @@ class _PaperArt extends CustomPainter {
         panel(-13, -23, 28, 14, 3, paper);
         line(-7, -16, 9, -16, accent, 2);
         shape([2, 16, 2, 37, 8, 32, 14, 37, 14, 16], gold);
-        canvas.rotate(.55);
+        canvas.rotate(.42 + .13 * t);
         panel(21, -35, 8, 46, 2, ink);
         shape([21, 11, 25, 23, 29, 11], paper);
         line(22, -26, 28, -26, gold);
@@ -134,7 +129,8 @@ class _PaperArt extends CustomPainter {
         canvas.translate(6, -18 - 6 * (1 - t));
         disk(0, 0, 16, ink);
         shape([-14, 8, 0, 29, 14, 8], ink);
-        disk(0, 0, 7, gold);
+        disk(0, 0, 8.5, gold);
+        disk(-1, -2, 3.3, paper);
       case FolioKind.people:
         canvas.rotate(.17);
         panel(-28, -28, 63, 46, 7, ink);
@@ -145,6 +141,8 @@ class _PaperArt extends CustomPainter {
         line(0, 0, 20, 0, ink);
         line(0, 9, 15, 9, tint);
         disk(25, -15, 10, gold);
+        line(25, -20, 25, -10, paper, 2.6);
+        line(20, -15, 30, -15, paper, 2.6);
       case FolioKind.time:
         disk(0, 2, 34, ink);
         disk(0, 2, 29, paper);
@@ -166,11 +164,11 @@ class _PaperArt extends CustomPainter {
       case FolioKind.inbox:
         panel(-34, -18, 68, 47, 6, ink);
         panel(-25, -29, 43, 40, 4, tint);
-        canvas.rotate(.13);
+        canvas.rotate(.13 * t);
         panel(-19, -25, 43, 39, 4, paper);
         line(-11, -16, 15, -16, ink, 2);
         line(-11, -9, 9, -9, accent, 2);
-        canvas.rotate(-.13);
+        canvas.rotate(-.13 * t);
         shape([
           -36,
           -4,

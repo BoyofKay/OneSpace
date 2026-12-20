@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'onespace_appearance.dart';
 import 'painted_paper.dart';
-import 'look_landscape.dart';
 import 'petal_canvas.dart';
 import 'season_world.dart';
 
@@ -36,6 +35,7 @@ class OneSpaceCanvas extends StatelessWidget {
     final contrast = MediaQuery.highContrastOf(context);
     final still =
         contrast ||
+        !TickerMode.valuesOf(context).enabled ||
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.accessibleNavigationOf(context);
     final art = contrast
@@ -52,59 +52,49 @@ class OneSpaceCanvas extends StatelessWidget {
                 Directionality.of(context) == TextDirection.rtl,
               ),
             ),
-            _ => PaintedPaper(style: style, paper: paper, ink: ink),
+            _ => PaintedPaper(
+              style: style,
+              paper: paper,
+              ink: ink,
+              landscape: landscape,
+            ),
           };
+    // The subject belongs to the page header. The canvas carries only
+    // light, texture and details in the margins. Keep a solid base even
+    // halfway through cross-fades, including interrupted theme changes.
+    final layer = KeyedSubtree(
+      key: ValueKey((style, season, contrast, landscape)),
+      child: art,
+    );
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 21;
     return Stack(
       fit: StackFit.passthrough,
       children: [
         Positioned.fill(
           child: ExcludeSemantics(
             child: IgnorePointer(
-              child: AnimatedSwitcher(
-                duration: still
-                    ? Duration.zero
-                    : const Duration(milliseconds: 440),
-                switchInCurve: Curves.easeOutCubic,
-                layoutBuilder: (current, previous) => Stack(
-                  fit: StackFit.expand,
-                  children: [...previous, ?current],
-                ),
-                child: KeyedSubtree(
-                  key: ValueKey((style, season, contrast, landscape)),
-                  child:
-                      contrast ||
-                          seasonal ||
-                          landscape == null ||
-                          landscape == 'saved' ||
-                          landscape == 'porcelain' ||
-                          // The stars background already paints its own moon.
-                          landscape == 'midnight' ||
-                          style == BackgroundStyle.plain
-                      ? art
-                      : Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            art,
-                            Align(
-                              alignment: AlignmentDirectional.topEnd,
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 560,
-                                ),
-                                child: AspectRatio(
-                                  aspectRatio: 360 / 170,
-                                  child: LandscapeWash(
-                                    ambient: true,
-                                    child: LookLandscape(
-                                      id: landscape!,
-                                      dark: theme.brightness == Brightness.dark,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+              child: RepaintBoundary(
+                child: ColoredBox(
+                  color: paper,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (still)
+                        layer
+                      else
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 320),
+                          switchInCurve: Curves.easeOutCubic,
+                          layoutBuilder: (current, previous) => Stack(
+                            fit: StackFit.expand,
+                            children: [...previous, ?current],
+                          ),
+                          child: layer,
                         ),
+                      if (largeText && !contrast)
+                        ColoredBox(color: paper.withValues(alpha: .48)),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -144,14 +134,14 @@ class _MeadowPaper extends CustomPainter {
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [
-            amber.withValues(alpha: dark ? .13 : .21),
+            amber.withValues(alpha: dark ? .11 : .14),
             paper,
-            green.withValues(alpha: dark ? .18 : .11),
+            green.withValues(alpha: dark ? .13 : .08),
           ],
         ).createShader(bounds),
     );
     canvas.translate(0, size.height);
-    final scale = math.min(size.shortestSide, 580.0) / 390;
+    final scale = math.min(size.shortestSide, 520.0) / 465;
     canvas.scale(scale);
     final pen = Paint()
       ..style = PaintingStyle.stroke
@@ -171,11 +161,11 @@ class _MeadowPaper extends CustomPainter {
       canvas.drawPath(
         stem,
         pen
-          ..color = tint.withValues(alpha: .23)
-          ..strokeWidth = 1.8,
+          ..color = tint.withValues(alpha: .15)
+          ..strokeWidth = 1.1,
       );
       final curve = stem.computeMetrics().first;
-      final seed = Paint()..color = tint.withValues(alpha: .22);
+      final seed = Paint()..color = tint.withValues(alpha: .165);
       for (int node = 0; node < 12; node++) {
         final tangent = curve.getTangentForOffset(curve.length - node * 4 - .4);
         if (tangent == null) continue;
