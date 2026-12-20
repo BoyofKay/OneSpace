@@ -132,7 +132,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 ## 3. Current release targets
 
 - **Tagline:** Two of Us. One Space. (exact, D83)
-- **QA:** Android `qa-0.1.500` from `63e3f49`, D180. Phone feedback addressed in D181 source. No later build in this iteration.
+- **QA:** Android [`qa-0.1.501`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.501) from `9a18db7`, D183. Includes D181 and D182. Awaiting owner phone testing.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
 - **Store status (17 Dec 2026):** Android live on Google Play (D159), iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
@@ -249,14 +249,16 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D178 | 19 Dec 2026 | **Approved HTML redesign for Android QA.** Owner approved the D177 preview and requested one QA version matching the screens, forms and components. Use the approved coordinated looks, keep existing content, access rules and preferences, and verify the signed QA package. | **Released as Android QA 0.1.499. Owner device feedback led to D179. No production release.** |
 | D179 | 20 Dec 2026 | **QA consistency review after 0.1.499.** The owner requested a broader review of header integration, refresh lines, Plan, theme and month artwork, duplicate actions, Trips, appearance and sorting. Exclude Egypt- and Saudi Arabia-related themes. This supersedes D102. Retain saved settings compatibility, Arabic, geographic data and regional calendar functions. | **Review completed. Build status OVERRIDDEN by D180 (20 Dec 2026).** |
 | D180 | 20 Dec 2026 | **One Android QA release for phone testing.** The owner requested that the build match the reviewed OneSpace-Consistency.html screens and interactions. Preserve existing preferences, access rules, backend separation and signing identity. This supersedes the review hold in D179 only. | **Released as qa-0.1.500. Device UAT open.** |
-| D181 | 20 Dec 2026 | **Phone feedback after QA 0.1.500.** One iteration for sign-in, Today, forms, Trips, Connect, Library, account navigation and appearance. Keep the updated icons, the 0.1.499 overflow menu and floating creation. Save one light and one dark theme. Use the local clock in Automatic. Every holiday gets both versions. Use seasonal photography including varied couples, and scenery for solo or unknown status. Personal illustrations chosen by each person are a later phase. | **Source and review only. Supersedes D177 brightness behavior.** |
-| D182 | 20 Dec 2026 | **Artwork and motion before QA.** Keep the D181 light and dark pair. Each half previews its colors independently of the saved schedule. Give each destination and editor recognizable art. Keep motion brief and respect reduced motion. The owner requested another design pass before release. | **Source and preview only. Device review pending.** |
+| D181 | 20 Dec 2026 | **Phone feedback after QA 0.1.500.** One iteration for sign-in, Today, forms, Trips, Connect, Library, account navigation and appearance. Keep the updated icons, the 0.1.499 overflow menu and floating creation. Save one light and one dark theme. Use the local clock in Automatic. Every holiday gets both versions. Use seasonal photography including varied couples, and scenery for solo or unknown status. Personal illustrations chosen by each person are a later phase. | **Source-only hold ⚠️ OVERRIDDEN by D183 (20 Dec 2026). Supersedes D177 brightness behavior.** |
+| D182 | 20 Dec 2026 | **Artwork and motion before QA.** Keep the D181 light and dark pair. Each half previews its colors independently of the saved schedule. Give each destination and editor recognizable art. Keep motion brief and respect reduced motion. The owner requested another design pass before release. | **Release hold ⚠️ OVERRIDDEN by D183 (20 Dec 2026). Device review pending.** |
+| D183 | 20 Dec 2026 | **One Android QA release for device testing.** Owner authorized the reviewed D181 and D182 app from PRs #150 and #151. Keep the package, backend and signing identity. This supersedes the source-only holds for QA. No production approval. | **Released as qa-0.1.501. Phone UAT open.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
 | D177 independent brightness | 19 Dec | D181 | 20 Dec | Everyday themes belong to one brightness group. Save a pair, with local automatic switching or a fixed choice. Special dates support both. |
+| D181 and D182 QA review holds | 20 Dec | D183 | 20 Dec | One Android QA release of the combined reviewed source for phone testing. |
 | D179 QA review hold | 20 Dec | D180 | 20 Dec | Owner authorized a single Android QA release based on the reviewed source. |
 | D102 theme artwork | 26 Nov | D179 | 20 Dec | Retire regional artwork and labels. Keep stored selections compatible. |
 | D176–177 QA build hold | 19 Dec | D178 | 19 Dec | Owner approved the revised HTML for one QA release. |
@@ -295,11 +297,13 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 20 Dec 2026)
 
-**D182 visual review.** The last Android QA release remains 0.1.500. D181 and D182 are in source for review. Neither iteration changes the release markers. Try the two photo previews in Appearance, expand both galleries, and verify Cancel and Apply. Check motion, contrast, scrolling and keyboard behavior on a physical phone before promotion. D181's outstanding device checks still apply.
+**D183 Android QA.** [OneSpace QA 0.1.501](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.501) is the current QA release from `9a18db7` ([run 50667725629](https://github.com/BoyofKay/OneSpace/actions/runs/50667725629)). Install over QA 0.1.500. The previous setting carries over. To preview the blue defaults without saving changes, choose Today → ⋯ → Appearance & themes → Reset, then Cancel. Apply saves the new pair and turns off special dates.
 
-**D181 phone feedback.** Source is ahead of the installed QA app. Fresh installs use Daybreak Blue and Midnight Blue. Automatic switches at 06:00 and 18:00 local time. Fixed Light and Dark are available. An old everyday theme moves into its own brightness group, retaining any saved background. The other group starts with its blue default. An old fixed mode incompatible with its ordinary theme follows the theme's group. The existing opt-in calendar and pinned occasions remain separate from the everyday pair. Appearance is in Me. Living arrangement is in My Space. Share usage statistics is in Your data and account. Illustrated personal avatars are deferred. No regional themes added.
+**D182 visual review.** D181 and D182 shipped together under D183. Try the two photo previews in Appearance, expand both galleries, and verify Cancel and Apply. Check motion, contrast, scrolling and keyboard behavior on a physical phone before promotion. D181's outstanding device checks still apply.
 
-**Open validation.** Test upgrade from 0.1.500 on a phone, Android back gestures and keyboard dismissal, time changes, camera and two-account sync, permissions, inline mentions and trip documents. Trip conversation shares the activity controls for supported features. No new voice or linked-reply storage. No release marker, database, backend, signing, store, website, production or privacy changes. The older QA references below describe their own builds.
+**D181 phone feedback.** Included in QA 0.1.501. Fresh installs use Daybreak Blue and Midnight Blue. Automatic switches at 06:00 and 18:00 local time. Fixed Light and Dark are available. An old everyday theme moves into its own brightness group, retaining any saved background. The other group starts with its blue default. An old fixed mode incompatible with its ordinary theme follows the theme's group. The existing opt-in calendar and pinned occasions remain separate from the everyday pair. Appearance is in Me. Living arrangement is in My Space. Share usage statistics is in Your data and account. Illustrated personal avatars are deferred. No regional themes added.
+
+**Open validation.** Test upgrade from 0.1.500 on a phone, Android back gestures and keyboard dismissal, time changes, camera and two-account sync, permissions, inline mentions and trip documents. Trip conversation shares the activity controls for supported features. No new voice or linked-reply storage. D183 changed only the QA marker for the release. No database, backend, signing identity, store, website, production or privacy changes. The older QA references below describe their own builds.
 
 **D180 Android QA.** [OneSpace QA 0.1.500](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.500) is available for phone testing. [Run 50552219114](https://github.com/BoyofKay/OneSpace/actions/runs/50552219114) published the signed APK for `onespace.qa` from `63e3f49`. PR #149 merged the reviewed app without any content changes. For the reference view, open OneSpace on Today, then Appearance & themes in Me, and choose Porcelain with Light (English reference) or Dark (Arabic reference). Existing device preferences survive an update. Owner device UAT remains open. No store release, production, website, iOS binary, backend or database changes.
 
@@ -907,6 +911,13 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - Verified 604 Flutter tests and static analysis with no errors or warnings. The 193 informational diagnostics match D181. The separate OneSpace-Motion-Review.html gallery uses Flutter widget recordings and English and Arabic screenshots with sample data. It includes a shortened Plan composition. Physical rendering performance is unverified.
 - No release request, APK, tag, signing, database or production change. Hold for owner review.
 
+### 20 Dec 2026 — Android QA 0.1.501 (D183)
+
+- Released from `9a18db7` following owner approval of OneSpace-Motion-Review.html. Relative to PR #151 at `843acc3`, the only change is `release/READY_TO_BUILD.md`. [Build and publish](https://github.com/BoyofKay/OneSpace/actions/runs/50667725629) succeeded for `onespace.qa`. The signature matched the established QA certificate. Firebase validated the Android QA registration. The workflow recorded version code 501, name 0.1.501-qa and 604 passing tests. Analysis reported 193 informational diagnostics.
+- [OneSpace-QA-0.1.501.apk](https://github.com/BoyofKay/OneSpace/releases/download/qa-0.1.501/OneSpace-QA-0.1.501.apk) is a GitHub prerelease (120865750 bytes). Digest `sha256:7597698d6746895b09900a2cc112ed7283ee13bd391ea2a3da5c502197dd6463`. The downloaded workflow APK matched the published digest. All 38 app asset files matched the reviewed Git objects byte for byte, including photography, branding and fonts.
+- D109 review against website `0b3941e` covers 55 FAQ entries. Reconcile 28 English and Arabic differences before syncing. Ten in-app answers have further corrections that would be lost in a direct sync. Proposed edits cover the floating plus, theme previews, local changeover times, My Space, usage statistics, Trips and paired selfie previews. Hold website publication and five-language synchronization for approval and production parity.
+- Owner phone UAT pending. No production approval, database deployment, iOS build or store publication.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -914,7 +925,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
-| `iteration/2026-12-20-art-and-motion` | 20 Dec 2026 | D182 artwork, motion and preview, source only |
+| `iteration/2026-12-20-art-and-motion` | 20 Dec 2026 | Merged (PR #151, D182) |
 | `iteration/2026-12-20-phone-feedback` | 20 Dec 2026 | Merged (PR #150, D181) |
 | `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Merged (PR #149, D180) |
 | `iteration/2026-12-19-onespace-whole-app` | 19 Dec 2026 | Merged (PR #148, D178) |
