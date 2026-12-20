@@ -13,7 +13,7 @@ import '../contacts/contact_cards_screen.dart';
 import '../counters/counters_screen.dart';
 import '../hubs/experience.dart';
 import '../memories/memories_screen.dart';
-import '../memories/memory_view_screen.dart';
+import '../memories/memory_cover.dart';
 import '../notes/notes_screen.dart';
 import '../places/places_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
@@ -33,11 +33,12 @@ class LibraryEntry {
     required this.date,
     this.excerpt = '',
     this.path,
+    this.otherPath,
     this.private = false,
   });
   final LibraryView kind;
   final String id, title, excerpt;
-  final String? path;
+  final String? path, otherPath;
   final DateTime date;
   final bool private;
 
@@ -177,26 +178,26 @@ class _RememberScreenState extends State<RememberScreen>
 
       final groups = await Future.wait([
         latest('notes', 'title,body'),
-        latest('memories', 'title'),
+        latest('memories', 'title,memory_type'),
         latest('places', 'name,city,country'),
       ]);
       if (!valid()) return;
-      final covers = <String, String>{};
+      final covers = <String, MemoryCover?>{};
       if (groups[1].isNotEmpty) {
         try {
           final images = await db
               .from('memory_photos')
-              .select('memory_id,object_path')
+              .select('memory_id,object_path,created_by,display_order')
               .inFilter('memory_id', groups[1].map((e) => e['id']).toList())
               .isFilter('archived_at', null)
               .order('display_order')
-              .limit(32)
               .timeout(const Duration(seconds: 10));
-          for (final image in images) {
-            final path = image['object_path']?.toString() ?? '';
-            if (path.isNotEmpty) {
-              covers.putIfAbsent(image['memory_id'].toString(), () => path);
-            }
+          for (final memory in groups[1]) {
+            covers[memory['id'].toString()] = memoryCover(
+              memory: memory,
+              photos: images,
+              viewer: uid!,
+            );
           }
         } catch (_) {
           incomplete = true;
@@ -233,7 +234,8 @@ class _RememberScreenState extends State<RememberScreen>
               title: (row['name'] ?? row['title'] ?? '').toString(),
               date: date.toLocal(),
               excerpt: excerpt,
-              path: i == 1 ? covers[id] : null,
+              path: i == 1 ? covers[id]?.path : null,
+              otherPath: i == 1 ? covers[id]?.otherPath : null,
               private: row['visibility'] == 'private',
             ),
           );
@@ -612,9 +614,9 @@ class _Record extends StatelessWidget {
             if (photo) ...[
               Positioned.fill(
                 child: IgnorePointer(
-                  child: SignedMemoryPhoto(
-                    key: ValueKey(entry.path),
+                  child: MemoryCoverPhoto(
                     path: entry.path!,
+                    otherPath: entry.otherPath,
                     height: height,
                   ),
                 ),

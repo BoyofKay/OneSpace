@@ -235,11 +235,11 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'bullets',
         [
-          'Tap OneSpace at the top of Today to open Me. Choose Settings → Our relationship → Living arrangement & meeting dates. You can also set your last visit and next reunion here.',
+          'Tap OneSpace at the top of Today to open Me. Choose My Space → Living arrangement & meeting dates. You can also set your last visit and next reunion here.',
           'On Today, tap the shared photo or its ⋯ button and choose Together or Apart. If you are viewing My space, switch to All first.',
         ],
         [
-          'اضغط على شعار OneSpace أعلى «اليوم» لفتح «أنا». اختر «الإعدادات» ← «علاقتنا» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنك أيضًا تحديد آخر زيارة واللقاء القادم.',
+          'اضغط على شعار OneSpace أعلى «اليوم» لفتح «أنا». اختر «مساحتي» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنك أيضًا تحديد آخر زيارة واللقاء القادم.',
           'في «اليوم»، اضغط على صورة العلاقة أو زر ⋯ عليها، ثم اختر «معًا» أو «منفصلان». إذا كان العرض على «مساحتي»، فاختر «الكل» أولًا.',
         ],
       ),
@@ -384,13 +384,13 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Calendar, choose the date and tap + at the top.',
+          'Open Plan → Calendar, choose the date and tap the floating + button.',
           'Write what is happening and set the date and time (or All day). Add a place if you like.',
           'Choose who it is for: me, my partner or both of us.',
           'Choose who can see it: Shared or Only me. Then save.',
         ],
         [
-          'افتح «الخطة» ← «التقويم»، ثم اختر التاريخ واضغط على + في الأعلى.',
+          'افتح «الخطة» ← «التقويم»، ثم اختر التاريخ واضغط على زر + العائم.',
           'اكتب ما الذي سيحدث وحدّد التاريخ والوقت (أو طوال اليوم)، وأضف مكانًا إن شئت.',
           'اختر لمن هو: لي أو لشريكي أو لكلينا.',
           'اختر من يراه: «مشترك» أو «أنا فقط»، ثم احفظ.',
@@ -430,13 +430,13 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → To-do lists and tap + at the top to start a new list.',
+          'Open Plan → To-do lists and tap the floating + button to start a new list.',
           'Write a title. To make a checklist, type one item per line: each line becomes its own item to tick.',
           'Optional: set the priority, a date, who it belongs to, and Shared or Only me.',
           'For a routine, choose Repeat. Each time it starts fresh, and it can skip the days off of the person it belongs to.',
         ],
         [
-          'افتح «الخطة» ← «قوائم المهام» واضغط على + في الأعلى لإنشاء قائمة جديدة.',
+          'افتح «الخطة» ← «قوائم المهام» واضغط على زر + العائم لإنشاء قائمة جديدة.',
           'اكتب عنوانًا. ولعمل قائمة تحقق اكتب عنصرًا في كل سطر: كل سطر يصبح عنصرًا مستقلًا تضع عليه علامة.',
           'اختياري: حدّد الأولوية والتاريخ ولمن تتبع، و«مشترك» أو «أنا فقط».',
           'للمهام الروتينية اختر «تكرار». تبدأ من جديد في كل مرة، ويمكنها تخطي أيام إجازة صاحبها.',
@@ -459,12 +459,12 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Reminders and tap + at the top.',
+          'Open Plan → Reminders and tap the floating + button.',
           'Write what to remember and when. Choose who it is for: you, your partner or both.',
           'Make it repeat if needed. Mark it Urgent only if it must ring during sleep hours.',
         ],
         [
-          'افتح «الخطة» ← «التذكيرات» واضغط على + في الأعلى.',
+          'افتح «الخطة» ← «التذكيرات» واضغط على زر + العائم.',
           'اكتب ما تريد تذكّره ومتى، واختر لمن هو: لك أو لشريكك أو لكليكما.',
           'اجعله يتكرر عند الحاجة، واجعله «عاجلًا» فقط إذا كان يجب أن يرن خلال ساعات النوم.',
         ],
@@ -521,14 +521,14 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Activities and tap + at the top. Choose whether to buy something, find a service or provider, plan an event, make a decision or keep a note.',
+          'Open Plan → Activities and tap the floating + button. Choose whether to buy something, find a service or provider, plan an event, make a decision or keep a note.',
           'Set the priority (low to urgent), the status (exploring or comparing), a due date and Shared or Only me.',
           'Add options and details: products or links with prices, specifications, steps, photos, map locations, voice notes and contact information.',
           'Talk it through in the Conversation and react to each option with Like or Dislike.',
           'Tap Compare to see the options side by side, choose one, and record the outcome (for example Purchased, Booked or signed up, or Done or received).',
         ],
         [
-          'افتح «الخطة» ← «الأنشطة» واضغط على + في الأعلى. اختر ما تريد فعله، سواء كان شراء شيء أو البحث عن خدمة أو مقدم خدمة أو التخطيط لمناسبة أو اتخاذ قرار أو تدوين ملاحظة.',
+          'افتح «الخطة» ← «الأنشطة» واضغط على زر + العائم. اختر ما تريد فعله، سواء كان شراء شيء أو البحث عن خدمة أو مقدم خدمة أو التخطيط لمناسبة أو اتخاذ قرار أو تدوين ملاحظة.',
           'حدّد الأولوية (من منخفضة إلى عاجلة) والحالة (استكشاف أو مقارنة) وتاريخ الاستحقاق و«مشترك» أو «أنا فقط».',
           'أضف الخيارات والتفاصيل: منتجات أو روابط بأسعارها ومواصفات وخطوات وصور ومواقع على الخريطة وملاحظات صوتية ومعلومات اتصال.',
           'تناقشا في «المحادثة» وتفاعلا مع كل خيار بإعجاب أو عدم إعجاب.',
@@ -573,31 +573,31 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Trips and tap + at the top. Enter a name, travel mode and route. Dates can wait. Choose Shared or Only me, then tap Next to save the trip and open its itinerary.',
+          'Open Plan → Trips and tap the floating + button. Enter a name, travel mode and route. Dates can wait. Choose Shared or Only me, then tap Next to save the trip and open its itinerary.',
           'Flights: tap Search on Google Flights (it opens with your airports, dates and travellers). When you find one, share it back to OneSpace or copy the link and tap Paste a flight.',
           'Compare the saved flight options (the price you saw, baggage, seats, pros and cons), then add the one you book to the itinerary. Its dates fill in the trip.',
           'Build the itinerary with stays, activities and reservations, in local times.',
-          'Add a travel checklist and attach travel documents (boarding passes, tickets, visas; PDF or photo up to 10 MB). Only people who can see the trip can open them.',
+          'Open Travel documents to attach a boarding pass, ticket or visa as a PDF or photo up to 10 MB. Only people with access to the trip can open it. Add checklists in Trip plans.',
           'Before you leave, use Create from this for a leave-for-the-airport reminder (6:00 on the day) or an online check-in reminder (9:00 the day before).',
         ],
         [
-          'افتح «الخطة» ← «الرحلات» واضغط على + في الأعلى. أدخل الاسم ووسيلة السفر والمسار. يمكنك تحديد التواريخ لاحقًا. اختر «مشترك» أو «أنا فقط»، ثم اضغط على «التالي» لحفظ الرحلة وفتح برنامجها.',
+          'افتح «الخطة» ← «الرحلات» واضغط على زر + العائم. أدخل الاسم ووسيلة السفر والمسار. يمكنك تحديد التواريخ لاحقًا. اختر «مشترك» أو «أنا فقط»، ثم اضغط على «التالي» لحفظ الرحلة وفتح برنامجها.',
           'الرحلات الجوية: اضغط «ابحث في Google Flights» (يفتح بمطاراتك وتواريخك وعدد المسافرين). وعندما تجد رحلة شاركها إلى OneSpace أو انسخ الرابط واضغط «الصق رحلة».',
           'قارن خيارات الرحلات المحفوظة (السعر الذي رأيته والأمتعة والمقاعد والمزايا والعيوب)، ثم أضف ما تحجزه إلى خط السير، فتملأ تواريخه الرحلة.',
           'ابنِ خط السير بالإقامة والأنشطة والحجوزات بالتوقيت المحلي.',
-          'أضف قائمة تجهيز للسفر وأرفق وثائق السفر (بطاقات الصعود والتذاكر والتأشيرات؛ PDF أو صورة حتى 10 ميغابايت). لا يفتحها إلا من يرى الرحلة.',
+          'من «مستندات السفر» أرفق بطاقة الصعود أو التذكرة أو التأشيرة كصورة أو ملف PDF حتى 10 ميغابايت. لا يفتحها إلا من يرى الرحلة. أضف قوائم التجهيز في «خطط الرحلة».',
           'قبل السفر استخدم «إنشاء من هذا» لتذكير بالتوجه إلى المطار (6:00 صباح يوم السفر) أو تذكير بإنهاء إجراءات السفر عبر الإنترنت (9:00 في اليوم السابق).',
         ],
       ),
       FaqBlock(
         'bullets',
         [
-          'Each trip has its own conversation, and Costs so far adds up what you entered.',
+          'Travel documents opens first on departure and return days. You can switch tabs at any time. Each trip has its own conversation and running cost total.',
           'Booking sites and travel links shared into OneSpace can go straight to a trip.',
           'Nothing is bought or checked in for you: prices are what you saw when saving.',
         ],
         [
-          'لكل رحلة محادثتها الخاصة، ويجمع «التكاليف حتى الآن» ما أدخلتماه.',
+          'تظهر «مستندات السفر» أولاً يوم المغادرة ويوم العودة. يمكنك تبديل التبويب في أي وقت. لكل رحلة محادثة خاصة وإجمالي للتكاليف المسجّلة.',
           'يمكن أن تذهب مواقع الحجز وروابط السفر التي تشاركها إلى OneSpace مباشرة إلى رحلة.',
           'لا يُشترى أي شيء ولا تُنجز إجراءات السفر نيابة عنك: الأسعار هي ما رأيته عند الحفظ.',
         ],
@@ -614,14 +614,14 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Occasions and tap + at the top. Pick a saved date or a public holiday, or enter your own occasion. Choose who it is for and who can see it.',
+          'Open Plan → Occasions and tap the floating + button. Pick a saved date or a public holiday, or enter your own occasion. Choose who it is for and who can see it.',
           'Set a total budget. The budget shows what is reserved, what is spent and what is left, and warns you when you go over.',
           'Add gift options with the product link, price, shop, rating and expected delivery. From the central +, choose Gift idea and select or create the occasion first. Compare different combinations before deciding.',
           'Reserve your choices (the cost is set aside), then mark each as purchased when you order it (the cost moves to Spent). Track the order number, status and delivery; you are warned if it arrives after the date.',
           'Set preparation reminders: save money, research choices, order in time, final preparations. Nothing is scheduled until you choose.',
         ],
         [
-          'افتح «الخطة» ← «المناسبات» واضغط على + في الأعلى. اختر تاريخًا محفوظًا أو عطلة رسمية، أو اكتب مناسبة من اختيارك. حدد لمن تخطط لها ومن يمكنه رؤيتها.',
+          'افتح «الخطة» ← «المناسبات» واضغط على زر + العائم. اختر تاريخًا محفوظًا أو عطلة رسمية، أو اكتب مناسبة من اختيارك. حدد لمن تخطط لها ومن يمكنه رؤيتها.',
           'حدّد ميزانية إجمالية. تعرض الميزانية ما حُجز وما أُنفق وما تبقى، وتنبهك عند تجاوزها.',
           'أضف خيارات الهدايا مع رابط المنتج والسعر والمتجر والتقييم وموعد التسليم المتوقع. من زر + الأوسط، اختر «فكرة هدية» ثم حدد المناسبة أو أنشئها أولًا. قارن بين مجموعات الهدايا قبل الاختيار.',
           'احجز اختياراتك (يُخصص المبلغ)، ثم ضع علامة «تم الشراء» على كل منها عند الطلب (ينتقل المبلغ إلى «المنفق»). تابع رقم الطلب وحالته وموعد التسليم، وستُنبَّه إذا كان سيصل بعد الموعد.',
@@ -803,12 +803,12 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Connect → Send a little love. Choose a gesture such as a hug, good morning, thank you or I miss you.',
+          'Open Connect → A little love. Choose a gesture such as a hug, good morning, thank you or I miss you.',
           'OneSpace picks a message for it at random from that gesture’s pool. Edit the message before sending if you want your own words.',
           'Send it. Your partner gets a notification, and both of you see it in the sent and received history.',
         ],
         [
-          'افتح «تواصل» ← «أرسل بعض الحب». اختر لفتة مثل حضن أو صباح الخير أو شكرًا أو اشتقت إليك.',
+          'افتح «تواصل» ← «لمسة حب». اختر لفتة مثل حضن أو صباح الخير أو شكرًا أو اشتقت إليك.',
           'يختار OneSpace رسالة عشوائية من مجموعة رسائل تلك اللمسة، ويمكنك تعديلها قبل الإرسال لتكتب بكلماتك.',
           'أرسلها. يصل شريكك إشعار، ويراها كلاكما في سجل المرسل والمستلم.',
         ],
@@ -919,11 +919,11 @@ const faqEntries = <FaqEntry>[
         'bullets',
         [
           'Open Connect → Selfie calendar to add one selfie a day. With a partner, each of you adds your own photo to the same day.',
-          'The selfie calendar shows your days with a selfie; a small photo in the corner is your partner’s.',
+          'In Library, the daily preview shows both photos once you and your partner have each added a selfie.',
         ],
         [
           'افتح «تواصل» ← «تقويم الصور الشخصية» لإضافة صورة شخصية واحدة كل يوم. مع شريكك، يضيف كل منكما صورته إلى اليوم نفسه.',
-          'يعرض تقويم السيلفي الأيام التي فيها سيلفي، والصورة الصغيرة في الزاوية هي صورة شريكك.',
+          'في «المكتبة» تظهر الصورتان معًا في معاينة اليوم بعد أن يضيف كل منكما صورته.',
         ],
       ),
       FaqBlock(
@@ -1217,10 +1217,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Tap OneSpace on Today to open Me, then choose Appearance & themes. Pick a theme under Everyday or Special days to change the colors and artwork together. Choose Phone, Light or Dark, then save. For automatic changes, choose By date and tap Use automatic themes. Cancel keeps your previous look.',
+          'Open Me → Appearance & themes. Choose one light theme and one dark theme. Automatic uses light from 6 AM and dark from 6 PM in your local time. You can also keep one active all day. For seasons and holidays, choose By date or pin a favorite. Each has a day and night version. Tap Apply to save both choices.',
         ],
         [
-          'اضغط على OneSpace في «اليوم» لفتح «أنا»، ثم اختر «المظهر والسمات». اختر سمة من «كل يوم» أو «المناسبات» لتتغير الألوان والصور معًا. اختر «حسب الهاتف» أو «فاتح» أو «داكن» ثم احفظ. للتبديل التلقائي، اختر «حسب التاريخ» واضغط على «تفعيل التبديل التلقائي». يحتفظ «إلغاء» بمظهرك السابق.',
+          'افتح «أنا» ← «المظهر والسمات». اختر سمة فاتحة وأخرى داكنة. في الوضع التلقائي يبدأ المظهر الفاتح الساعة ٦ صباحًا والداكن الساعة ٦ مساءً بتوقيت هاتفك. يمكنك أيضًا تثبيت أحدهما طوال اليوم. للمواسم والمناسبات اختر «حسب التاريخ» أو ثبّت مناسبتك المفضلة. لكل منها نسختان نهارية وليلية. اضغط على «تطبيق» لحفظ اختياراتك.',
         ],
       ),
     ],

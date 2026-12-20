@@ -22,7 +22,7 @@ import '../../core/record_collection_search_rules.dart';
 import '../../core/record_list_top_actions.dart';
 import '../calendar/calendar_rules.dart';
 import 'occasion_rules.dart';
-import '../mentions/partner_mention_button.dart';
+import '../mentions/inline_mention_field.dart';
 import 'occasion_budget_workspace.dart';
 import 'occasion_budget_item_editor.dart';
 import 'occasion_source_picker.dart';
@@ -332,8 +332,6 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
               showHistory: archived,
               onToggleHistory: () => setState(() => archived = !archived),
             ),
-          if (!openingGift && (space != null || personalReady))
-            PlanAddAction(label: tt('Add occasion'), onPressed: () => edit()),
         ],
         bottom: picking
             ? null
@@ -346,6 +344,10 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                 }),
               ),
       ),
+      floatingActionButton:
+          !openingGift && (space != null || personalReady) && !archived
+          ? PlanAddAction(label: tt('Add occasion'), onPressed: () => edit())
+          : null,
       body: RefreshIndicator(
         onRefresh: load,
         child: ListView(
@@ -355,7 +357,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
             16,
             4,
             16,
-            22 + MediaQuery.paddingOf(context).bottom,
+            100 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             if (picking) ...[
@@ -853,6 +855,7 @@ class _OccasionEditorState extends State<OccasionEditor>
     final theme = Theme.of(context);
     final p = people;
     return EditorScaffold(
+      illustration: Icons.celebration_outlined,
       title: editing ? tt('Edit occasion') : tt('New occasion'),
       isNew: !editing,
       isChanged: () => changed,
@@ -1033,26 +1036,23 @@ class _OccasionEditorState extends State<OccasionEditor>
             ],
           ),
           const SizedBox(height: 16),
-          TextField(
+          MentionInput(
+            spaceId: visibility == 'shared' ? widget.spaceId : null,
             controller: notes,
             maxLength: 5000,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(
-              labelText: tt('Gift ideas, plans or wishes'),
-              alignLabelWithHint: true,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          if (visibility == 'shared')
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: PartnerMentionButton(
-                spaceId: widget.spaceId,
-                controller: notes,
-                enabled: true,
+            child: TextField(
+              controller: notes,
+              maxLength: 5000,
+              minLines: 3,
+              maxLines: 6,
+              decoration: InputDecoration(
+                labelText: tt('Gift ideas, plans or wishes'),
+                alignLabelWithHint: true,
+                border: const OutlineInputBorder(),
               ),
             ),
+          ),
+
           Text(
             tt(
               editing

@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'space_look.dart';
 
 enum OneSpacePalette {
   porcelain,
@@ -14,6 +18,7 @@ enum OneSpacePalette {
   lavenderDusk,
   // Persisted v1 key. The visible design is now Golden meadow.
   desertSand,
+  skyBlue,
 }
 
 /// R64: the background pattern behind every screen (seasons override it while active).
@@ -33,6 +38,8 @@ enum SeasonChoice {
   thanksgiving,
   christmas,
   newYear,
+  summer,
+  autumn,
 }
 
 class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
@@ -49,142 +56,189 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   static const _modeKey = 'appearance.mode.v1';
   static const _seasonKey = 'appearance.season.v1';
   static const _backgroundKey = 'appearance.background.v1';
-  BackgroundStyle background = BackgroundStyle.petals;
-  OneSpacePalette palette = OneSpacePalette.porcelain;
-  ThemeMode mode = ThemeMode.system;
-  SeasonChoice season = SeasonChoice.off;
+  static const _pairKey = 'appearance.pair.v2';
+
+  SpaceLook _light = SpaceLook.lightDefault;
+  SpaceLook _dark = SpaceLook.darkDefault;
+  ThemeMode _mode = ThemeMode.system;
+  SeasonChoice _season = SeasonChoice.off;
+  bool _saving = false;
   bool loaded = false;
   SeasonChoice? personalSeason;
+
+  SpaceLook get lightLook => _light;
+  SpaceLook get darkLook => _dark;
+  ThemeMode get mode => _mode;
+  SeasonChoice get season => _season;
+
+  ThemeMode modeAt(DateTime date) => SpaceLook.modeAt(_mode, date);
+
+  SpaceLook lookAt(DateTime date) => SpaceLook.resolvePair(
+    light: _light,
+    dark: _dark,
+    mode: _mode,
+    season: _season,
+    date: date,
+    personal: personalSeason,
+  );
+
+  void refreshClock() => notifyListeners();
+
   void setPersonalSeason(SeasonChoice? value) {
     if (personalSeason == value) return;
     personalSeason = value;
     notifyListeners();
   }
 
+  static T? _enumOf<T extends Enum>(List<T> all, Object? name) {
+    for (final value in all) {
+      if (value.name == name) return value;
+    }
+    return null;
+  }
+
+  static ThemeMode signatureMode(OneSpacePalette palette) =>
+      SpaceLook.darkChoices.any((look) => look.palette == palette)
+      ? ThemeMode.dark
+      : ThemeMode.light;
+
+  static SpaceLook _base(OneSpacePalette palette, Object? background) {
+    final named = SpaceLook.everyday.firstWhere(
+      (look) => look.palette == palette,
+    );
+    final paper = _enumOf(BackgroundStyle.values, background);
+    return paper == null || paper == named.background
+        ? named
+        : SpaceLook.from(palette, paper, SeasonChoice.off);
+  }
+
+  // Read old selections into the correct family in memory. Keep v1 untouched
+  // so upgrades, opening the preview and cancelling never rewrite user data.
+  void _readLegacy(SharedPreferences prefs) {
+    final saved = prefs.get(_paletteKey);
+    final migrated = switch (saved) {
+      'ocean' || 'indigo' => 'midnightBlue',
+      'sage' => 'monochrome',
+      'rose' => 'softRose',
+      _ => saved,
+    };
+    final palette = _enumOf(OneSpacePalette.values, migrated);
+    final savedSeason = prefs.get(_seasonKey);
+    _season = savedSeason == null
+        ? SeasonChoice.off
+        : _enumOf(SeasonChoice.values, savedSeason) ?? SeasonChoice.automatic;
+    _mode = _enumOf(ThemeMode.values, prefs.get(_modeKey)) ?? ThemeMode.system;
+    _light = SpaceLook.lightDefault;
+    _dark = SpaceLook.darkDefault;
+    if (palette == null) return;
+    final base = _base(palette, prefs.get(_backgroundKey));
+    final family = signatureMode(palette);
+    if (family == ThemeMode.dark) {
+      _dark = base;
+    } else {
+      _light = base;
+    }
+    // Prior versions allowed every combination. A fixed everyday selection
+    // stays recognizable in its own family. Explicit holidays support both.
+    if (_mode != ThemeMode.system &&
+        (_season == SeasonChoice.off || _season == SeasonChoice.automatic)) {
+      _mode = family;
+    }
+  }
+
+  static SpaceLook _readSlot(
+    Map<String, dynamic> pair,
+    String slot,
+    SpaceLook fallback,
+  ) {
+    final palette = _enumOf(OneSpacePalette.values, pair['${slot}Palette']);
+    if (palette == null ||
+        signatureMode(palette) != signatureMode(fallback.palette)) {
+      return fallback;
+    }
+    return _base(palette, pair['${slot}Background']);
+  }
+
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString(_paletteKey);
-      // Keep old selections valid; never reset sessions or other preferences.
-      final migrated = switch (saved) {
-        'ocean' || 'indigo' => 'midnightBlue',
-        'sage' => 'monochrome',
-        'rose' => 'softRose',
-        _ => saved,
-      };
-      palette = _enumOf(
-        OneSpacePalette.values,
-        migrated,
-        OneSpacePalette.porcelain,
-      );
-      mode = _enumOf(
-        ThemeMode.values,
-        prefs.getString(_modeKey),
-        ThemeMode.system,
-      );
-      final savedSeason = prefs.getString(_seasonKey);
-      // A fresh install stays plain year-round. Existing automatic,
-      // seasonal and migrated selections keep their original behavior.
-      season = savedSeason == null
-          ? SeasonChoice.off
-          : _enumOf(SeasonChoice.values, savedSeason, SeasonChoice.automatic);
-      background = _enumOf(
-        BackgroundStyle.values,
-        prefs.getString(_backgroundKey),
-        BackgroundStyle.petals,
-      );
+      _readLegacy(prefs);
+      final raw = prefs.get(_pairKey);
+      if (raw is String) {
+        final pair = jsonDecode(raw);
+        if (pair is Map<String, dynamic>) {
+          _light = _readSlot(pair, 'light', _light);
+          _dark = _readSlot(pair, 'dark', _dark);
+          _mode = _enumOf(ThemeMode.values, pair['mode']) ?? _mode;
+          _season = _enumOf(SeasonChoice.values, pair['season']) ?? _season;
+        }
+      }
     } catch (_) {
-      /* Default theme must remain available offline. */
+      // Remain usable offline or when the last preference is unreadable.
     }
     loaded = true;
     notifyListeners();
   }
 
-  T _enumOf<T extends Enum>(List<T> all, String? name, T fallback) {
-    for (final value in all) {
-      if (value.name == name) return value;
+  /// A single record prevents a partial save from mixing a new mode with old
+  /// colors. Publish one update only after the platform accepts the write.
+  Future<bool> savePair({
+    required SpaceLook light,
+    required SpaceLook dark,
+    required ThemeMode mode,
+    required SeasonChoice season,
+  }) async {
+    if (_saving ||
+        light.season != SeasonChoice.off ||
+        dark.season != SeasonChoice.off ||
+        signatureMode(light.palette) != ThemeMode.light ||
+        signatureMode(dark.palette) != ThemeMode.dark) {
+      return false;
     }
-    return fallback;
-  }
-
-  static ThemeMode signatureMode(OneSpacePalette p) =>
-      p == OneSpacePalette.midnightBlue || p == OneSpacePalette.monochrome
-      ? ThemeMode.dark
-      : ThemeMode.light;
-
-  /// A preview never writes to disk. Apply emits one rebuild for the entire look.
-  Future<bool> saveLook(
-    OneSpacePalette p,
-    ThemeMode m,
-    BackgroundStyle b,
-    SeasonChoice s,
-  ) async {
+    _saving = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final next = {
-        _paletteKey: p.name,
-        _modeKey: m.name,
-        _backgroundKey: b.name,
-        _seasonKey: s.name,
-      };
-      final old = {for (final key in next.keys) key: prefs.getString(key)};
+      final encoded = jsonEncode({
+        'lightPalette': light.palette.name,
+        'lightBackground': light.background.name,
+        'darkPalette': dark.palette.name,
+        'darkBackground': dark.background.name,
+        'mode': mode.name,
+        'season': season.name,
+      });
       try {
-        for (final e in next.entries) {
-          if (!await prefs.setString(e.key, e.value)) {
-            throw StateError('preferences');
-          }
+        if (!await prefs.setString(_pairKey, encoded)) {
+          throw StateError('Appearance could not be saved');
         }
       } catch (_) {
-        for (final e in old.entries) {
-          if (e.value == null) {
-            await prefs.remove(e.key);
-          } else {
-            await prefs.setString(e.key, e.value!);
-          }
-        }
+        // SharedPreferences updates its cache before the platform responds.
+        await prefs.reload();
         return false;
       }
-      palette = p;
-      mode = m;
-      background = b;
-      season = s;
+      _light = light;
+      _dark = dark;
+      _mode = mode;
+      _season = season;
       notifyListeners();
       return true;
     } catch (_) {
       return false;
+    } finally {
+      _saving = false;
     }
   }
 
+  /// The screenshot runner selects a single theme by palette. Route that
+  /// selection through the same validation and storage as the paired editor.
   Future<void> setPalette(OneSpacePalette value) async {
-    palette = value;
-    // A named concept should initially look like its preview; brightness can
-    // still be overridden independently afterward, including Follow Phone.
-    mode = signatureMode(value);
-    notifyListeners();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_paletteKey, value.name);
-      await prefs.setString(_modeKey, mode.name);
-    } catch (_) {}
-  }
-
-  Future<void> setMode(ThemeMode value) async {
-    mode = value;
-    notifyListeners();
-    try {
-      (await SharedPreferences.getInstance()).setString(_modeKey, value.name);
-    } catch (_) {}
-  }
-
-  Future<void> setBackground(BackgroundStyle value) async {
-    background = value;
-    notifyListeners();
-    try {
-      (await SharedPreferences.getInstance()).setString(
-        _backgroundKey,
-        value.name,
-      );
-    } catch (_) {}
+    final selected = _base(value, null);
+    final brightness = signatureMode(value);
+    await savePair(
+      light: brightness == ThemeMode.light ? selected : _light,
+      dark: brightness == ThemeMode.dark ? selected : _dark,
+      mode: brightness,
+      season: SeasonChoice.off,
+    );
   }
 
   static String backgroundName(BackgroundStyle value) => switch (value) {
@@ -196,15 +250,9 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     BackgroundStyle.petals => 'Watercolor leaves',
     BackgroundStyle.plain => 'Plain',
   };
-  Future<void> setSeason(SeasonChoice value) async {
-    season = value;
-    notifyListeners();
-    try {
-      (await SharedPreferences.getInstance()).setString(_seasonKey, value.name);
-    } catch (_) {}
-  }
 
   static String paletteName(OneSpacePalette value) => switch (value) {
+    OneSpacePalette.skyBlue => 'Daybreak Blue',
     OneSpacePalette.porcelain => 'Porcelain',
     OneSpacePalette.oneSpaceIndigo => 'OneSpace Indigo',
     OneSpacePalette.midnightBlue => 'Midnight Blue',
@@ -218,29 +266,34 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     OneSpacePalette.desertSand => 'Golden meadow',
   };
   static Color paletteSeed(OneSpacePalette value) => switch (value) {
+    OneSpacePalette.skyBlue => const Color(0xFF0066CB),
     OneSpacePalette.porcelain => const Color(0xFF783853),
-    OneSpacePalette.oneSpaceIndigo => const Color(0xFF5D50BE),
-    OneSpacePalette.midnightBlue => const Color(0xFF4A80D8),
+    OneSpacePalette.oneSpaceIndigo => const Color(0xFF5144CC),
+    OneSpacePalette.midnightBlue => const Color(0xFF1261DB),
     OneSpacePalette.monochrome => const Color(0xFF62646B),
-    OneSpacePalette.cleanLight => const Color(0xFF3768BA),
-    OneSpacePalette.softRose => const Color(0xFFBA688B),
-    OneSpacePalette.oneSpace => const Color(0xFFE8745A),
-    OneSpacePalette.oceanTeal => const Color(0xFF1F6E78),
-    OneSpacePalette.sageGarden => const Color(0xFF5E8C61),
-    OneSpacePalette.lavenderDusk => const Color(0xFF8A6FC2),
-    OneSpacePalette.desertSand => const Color(0xFFAB7023),
+    OneSpacePalette.cleanLight => const Color(0xFF8F5A36),
+    OneSpacePalette.softRose => const Color(0xFFDC2869),
+    OneSpacePalette.oneSpace => const Color(0xFFDF4B2B),
+    OneSpacePalette.oceanTeal => const Color(0xFF008185),
+    OneSpacePalette.sageGarden => const Color(0xFF428341),
+    OneSpacePalette.lavenderDusk => const Color(0xFF1AC5B0),
+    OneSpacePalette.desertSand => const Color(0xFFBB7100),
   };
 
   /// Background and card colours per palette (light, dark).
   static (Color, Color) paletteCanvas(OneSpacePalette p, bool dark) =>
       switch (p) {
+        OneSpacePalette.skyBlue =>
+          dark
+              ? (const Color(0xFF071831), const Color(0xFF102B50))
+              : (const Color(0xFFEAF5FF), const Color(0xFFFAFDFF)),
         OneSpacePalette.porcelain =>
           dark
               ? (const Color(0xFF1D151B), const Color(0xFF30232A))
               : (const Color(0xFFFCF9F6), const Color(0xFFFFFDFC)),
         OneSpacePalette.oneSpaceIndigo =>
           dark
-              ? (const Color(0xFF101329), const Color(0xFF1C2039))
+              ? (const Color(0xFF151038), const Color(0xFF251F4F))
               : (const Color(0xFFF7F6F2), Colors.white),
         OneSpacePalette.midnightBlue =>
           dark
@@ -253,31 +306,31 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
         OneSpacePalette.cleanLight =>
           dark
               ? (const Color(0xFF111827), const Color(0xFF1C2638))
-              : (const Color(0xFFF6F8FC), Colors.white),
+              : (const Color(0xFFFBF3E8), Colors.white),
         OneSpacePalette.softRose =>
           dark
               ? (const Color(0xFF211820), const Color(0xFF342431))
-              : (const Color(0xFFFFF6FA), Colors.white),
+              : (const Color(0xFFFFEDF6), Colors.white),
         OneSpacePalette.oneSpace =>
           dark
               ? (const Color(0xFF1E1715), const Color(0xFF2E2320))
-              : (const Color(0xFFFBF8F1), Colors.white),
+              : (const Color(0xFFFFEFE8), Colors.white),
         OneSpacePalette.oceanTeal =>
           dark
               ? (const Color(0xFF0B1D20), const Color(0xFF15302F))
-              : (const Color(0xFFEEF7F7), Colors.white),
+              : (const Color(0xFFDFF8F6), Colors.white),
         OneSpacePalette.sageGarden =>
           dark
               ? (const Color(0xFF121A14), const Color(0xFF1F2B21))
-              : (const Color(0xFFF3F7F1), Colors.white),
+              : (const Color(0xFFEEF6E6), Colors.white),
         OneSpacePalette.lavenderDusk =>
           dark
-              ? (const Color(0xFF17131F), const Color(0xFF272035))
+              ? (const Color(0xFF061F27), const Color(0xFF10303B))
               : (const Color(0xFFF6F3FC), Colors.white),
         OneSpacePalette.desertSand =>
           dark
               ? (const Color(0xFF191A13), const Color(0xFF292A20))
-              : (const Color(0xFFFCF8EC), const Color(0xFFFFFEF9)),
+              : (const Color(0xFFFFF4D6), const Color(0xFFFFFEF9)),
       };
   static String seasonName(SeasonChoice value) => switch (value) {
     SeasonChoice.off => 'Off',
@@ -291,6 +344,8 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     SeasonChoice.thanksgiving => 'Thanksgiving',
     SeasonChoice.christmas => 'Christmas',
     SeasonChoice.newYear => 'New Year',
+    SeasonChoice.summer => 'Summer',
+    SeasonChoice.autumn => 'Autumn',
   };
   static SeasonChoice effectiveSeason(
     SeasonChoice setting,
@@ -323,15 +378,17 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   static Color? seasonAccent(SeasonChoice choice) => switch (choice) {
-    SeasonChoice.valentines => const Color(0xFFBE4A76),
-    SeasonChoice.spring => const Color(0xFF4F9A74),
-    SeasonChoice.halloween => const Color(0xFFBD7134),
-    SeasonChoice.winter => const Color(0xFF567BA6),
-    SeasonChoice.birthday => const Color(0xFF9A54BE),
-    SeasonChoice.anniversary => const Color(0xFFB84677),
-    SeasonChoice.thanksgiving => const Color(0xFFB4783F),
-    SeasonChoice.christmas => const Color(0xFF2D8659),
-    SeasonChoice.newYear => const Color(0xFFAD8E46),
+    SeasonChoice.valentines => const Color(0xFFD01650),
+    SeasonChoice.spring => const Color(0xFF139452),
+    SeasonChoice.halloween => const Color(0xFFCA4D00),
+    SeasonChoice.winter => const Color(0xFF1978BC),
+    SeasonChoice.birthday => const Color(0xFFA23EE9),
+    SeasonChoice.anniversary => const Color(0xFFAC4265),
+    SeasonChoice.thanksgiving => const Color(0xFFAA522A),
+    SeasonChoice.christmas => const Color(0xFF03724F),
+    SeasonChoice.newYear => const Color(0xFFB08110),
+    SeasonChoice.summer => const Color(0xFF009BA9),
+    SeasonChoice.autumn => const Color(0xFFBC3F20),
     _ => null,
   };
 }
@@ -411,13 +468,26 @@ class OneSpaceTheme {
     final dark = brightness == Brightness.dark;
     final seed = OneSpaceAppearance.paletteSeed(palette);
     final holiday = OneSpaceAppearance.seasonAccent(season);
-    // Seasonal color is an entire scheme-level overlay, not just a Today card.
-    final accent = holiday == null ? seed : Color.lerp(seed, holiday, .65)!;
+    // Day and night versions include distinct ink, paper and surfaces.
+    // Use the occasion's hue across the app, including sheets and forms.
+    final accent = holiday ?? seed;
     final generated = ColorScheme.fromSeed(
       seedColor: accent,
       brightness: brightness,
     );
-    final (bg, surface) = OneSpaceAppearance.paletteCanvas(palette, dark);
+    final (paper, panel) = OneSpaceAppearance.paletteCanvas(palette, dark);
+    final bg = holiday == null
+        ? paper
+        : Color.alphaBlend(
+            holiday.withValues(alpha: dark ? .145 : .092),
+            dark ? const Color(0xff070c15) : const Color(0xfffffefd),
+          );
+    final surface = holiday == null
+        ? panel
+        : Color.alphaBlend(
+            holiday.withValues(alpha: dark ? .12 : .025),
+            dark ? const Color(0xff151926) : Colors.white,
+          );
     // Keep all named palettes and seasonal overlays independent. These
     // semantic pairs are the brand defaults, including their dark variants.
     final porcelain = palette == OneSpacePalette.porcelain;
@@ -465,7 +535,21 @@ class OneSpaceTheme {
                 ? const Color(0xFF414661)
                 : const Color(0xFFDFDEEA),
           )
-        : generated;
+        : generated.copyWith(
+            surface: surface,
+            primary: dark || holiday != null
+                ? generated.primary
+                : switch (palette) {
+                    OneSpacePalette.skyBlue => const Color(0xff085bbd),
+                    OneSpacePalette.softRose => const Color(0xffb71d59),
+                    OneSpacePalette.oceanTeal => const Color(0xff00686c),
+                    OneSpacePalette.sageGarden => const Color(0xff35652c),
+                    OneSpacePalette.oneSpace => const Color(0xffb0351c),
+                    OneSpacePalette.desertSand => const Color(0xff895100),
+                    OneSpacePalette.cleanLight => const Color(0xff784a2d),
+                    _ => generated.primary,
+                  },
+          );
     final border = dark
         ? Colors.white.withValues(alpha: .13)
         : scheme.outlineVariant.withValues(alpha: .75);

@@ -3,6 +3,168 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/petal_canvas.dart';
 
+/// End the text session *before* a touch opens another route. Otherwise the
+/// navigator can restore the previous field's focus as its menu closes.
+/// Flutter excludes touches inside the field and its TextFieldTapRegion.
+class EditorFocusPolicy extends StatelessWidget {
+  const EditorFocusPolicy({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      EditableTextTapOutsideIntent:
+          CallbackAction<EditableTextTapOutsideIntent>(
+            onInvoke: (intent) {
+              intent.focusNode.unfocus();
+              return null;
+            },
+          ),
+    },
+    child: child,
+  );
+}
+
+/// Painted in the app bar's existing bounds. No title padding, extra header
+/// row, focus target or hit area, even in landscape or with large type.
+class EditorIllustration extends StatelessWidget {
+  const EditorIllustration(this.symbol, {super.key});
+  final IconData symbol;
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.highContrastOf(context)) return const SizedBox.shrink();
+    final c = Theme.of(context).colorScheme;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: AlignmentDirectional.bottomEnd,
+          child: SizedBox(
+            width: 164,
+            height: kToolbarHeight,
+            child: CustomPaint(
+              painter: _BrushTrail(c.primary, c.tertiary, rtl),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Transform.rotate(
+                      angle: rtl ? -.13 : .13,
+                      child: SpaceIcon(
+                        symbol,
+                        size: 46,
+                        color: c.primary.withValues(alpha: .19),
+                        applyTextScaling: false,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Editor sheets without an app bar use the same full-width artwork. The
+/// non-positioned heading alone determines the layout, including in Arabic.
+class EditorHeading extends StatelessWidget {
+  const EditorHeading({
+    super.key,
+    required this.title,
+    required this.icon,
+    this.detail,
+  });
+  final String title;
+  final IconData icon;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Positioned.fill(child: EditorIllustration(icon)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (detail != null) Text(detail!, style: theme.textTheme.bodyMedium),
+      ],
+    );
+  }
+}
+
+class _BrushTrail extends CustomPainter {
+  const _BrushTrail(this.ink, this.wash, this.rtl);
+  final Color ink, wash;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (rtl) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    canvas.scale(size.width / 164, size.height / kToolbarHeight);
+    final brush = Paint()
+      ..shader = RadialGradient(
+        colors: [wash.withValues(alpha: .16), wash.withValues(alpha: 0)],
+      ).createShader(const Rect.fromLTWH(85, 0, 78, 56));
+    canvas.drawOval(const Rect.fromLTWH(85, 0, 78, 56), brush);
+    final trail = Path()
+      ..moveTo(0, 36)
+      ..cubicTo(34, 49, 33, 9, 55, 22)
+      ..cubicTo(72, 35, 40, 40, 49, 23)
+      ..cubicTo(57, 9, 81, 49, 103, 35);
+    canvas.drawPath(
+      trail,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.5
+        ..shader = LinearGradient(
+          colors: [ink.withValues(alpha: 0), ink.withValues(alpha: .19)],
+        ).createShader(const Rect.fromLTWH(0, 0, 103, 56)),
+    );
+    for (final (x, y, r) in [
+      (91.0, 16.0, 5.0),
+      (75.0, 46.0, 3.0),
+      (152.0, 33.0, 3.5),
+    ]) {
+      final star = Path()
+        ..moveTo(x, y - r)
+        ..quadraticBezierTo(x, y, x + r, y)
+        ..quadraticBezierTo(x, y, x, y + r)
+        ..quadraticBezierTo(x, y, x - r, y)
+        ..quadraticBezierTo(x, y, x, y - r);
+      canvas.drawPath(star, Paint()..color = wash.withValues(alpha: .32));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BrushTrail old) =>
+      old.ink != ink || old.wash != wash || old.rtl != rtl;
+}
+
 /// R55 (Ahmed, 15 Nov): every "Add new …" / "Edit …" page looks and behaves
 /// the same way.
 ///
@@ -15,6 +177,7 @@ class EditorScaffold extends StatelessWidget {
     super.key,
     required this.title,
     required this.body,
+    this.illustration = Icons.draw_outlined,
     required this.isChanged,
     required this.isComplete,
     required this.onSave,
@@ -29,6 +192,7 @@ class EditorScaffold extends StatelessWidget {
 
   final String title;
   final Widget body;
+  final IconData illustration;
 
   /// Something differs from what the page opened with.
   final bool Function() isChanged;
@@ -48,8 +212,7 @@ class EditorScaffold extends StatelessWidget {
   final List<Widget> actions;
   final String? missingHint;
 
-  /// R57: the fixed Shared · Belongs to · Date strip, shown right above
-  /// Cancel/Save (see form_kit.dart).
+  /// Persistent visibility and ownership controls above Cancel/Save.
   final Widget? meta;
 
   static Future<bool> confirmDiscard(BuildContext context) async =>
@@ -92,6 +255,7 @@ class EditorScaffold extends StatelessWidget {
         child: Scaffold(
           appBar: AppBar(
             backgroundColor: Colors.transparent,
+            flexibleSpace: EditorIllustration(illustration),
             title: Text(
               tt(title),
               style: theme.textTheme.headlineSmall?.copyWith(
@@ -427,6 +591,7 @@ class FormFieldSpec {
 Future<List<String>?> showFormPage(
   BuildContext context, {
   required String title,
+  IconData illustration = Icons.draw_outlined,
   required List<FormFieldSpec> fields,
   String saveLabel = 'Save',
   String? intro,
@@ -435,6 +600,7 @@ Future<List<String>?> showFormPage(
   MaterialPageRoute<List<String>>(
     builder: (_) => _FormPage(
       title: title,
+      illustration: illustration,
       fields: fields,
       saveLabel: saveLabel,
       intro: intro,
@@ -446,12 +612,14 @@ Future<List<String>?> showFormPage(
 class _FormPage extends StatefulWidget {
   const _FormPage({
     required this.title,
+    required this.illustration,
     required this.fields,
     required this.saveLabel,
     this.intro,
     this.isNew = false,
   });
   final String title, saveLabel;
+  final IconData illustration;
   final String? intro;
   final bool isNew;
   final List<FormFieldSpec> fields;
@@ -491,6 +659,7 @@ class _FormPageState extends State<_FormPage> {
   @override
   Widget build(BuildContext context) => EditorScaffold(
     title: widget.title,
+    illustration: widget.illustration,
     isNew: widget.isNew,
     isChanged: () => _changed,
     isComplete: () => _complete,
@@ -549,15 +718,20 @@ class EditorPage extends StatelessWidget {
   const EditorPage({
     super.key,
     required this.title,
+    this.illustration = Icons.draw_outlined,
     required this.content,
     this.actions = const [],
   });
   final Widget title;
+  final IconData illustration;
   final Widget content;
   final List<Widget> actions;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: title),
+    appBar: AppBar(
+      title: title,
+      flexibleSpace: EditorIllustration(illustration),
+    ),
     body: _EditorLayout(
       content: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

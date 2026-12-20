@@ -1107,6 +1107,7 @@ class _CheckinRequestPageState extends State<CheckinRequestPage> {
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.volunteer_activism_outlined,
     title: 'Check on ${widget.partnerName ?? 'your partner'}',
     isNew: true,
     isChanged: () => note.text.trim().isNotEmpty,
@@ -1277,6 +1278,7 @@ class _CheckinEditorState extends State<CheckinEditor> {
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.mood_outlined,
     title: widget.existing == null
         ? tt('Record my feeling')
         : tt('Edit my feeling'),
@@ -1432,6 +1434,7 @@ class _PartnerCheckinReplyScreenState extends State<PartnerCheckinReplyScreen> {
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.chat_bubble_outline,
     title: tt('Answer the check-in'),
     isNew: true,
     isChanged: () => mind.text.isNotEmpty || topic.text.isNotEmpty || mood != 3,

@@ -12,7 +12,7 @@ import 'package:onespace/l10n/phrases.dart';
 /// Use the unified Remember checklists instead of creating a second
 /// trip-specific checklist system or overwriting recurring personal routines.
 ///
-/// R67: the suggested checklists moved to the trip's ⋮ menu
+/// Trip plans offers the templates through its floating Checklist button
 /// ([TripPreparationSection.addChecklist]); this section only lists the
 /// checklists already made for the trip, and hides itself when there are none.
 class TripPreparationSection extends StatefulWidget {
@@ -26,7 +26,7 @@ class TripPreparationSection extends StatefulWidget {
     'with_pets': ('Traveling with pets', Icons.pets_outlined),
   };
 
-  /// ⋮ › Add a travel checklist: pick a ready-made list, create it in
+  /// Trip plans → Checklist: pick a ready-made list, create it in
   /// Remember (linked to the trip) and open it.
   static Future<void> addChecklist(BuildContext context, String tripId) async {
     final db = Supabase.instance.client;

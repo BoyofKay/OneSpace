@@ -2,7 +2,7 @@ import 'package:onespace/theme/space_icon.dart';
 
 import '../../core/responsive_field_pair.dart';
 
-import 'package:onespace/features/coordinate/plan_palette.dart';
+import '../../core/editor_scaffold.dart' show EditorHeading;
 
 import '../../core/preferred_currency.dart';
 
@@ -338,16 +338,24 @@ class _ComponentEditorSheetState extends State<ComponentEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ChapterLabel(
-              '${tt(widget.existing == null ? 'Add' : 'Edit')} ${tt('${kind[0].toUpperCase()}${kind.substring(1)}')}',
-              switch (kind) {
+            EditorHeading(
+              title:
+                  '${tt(widget.existing == null ? 'Add' : 'Edit')} ${tt('${kind[0].toUpperCase()}${kind.substring(1)}')}',
+              icon: switch (kind) {
                 'step' => Icons.checklist_rounded,
                 'option' => Icons.compare_arrows_rounded,
                 'voice' => Icons.mic_none_rounded,
                 'link' => Icons.link,
                 'contact' => Icons.contacts_outlined,
                 'location' => Icons.place_outlined,
-                'price' => Icons.sell_outlined,
+                'price' => Icons.payments_outlined,
+                'tag' => Icons.sell_outlined,
+                'date' => Icons.event_outlined,
+                'countdown' => Icons.hourglass_bottom_outlined,
+                'reminder' => Icons.alarm_rounded,
+                'image' => Icons.photo_outlined,
+                'spec' => Icons.list_alt_outlined,
+                'mention' => Icons.alternate_email,
                 _ => Icons.edit_note_rounded,
               },
             ),

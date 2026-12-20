@@ -398,6 +398,7 @@ class _TripItemEditorState extends State<TripItemEditor>
     final w = words;
     final isNote = kind == 'note';
     return EditorScaffold(
+      illustration: Icons.route_outlined,
       title: widget.existing == null
           ? tt('Add to the itinerary')
           : tt('Edit itinerary entry'),

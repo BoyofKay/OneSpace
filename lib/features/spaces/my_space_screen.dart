@@ -1,6 +1,7 @@
 import 'package:onespace/theme/space_icon.dart';
 
 import '../profile/account_surfaces.dart';
+import '../hubs/section_hubs.dart' show RelationshipSettings;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -355,6 +356,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ),
                   ],
 
+                  if (_error == null || _spaceId != null) ...[
+                    const SizedBox(height: 12),
+                    LivingArrangementTile(paired: _members == 2, busy: _busy),
+                  ],
                   if (_legacyPending != null) ...[
                     const SizedBox(height: 12),
                     Card(
@@ -432,6 +437,51 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       child: AccountNotice(_error!, error: true),
                     ),
                 ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Membership stays authoritative. A solo account cannot edit a joint setting.
+class LivingArrangementTile extends StatelessWidget {
+  const LivingArrangementTile({
+    super.key,
+    required this.paired,
+    this.busy = false,
+  });
+  final bool paired;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = tt('Living arrangement & meeting dates');
+    return AccountPanel(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: ListTile(
+        leading: const AccountGlyph(Icons.favorite_border),
+        title: Text(title),
+        subtitle: Text(
+          tt(
+            paired ? 'Together or apart, last visit, next reunion' : 'Living arrangement and meeting dates can be set once your partner joins.',
+          ),
+        ),
+        trailing: paired
+            ? const SpaceIcon(Icons.chevron_right_rounded, size: 21)
+            : null,
+        onTap: !paired || busy
+            ? null
+            : () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(title: Text(tt('Our relationship'))),
+                    body: const SafeArea(
+                      child: SingleChildScrollView(
+                        child: RelationshipSettings(),
+                      ),
+                    ),
+                  ),
+                ),
               ),
       ),
     );

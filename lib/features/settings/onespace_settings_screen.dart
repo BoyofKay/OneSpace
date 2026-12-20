@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 import '../profile/profile_settings_screen.dart';
 import '../connect/partner_gestures_screen.dart';
 import '../../core/current_space_cache.dart';
-import '../hubs/section_hubs.dart';
 import 'personal_days_off_screen.dart';
 import '../../l10n/onespace_strings.dart';
 import '../../theme/appearance_settings_screen.dart';
@@ -25,8 +24,6 @@ import 'special_dates.dart';
 import '../../core/phone_calendar_sync.dart';
 
 import 'package:onespace/l10n/phrases.dart';
-
-import '../../core/usage_events.dart';
 
 /// Central configuration hub, distinct from personal profile details.
 class OneSpaceSettingsScreen extends StatefulWidget {
@@ -150,15 +147,6 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
     ]);
     group(tt('Our relationship'), [
       item(
-        Icons.favorite_border,
-        tt('Living arrangement & meeting dates'),
-        () => page(
-          'Our relationship',
-          const SingleChildScrollView(child: RelationshipSettings()),
-        ),
-        tags: tt('Together or apart, last visit, next reunion'),
-      ),
-      item(
         Icons.badge_outlined,
         tt('Preferred names & labels'),
         () => preference('Preferred names & labels', 'labels'),
@@ -221,7 +209,11 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
           Icons.people_outline,
           tt('My Space'),
           () => push(const MySpaceScreen()),
-          tags: tt('Your partner and space membership'),
+          tags: [
+            tt('Your partner and space membership'),
+            tt('Living arrangement & meeting dates'),
+            tt('Together or apart, last visit, next reunion'),
+          ].join(' '),
         ),
         item(
           Icons.lock_outline,
@@ -232,29 +224,14 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
           Icons.shield_outlined,
           tt('Your data and account'),
           () => push(const AccountDataScreen()),
-          tags: tt('Download my data · Delete my account'),
+          tags: [
+            tt('Download my data · Delete my account'),
+            tt('Privacy'),
+            tt('Share usage statistics'),
+          ].join(' '),
         ),
       ]);
     }
-    group(tt('Privacy'), [
-      (
-        tt('Share usage statistics'),
-        ValueListenableBuilder<bool>(
-          valueListenable: UsageEvents.instance.enabled,
-          builder: (context, on, _) => SwitchListTile(
-            secondary: const AccountGlyph(Icons.insights_outlined),
-            title: Text(tt('Share usage statistics')),
-            subtitle: Text(
-              tt(
-                'Which tabs you open, how long the app is open and notification taps. Never your content.',
-              ),
-            ),
-            value: on,
-            onChanged: (v) => UsageEvents.instance.setEnabled(v),
-          ),
-        ),
-      ),
-    ]);
     return Scaffold(
       appBar: AppBar(
         title: Text(tt('Settings')),

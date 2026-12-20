@@ -3,6 +3,8 @@ import 'package:onespace/theme/scene.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 
 import 'trip_journal.dart';
+import 'journey_sections.dart';
+import '../coordinate/conversation_surfaces.dart';
 import 'journey_route.dart';
 import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
@@ -36,7 +38,13 @@ import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/core/storage_scopes_cache.dart';
 
 class TripsScreen extends StatefulWidget {
-  const TripsScreen({super.key, this.initialTripId, this.embedded = false});
+  const TripsScreen({
+    super.key,
+    this.initialTripId,
+    this.embedded = false,
+    this.focusConversation = false,
+  });
+  final bool focusConversation;
   final String? initialTripId;
 
   /// R61: shown as the "Trips" tab inside Coordinate (no own app bar).
@@ -181,13 +189,16 @@ class _TripsScreenState extends State<TripsScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           if (match != null) {
-            open(match);
+            open(match, focusConversation: widget.focusConversation);
           } else {
             // A valid deep link may point past the first 200 list rows.
             // The detail query remains protected by the trip's RLS policy.
             Navigator.of(context).push<void>(
               MaterialPageRoute(
-                builder: (_) => TripDetail(tripId: widget.initialTripId!),
+                builder: (_) => TripDetail(
+                  tripId: widget.initialTripId!,
+                  focusConversation: widget.focusConversation,
+                ),
               ),
             );
           }
@@ -215,10 +226,16 @@ class _TripsScreenState extends State<TripsScreen> {
     if (saved == true && mounted) await load();
   }
 
-  Future<void> open(Map<String, dynamic> trip) async {
+  Future<void> open(
+    Map<String, dynamic> trip, {
+    bool focusConversation = false,
+  }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => TripDetail(tripId: trip['id'].toString()),
+        builder: (_) => TripDetail(
+          tripId: trip['id'].toString(),
+          focusConversation: focusConversation,
+        ),
       ),
     );
     if (mounted) await load();
@@ -264,8 +281,6 @@ class _TripsScreenState extends State<TripsScreen> {
         showHistory: showArchived,
         onToggleHistory: () => setState(() => showArchived = !showArchived),
       ),
-      if (space != null || personalReady)
-        PlanAddAction(label: tt('Add trip'), onPressed: () => edit()),
     ];
     return Scaffold(
       backgroundColor: widget.embedded ? Colors.transparent : null,
@@ -280,6 +295,9 @@ class _TripsScreenState extends State<TripsScreen> {
                 onClear: () => setState(() => showArchived = false),
               ),
             ),
+      floatingActionButton: (space != null || personalReady) && !showArchived
+          ? PlanAddAction(label: tt('Add trip'), onPressed: () => edit())
+          : null,
       body: RefreshIndicator(
         onRefresh: load,
         child: ListView(
@@ -288,7 +306,7 @@ class _TripsScreenState extends State<TripsScreen> {
             16,
             12,
             16,
-            24 + MediaQuery.paddingOf(context).bottom,
+            100 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             if (widget.embedded) ...[
@@ -621,6 +639,7 @@ class _TripEditorState extends State<TripEditor>
     final flight = mode == 'flight';
     final p = people;
     return EditorScaffold(
+      illustration: Icons.flight_takeoff_rounded,
       title: editing ? tt('Edit trip') : tt('New trip'),
       isNew: !editing,
       isChanged: () => changed,
@@ -854,7 +873,12 @@ class _TripEditorState extends State<TripEditor>
 }
 
 class TripDetail extends StatefulWidget {
-  const TripDetail({super.key, required this.tripId});
+  const TripDetail({
+    super.key,
+    required this.tripId,
+    this.focusConversation = false,
+  });
+  final bool focusConversation;
   final String tripId;
   @override
   State<TripDetail> createState() => _TripDetailState();
@@ -867,7 +891,38 @@ class _TripDetailState extends State<TripDetail> {
   Map<String, dynamic>? trip;
   List<Map<String, dynamic>> items = [], messages = [];
   bool loading = true, busy = false, showRemoved = false, flightBooked = false;
-  int section = 0;
+  JourneySection? _selected;
+  Timer? _midnight;
+  late final AppLifecycleListener _lifecycle;
+  final _scroll = ScrollController();
+  int _messageLimit = 250;
+  bool _attaching = false;
+
+  Future<void> _attach() async {
+    if (_attaching) return;
+    setState(() => _attaching = true);
+    try {
+      await TripDocumentsSection.attach(context, widget.tripId, items);
+    } finally {
+      if (mounted) setState(() => _attaching = false);
+    }
+  }
+
+  // A paused phone can miss the timer. Refresh both on resume and when
+  // local midnight passes, even when a long trip remains open.
+  void _watchDay() {
+    _midnight?.cancel();
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(tomorrow.difference(now), _newDay);
+  }
+
+  void _newDay() {
+    if (!mounted) return;
+    _watchDay();
+    setState(() {});
+  }
+
   final previews = <String, String>{};
   bool? flightsOpen;
   SpacePeople? people;
@@ -879,6 +934,9 @@ class _TripDetailState extends State<TripDetail> {
   @override
   void initState() {
     super.initState();
+    if (widget.focusConversation) _selected = JourneySection.conversation;
+    _watchDay();
+    _lifecycle = AppLifecycleListener(onResume: _newDay);
     _changes = db
         .channel('trip-detail-' + widget.tripId)
         .onPostgresChanges(
@@ -948,6 +1006,9 @@ class _TripDetailState extends State<TripDetail> {
     _debounce?.cancel();
     final channel = _changes;
     if (channel != null) unawaited(db.removeChannel(channel));
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    _scroll.dispose();
     message.dispose();
     super.dispose();
   }
@@ -985,8 +1046,9 @@ class _TripDetailState extends State<TripDetail> {
               .from('trip_messages')
               .select()
               .eq('trip_id', widget.tripId)
-              .order('created_at', ascending: true)
-              .limit(250),
+              .isFilter('archived_at', null)
+              .order('created_at', ascending: false)
+              .limit(_messageLimit),
         ),
         safe(
           db
@@ -1012,17 +1074,24 @@ class _TripDetailState extends State<TripDetail> {
                   (b['local_time'] ?? '99:99').toString(),
                 );
         });
+      final firstOpen = trip == null;
+      final followChat =
+          _selected == JourneySection.conversation &&
+          (firstOpen ||
+              (_scroll.hasClients && _scroll.position.extentAfter < 60));
       setState(() {
         previews.clear();
         trip = t;
         items = ordered;
         if (results[1] != null) {
-          messages = List<Map<String, dynamic>>.from(results[1]);
+          messages = List<Map<String, dynamic>>.from(results[1]).reversed
+              .toList();
         }
         if (results[2] != null) flightBooked = (results[2] as List).isNotEmpty;
         loading = false;
         error = failures == 0 ? null : 'Some trip sections could not refresh. Existing information is kept; pull down to retry.';
       });
+      if (followChat) _latestMessage();
     } on PostgrestException catch (e) {
       if (mounted && request == _request && db.auth.currentUser?.id == user) {
         setState(() {
@@ -1153,7 +1222,20 @@ class _TripDetailState extends State<TripDetail> {
         'trip_id': widget.tripId,
         'body': body,
       });
-      message.clear();
+      if (!mounted) return;
+      if (message.text.trim() == body) message.clear();
+      setState(() => _selected = JourneySection.conversation);
+    });
+    if (mounted && error == null) _latestMessage();
+  }
+
+  void _latestMessage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          _selected == JourneySection.conversation &&
+          _scroll.hasClients) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
     });
   }
 
@@ -1186,9 +1268,6 @@ class _TripDetailState extends State<TripDetail> {
     }
   }
 
-  String label(Object? user) => user == db.auth.currentUser?.id
-      ? 'You'
-      : (people?.partnerName ?? 'Partner');
   String _date(Object? raw) {
     final d = DateTime.tryParse((raw ?? '').toString());
     return d == null
@@ -1336,7 +1415,11 @@ class _TripDetailState extends State<TripDetail> {
     );
   }
 
-  Widget _journeyInfo(Map<String, dynamic> t, String status) {
+  Widget _journeyInfo(
+    Map<String, dynamic> t,
+    String status,
+    JourneyPhase phase,
+  ) {
     final theme = Theme.of(context);
     final p = people;
     final who = t['traveler_id'] == null
@@ -1375,7 +1458,21 @@ class _TripDetailState extends State<TripDetail> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              tt(TripRules.countdownLabel(start, DateTime.now())),
+              switch (phase) {
+                JourneyPhase.returning => journeyCopy(
+                  'Returning today',
+                  'العودة اليوم',
+                ),
+                JourneyPhase.sameDay => journeyCopy(
+                  'Departure and return today',
+                  'الذهاب والعودة اليوم',
+                ),
+                JourneyPhase.away => journeyCopy(
+                  'Day ${CalendarRules.calendarDaysUntil(start, DateTime.now()) + 1}',
+                  'اليوم ${CalendarRules.calendarDaysUntil(start, DateTime.now()) + 1}',
+                ),
+                _ => tt(TripRules.countdownLabel(start, DateTime.now())),
+              },
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.primary,
               ),
@@ -1394,8 +1491,27 @@ class _TripDetailState extends State<TripDetail> {
         .toList();
     final amounts = TripRules.sumByCurrency(active);
     final isFlight = (t?['travel_mode'] ?? 'flight') == 'flight';
-    final st = t == null ? 'planning' : TripRules.status(t, DateTime.now());
-    final stops = section == 1
+    final now = DateTime.now();
+    final st = t == null ? 'planning' : TripRules.status(t, now);
+    final phase = JourneyPhase.forTrip(t ?? const {}, now);
+    final section = _selected ?? phase.initialSection;
+    final personal =
+        t?['private_space_id'] != null || t?['visibility'] == 'private';
+    final me = db.auth.currentUser?.id ?? '';
+    final spaceId = personal ? null : t?['space_id']?.toString();
+    final names = spaceId == null
+        ? null
+        : CurrentSpaceCache.instance.memberNamesFor(spaceId);
+    final withPreparation =
+        OneSpaceEnv.usesLegacyBackend || t?['private_space_id'] == null;
+    final VoidCallback? add = switch (section) {
+      JourneySection.itinerary || JourneySection.bookings => () => editItem(),
+      JourneySection.documents => _attaching ? null : _attach,
+      JourneySection.plans when withPreparation =>
+        () => TripPreparationSection.addChecklist(context, widget.tripId),
+      _ => null,
+    };
+    final stops = section == JourneySection.bookings
         ? shown
               .where(
                 (e) =>
@@ -1431,207 +1547,225 @@ class _TripDetailState extends State<TripDetail> {
               mode: SceneMode.travel,
               onRetry: load,
             )
-          : RefreshIndicator(
-              onRefresh: load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-
-                padding: EdgeInsets.zero,
-                children: [
-                  JourneyMasthead(
-                    overview: _journeyInfo(t, st),
-                    menu: ItemMenu(
-                      kind: 'trip',
-                      recordId: widget.tripId,
-                      title: t['title']?.toString(),
-                      statusActions: [
-                        if (t['archived_at'] == null &&
-                            st != 'cancelled' &&
-                            st != 'completed')
-                          ItemMenuAction(
-                            tt('Cancel trip'),
-                            MenuIcons.cancel,
-                            () => setCancelled(true),
-                          ),
-                        if (t['archived_at'] == null && st == 'cancelled')
-                          ItemMenuAction(
-                            tt('Reopen'),
-                            MenuIcons.reopen,
-                            () => setCancelled(false),
-                          ),
-                      ],
-                      onOpen: editTrip,
-                      moreActions: [
-                        if (section != 0)
-                          ItemMenuAction(
-                            tt('Add'),
-                            Icons.add,
-                            () => editItem(),
-                          ),
-                        if ((OneSpaceEnv.usesLegacyBackend ||
-                                t['private_space_id'] == null) &&
-                            t['space_id'] != null &&
-                            t['archived_at'] == null &&
-                            CounterSource.trip(t) != null)
-                          ItemMenuAction(
-                            'Add to counters',
-                            Icons.hourglass_bottom_outlined,
-                            () => CounterSourceActions.open(
-                              context,
-                              t['space_id'].toString(),
-                              CounterSource.trip(t),
+          : ConversationBody(
+              onAdd: add,
+              addLabel: switch (section) {
+                JourneySection.documents => 'Attach',
+                JourneySection.plans => 'Checklist',
+                _ => 'Add',
+              },
+              composer: ConversationComposer(
+                spaceId: spaceId,
+                controller: message,
+                maxLength: 3000,
+                onSend: busy ? null : postMessage,
+                hint: personal
+                    ? tt('Add my note')
+                    : tt('Message your partner…'),
+                sendLabel: personal ? tt('Add my note') : tt('Send message'),
+              ),
+              content: RefreshIndicator(
+                onRefresh: load,
+                child: ListView(
+                  controller: _scroll,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  children: [
+                    JourneyMasthead(
+                      overview: _journeyInfo(t, st, phase),
+                      menu: ItemMenu(
+                        kind: 'trip',
+                        recordId: widget.tripId,
+                        title: t['title']?.toString(),
+                        statusActions: [
+                          if (t['archived_at'] == null &&
+                              st != 'cancelled' &&
+                              st != 'completed')
+                            ItemMenuAction(
+                              tt('Cancel trip'),
+                              MenuIcons.cancel,
+                              () => setCancelled(true),
                             ),
-                          ),
-                        if (isFlight)
-                          ItemMenuAction(
-                            tt('Search on Google Flights'),
-                            Icons.travel_explore,
-                            () => openLink(tripGoogleFlights(t).toString()),
-                          ),
-                        if (OneSpaceEnv.usesLegacyBackend ||
-                            t['private_space_id'] == null)
-                          ItemMenuAction(
-                            tt('Add a travel checklist'),
-                            Icons.checklist_outlined,
-                            () => TripPreparationSection.addChecklist(
-                              context,
-                              widget.tripId,
+                          if (t['archived_at'] == null && st == 'cancelled')
+                            ItemMenuAction(
+                              tt('Reopen'),
+                              MenuIcons.reopen,
+                              () => setCancelled(false),
                             ),
-                          ),
-                        if (t['space_id'] != null)
-                          ItemMenuAction(
-                            tt('Create from this'),
-                            MenuIcons.createFrom,
-                            () => createFromThis(
-                              context,
-                              kind: LinkKind.trip,
-                              id: widget.tripId,
-                              spaceId: t['space_id'].toString(),
-                              title: t['title'].toString(),
-                              date: DateTime.tryParse(
-                                t['start_on']?.toString() ?? '',
-                              ),
-                              shared: t['visibility'] != 'private',
-                              onLinked: () => _links.currentState?.reload(),
-                            ),
-                          ),
-                      ],
-                      removed: t['archived_at'] != null,
-                      onRemove: busy ? null : setTripRemoved,
-                    ),
-                  ),
-                  ...<Widget>[
-                    JourneyTabs(
-                      selected: section,
-                      itineraryCount: active.length,
-                      onChanged: (i) => setState(() => section = i),
-                    ),
-                    if (section == 0) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 4,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            tt('Local times, exactly as on the booking.'),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          if (items.any((i) => i['archived_at'] != null))
-                            IconButton(
-                              tooltip: tt(
-                                showRemoved ? 'Hide removed' : 'Show removed',
-                              ),
-                              isSelected: showRemoved,
-                              icon: const SpaceIcon(Icons.delete_outline),
-                              selectedIcon: const SpaceIcon(Icons.delete),
-                              onPressed: () =>
-                                  setState(() => showRemoved = !showRemoved),
-                            ),
-                          FilledButton.tonalIcon(
-                            onPressed: () => editItem(),
-                            icon: const SpaceIcon(Icons.add),
-                            label: Text(tt('Add')),
-                          ),
                         ],
+                        onOpen: editTrip,
+                        moreActions: [
+                          if ((OneSpaceEnv.usesLegacyBackend ||
+                                  t['private_space_id'] == null) &&
+                              t['space_id'] != null &&
+                              t['archived_at'] == null &&
+                              CounterSource.trip(t) != null)
+                            ItemMenuAction(
+                              'Add to counters',
+                              Icons.hourglass_bottom_outlined,
+                              () => CounterSourceActions.open(
+                                context,
+                                t['space_id'].toString(),
+                                CounterSource.trip(t),
+                              ),
+                            ),
+                          if (isFlight)
+                            ItemMenuAction(
+                              tt('Search on Google Flights'),
+                              Icons.travel_explore,
+                              () => openLink(tripGoogleFlights(t).toString()),
+                            ),
+                          if (t['space_id'] != null)
+                            ItemMenuAction(
+                              tt('Create from this'),
+                              MenuIcons.createFrom,
+                              () => createFromThis(
+                                context,
+                                kind: LinkKind.trip,
+                                id: widget.tripId,
+                                spaceId: t['space_id'].toString(),
+                                title: t['title'].toString(),
+                                date: DateTime.tryParse(
+                                  t['start_on']?.toString() ?? '',
+                                ),
+                                shared: t['visibility'] != 'private',
+                                onLinked: () => _links.currentState?.reload(),
+                              ),
+                            ),
+                        ],
+                        removed: t['archived_at'] != null,
+                        onRemove: busy ? null : setTripRemoved,
                       ),
-                      const SizedBox(height: 6),
-                    ],
-                    if (section == 2) ...[
-                      const SizedBox(height: 16),
-                      if (places.isEmpty)
-                        Text(
-                          journeyCopy(
-                            'Add a location to an itinerary item to see it here.',
-                            'أضف موقعاً إلى خطة الرحلة ليظهر هنا.',
-                          ),
+                    ),
+                    ...<Widget>[
+                      JourneyTabs(
+                        phase: phase,
+                        personal: personal,
+                        selected: section,
+                        itineraryCount: active.length,
+                        onChanged: (tab) {
+                          FocusScope.of(context).unfocus();
+                          setState(() => _selected = tab);
+                          if (tab == JourneySection.conversation) {
+                            _latestMessage();
+                          }
+                        },
+                      ),
+                      if (section == JourneySection.itinerary) ...[
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 4,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              tt('Local times, exactly as on the booking.'),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            if (items.any((i) => i['archived_at'] != null))
+                              IconButton(
+                                tooltip: tt(
+                                  showRemoved ? 'Hide removed' : 'Show removed',
+                                ),
+                                isSelected: showRemoved,
+                                icon: const SpaceIcon(Icons.delete_outline),
+                                selectedIcon: const SpaceIcon(Icons.delete),
+                                onPressed: () =>
+                                    setState(() => showRemoved = !showRemoved),
+                              ),
+                          ],
                         ),
-                      for (final (i, address) in places.indexed)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            child: Text(
-                              MaterialLocalizations.of(context)
-                                  .formatDecimal(i + 1),
+                        const SizedBox(height: 6),
+                      ],
+                      if (section == JourneySection.places) ...[
+                        const SizedBox(height: 16),
+                        if (places.isEmpty)
+                          Text(
+                            journeyCopy(
+                              'Add a location to an itinerary item to see it here.',
+                              'أضف موقعاً إلى خطة الرحلة ليظهر هنا.',
                             ),
                           ),
-                          onTap: () => directions(address),
-                          title: Text(address),
-                          trailing: SpaceIcon(
-                            Icons.directions_outlined,
-                            semanticLabel: journeyCopy(
-                              'Directions',
-                              'الاتجاهات',
-                            ),
-                          ),
-                        ),
-                    ] else ...[
-                      if (section == 0) ...[
-                        if (shown.isEmpty)
-                          Card(
-                            elevation: 0,
-                            child: Padding(
-                              padding: const EdgeInsets.all(18),
+                        for (final (i, address) in places.indexed)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: CircleAvatar(
                               child: Text(
-                                tt(
-                                  'Add a flight, stay, activity or reservation to build the journey.',
+                                MaterialLocalizations.of(context)
+                                    .formatDecimal(i + 1),
+                              ),
+                            ),
+                            onTap: () => directions(address),
+                            title: Text(address),
+                            trailing: SpaceIcon(
+                              Icons.directions_outlined,
+                              semanticLabel: journeyCopy(
+                                'Directions',
+                                'الاتجاهات',
+                              ),
+                            ),
+                          ),
+                      ] else if (section == JourneySection.itinerary ||
+                          section == JourneySection.bookings) ...[
+                        if (section == JourneySection.bookings &&
+                            stops.isEmpty &&
+                            !isFlight)
+                          Text(
+                            journeyCopy(
+                              'Add a stay or reservation to your itinerary.',
+                              'أضف إقامة أو حجزًا إلى خط السير.',
+                            ),
+                          ),
+                        if (section == JourneySection.itinerary) ...[
+                          if (shown.isEmpty)
+                            Card(
+                              elevation: 0,
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Text(
+                                  tt(
+                                    'Add a flight, stay, activity or reservation to build the journey.',
+                                  ),
                                 ),
                               ),
                             ),
+                        ],
+                        for (int i = 0; i < stops.length; i++) ...[
+                          if (!sameDay(i, i - 1))
+                            JourneyDay(
+                              date: DateTime.tryParse(
+                                journeyValue(stops[i]['local_date']),
+                              ),
+                              start: DateTime.tryParse(
+                                journeyValue(t['start_on']),
+                              ),
+                            ),
+                          itineraryCard(
+                            stops[i],
+                            first: !sameDay(i, i - 1),
+                            last: !sameDay(i, i + 1),
                           ),
+                        ],
                       ],
-                      for (int i = 0; i < stops.length; i++) ...[
-                        if (!sameDay(i, i - 1))
-                          JourneyDay(
-                            date: DateTime.tryParse(
-                              journeyValue(stops[i]['local_date']),
-                            ),
-                            start: DateTime.tryParse(
-                              journeyValue(t['start_on']),
-                            ),
-                          ),
-                        itineraryCard(
-                          stops[i],
-                          first: !sameDay(i, i - 1),
-                          last: !sameDay(i, i + 1),
+                      const SizedBox(height: 12),
+                      if (section == JourneySection.documents && _attaching)
+                        const LinearProgressIndicator(),
+                      if (section == JourneySection.documents)
+                        TripDocumentsSection(
+                          onPreview: (doc) {
+                            setState(() {
+                              previews[journeyValue(doc['item_id'])] =
+                                  journeyValue(doc['id']);
+                              _selected = JourneySection.itinerary;
+                            });
+                          },
+                          tripId: widget.tripId,
+                          itineraryItems: items,
                         ),
-                      ],
-                    ],
-                    const SizedBox(height: 12),
-                    if (section == 1) ...[
-                      TripDocumentsSection(
-                        onPreview: (doc) {
-                          setState(() {
-                            previews[journeyValue(doc['item_id'])] =
-                                journeyValue(doc['id']);
-                            section = 0;
-                          });
-                        },
-                        tripId: widget.tripId,
-                        itineraryItems: items,
-                      ),
-                      if (isFlight) ...[
+                      if (section == JourneySection.bookings && isFlight) ...[
                         const SizedBox(height: 12),
                         Card(
                           elevation: 0,
@@ -1676,125 +1810,100 @@ class _TripDetailState extends State<TripDetail> {
                           ),
                         ),
                       ],
-                    ],
-                    if (OneSpaceEnv.usesLegacyBackend ||
-                        t['private_space_id'] == null)
-                      LinkedItemsStrip(
-                        key: _links,
-                        kind: LinkKind.trip,
-                        id: widget.tripId,
-                      ),
-                    if ((t['notes'] ?? '').toString().isNotEmpty)
-                      Card(
-                        elevation: 0,
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: SelectableText(t['notes'].toString()),
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    if (amounts.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        tt('Costs so far: ') +
-                            tt(TripRules.formatTotals(amounts)),
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                    ],
-                    if (OneSpaceEnv.usesLegacyBackend ||
-                        t['private_space_id'] == null)
-                      TripPreparationSection(tripId: widget.tripId),
-                    const Divider(height: 30),
-                    Text(
-                      tt(
-                        !OneSpaceEnv.usesLegacyBackend &&
-                                t['private_space_id'] != null
-                            ? 'My trip notes'
-                            : 'Trip conversation',
-                      ),
-                      style: journeyHeading(context, 24),
-                    ),
-                    const SizedBox(height: 8),
-                    if (messages.where((m) => m['archived_at'] == null).isEmpty)
-                      Text(
-                        tt(
-                          !OneSpaceEnv.usesLegacyBackend &&
-                                  t['private_space_id'] != null
-                              ? 'Keep personal notes about this trip.'
-                              : 'Share ideas or updates for this trip.',
-                        ),
-                      ),
-                    for (final m in messages.where(
-                      (m) => m['archived_at'] == null,
-                    ))
-                      Card(
-                        elevation: 0,
-                        color: m['created_by'] == db.auth.currentUser?.id
-                            ? Theme.of(context).colorScheme.primaryContainer
-                            : null,
-                        child: ListTile(
+                      if (section == JourneySection.plans) ...[
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const SpaceIcon(Icons.edit_note_outlined),
                           title: Text(
-                            tt(label(m['created_by'])),
-                            style: Theme.of(context).textTheme.labelMedium,
+                            tt('Plans, ideas and things to remember'),
                           ),
-                          subtitle: Text(tt(m['body'].toString())),
-                          trailing: m['created_by'] == db.auth.currentUser?.id
-                              ? IconButton(
-                                  tooltip: tt('Retract my message'),
-                                  icon: const SpaceIcon(Icons.delete_outline),
-                                  onPressed: busy ? null : () => retract(m),
-                                )
-                              : null,
+                          subtitle: journeyValue(t['notes']).isEmpty
+                              ? null
+                              : SelectableText(t['notes'].toString()),
+                          trailing: const SpaceIcon(Icons.edit_outlined),
+                          onTap: editTrip,
                         ),
-                      ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: message,
-                      maxLength: 3000,
-                      minLines: 2,
-                      maxLines: 4,
-                      decoration: InputDecoration(
-                        labelText: tt(
-                          !OneSpaceEnv.usesLegacyBackend &&
-                                  t['private_space_id'] != null
-                              ? 'Add my note'
-                              : 'Share a thought',
+                        if (amounts.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Text(
+                              tt('Costs so far: ') +
+                                  TripRules.formatTotals(amounts),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                          ),
+                        if (withPreparation) ...[
+                          LinkedItemsStrip(
+                            key: _links,
+                            kind: LinkKind.trip,
+                            id: widget.tripId,
+                          ),
+                          TripPreparationSection(tripId: widget.tripId),
+                        ],
+                      ],
+                      if (section == JourneySection.conversation) ...[
+                        if (messages.isEmpty)
+                          Text(
+                            tt(
+                              personal
+                                  ? 'Keep personal notes about this trip.'
+                                  : 'Share ideas or updates for this trip.',
+                            ),
+                          ),
+                        if (messages.length == _messageLimit)
+                          TextButton(
+                            onPressed: () {
+                              _messageLimit += 250;
+                              load();
+                            },
+                            child: Text(
+                              journeyCopy(
+                                'Earlier messages',
+                                'الرسائل السابقة',
+                              ),
+                            ),
+                          ),
+                        for (final m in messages)
+                          ConversationBubble(
+                            key: ValueKey(m['id']),
+                            author: m['created_by']?.toString(),
+                            me: me,
+                            memberNames: names,
+                            body: m['body']?.toString() ?? '',
+                            createdAt: m['created_at'],
+                            onRetract: !busy && m['created_by'] == me
+                                ? () => retract(m)
+                                : null,
+                          ),
+                      ],
+                      if (error != null)
+                        Text(
+                          tt(error!),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
-                      ),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: FilledButton.icon(
-                        onPressed: busy ? null : postMessage,
-                        icon: const SpaceIcon(Icons.send_outlined),
-                        label: Text(tt('Send')),
-                      ),
-                    ),
-                    if (error != null)
-                      Text(
-                        tt(error!),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
 
-                    const SafeArea(top: false, child: SizedBox(height: 32)),
-                  ].map(
-                    (w) => Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 850),
-                        child: SafeArea(
-                          top: false,
-                          bottom: false,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: SizedBox(width: double.infinity, child: w),
+                      SizedBox(height: add == null ? 16 : 96),
+                    ].map(
+                      (w) => Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 850),
+                          child: SafeArea(
+                            top: false,
+                            bottom: false,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              child: SizedBox(width: double.infinity, child: w),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
     );

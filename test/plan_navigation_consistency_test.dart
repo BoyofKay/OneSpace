@@ -134,24 +134,28 @@ void main() {
     },
   );
 
-  testWidgets('A single named toolbar action can be disabled while saving', (
+  testWidgets('One floating add action can be disabled while saving', (
     tester,
   ) async {
     var count = 0;
     Widget host(bool busy) => MaterialApp(
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Calendar'),
-          actions: [
-            PlanAddAction(
-              label: 'Add event',
-              onPressed: busy ? null : () => count++,
-            ),
-          ],
+        appBar: AppBar(title: const Text('Calendar')),
+        floatingActionButton: PlanAddAction(
+          label: 'Add event',
+          onPressed: busy ? null : () => count++,
         ),
       ),
     );
     await tester.pumpWidget(host(false));
+    expect(tester.getTopLeft(find.byType(PlanAddAction)).dy, greaterThan(450));
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(PlanAddAction),
+      ),
+      findsNothing,
+    );
     expect(find.byTooltip('Add event'), findsOneWidget);
     final glyph = find.descendant(
       of: find.byType(PlanAddAction),
@@ -167,8 +171,8 @@ void main() {
     await tester.pumpAndSettle();
     final icon = find.descendant(
       of: find.byType(PlanAddAction),
-      matching: find.byType(IconButton),
+      matching: find.byType(FloatingActionButton),
     );
-    expect(tester.widget<IconButton>(icon).onPressed, isNull);
+    expect(tester.widget<FloatingActionButton>(icon).onPressed, isNull);
   });
 }

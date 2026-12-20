@@ -346,10 +346,12 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
           showHistory: showArchived,
           onToggleHistory: () => setState(() => showArchived = !showArchived),
         ),
-        if (contentScope?.canCreatePrivate == true && !showArchived)
-          PlanAddAction(label: tt('Start activity'), onPressed: create),
       ],
     ),
+    floatingActionButton:
+        contentScope?.canCreatePrivate == true && !showArchived
+        ? PlanAddAction(label: tt('Start activity'), onPressed: create)
+        : null,
     body: RefreshIndicator(
       onRefresh: load,
       child: ListView(
@@ -358,7 +360,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
           16,
           4,
           16,
-          22 + MediaQuery.paddingOf(context).bottom,
+          100 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           if (error != null) PlanNotice(message: tt(error!), onRetry: load),

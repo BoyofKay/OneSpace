@@ -1275,6 +1275,7 @@ class _PlaceEditorState extends State<PlaceEditor>
     final loc = MaterialLocalizations.of(context);
     final isNew = widget.existing == null;
     return EditorScaffold(
+      illustration: Icons.map_outlined,
       title: isNew
           ? (status == 'wishlist' ? 'New dream place' : 'New place')
           : 'Edit place',

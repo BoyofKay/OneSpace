@@ -314,6 +314,7 @@ class _DayOffEditorPageState extends State<DayOffEditorPage> {
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    illustration: Icons.wb_sunny_outlined,
     title: widget.isNew ? tt('Add day off') : tt('Edit day off'),
     isNew: widget.isNew,
     isChanged: () =>

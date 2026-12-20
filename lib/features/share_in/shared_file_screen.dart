@@ -183,6 +183,7 @@ class _SharedFileScreenState extends State<SharedFileScreen> {
     final f = widget.file;
     final kb = (f.bytes.length / 1024).round();
     return EditorScaffold(
+      illustration: Icons.inbox_outlined,
       title: f.isImage ? tt('Save shared photo') : tt('Save shared PDF'),
       isNew: true,
       isChanged: () => true,

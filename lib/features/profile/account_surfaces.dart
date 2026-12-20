@@ -1,3 +1,4 @@
+import '../../core/current_space_cache.dart';
 import '../../theme/header_art.dart';
 
 import 'package:onespace/theme/space_icon.dart';
@@ -187,7 +188,7 @@ class AccountCover extends StatelessWidget {
       );
     return LayoutBuilder(
       builder: (context, box) {
-        final quiet = wideType || !brand || compact;
+        final quiet = wideType || compact;
         return Stack(
           clipBehavior: Clip.none,
           alignment: AlignmentDirectional.centerStart,
@@ -197,10 +198,14 @@ class AccountCover extends StatelessWidget {
               bottom: -12,
               start: -16,
               end: -16,
-              child: HeaderPhotograph(quiet: quiet),
+              child: ValueListenableBuilder<bool?>(
+                valueListenable: CurrentSpaceCache.paired,
+                builder: (_, paired, _) =>
+                    HeaderPhotograph(quiet: quiet, paired: paired == true),
+              ),
             ),
             ConstrainedBox(
-              constraints: BoxConstraints(minHeight: compact ? 76 : 152),
+              constraints: BoxConstraints(minHeight: compact ? 82 : 168),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 heightFactor: 1,

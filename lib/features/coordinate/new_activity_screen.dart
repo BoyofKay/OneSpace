@@ -149,7 +149,6 @@ class _NewActivityScreenState extends State<NewActivityScreen>
   String get signature =>
       [title.text, details.text, shared, dueOn, purpose, forUserId].join('|');
 
-  final db = Supabase.instance.client;
   late final title = TextEditingController(text: widget.initialTitle);
   late final details = TextEditingController(text: widget.initialDetails);
   ActivityPurpose? purpose;
@@ -195,6 +194,7 @@ class _NewActivityScreenState extends State<NewActivityScreen>
       error = null;
     });
     try {
+      final db = Supabase.instance.client;
       final created = await db
           .from('activities')
           .insert(draft.toScopedInsert(widget.scope))
@@ -236,6 +236,7 @@ class _NewActivityScreenState extends State<NewActivityScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return EditorScaffold(
+      illustration: Icons.explore_outlined,
       title: tt('Start activity'),
       isNew: true,
       isChanged: () => changed,
@@ -245,21 +246,21 @@ class _NewActivityScreenState extends State<NewActivityScreen>
       saving: saving,
       onSave: _save,
       meta: MetaStrip(
-        value: MetaValues(shared: shared, belongsTo: forUserId, date: dueOn),
+        value: MetaValues(shared: shared, belongsTo: forUserId),
         people: people,
         showVisibility: true,
         personal: !widget.scope.canCreateShared,
         showBelongs: people != null && widget.scope.canCreateShared,
-        dateLabel: tt('Due date'),
+        showDate: false,
         enabled: !saving,
         onChanged: (v) => setState(() {
           shared = v.shared;
-          dueOn = v.date;
           forUserId = v.belongsTo;
         }),
       ),
       body: SafeArea(
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
           children: [
             PlanTitleField(
@@ -284,6 +285,13 @@ class _NewActivityScreenState extends State<NewActivityScreen>
                   counterText: '',
                 ),
               ),
+            ),
+            DateField(
+              label: tt('Due date'),
+              value: dueOn,
+              first: DateTime(DateTime.now().year - 2),
+              enabled: !saving,
+              onChanged: (date) => setState(() => dueOn = date),
             ),
             ChapterLabel(tt('What is it for?'), Icons.explore_outlined),
             PlanPalette(

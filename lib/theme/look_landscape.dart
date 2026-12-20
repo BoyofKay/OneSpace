@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Original miniature prints for the everyday collection. All details are
+/// Original miniature prints for everyday and seasonal looks. All details are
 /// drawn in a single pass, so a grid of swatches needs no tickers or assets.
 class LookLandscape extends StatelessWidget {
   const LookLandscape({super.key, required this.id, required this.dark});
@@ -41,8 +41,14 @@ class _Print extends CustomPainter {
     canvas.scale(size.width / 360, size.height / 176);
     final p = _Printmaking(canvas, dark);
     switch (id) {
+      case 'daybreak':
+        p.daybreak();
       case 'coast':
         p.coast();
+      case 'summer':
+        p.summer();
+      case 'autumn':
+        p.autumn();
       case 'midnight':
         p.midnight();
       case 'olive':
@@ -198,6 +204,40 @@ class _Printmaking {
     }
   }
 
+  void daybreak() {
+    sky(0x347ee9, 0x9cdbff, 0xffdea5);
+    glow(259, 86, 92, 0xffedbf, .85);
+    sun(259, 86, 19);
+    birds(195, 48, 0x244e9d);
+    shape(
+      Path()
+        ..moveTo(0, 84)
+        ..lineTo(87, 47)
+        ..lineTo(161, 96)
+        ..lineTo(224, 113)
+        ..lineTo(360, 69)
+        ..lineTo(360, 176)
+        ..lineTo(0, 176),
+      0x649cdf,
+      .8,
+    );
+    shape(
+      Path()
+        ..moveTo(0, 83)
+        ..quadraticBezierTo(148, 105, 219, 129)
+        ..lineTo(360, 93)
+        ..lineTo(360, 176)
+        ..lineTo(0, 176),
+      0x336bc6,
+    );
+    block(0, 130, 360, 48, 0x569fee);
+    for (var i = 0; i < 19; i++) {
+      final x = 255 + random.nextDouble() * 28 - 14;
+      final y = 132 + i * 2.4;
+      block(x - 13, y, random.nextDouble() * 25 + 4, 1.3, 0xffedcb, .72);
+    }
+  }
+
   void coast() {
     sky(
       tone(0xe7f5ee, 0x102636),
@@ -299,6 +339,192 @@ class _Printmaking {
       2,
       .7,
     );
+  }
+
+  /// A striped parasol on a quiet cove. At dusk the village lights and the
+  /// moon take over from the sun's reflection on the water.
+  void summer() {
+    sky(
+      tone(0xd8faf7, 0x0b193a),
+      tone(0x77d7e8, 0x174477),
+      tone(0xffdb9c, 0xc37b74),
+    );
+    if (dark) stars(21);
+    sun(182, 49, dark ? 11 : 18);
+    shape(
+      Path()
+        ..moveTo(0, 39)
+        ..lineTo(36, 46)
+        ..lineTo(69, 74)
+        ..lineTo(115, 81)
+        ..lineTo(143, 95)
+        ..lineTo(0, 95),
+      tone(0x589da2, 0x162f56),
+    );
+    for (final (x, y) in [
+      (27.0, 59.0),
+      (46.0, 68.0),
+      (67.0, 77.0),
+      (96.0, 81.0),
+    ]) {
+      block(x, y, 15, 14, tone(0xfff1d1, 0x112849));
+      block(x - 1, y, 17, 3, tone(0xe67355, 0x512e53));
+      block(x + 4, y + 6, 4, 6, tone(0x206883, 0xffd392));
+      if (dark) glow(x + 6, y + 9, 12, 0xffae57, .45);
+    }
+    block(0, 92, 360, 86, tone(0x159fb9, 0x084668));
+    shape(
+      Path()
+        ..moveTo(0, 124)
+        ..cubicTo(98, 140, 178, 89, 360, 114)
+        ..lineTo(360, 177)
+        ..lineTo(0, 177),
+      tone(0x50d4cd, 0x13607a),
+    );
+    for (int i = 0; i < 14; i++) {
+      final width = 7 + random.nextDouble() * 20;
+      block(
+        180 - width / 2 + 11 * math.sin(i * 3.9),
+        95 + i * 2.7,
+        width,
+        1.3,
+        0xffefb9,
+        .72,
+      );
+    }
+    final beach = Path()
+      ..moveTo(-1, 174)
+      ..cubicTo(126, 111, 217, 163, 361, 111)
+      ..lineTo(361, 178)
+      ..lineTo(-1, 178);
+    stroke(beach, 0xfff6da, 7, .65);
+    shape(beach, tone(0xffd08a, 0x35466a));
+    canvas.drawOval(
+      const Rect.fromLTWH(228, 148, 101, 14),
+      fill(0x381e3c, .22),
+    );
+    at(282, 153, -.14, 1, () {
+      block(-1.6, -112, 3.2, 112, tone(0x925135, 0x141738));
+      dot(0, -112, 3.3, 0xffc064);
+      for (var i = 0; i < 5; i++) {
+        final x = -65.0 + 26 * i;
+        final color = i.isEven
+            ? tone(0xe8574e, 0x9d4262)
+            : tone(0xfff1d3, 0xc6bad1);
+        shape(
+          Path()
+            ..moveTo(0, -110)
+            ..quadraticBezierTo(x * .8, -104, x, -72)
+            ..quadraticBezierTo(x + 13, -61, x + 26, -72)
+            ..quadraticBezierTo((x + 26) * .8, -104, 0, -110),
+          color,
+        );
+      }
+    });
+  }
+
+  /// A winding path through a copper grove with a lantern at the bend.
+  void autumn() {
+    sky(
+      tone(0xfff0d9, 0x201d43),
+      tone(0xffcf94, 0x3e3964),
+      tone(0xe89054, 0x8c4f58),
+    );
+    if (dark) stars(17);
+    sun(178, 56, dark ? 12 : 23);
+    for (int layer = 0; layer < 3; layer++) {
+      final h = 92.0 + layer * 17;
+      shape(
+        Path()
+          ..moveTo(-1, h)
+          ..cubicTo(
+            106,
+            h + (layer.isEven ? -38 : 42),
+            232,
+            h + 14,
+            362,
+            h - 24,
+          )
+          ..lineTo(362, 178)
+          ..lineTo(-1, 178),
+        [
+          tone(0xd9915e, 0x65415b),
+          tone(0xc36a46, 0x40294b),
+          tone(0x914039, 0x291f3e),
+        ][layer],
+      );
+    }
+    shape(
+      Path()
+        ..moveTo(186, 105)
+        ..cubicTo(284, 125, 154, 145, 263, 178)
+        ..lineTo(169, 178)
+        ..cubicTo(125, 132, 261, 124, 186, 105),
+      tone(0xffcc86, 0x735166),
+    );
+    final bark = tone(0x68283a, 0x1e1731);
+    shape(
+      Path()
+        ..moveTo(338, 151)
+        ..quadraticBezierTo(342, 86, 276, 26)
+        ..lineTo(336, 62)
+        ..lineTo(338, 4)
+        ..lineTo(369, 4)
+        ..lineTo(365, 152),
+      bark,
+    );
+    for (final (x, y, r) in [
+      (347.0, 53.0, 31.0),
+      (297.0, 28.0, 28.0),
+      (256.0, 13.0, 25.0),
+      (311.0, -4.0, 40.0),
+      (359.0, 5.0, 36.0),
+    ]) {
+      dot(x, y, r, tone(0xbc3a2b, 0x872642));
+      dot(x - 7, y - 6, r * .88, tone(0xee7636, 0xc34733));
+    }
+    final maple = Path()
+      ..moveTo(0, -11)
+      ..lineTo(3, -4)
+      ..lineTo(8, -7)
+      ..lineTo(7, -1)
+      ..lineTo(12, -2)
+      ..lineTo(6, 4)
+      ..lineTo(7, 7)
+      ..lineTo(0, 6)
+      ..lineTo(-7, 7)
+      ..lineTo(-6, 4)
+      ..lineTo(-12, -2)
+      ..lineTo(-7, -1)
+      ..lineTo(-8, -7)
+      ..lineTo(-3, -4)
+      ..close();
+    for (final (x, y, a) in [
+      (209.0, 40.0, .9),
+      (245.0, 65.0, -.42),
+      (320.0, 96.0, 1.4),
+      (155.0, 126.0, -1.6),
+    ]) {
+      at(x, y, a, .88, () {
+        shape(maple, a.isNegative ? 0xf29838 : 0xc83f29);
+        block(-.5, -4, 1, 15, 0xffdea0);
+      });
+    }
+    block(273, 90, 4, 55, bark);
+    glow(275, 81, 47, 0xffb341, dark ? .8 : .34);
+    block(262, 67, 26, 30, bark);
+    block(265, 70, 20, 24, 0xffbd57);
+    block(268, 71, 14, 21, 0xfff4bc);
+    shape(
+      Path()
+        ..moveTo(256, 68)
+        ..lineTo(275, 54)
+        ..lineTo(294, 68),
+      bark,
+    );
+    dot(275, 54, 3, bark);
+    block(265, 142, 20, 5, bark);
+    if (dark) glow(275, 82, 24, 0xffda73, .55);
   }
 
   void midnight() {

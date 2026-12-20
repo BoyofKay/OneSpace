@@ -127,12 +127,29 @@ class ConnectShelf extends StatelessWidget {
         2.0,
       );
       final columns = ((box.maxWidth + 12) / (151 * scale)).floor().clamp(1, 4);
-      final width = (box.maxWidth - 12 * (columns - 1)) / columns;
-      return Wrap(
-        spacing: 12,
-        runSpacing: 12,
+      // Stretch to the tallest label in each row, including translations
+      // and subtitles. Leave empty slots on the last row at the same width.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final child in children) SizedBox(width: width, child: child),
+          for (var start = 0; start < children.length; start += columns) ...[
+            if (start > 0) const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var slot = 0; slot < columns; slot++) ...[
+                    if (slot > 0) const SizedBox(width: 12),
+                    Expanded(
+                      child: start + slot < children.length
+                          ? children[start + slot]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ],
       );
     },

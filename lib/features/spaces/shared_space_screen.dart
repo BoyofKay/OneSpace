@@ -1659,7 +1659,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 36),
         children: [
-          if (spaceId == null) HomeHeading(tt('My OneSpace')),
+          if (spaceId == null)
+            PersonalMasthead(child: HomeHeading(tt('My OneSpace'))),
           // Pull-to-refresh already provides progress. Keep the header still
           // during background updates and surface the saved-copy warning only
           // when the network is unavailable.
@@ -1943,6 +1944,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 children: [
                   TodayMasthead(
                     compact: true,
+                    personal: personal || memberCount < 2,
                     date: DateTime.now(),
                     greeting: _greeting(),
                     scope: _scope,

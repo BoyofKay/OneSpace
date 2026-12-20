@@ -154,6 +154,8 @@ class _Plate {
   _Plate(this.c, this.season, this.paper, this.ink, this.dark, this.t) {
     final (a, b, d) = switch (season) {
       SeasonChoice.winter => (0xff6aadd7, 0xff685da5, 0xff173c6a),
+      SeasonChoice.summer => (0xff12cccf, 0xffffbe41, 0xff064778),
+      SeasonChoice.autumn => (0xffd64320, 0xfffda736, 0xff7b2338),
       SeasonChoice.spring => (0xffff8298, 0xff6fc394, 0xff1f6b5c),
       SeasonChoice.valentines => (0xffef4765, 0xfffb9989, 0xff923461),
       SeasonChoice.halloween => (0xff8765b2, 0xfff89740, 0xff382857),
@@ -287,6 +289,10 @@ class _Plate {
         christmas(top);
       case SeasonChoice.spring:
         spring(top);
+      case SeasonChoice.summer:
+        summer(top);
+      case SeasonChoice.autumn:
+        woodland(top);
       case SeasonChoice.thanksgiving:
         autumn(top);
       case SeasonChoice.valentines:
@@ -929,6 +935,101 @@ class _Plate {
         1.25,
       );
     });
+  }
+
+  void summer(bool top) {
+    // Reflected light, a tiny sail and foam crests along the edge.
+    if (top) {
+      moon(139, 44 + rise * 9, 21);
+      for (int j = 0; j < 4; j++) {
+        final y = 79.0 + j * 9;
+        final x = 48.0 + j * 25;
+        final edge = Path()
+          ..moveTo(x, y)
+          ..quadraticBezierTo(135, y - 16, 201, y - 12)
+          ..lineTo(204, y + 9)
+          ..close();
+        fill(edge, washOf(mix(main, deep, j * .25), .69));
+        line(
+          Path()
+            ..moveTo(x, y)
+            ..quadraticBezierTo(135, y - 16, 201, y - 12),
+          washOf(light, .75),
+          1.1,
+        );
+      }
+      at(98, 70, 1.0, -.07 + drift * .07, () {
+        fill(
+          Path()
+            ..moveTo(-12, 0)
+            ..lineTo(0, -25)
+            ..lineTo(0, 0)
+            ..close(),
+          light,
+        );
+        fill(
+          Path()
+            ..moveTo(3, 0)
+            ..lineTo(3, -19)
+            ..lineTo(13, 0)
+            ..close(),
+          second,
+        );
+        fill(
+          Path()
+            ..moveTo(-15, 2)
+            ..lineTo(16, 2)
+            ..lineTo(11, 7)
+            ..lineTo(-9, 7)
+            ..close(),
+          deep,
+        );
+      });
+    } else {
+      for (int i = 0; i < 4; i++) {
+        final y = 127.0 + i * 11;
+        final x = 95.0 + i * 15;
+        final edge = Path()
+          ..moveTo(-20, y - 45)
+          ..cubicTo(30, y + 11, x - 41, y - 25, x, y + 32);
+        line(edge, washOf(i == 2 ? second : main, .86), 6.5);
+        line(edge, light, 1.1);
+      }
+    }
+  }
+
+  void woodland(bool top) {
+    if (top) {
+      line(
+        Path()
+          ..moveTo(196, 3)
+          ..quadraticBezierTo(136, 39, 77, 21),
+        deep,
+        2.2,
+      );
+      line(
+        Path()
+          ..moveTo(165, 17)
+          ..quadraticBezierTo(149, 46, 123, 62),
+        deep,
+        1.7,
+      );
+      maple(81, 30, .69, -.9, second);
+      maple(125, 62, .91, .58, main);
+      maple(164, 48, .60, -.6, deep);
+      maple(90 + drift * 9, 89 - drift * 18, .39, .86 + drift, second);
+    } else {
+      for (int i = 0; i < 6; i++) {
+        maple(
+          5.0 + i * 19,
+          158.0 - 39 * math.cos(i * .66),
+          .77 - i * .057,
+          i * 1.7,
+          i.isEven ? main : second,
+        );
+      }
+      maple(54, 113 - drift * 15, .47, drift - .7, deep);
+    }
   }
 
   void autumn(bool top) {

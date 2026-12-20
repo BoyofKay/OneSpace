@@ -10,7 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
-import '../../core/editor_scaffold.dart' show EditorScaffold;
+import '../../core/editor_scaffold.dart'
+    show EditorIllustration, EditorScaffold;
 import 'couple_letter_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -487,6 +488,7 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
 
   Widget _editor(BuildContext context) => Scaffold(
     appBar: AppBar(
+      flexibleSpace: const EditorIllustration(Icons.mail_outline_rounded),
       title: Text(
         tt(
           widget.parent != null

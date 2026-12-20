@@ -422,11 +422,6 @@ class _PlansScreenState extends State<PlansScreen> {
               }
             }),
           ),
-          if ((_spaceId != null || _personalScopeReady) && _me.isNotEmpty)
-            PlanAddAction(
-              label: tt('New list'),
-              onPressed: _busy ? null : () => _taskEditor(),
-            ),
         ],
         bottom: filterShowingBar(
           _filterGroups(),
@@ -437,6 +432,13 @@ class _PlansScreenState extends State<PlansScreen> {
           }),
         ),
       ),
+      floatingActionButton:
+          (_spaceId != null || _personalScopeReady) && _me.isNotEmpty
+          ? PlanAddAction(
+              label: tt('New list'),
+              onPressed: _busy ? null : () => _taskEditor(),
+            )
+          : null,
       body: RefreshIndicator(
         onRefresh: _loadSpace,
         child: ListView(
@@ -445,7 +447,7 @@ class _PlansScreenState extends State<PlansScreen> {
             16,
             4,
             16,
-            22 + MediaQuery.paddingOf(context).bottom,
+            100 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             PlanTabs(
