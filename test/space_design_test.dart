@@ -11,6 +11,19 @@ void main() {
   for (final brightness in Brightness.values) {
     final dark = brightness == Brightness.dark;
     final d = SpaceDesign(dark);
+    test('Outlined actions support Latin and Arabic in ${brightness.name}', () {
+      final style = OneSpaceTheme.app(brightness).outlinedButtonTheme.style!;
+      for (final states in <Set<WidgetState>>[
+        {},
+        {WidgetState.pressed},
+        {WidgetState.disabled},
+      ]) {
+        final label = style.textStyle!.resolve(states)!;
+        expect(label.fontFamily, 'Inter');
+        expect(label.fontFamilyFallback, contains('OneSpaceArabic'));
+      }
+    });
+
     test('Readable approved text and action colors in ${brightness.name}', () {
       final theme = OneSpaceTheme.app(brightness);
       expect(theme.brightness, brightness);
