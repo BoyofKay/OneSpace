@@ -4,6 +4,7 @@ import 'package:onespace/features/hubs/experience.dart';
 import 'package:onespace/features/hubs/illustrated_hub.dart';
 import 'package:onespace/features/spaces/today_journal.dart';
 import 'package:onespace/features/spaces/today_scope.dart';
+import 'package:onespace/l10n/phrases.dart';
 
 void main() {
   test('Today separates owned private rows and current shared rows', () {
@@ -36,14 +37,80 @@ void main() {
       read({'space_id': 'ours', 'recipient_id': 'me'}, request: true),
       TodayScope.together,
     );
-    expect(const TodayVisibility({}).includes(TodayScope.mine, null), isFalse);
+    expect(
+      read({'space_id': 'ours', 'recipient_id': 'partner'}, request: true),
+      isNull,
+    );
+    expect(
+      read({'space_id': 'former', 'recipient_id': 'me'}, request: true),
+      isNull,
+    );
+    expect(
+      read(
+        {'space_id': 'ours', 'recipient_id': 'me'},
+        paired: false,
+        request: true,
+      ),
+      isNull,
+    );
+    expect(read({}), isNull);
+    expect(read({'visibility': 'private'}), isNull);
+    expect(read({'visibility': 'shared'}), isNull);
+    expect(
+      read({'visibility': 'private', 'created_by': 'me'}, paired: false),
+      TodayScope.mine,
+    );
   });
-  testWidgets('Scope actions and centered creation remain reachable in RTL', (
+  for (final arabic in [false, true]) {
+    for (final width in [320.0, 900.0]) {
+      testWidgets(
+        'Today keeps the date and greeting without filters at width $width, Arabic=$arabic',
+        (tester) async {
+          OneSpacePhrases.lang = arabic ? 'ar' : 'en';
+          addTearDown(() => OneSpacePhrases.lang = 'en');
+          await tester.binding.setSurfaceSize(Size(width, 720));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          final date = DateTime(2026, 12, 21);
+          final greeting = arabic ? 'صباح الخير، أحمد' : 'Good morning, Ahmed';
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Directionality(
+                textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                child: Scaffold(
+                  body: TodayMasthead(date: date, greeting: greeting),
+                ),
+              ),
+            ),
+          );
+          expect(find.text(todayDate(date)), findsOneWidget);
+          expect(find.text(greeting, findRichText: true), findsOneWidget);
+          for (final label in [
+            'All',
+            'My space',
+            'Together',
+            'الكل',
+            'مساحتي',
+            'معًا',
+          ]) {
+            expect(find.text(label, findRichText: true), findsNothing);
+          }
+          expect(find.byTooltip('Filter Today'), findsNothing);
+          expect(find.byTooltip('تصفية اليوم'), findsNothing);
+          expect(
+            find.byWidgetPredicate((w) => w is PopupMenuButton<Object?>),
+            findsNothing,
+          );
+          expect(find.byType(TextButton), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+  testWidgets('Tab navigation and centered creation remain reachable in RTL', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 720));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    TodayScope? chosen;
     HomeDestination? tab;
     bool added = false;
     await tester.pumpWidget(
@@ -56,8 +123,6 @@ void main() {
                 TodayMasthead(
                   date: DateTime(2026, 12, 19),
                   greeting: 'Good afternoon, Ahmed',
-                  scope: TodayScope.all,
-                  onChanged: (s) => chosen = s,
                 ),
               ],
             ),
@@ -73,9 +138,12 @@ void main() {
         ),
       ),
     );
+    expect(
+      find.text('Good afternoon, Ahmed', findRichText: true),
+      findsOneWidget,
+    );
     for (final scope in TodayScope.values) {
-      await tester.tap(find.byKey(ValueKey(scope)));
-      expect(chosen, scope);
+      expect(find.byKey(ValueKey(scope)), findsNothing);
     }
     for (final d in HomeDestination.values) {
       await tester.tap(find.byKey(ValueKey(d)));

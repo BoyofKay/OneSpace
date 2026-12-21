@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/core/partner_clock_strip.dart';
 import 'package:onespace/features/spaces/today_journal.dart';
-import 'package:onespace/features/spaces/today_scope.dart';
 import 'package:onespace/features/spaces/today_attention_section.dart';
 import 'package:onespace/features/spaces/today_attention_rules.dart';
 
@@ -136,10 +135,9 @@ void main() {
     await tester.tap(find.text('Coffee'));
     expect(selected, 'event2');
   });
-  testWidgets('Today only shows shared cities and supports scope change', (
+  testWidgets('Today only shows shared cities and has no filter control', (
     tester,
   ) async {
-    TodayScope? selected;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -147,10 +145,7 @@ void main() {
             children: [
               TodayMasthead(
                 date: DateTime(2026, 12, 19),
-                compact: true,
                 greeting: 'Good evening, Ahmed',
-                scope: TodayScope.all,
-                onChanged: (value) => selected = value,
               ),
               const PartnerClockStrip(
                 members: [
@@ -171,13 +166,11 @@ void main() {
     );
     expect(find.text('Riyadh'), findsOneWidget);
     expect(find.textContaining('Hidden'), findsNothing);
-    await tester.tap(find.byTooltip('Filter Today'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(CheckedPopupMenuItem<TodayScope>, 'My space'),
+    expect(find.byTooltip('Filter Today'), findsNothing);
+    expect(
+      find.text('Good evening, Ahmed', findRichText: true),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-    expect(selected, TodayScope.mine);
     await tester.pumpWidget(const SizedBox());
   });
 }

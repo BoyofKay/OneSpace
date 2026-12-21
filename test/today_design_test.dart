@@ -128,9 +128,6 @@ void main() {
                       TodayMasthead(
                         date: DateTime(2026, 12, 21),
                         greeting: 'صباح الخير، أحمد',
-                        scope: TodayScope.all,
-                        onChanged: (_) {},
-                        compact: true,
                       ),
                       TodayAttentionSection(
                         items: const [
@@ -158,6 +155,8 @@ void main() {
           ),
         ),
       );
+      expect(find.text('صباح الخير، أحمد', findRichText: true), findsOneWidget);
+      expect(find.byTooltip('تصفية اليوم'), findsNothing);
       final action = find.text('إعادة الكتب');
       await tester.ensureVisible(action);
       await tester.tap(action);

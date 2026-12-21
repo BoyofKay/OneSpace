@@ -4,8 +4,6 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
-import 'today_scope.dart';
-
 String todayCopy(String english, String arabic) =>
     OneSpacePhrases.arabic ? arabic : english;
 
@@ -49,26 +47,10 @@ String todayDate(DateTime date) {
       : '$weekday, ${months[date.month - 1]} ${date.day}'.toUpperCase();
 }
 
-String _label(TodayScope scope) => switch (scope) {
-  TodayScope.all => tt('All'),
-  TodayScope.together => tt('Together'),
-  TodayScope.mine => todayCopy('My space', 'مساحتي'),
-};
-
 class TodayMasthead extends StatelessWidget {
-  const TodayMasthead({
-    super.key,
-    required this.date,
-    required this.greeting,
-    required this.scope,
-    required this.onChanged,
-    this.compact = false,
-  });
+  const TodayMasthead({super.key, required this.date, required this.greeting});
   final DateTime date;
   final String greeting;
-  final TodayScope scope;
-  final ValueChanged<TodayScope> onChanged;
-  final bool compact;
   @override
   Widget build(BuildContext context) {
     final design = SpaceDesign.of(context);
@@ -82,71 +64,17 @@ class TodayMasthead extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  todayDate(date),
-                  style: TextStyle(
-                    fontSize: ar ? 14 : 11.8,
-                    letterSpacing: ar ? 0 : 1.42,
-                    fontWeight: FontWeight.w700,
-                    color: design.sub,
-                  ),
-                ),
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 8),
+            child: Text(
+              todayDate(date),
+              style: TextStyle(
+                fontSize: ar ? 14 : 11.8,
+                letterSpacing: ar ? 0 : 1.42,
+                fontWeight: FontWeight.w700,
+                color: design.sub,
               ),
-              if (compact)
-                PopupMenuButton<TodayScope>(
-                  tooltip: todayCopy('Filter Today', 'تصفية اليوم'),
-                  initialValue: scope,
-                  onSelected: onChanged,
-                  itemBuilder: (_) => [
-                    for (final view in TodayScope.values)
-                      CheckedPopupMenuItem(
-                        value: view,
-                        checked: view == scope,
-                        child: Text(_label(view)),
-                      ),
-                  ],
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: 48,
-                      maxWidth: MediaQuery.sizeOf(context).width * .39,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SpaceIcon(
-                          switch (scope) {
-                            TodayScope.all => Icons.layers_outlined,
-                            TodayScope.mine => Icons.lock_outline,
-                            TodayScope.together => Icons.people_alt_outlined,
-                          },
-                          color: design.link,
-                          size: 17,
-                        ),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: Text(
-                            _label(scope),
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: design.link,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        SpaceIcon(
-                          Icons.expand_more,
-                          size: 19,
-                          color: design.link,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
           Semantics(
             header: true,
@@ -176,22 +104,6 @@ class TodayMasthead extends StatelessWidget {
                   .copyWith(height: 1.18, letterSpacing: ar ? 0 : -1.12),
             ),
           ),
-          if (!compact)
-            Row(
-              children: [
-                for (final view in TodayScope.values)
-                  Expanded(
-                    child: Semantics(
-                      selected: scope == view,
-                      child: TextButton(
-                        key: ValueKey(view),
-                        onPressed: () => onChanged(view),
-                        child: Text(_label(view)),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
         ],
       ),
     );
