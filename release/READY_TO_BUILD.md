@@ -1,3 +1,14 @@
+# OneSpace QA — Phone feedback and one Today feed (21 Dec 2026, D185 and D186)
+Require-Firebase-Config: true
+
+The owner requested one Android QA release for phone testing. Use the merged changes from PRs #155 and #156 at ca52364c05cf8be812a7426291e5d410ca8d99b8. Keep the existing QA package, backend and signing identity. Migration 0346 is already applied on QA. Production stays unchanged.
+
+- Install over QA 0.1.503. Check that Today has no My space, All or Together filter on phones and tablets, in English and Arabic. Check Solo, Living together and Living apart. All accessible items should be available, with the existing privacy marks. Confirm partners cannot see each other's private records.
+- Open Me from the Today account icon. Check the illustrated and patterned backgrounds, city clocks, sign-in, notifications, and dark and light appearance.
+- Check activity comparisons, inline conversations and decisions, gift lists on two accounts, gestures, feelings and scrapbook layouts. Real-device acceptance is pending.
+
+---
+
 # OneSpace QA — Native mobile redesign (21 Dec 2026, D184)
 Require-Firebase-Config: true
 
