@@ -134,7 +134,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 - **Tagline:** Two of Us. One Space. (exact, D83)
 - **QA:** Android [`qa-0.1.505`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.505) from `173cb06`, D187. Owner phone testing is open.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
-- **Store status (17 Dec 2026):** Android live on Google Play (D159), iPhone live on the App Store (D161).
+- **Store status (21 Dec 2026).** Google Play production track inactive, closed testing listed (D188). iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
 
 ---
@@ -225,8 +225,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D155 | 9 Dec 2026 | **ChatGPT business profile website verification:** owner requested publishing the supplied public verification meta tag on the canonical homepage only; preserve it in the website generator and generated HTML. No app or database change. | **Active** |
 | D156 | 15 Dec 2026 | **iPhone publishing through the provider ("Plan B", owner: same person as Hatly):** the Production iPhone app is published from the provider's own Apple account (Team `83YH99T3ND`, the Team ID on record for Hatly) instead of waiting for our own developer account. We give him a sanitized source package made by `tools/ios/provider_source_package.sh <commit> <out> <Team ID> [build]`: allow-list only (app code, iOS project with the Share Extension, assets, pubspec + lockfile, the two iOS identity tools), pre-wired for Production (`com.onespace.onespace`, Production backend, `aps-environment` production, App Group `group.com.onespace.onespace`, `applinks:onespace.live`, his Team ID, automatic signing), a `build-ios.sh` that builds, signs and checks `signed/OneSpace.ipa`, his guide, a manifest, a scan that refuses secrets/database/Android/website files, and a SHA-256. Version 1.0.0 (same as Play), build number given per package. The owner gives him the **Production** `GoogleService-Info.plist` separately and uploads his APNs key to the Production Firebase project; the key never enters the repository or the package. No TestFlight testers; review and release only on the owner's word. `ios-testflight.yml` stays for our own account later. | **Active** |
 | D157 | 15 Dec 2026 | **iPhone invitation links (owner: "add the invitation link"):** the website serves `/.well-known/apple-app-site-association` for app `83YH99T3ND.com.onespace.onespace` (the provider's team, D156), paths `/app-invite` and `/app-invite/*`, excluding links with `env=qa`, so a Production invitation opens the installed iPhone app; without the app the existing web page and invitation code still work. If the app ever moves to another Apple team, this file must name the new Team ID (website PR #51). **APNs key:** the key `5K3C27GMCU` the owner showed is the provider's Hatly key; one APNs key serves every app of his team, but OneSpace gets its own key (owner uploads it to the Production Firebase project). | **Active** |
-| D158 | 15 Dec 2026 | **App Store listing, reviewer accounts and screenshots (owner: "app info to paste into the apple store … reviewer accounts … screenshots"):** (1) **Separate Apple reviewer accounts** on Production, because an Apple reviewer may test "Delete my account" and must not break Google's: `apple.reviewer.jordan@onespace.live` + `apple.reviewer.riley@onespace.live` linked in the shared space "Jordan & Riley — App Store Review" (apart, different time zones), and `apple.reviewer.solo@onespace.live` (Casey, own space); email confirmed, not Founder members (same as the 19 Nov Google Play accounts `play.reviewer.alex/taylor/solo`). One password for the three, given to the owner only; never in the repository, documents or logs. Created with SQL (password hash only). (2) Listing copy (EN/AR), review notes, App Privacy answers and age-rating answers given to the owner as a paste sheet; categories Lifestyle + Productivity; URLs privacy/support/marketing on onespace.live; support@onespace.live. (3) **Screenshots:** the robot (`app-screens.yml`, website repo, free runners) gains a device choice: iPhone 6.9" 1290×2796 at 480 dpi and iPad 13" 2048×2732 at 320 dpi, saved under `store/<device>/` on the `app-screens` branch; the Android status and gesture bars are blanked with the app's own colour. These are genuine screens of the demo couple on the QA backend rendered by the same Flutter code; they replace the archived rule "iPhone screenshots only from an iPhone build" until the provider's build exists (re-capture on an iPhone later if the owner wants). Also fixed: the robot build had failed since the qa/prod flavors (builds `--flavor qa` now), and `0345_qa_demo_terms_version.sql` (QA only, applied 15 Dec) makes the demo reset accept the current terms (it still wrote 2026-11-22, so every run stopped on "Before you start"; bump it whenever `termsVersion` changes). | **Active** |
-| D159 | 16 Dec 2026 | **Android app live on Google Play (owner):** listing `https://play.google.com/store/apps/details?id=live.onespace.app`. The website links it on the Android store card and removes every "closed test" text (website PR #54, merged and published 16 Dec 2026). | **Active** |
+| D158 | 15 Dec 2026 | **App Store listing, reviewer accounts and screenshots (owner: "app info to paste into the apple store … reviewer accounts … screenshots"):** (1) **Separate Apple reviewer accounts** on Production, because an Apple reviewer may test "Delete my account" and must not break Google's: `apple.reviewer.jordan@onespace.live` + `apple.reviewer.riley@onespace.live` linked in the shared space "Jordan & Riley — App Store Review" (apart, different time zones), and `apple.reviewer.solo@onespace.live` (Casey, own space); email confirmed, not Founder members (same as the 19 Nov Google Play accounts `play.reviewer.alex/taylor/solo`). One password for the three, given to the owner only; never in the repository, documents or logs. Created with SQL (password hash only). (2) Listing copy (EN/AR), review notes, App Privacy answers and age-rating answers given to the owner as a paste sheet; categories Lifestyle + Productivity; URLs privacy/support/marketing on onespace.live; support@onespace.live. (3) **Screenshots:** the robot (`app-screens.yml`, website repo, free runners) gains a device choice: iPhone 6.9" 1290×2796 at 480 dpi and iPad 13" 2048×2732 at 320 dpi, saved under `store/<device>/` on the `app-screens` branch; the Android status and gesture bars are blanked with the app's own colour. These are genuine screens of the demo couple on the QA backend rendered by the same Flutter code; they replace the archived rule "iPhone screenshots only from an iPhone build" until the provider's build exists (re-capture on an iPhone later if the owner wants). Also fixed: the robot build had failed since the qa/prod flavors (builds `--flavor qa` now), and `0345_qa_demo_terms_version.sql` (QA only, applied 15 Dec) makes the demo reset accept the current terms (it still wrote 2026-11-22, so every run stopped on "Before you start"; bump it whenever `termsVersion` changes). | **⚠️ OVERRIDDEN by D188 (21 Dec 2026)** for listing copy only. Reviewer and screenshot decisions retained. |
+| D159 | 16 Dec 2026 | **Android app live on Google Play (owner):** listing `https://play.google.com/store/apps/details?id=live.onespace.app`. The website links it on the Android store card and removes every "closed test" text (website PR #54, merged and published 16 Dec 2026). | **⚠️ OVERRIDDEN by D188 (21 Dec 2026)** for current availability only. Website history retained. |
 | D160 | 16 Dec 2026 | **Screenshot content in the owner's own Production accounts (owner: "inject my own accounts in the production"; initials A.I and H.H, names not shown):** one additive data insert (no schema change) into the owner couple's shared space: 14 calendar events, a to-do list and 3 tasks, 4 reminders, 6 places, 3 contact cards, 2 Activities (one completed), 2 trips (one completed), 5 shared experiences, 3 memories. Existing items untouched; the 11 queued pushes were cancelled before sending and the 40 notices marked read. Every row has `created_at = 2026-12-16 12:46:58.302675+00`, so it can be removed exactly on request. The assistant first recommended a separate demo couple; the owner chose his own accounts. | **Active** |
 | D161 | 17 Dec 2026 | **iPhone app live on the App Store (owner):** `https://apps.apple.com/app/id6848156579` ("OneSpace: Couple's Space", bundle `com.onespace.onespace`, free, English and Arabic; Team ID `83YH99T3ND` confirmed by the owner, matching D157). The website links it on the iPhone card, adds the Safari Smart App Banner and lists both stores in its structured data (no price); TestFlight and "iPhone coming next" texts removed in all five languages. | **Active** |
 | D162 | 17 Dec 2026 | **Founder programme off the website (owner: "remove it from the website, and all related FAQs and other part, keep it as founding badge from the backend and in the customer app"):** no Join page, sign-up forms, Founder section, Founder buttons or Founder FAQ on onespace.live; `/join/` and `join.html` (all languages) redirect to the store buttons; `/confirm/` and `/unsubscribe/` stay for emails already sent. The badge, the `private.founder_*` data and the app's FAQ item "What is the Founder badge?" (`where: app`) stay. Partly replaces D81 (website sign-up). | **Active** |
@@ -256,11 +256,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D185 | 21 Dec 2026 | **Today filter review OVERRIDDEN by D186 (21 Dec 2026).** **Phone feedback on QA 503.** Restore per-tab illustrations with an independent pattern option, use a new in-app OneSpace mark, move Me to a direct Today account button and stack time above city. Keep the D172 read filters pending owner review. Return conversations and activity decisions to their parent details. Compare gift options, save alternative combinations and choose one before preparation. Preview and shuffle manual gestures before explicit Send. Keep the feelings journal separate from check-ins. Template choices set the photo layout and allow personal titles and captions. | **Released in qa-0.1.504 with D186.** No Production approval. |
 | D186 | 21 Dec 2026 | **One Today feed and Android QA release.** Owner requested removal of My space, All and Together on Today for everyone. Use the full authorized feed for Solo, Living together and Living apart. Preserve record privacy labels, membership checks and sharing choices. Include D185 in the next QA APK. | **Released as qa-0.1.504.** Phone testing open. |
 | D187 | 21 Dec 2026 | **Phone review after QA 504.** The owner requested sideways Activity comparisons and separate icons for the four starters. In Occasions, show one order illustration, shorten Wishlist and emphasize amounts. Back from a new scrapbook returns to the template gallery. Match the account button to Search and Notifications. Adopt the blue 1 and amber arc from the D185 wordmark for the QA launcher and startup, retaining the amber QA badge only on launcher assets. | **Released as qa-0.1.505.** Production and store icons unchanged. |
+| D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **Active for copy. Publication pending.** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D158 copy and archived prelaunch listing | 15 Dec and earlier | D188 | 21 Dec | English and Arabic store text in §5 replaces earlier proposals. |
+| D159 Android availability | 16 Dec | D188 | 21 Dec | The store link exists. Verify public availability after a production rollout. |
 | D174 QA launcher artwork | 19 Dec | D187 | 21 Dec | Use the D185 circular mark instead of the plum loop. Keep the QA badge and separate Production assets. |
 | D172 Today filter and D185 hold | 19–21 Dec | D186 | 21 Dec | Remove both the phone menu and wide filter buttons. The per-item privacy marks remain. |
 | D184 background and details | 21 Dec | D185 | 21 Dec | Illustrated by default, Patterned available. Conversations and decisions are inline. |
@@ -306,6 +309,80 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 21 Dec 2026)
 
+### D188 · Store copy for the current product · 21 Dec 2026
+
+**Google Play.** Saved English (United States) and Arabic text in the default listing as draft changes. Category Lifestyle. Applied Calendar, Lifestyle, Notebook and Productivity from the console tag list. Use natural search terms in the name and descriptions. Play has no separate keyword or Apple-style promotional text field. Production access has been granted. The Android production track was inactive on 21 Dec. Confirm a signed-out public install before promoting that link. No release or review submission in this iteration.
+
+**App Store.** Copy prepared for the publishing provider. Use Lifestyle as primary and consider Productivity as secondary. Review the tags Apple derives from the US listing for relevance. Check privacy answers and the age rating against the shipped app, SDKs and applicable terms before submission. The current listing is [OneSpace: Couple's Space](https://apps.apple.com/app/id6848156579). No Apple listing edit has been made.
+
+**Shared destinations.** [Marketing](https://onespace.live/) · [Support](https://onespace.live/support/) · [Privacy](https://onespace.live/privacy/) · [Account deletion](https://onespace.live/delete-account/). Use the Arabic equivalents under `/ar/` for Arabic. Support email `support@onespace.live`.
+
+**English (US)**
+
+- App name for both stores — OneSpace: Couples Planner
+- Play short description — Plan on your own or share a calendar, lists and memories with your partner
+- Apple subtitle — Shared calendar & memories
+- Apple promotional text — Planning a visit? Find a time to call across time zones, compare flights together and keep the surprise in a private note.
+- Apple keywords (93 UTF-8 bytes) — `relationship,long distance,anniversary,reminder,tasks,notes,trips,love,letters,checklist,solo`
+
+Full description for both stores
+
+```text
+Share the dinner reservation. Keep the surprise to yourself.
+
+OneSpace helps you organize everyday life on your own or with your partner. Start with a private note, a reminder or a plan for the weekend. Invite your partner whenever you’re ready. You choose what to share and what stays “Only me.”
+
+Plan the week together
+Add events to a shared calendar, check off groceries as you shop and set reminders for one or both of you. Keep birthdays, anniversaries and gift ideas in one place.
+
+Make time across time zones
+See both local clocks and find a good time to call. When a visit is coming up, compare flights, save travel details and work through a packing list together.
+
+Decide together
+Compare options, prices and links. Leave a comment, see what your partner thinks and keep the final decision with the conversation.
+
+Keep the moments that matter
+Share a daily check-in, write a letter to open on a special day or turn your favorite photos into a scrapbook.
+
+Each of you can use OneSpace in English or Arabic. For adults aged 18 and over.
+
+Two of Us. One Space.
+```
+
+**Arabic**
+
+- App name for both stores — OneSpace: تنظيم حياة الأزواج
+- Play short description — نظّم يومك بمفردك أو شارك التقويم والقوائم والذكريات مع شريكك
+- Apple subtitle — تقويم مشترك وذكريات
+- Apple promotional text — اقترب موعد اللقاء؟ اختارا وقتًا مناسبًا للمكالمة رغم فرق التوقيت، وقارنا رحلات الطيران، واحتفظ بفكرة الهدية في ملاحظة خاصة.
+- Apple keywords (98 UTF-8 bytes) — `مواعيد,مهام,تذكير,رحلات,قوائم,ملاحظات,رسائل,هدايا,سفر`
+
+Full description for both stores
+
+```text
+شارك موعد العشاء مع شريكك، واحتفظ بالمفاجأة لنفسك.
+
+يساعدك OneSpace على تنظيم يومك بمفردك أو مع شريكك. ابدأ بملاحظة خاصة أو تذكير أو خطة لعطلة نهاية الأسبوع، وادعُ شريكك متى شئت. أنت من يختار ما تشاركه وما يبقى خاصًا بك ضمن «أنا فقط».
+
+خطّطا لأسبوعكما معًا
+أضيفا المواعيد إلى تقويم مشترك، وحدّثا قائمة المشتريات أثناء التسوّق، واضبطا التذكيرات لأحدكما أو لكليكما. اجمعا أعياد الميلاد والمناسبات وأفكار الهدايا في مكان واحد.
+
+ابقيا على تواصل رغم فرق التوقيت
+اطّلعا على الوقت المحلي لكل منكما واختارا موعدًا مناسبًا للمكالمة. وعندما يقترب موعد اللقاء، قارنا رحلات الطيران واحفظا تفاصيل السفر وراجعا قائمة الأمتعة معًا.
+
+اتّخذا القرار معًا
+قارنا الخيارات والأسعار والروابط، وتبادلا الآراء، واحتفظا بالقرار النهائي مع المحادثة للرجوع إليه لاحقًا.
+
+احفظا لحظاتكما المفضلة
+شارك شريكك شعورك اليوم، أو اكتب له رسالة يفتحها في يوم مميز، أو اجمع صوركما المفضلة في ألبوم ذكريات.
+
+يمكن لكل منكما اختيار العربية أو الإنجليزية بشكل مستقل. التطبيق مخصّص لمن بلغوا 18 عامًا فأكثر.
+```
+
+**Scope.** Focus on solo planning, a shared calendar, time apart, private surprises and memories. Use the unbadged numeral artwork and Today, Plan, Connect and Library in promotional captures when matching builds reach each store. D163 free access remains in effect pending a pricing decision. Subscription options, acquisition tests, campaign attribution and performance experiments were discussed. No approval to change billing, public claims or product behavior follows from this entry.
+
+**Website review.** [Website PR #58](https://github.com/BoyofKay/onespace-app/pull/58) stages localized structured data, intrinsic image sizes, clean discovery links and campaign redirects. Reconcile the generator with #56 and #57 and recheck the final public URLs before publication. The current store buttons use `cta/store_android_play` and `cta/store_iphone_appstore` with page suffixes. Count each separately from the retired Founder form and deduplicate legacy outbound events.
+
 **D187 Android QA.** [OneSpace QA 0.1.505](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.505) from `173cb06` passed [run 50889166595](https://github.com/BoyofKay/OneSpace/actions/runs/50889166595). Install over 0.1.504. Verify the new badge, horizontal comparisons, gift costs and Back navigation on a physical phone. Activity comparison scrolls horizontally with pinned criteria. New activities keep their chosen starter even after steps change. Older activities need two different original starter steps matching a single template in English or Arabic to show its icon. Otherwise the existing status artwork remains. In Occasions, only the presentation of costs changed. Opening a template still creates a scrapbook immediately. Back keeps the new book and returns to the same gallery. Existing books return directly to their original screen.
 
 **0347 applied on QA only, pending for Production.** The committed migration at `d95fc46` adds an optional `activities.template_key`. Confirmed the four allowed values, authenticated read and insert permissions and unchanged row-level security. No activity records were rewritten. The app still works with backends lacking the column.
@@ -346,7 +423,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 - **Workflows and storage (D170, 19 Dec 2026):** 9 workflows left in the app repository (§1); build files kept 7 days; OneSpace stored files ≈ 0.2 MB after deleting Play 1.0.0-12/13 and QA 0.1.495. **Resolved for QA:** run 497 successfully stored and published `qa-0.1.497` on 19 Dec, superseding unissued run 496 (D168/D171); no further run 496 retry required. Cause confirmed 19 Dec: the storage limit is shared by all the owner's private repositories, and Hatly held 796 MB (its last stored file 14 Dec; its later builds passed because they store no file). 9 old Hatly files deleted (588 MB, owner approved) and Hatly's Play bundles now kept 7 days (Hatly PR #143); all repositories together now store ≈ 204 MB. The website privacy text (version 1.4) goes live when website branch `iteration/2026-12-19-workflow-cleanup` is merged; the app's privacy text ships with the next app build. No QA database backup any more (QA is test data; Production relies on Supabase's daily backups, 7 days, database only — photos and files are in no backup, open item D142-b).
 
-- **Both stores live (D159, D161):** Android on Google Play (16 Dec 2026), iPhone on the App Store (17 Dec 2026). Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
+- **Store links (D159, D161, D188).** The website links to both stores. Play public installation is pending verification after rollout. Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
 - **Next Production app build must carry (owner decides when):** (1) Android invitation links for Production (D164, app `iteration/2026-12-17-store-launch`); (2) the in-app FAQ with the store and free wording (D161–D163); (3) the reworded terms (D166, app `iteration/2026-12-17-store-badges-terms`). Until then the app's FAQ still says "closed testing" and "TestFlight".
 - **New icon and logo on trial in QA (D168):** QA APK `qa-0.1.496` (run 496) built and checked but was not published — Actions storage was full (D169); superseded by successfully published `qa-0.1.497` (D171), so no re-run of 496 is needed; owner checks the icon on the home screen (round and square launchers, themed icons) and the logo inside the app, then decides on Production.
 - **Owner decisions (17 Dec 2026):** terms reworded, no re-acceptance (D166); official badges on the website (D165, website PR #56 — merge on owner approval); Founder Outreach kept for now, owner handles it later (D167); real store ratings on the website later (hidden until real ratings exist); next app release not now (D167).
@@ -988,6 +1065,10 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - 694 local Flutter tests passed, alongside 11 local iOS project checks. English and Arabic fixtures covered two and seven options, horizontal gestures, pinned labels, correct source and Choose actions, template persistence, gift prices, Android predictive Back and protection of unsaved edits. The QA workflow repeated analysis and tests, validated Firebase, and checked the signature and package. The downloaded artifact matched both published digests. All 20 Android launcher resources matched the reviewed pixels. The unbadged mark, 96 illustrations and 10 fonts matched the source. All three architectures referenced QA and contained the new comparison and budget strings. Physical UAT remains open. No signed iOS build, store or Production release.
 - D109 Help review for owner approval. Compared 55 shared FAQ entries at website commit `0b3941e`. The same 28 entries differ in English or Arabic. Add a sideways swipe hint for comparisons. Explain the four starter icons, the allocated and remaining amounts, and the distinction between wishlisted and reserved gifts. Explain that selecting a template creates a scrapbook immediately and Back returns to the gallery. Keep the pending D186 Help corrections. No shared Help or website publication.
 
+### 21 Dec 2026 — Bilingual store listings and website discovery (D188)
+
+Saved default Play listing text in English and Arabic as draft changes and applied four discovery tags. Prepared the Apple provider copy. Checked field lengths and Arabic keyword bytes. Inspected the QA 505 package, tested caching and page loads in an isolated Flutter fixture, reviewed marketing reporting, crawled all five public languages and staged website fixes in draft PR #58. Physical-device profiling and all publication decisions remain open. No binary, database, pricing, paid campaign or public site release.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -995,6 +1076,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-21-store-metadata` | 21 Dec 2026 | English and Arabic store metadata (D188) |
 | `iteration/2026-12-21-qa-phone-polish` | 21 Dec 2026 | Comparison, Activity art, Occasions, Scrapbooks and QA icon (D187) |
 | `iteration/2026-12-21-today-unified` | 21 Dec 2026 | Unified Today (D186) |
 | `iteration/2026-12-21-phone-feedback` | 21 Dec 2026 | Merged (PR #155, D185) |
@@ -1209,6 +1291,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-21-website-seo` | 21 Dec 2026 | Website draft PR #58 (D188) |
 | `app-screens` | 16 Nov 2026 | Data branch (robot screenshots), used by the website import tool — keep, not code |
 | `robot-langs` | 16 Nov 2026 | Merged (PR #8) |
 | `robot-matrix` | 16 Nov 2026 | Merged (PR #6) |
@@ -9547,6 +9630,8 @@ branded HTML invitation delivery) except for release marker text.
 *First written 18 Nov 2026 · last changed 18 Nov 2026 · Status: Historical record (iteration notes / test scripts / setup at that date).*
 
 #### OneSpace — prelaunch app store listing copy (REVIEW / NOT PUBLISHED)
+
+**⚠️ OVERRIDDEN by D188 (21 Dec 2026)** for listing copy. See §5.
 
 **Status:** Prepared for store account setup; NOT submitted or uploaded to either store.
 **Platforms:** Google Play production package `live.onespace.app`; iOS bundle identifier to be finalized before signing.
