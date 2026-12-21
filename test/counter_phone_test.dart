@@ -181,6 +181,48 @@ void main() {
   );
 
   testWidgets(
+    'Existing counter respects its chosen emoji and can return to automatic category artwork',
+    (tester) async {
+      await phone(
+        tester,
+        const CounterEditor(
+          spaceId: '',
+          scope: solo,
+          existing: {
+            'id': 'saved',
+            'title': 'Graduation',
+            'on_date': '2026-06-07',
+            'visibility': 'private',
+            'category': 'study',
+            'emoji': '🎓',
+          },
+        ),
+      );
+      expect(find.text('🎓'), findsOneWidget);
+      await tap(tester, find.text('Study'));
+      await tap(tester, find.text('Work'));
+      expect(find.text('🎓'), findsOneWidget);
+      await tap(tester, find.byTooltip('Choose counter icon'));
+      await tap(tester, find.text('Use category artwork'));
+      expect(find.text('🎓'), findsNothing);
+      await tap(tester, find.text('Work'));
+      await tap(tester, find.text('Health'));
+      final preview = tester.widget<CounterDatePreview>(
+        find.byType(CounterDatePreview),
+      );
+      expect(preview.category, 'health');
+      expect(preview.emoji, isEmpty);
+      await tap(tester, find.text('Save'));
+      final edit = requests.singleWhere((r) => r.method == 'PATCH');
+      final values = jsonDecode(edit.body) as Map<String, dynamic>;
+      expect(values['category'], 'health');
+      expect(values['emoji'], isEmpty);
+      expect(edit.url.queryParameters['id'], 'eq.saved');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'Arabic narrow screen supports enlarged text, theme and scoped edit',
     (tester) async {
       await phone(

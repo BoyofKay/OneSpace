@@ -1,3 +1,5 @@
+import 'notification_art.dart';
+
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
@@ -180,6 +182,7 @@ Future<void> openNotificationTarget(
     );
   } else if (type == 'experience') {
     screen = SharedExperiencesScreen(
+      focusConversation: kind == 'experience_comment',
       initialExperienceId: (item['experience_id'] ?? objectId)?.toString(),
     );
   } else if (type == 'place') {
@@ -320,14 +323,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final kind = item['kind']?.toString() ?? '';
     final unreadItem = item['read_at'] == null;
     final title = tt(
-      (item['push_title'] ?? item['headline'])?.toString() ?? 'Update',
+      (item['push_title'] ??
+                  (kind == 'gesture' ? 'A little love' : item['headline']))
+              ?.toString() ??
+          'Update',
     );
     final rawBody = (item['push_body']?.toString().trim().isNotEmpty ?? false)
         ? item['push_body'].toString()
         : item['headline']?.toString() ?? '';
     final detail = (item['detail'] ?? '').toString().trim();
     final body = [
-      if (rawBody.isNotEmpty && rawBody != title) rawBody,
+      if (rawBody.isNotEmpty && (kind == 'gesture' || rawBody != title))
+        rawBody,
       if (detail.isNotEmpty && detail != rawBody) detail,
     ].join(' · ');
     final extra = details[item['id']?.toString()];
@@ -407,11 +414,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            kind == 'gesture' ||
-                                    kind == 'message' ||
-                                    kind == 'trip_message' ||
-                                    kind == 'experience_comment' ||
-                                    kind == 'reply'
+                            kind == 'gesture'
+                                ? '“$body”'
+                                : kind == 'message' ||
+                                      kind == 'trip_message' ||
+                                      kind == 'experience_comment' ||
+                                      kind == 'reply'
                                 ? '“${tt(body)}”'
                                 : tt(body),
                             maxLines: 3,
@@ -536,9 +544,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   title: unread > 0
                       ? '${MaterialLocalizations.of(context).formatDecimal(unread)} · ${tt('Unread')}'
                       : tt('All caught up.'),
-                  icon: unread > 0
-                      ? Icons.notifications_active_outlined
-                      : Icons.done_all_rounded,
+                  icon: Icons.notifications_none_outlined,
+                  illustration: NotificationArt(unread: unread > 0),
                   trailing: unread > 0
                       ? TextButton.icon(
                           onPressed: saving ? null : () => _markAllRead(userId),

@@ -4,6 +4,7 @@ import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
+import 'counter_art.dart';
 import 'counter_dial.dart';
 import '../notes/library_surfaces.dart';
 
@@ -43,17 +44,6 @@ class CounterCategories {
     'health': 'Health',
     'life': 'Life',
     'other': 'Other',
-  };
-  static const emoji = {
-    'love': '❤️',
-    'family': '👨‍👩‍👦',
-    'home': '🏡',
-    'travel': '✈️',
-    'work': '💼',
-    'study': '🎓',
-    'health': '🌿',
-    'life': '⭐',
-    'other': '📌',
   };
   static const suggestions = [
     '❤️',
@@ -651,35 +641,11 @@ class _CountersScreenState extends State<CountersScreen> {
   }
 }
 
-Widget _emoji(CounterPoint p, {double size = 22}) => p.emoji.isEmpty
-    ? SpaceIcon(Icons.hourglass_bottom_outlined, size: size)
-    : Text(p.emoji, style: TextStyle(fontSize: size));
-
-/// Preserve personalized emoji and use the feature illustrations for defaults.
-Widget _counterArt(CounterPoint point, double width) {
-  final category = point.row?['category']?.toString();
-  if (point.emoji.isNotEmpty &&
-      point.emoji != CounterCategories.emoji[category]) {
-    return SizedBox(
-      width: width,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: _emoji(point, size: width * .55),
-      ),
-    );
-  }
-  final art = switch (category) {
-    'family' || 'home' => 'together',
-    'travel' => 'trips',
-    'study' => 'book',
-    'work' => 'tasks',
-    'love' => 'heart',
-    'health' => 'feelings',
-    'life' => 'occasions',
-    _ => 'counters',
-  };
-  return SpaceArt(art, width: width);
-}
+Widget _counterArt(CounterPoint point, double width) => CounterArt(
+  category: point.row?['category']?.toString(),
+  emoji: point.emoji,
+  width: width,
+);
 
 /// The small line under a title: which date it is and where it comes from.
 String _subtitle(BuildContext context, CounterPoint point) {
@@ -752,6 +718,7 @@ class CounterCard extends StatelessWidget {
                     _counterArt(point, 44),
                     const SizedBox(width: 12),
                     Expanded(
+                      flex: 3,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -775,12 +742,14 @@ class CounterCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Flexible(
+                    Expanded(
+                      flex: 2,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
                             major,
+                            textAlign: TextAlign.end,
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: color,
                               fontWeight: FontWeight.w700,
@@ -789,6 +758,7 @@ class CounterCard extends StatelessWidget {
                           if (minor.isNotEmpty)
                             Text(
                               minor,
+                              textAlign: TextAlign.end,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: color,
                               ),
@@ -796,6 +766,7 @@ class CounterCard extends StatelessWidget {
                           if (span.caption.isNotEmpty)
                             Text(
                               span.caption,
+                              textAlign: TextAlign.end,
                               style: theme.textTheme.labelSmall,
                             ),
                         ],
@@ -876,16 +847,24 @@ class CounterHeroCard extends StatelessWidget {
               ),
               if (point.row != null) ...[
                 const SizedBox(width: 8),
-                SpaceIcon(
-                  shared ? Icons.people_outline : Icons.lock_outline,
-                  size: 16,
-                  color: d.sub,
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    tt(shared ? 'Shared' : 'Only me'),
-                    style: TextStyle(fontSize: 12.5, color: d.sub),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      SpaceIcon(
+                        shared ? Icons.people_outline : Icons.lock_outline,
+                        size: 16,
+                        color: d.sub,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          tt(shared ? 'Shared' : 'Only me'),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(fontSize: 12.5, color: d.sub),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -894,29 +873,30 @@ class CounterHeroCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
+              _counterArt(point, 60),
+              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      [major, minor].where((e) => e.isNotEmpty).join(' '),
-                      style: d.title(28),
-                    ),
-                    if (span.caption.isNotEmpty)
-                      Text(span.caption, style: theme.textTheme.bodySmall),
-                    Text(
-                      point.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  point.title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              _counterArt(point, 70),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            [major, minor].where((e) => e.isNotEmpty).join(' '),
+            textAlign: TextAlign.end,
+            style: d.title(28),
+          ),
+          if (span.caption.isNotEmpty)
+            Text(
+              span.caption,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodySmall,
+            ),
           if (progress != null || span.totalDays > 13) ...[
             const SizedBox(height: 10),
             Text(
@@ -927,6 +907,7 @@ class CounterHeroCard extends StatelessWidget {
                   tt('{}% of the wait is behind us')
                       .replaceFirst('{}', '${(progress * 100).round()}'),
               ].join(' · '),
+              textAlign: TextAlign.end,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -973,7 +954,7 @@ class CounterTimeline extends StatelessWidget {
                       CircleAvatar(
                         radius: 16,
                         backgroundColor: theme.colorScheme.surface,
-                        child: _emoji(p, size: 16),
+                        child: _counterArt(p, 27),
                       ),
                     ],
                   ),
@@ -1654,6 +1635,7 @@ class CounterDatePreview extends StatelessWidget {
     required this.date,
     required this.yearly,
     required this.emoji,
+    this.category,
     required this.onEmoji,
     required this.onPickDate,
   });
@@ -1661,6 +1643,7 @@ class CounterDatePreview extends StatelessWidget {
   final DateTime? date;
   final bool yearly;
   final String emoji;
+  final String? category;
   final ValueChanged<String> onEmoji;
   final VoidCallback onPickDate;
 
@@ -1700,11 +1683,17 @@ class CounterDatePreview extends StatelessWidget {
                     ),
                 ],
               ),
-              if (emoji.isNotEmpty)
-                TextButton(
-                  onPressed: () => Navigator.pop(sheet, ''),
-                  child: Text(tt('Clear')),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: CounterArt(category: category, width: 40),
+                title: Text(
+                  OneSpacePhrases.arabic
+                      ? 'استخدم رمز الفئة'
+                      : 'Use category artwork',
                 ),
+                trailing: emoji.isEmpty ? const SpaceIcon(Icons.check) : null,
+                onTap: () => Navigator.pop(sheet, ''),
+              ),
             ],
           ),
         ),
@@ -1751,13 +1740,12 @@ class CounterDatePreview extends StatelessWidget {
                     size: 68,
                     child: AnimatedSwitcher(
                       duration: folioMotion(context),
-                      child: emoji.isEmpty
-                          ? const SpaceIcon(Icons.hourglass_bottom_outlined)
-                          : Text(
-                              emoji,
-                              key: ValueKey(emoji),
-                              style: const TextStyle(fontSize: 28),
-                            ),
+                      child: CounterArt(
+                        key: ValueKey((category, emoji)),
+                        category: category,
+                        emoji: emoji,
+                        width: 42,
+                      ),
                     ),
                   ),
                   PositionedDirectional(
@@ -2150,6 +2138,7 @@ class _CounterEditorState extends State<CounterEditor>
                 date: date,
                 yearly: yearly,
                 emoji: emoji,
+                category: category,
                 onEmoji: (value) => setState(() => emoji = value),
                 onPickDate: _pickDate,
               ),
@@ -2225,10 +2214,7 @@ class _CounterEditorState extends State<CounterEditor>
                 },
                 onSelected: (v) {
                   if (v == null) return;
-                  setState(() {
-                    category = v;
-                    if (emoji.isEmpty) emoji = CounterCategories.emoji[v] ?? '';
-                  });
+                  setState(() => category = v);
                 },
               ),
               Wrap(

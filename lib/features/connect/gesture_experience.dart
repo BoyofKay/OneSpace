@@ -1,6 +1,7 @@
 import 'package:onespace/theme/space_design.dart';
 
 import 'connect_surfaces.dart';
+import 'gesture_illustrations.dart';
 
 import 'paper_sky.dart';
 
@@ -11,26 +12,17 @@ import '../../core/current_space_cache.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
+/// Asset fallbacks. Hand-drawn gestures use [GestureIllustration] first.
 String gestureArtwork(String? kind) => switch (kind) {
   'hug' => 'hug',
   'kiss' => 'kiss',
-  'thinking' => 'letter',
-  'smile' => 'great',
-  'lucky' => 'occasions',
   'morning' => 'morning',
   'goodnight' => 'night',
-  'thanks' => 'letters',
   'proud' => 'medal',
-  'support' => 'checkin',
   'get_well' => 'flower',
-  'celebrate' => 'occasions',
-  'date_night' => 'dinner',
   'call_me' => 'call',
   'safe_travels' => 'plane',
   'miss_you' => 'apart',
-  'miss_home' || 'miss_together' => 'together',
-  'miss_kids' => 'scrapbook',
-  'miss_pets' => 'photo',
   _ => 'heart',
 };
 
@@ -46,7 +38,9 @@ class GestureKindSymbol extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
-    return SpaceArt(gestureArtwork(kind), width: size, height: size);
+    final art = GestureIllustration.forKind(kind);
+    if (art == null) return SpaceArt(gestureArtwork(kind), width: size);
+    return CustomPaint(size: Size(size, size * 104 / 128), painter: art);
   }
 }
 
@@ -67,20 +61,25 @@ class _GestureNotificationIconState extends State<GestureNotificationIcon> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(GestureNotificationIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.gestureId != oldWidget.gestureId) _load();
+  }
+
   Future<void> _load() async {
-    if (cache.containsKey(widget.gestureId)) {
-      kind = cache[widget.gestureId];
-      return;
-    }
+    final id = widget.gestureId;
+    kind = cache[id];
+    if (kind != null) return;
     try {
       final row = await Supabase.instance.client
           .from('partner_gestures')
           .select('kind')
-          .eq('id', widget.gestureId)
+          .eq('id', id)
           .single();
       final result = row['kind']?.toString() ?? '';
-      cache[widget.gestureId] = result;
-      if (mounted) setState(() => kind = result);
+      cache[id] = result;
+      if (mounted && id == widget.gestureId) setState(() => kind = result);
     } catch (_) {}
   }
 
@@ -264,12 +263,11 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
     final date = DateTime.tryParse(raw?.toString() ?? '')?.toLocal();
     if (date == null) return 'Time unavailable';
     final locale = MaterialLocalizations.of(context);
-    return locale.formatMediumDate(date) +
-        ' · ' +
-        locale.formatTimeOfDay(
-          TimeOfDay.fromDateTime(date),
-          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-        );
+    final time = locale.formatTimeOfDay(
+      TimeOfDay.fromDateTime(date),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    return '${locale.formatMediumDate(date)} · $time';
   }
 
   @override
@@ -341,12 +339,16 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
                               item['kind']?.toString(),
                             );
                             final d = SpaceDesign.of(ctx);
-                            final art = gestureArtwork(
-                              item['kind']?.toString(),
-                            );
-                            final message = item['message']?.toString() ?? '';
-                            final content = tt(message);
+                            final kind = item['kind']?.toString();
+                            // The sender already chose these exact words. Only
+                            // localize the surrounding interface.
+                            final content = item['message']?.toString() ?? '';
                             final when = _sentAt(ctx, item['created_at']);
+                            final origin = tt(
+                              item['automated'] == true
+                                  ? 'Scheduled automatically'
+                                  : 'Sent personally',
+                            );
                             return Card(
                               color: d.tint(tab == 'sent' ? 'blue' : 'rose'),
                               elevation: 0,
@@ -365,7 +367,10 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
                                   horizontal: 14,
                                   vertical: 6,
                                 ),
-                                leading: SpaceArt(art, width: 52),
+                                leading: GestureKindSymbol(
+                                  kind: kind,
+                                  size: 52,
+                                ),
                                 onTap: () => Navigator.push(
                                   ctx,
                                   MaterialPageRoute<void>(
@@ -390,7 +395,10 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
                                                     ),
                                                 child: Column(
                                                   children: [
-                                                    SpaceArt(art, width: 109),
+                                                    GestureKindSymbol(
+                                                      kind: kind,
+                                                      size: 109,
+                                                    ),
                                                     const SizedBox(height: 16),
                                                     Text(
                                                       tt(style.title),
@@ -448,15 +456,7 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
                                     height: 1.4,
                                   ),
                                 ),
-                                subtitle: Text(
-                                  tt(
-                                    _sentAt(ctx, item['created_at']) +
-                                        '\n' +
-                                        (item['automated'] == true
-                                            ? 'Scheduled automatically'
-                                            : 'Sent personally'),
-                                  ),
-                                ),
+                                subtitle: Text('$when\n$origin'),
                               ),
                             );
                           },
@@ -504,7 +504,7 @@ class GestureNotificationDialog {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    tt(row['message']?.toString() ?? ''),
+                    row['message']?.toString() ?? '',
                     textAlign: TextAlign.center,
                     style: Theme.of(ctx).textTheme.titleMedium,
                   ),

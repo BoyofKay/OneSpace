@@ -18,12 +18,13 @@ class SceneHeader extends StatelessWidget {
     this.detail,
     required this.icon,
     this.trailing,
+    this.illustration,
     this.mode = SceneMode.personal,
   });
   final String title;
   final String? detail;
   final IconData icon;
-  final Widget? trailing;
+  final Widget? trailing, illustration;
   final SceneMode mode;
 
   @override
@@ -68,6 +69,8 @@ class SceneHeader extends StatelessWidget {
               const SizedBox(width: 10),
               if (MediaQuery.highContrastOf(context))
                 SpaceIcon(icon, size: 28, color: d.ink)
+              else if (illustration != null)
+                SizedBox(width: large ? 48 : 76, child: illustration)
               else
                 SpaceArt(art, width: large ? 48 : 76),
             ],

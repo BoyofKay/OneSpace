@@ -2,6 +2,7 @@ import 'package:onespace/theme/space_icon.dart';
 
 import 'package:onespace/theme/space_design.dart';
 
+import '../plans/checklist_art.dart';
 import 'today_scope.dart';
 import '../../core/item_menu.dart';
 
@@ -99,7 +100,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
                 TodayActionCard(
                   art: switch (item.source) {
                     'checkin' => 'feelings',
-                    'task' => 'tasks',
+                    'task' => ChecklistArt.forList(item.title),
                     'reminder' => 'reminders',
                     _ =>
                       item.kind == 'mention'
@@ -461,7 +462,7 @@ class _TodayCalendarSectionState extends State<TodayCalendarSection> {
 // network payload or navigation. Unknown labels fall back to a calendar.
 ({String art, String tone, String label}) _agendaArt(TodayCalendarEntry event) {
   final (art, tone, caption) = switch (event.source) {
-    'todo' => ('tasks', 'jade', 'To-do'),
+    'todo' => (ChecklistArt.forList(event.title), 'jade', 'To-do'),
     'activity' || 'component' => ('activities', 'blue', 'Activities'),
     'trip' || 'trip_item' => ('trips', 'jade', 'Trips'),
     'experience' => ('experiences', 'amber', 'Shared experiences'),

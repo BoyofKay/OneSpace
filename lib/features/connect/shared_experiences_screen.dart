@@ -26,6 +26,8 @@ import 'experience_picker_rules.dart';
 import 'experience_interest_rules.dart';
 import 'experience_comment_rules.dart';
 
+import '../coordinate/conversation_surfaces.dart';
+import '../coordinate/conversation_scroll.dart';
 import '../mentions/inline_mention_field.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -42,7 +44,7 @@ String _coverArt(String kind) => switch (kind) {
   'music' => 'jazz',
   'book' => 'book',
   'game' => 'game',
-  'other' => 'dinner',
+  'other' => 'other',
   _ => 'experiences',
 };
 
@@ -52,7 +54,7 @@ IconData _coverIcon(String kind) => switch (kind) {
   'music' => Icons.queue_music_outlined,
   'book' => Icons.menu_book_outlined,
   'game' => Icons.sports_esports_outlined,
-  _ => Icons.explore_outlined,
+  _ => Icons.category_outlined,
 };
 
 const experienceTypes = {
@@ -83,9 +85,11 @@ class SharedExperiencesScreen extends StatefulWidget {
   const SharedExperiencesScreen({
     super.key,
     this.initialExperienceId,
+    this.focusConversation = false,
     this.collection,
   });
   final String? initialExperienceId;
+  final bool focusConversation;
 
   /// R55: one watchlist/collection on its own page (null = the home page).
   final String? collection;
@@ -364,14 +368,16 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           if (found != null) {
-            open(found);
+            open(found, focusConversation: widget.focusConversation);
           } else {
             // An authorized notification can reference an older experience
             // beyond the initial list page. Its detail query is RLS-protected.
             Navigator.of(context).push<void>(
               MaterialPageRoute(
-                builder: (_) =>
-                    ExperienceDetail(id: widget.initialExperienceId!),
+                builder: (_) => ExperienceDetail(
+                  id: widget.initialExperienceId!,
+                  focusConversation: widget.focusConversation,
+                ),
               ),
             );
           }
@@ -716,10 +722,16 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
     if (result == true && mounted) await load();
   }
 
-  Future<void> open(Map<String, dynamic> row) async {
+  Future<void> open(
+    Map<String, dynamic> row, {
+    bool focusConversation = false,
+  }) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => ExperienceDetail(id: row['id'].toString()),
+        builder: (_) => ExperienceDetail(
+          id: row['id'].toString(),
+          focusConversation: focusConversation,
+        ),
       ),
     );
     if (mounted) await load();
@@ -1431,7 +1443,7 @@ class _ExperienceEditorState extends State<ExperienceEditor>
                       'music' => Icons.queue_music_outlined,
                       'book' => Icons.menu_book_outlined,
                       'game' => Icons.sports_esports_outlined,
-                      _ => Icons.explore_outlined,
+                      _ => Icons.category_outlined,
                     },
                 },
                 onSelected: (v) {
@@ -1551,7 +1563,12 @@ class _ExperienceEditorState extends State<ExperienceEditor>
 }
 
 class ExperienceDetail extends StatefulWidget {
-  const ExperienceDetail({super.key, required this.id});
+  const ExperienceDetail({
+    super.key,
+    required this.id,
+    this.focusConversation = false,
+  });
+  final bool focusConversation;
   final String id;
   @override
   State<ExperienceDetail> createState() => _ExperienceDetailState();
@@ -1567,9 +1584,9 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
       audit = [],
       interests = [];
   int? rating;
-  bool loading = true, busy = false, showAudit = false, showMyRetracted = false;
-  String commentSearch = "";
-  bool conversation = false;
+  bool loading = true, busy = false, showMyRetracted = false;
+  final _scroll = InlineThreadScroll();
+  final _composerFocus = FocusNode();
   bool _reviewDraftDirty = false;
 
   /// R73: replying to a message, Activity-style.
@@ -1582,6 +1599,9 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
   @override
   void initState() {
     super.initState();
+    _composerFocus.addListener(() {
+      if (_composerFocus.hasFocus) _scroll.showLatest();
+    });
     load();
     SpacePeople.load().then((p) {
       if (mounted) setState(() => people = p);
@@ -1593,6 +1613,8 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
     _loadVersion++;
     _refreshTimer?.cancel();
     if (_changes != null) unawaited(db.removeChannel(_changes!));
+    _scroll.dispose();
+    _composerFocus.dispose();
     comment.dispose();
     review.dispose();
     super.dispose();
@@ -1703,6 +1725,10 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         return;
       }
       final myReview = v[1].where((a) => a['user_id'] == account).firstOrNull;
+      final followComments = item == null
+          ? widget.focusConversation
+          : _scroll.readingLatest &&
+                v[0].lastOrNull?['id'] != comments.lastOrNull?['id'];
       setState(() {
         item = r;
         comments = List<Map<String, dynamic>>.from(v[0]);
@@ -1717,6 +1743,11 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         error = null;
       });
       _watchDetail();
+      if (followComments &&
+          r['private_space_id'] == null &&
+          r['visibility'] != 'private') {
+        _scroll.showLatest();
+      }
     } catch (_) {
       if (mounted &&
           request == _loadVersion &&
@@ -1826,15 +1857,18 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
   Future<void> send() async {
     final body = comment.text.trim();
     if (body.isEmpty) return;
-    await mutate(() async {
+    final replyingId = replyingTo?['id'];
+    final sent = await mutate(() async {
       await db.from('shared_experience_comments').insert({
         'experience_id': widget.id,
         'body': body,
-        if (replyingTo != null) 'reply_to': replyingTo!['id'],
+        'reply_to': ?replyingId,
       });
-      comment.clear();
-      replyingTo = null;
+      if (!mounted) return;
+      if (comment.text.trim() == body) comment.clear();
+      if (replyingTo?['id'] == replyingId) replyingTo = null;
     });
+    if (mounted && sent) _scroll.showLatest();
   }
 
   Future<void> editComment(Map<String, dynamic> row) async {
@@ -1998,6 +2032,11 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         : '${loc.formatShortMonthDay(at)} · $time';
   }
 
+  void _reply(Map<String, dynamic> row) {
+    setState(() => replyingTo = row);
+    _composerFocus.requestFocus();
+  }
+
   /// R73: the conversation looks and works like an Activity's: bubbles,
   /// tap to reply, long-press for Reply · Copy · Edit · Remove.
   Widget bubble(Map<String, dynamic> x, String? myId) {
@@ -2013,7 +2052,7 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       child: GestureDetector(
-        onTap: retracted ? null : () => setState(() => replyingTo = x),
+        onTap: retracted ? null : () => _reply(x),
         onLongPress: () async {
           final action = await showModalBottomSheet<String>(
             context: context,
@@ -2056,7 +2095,7 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
           );
           if (!mounted) return;
           if (action == 'reply') {
-            setState(() => replyingTo = x);
+            _reply(x);
           } else if (action == 'copy') {
             await Clipboard.setData(
               ClipboardData(text: (x['body'] ?? '').toString()),
@@ -2141,60 +2180,6 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
     );
   }
 
-  Widget composer(String? spaceId) => SafeArea(
-    top: false,
-    child: Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(9, 5, 9, 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (replyingTo != null)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tt('Replying to: ') +
-                        (replyingTo!['body'] ?? '').toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ),
-                IconButton(
-                  icon: const SpaceIcon(Icons.close, size: 16),
-                  tooltip: tt('Cancel reply'),
-                  onPressed: () => setState(() => replyingTo = null),
-                ),
-              ],
-            ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // R76 (Ahmed): the mention lives inside the box — type @.
-              Expanded(
-                child: InlineMentionField(
-                  spaceId: spaceId,
-                  controller: comment,
-                ),
-              ),
-              IconButton(
-                tooltip: tt('Send message'),
-                onPressed: busy ? null : send,
-                icon: const SpaceIcon(Icons.send_rounded),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final r = item;
@@ -2215,408 +2200,358 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         (r['private_space_id'] != null || r['visibility'] == 'private');
     final d = SpaceDesign.of(context);
     final category = r?['category']?.toString() ?? 'movie';
-    final chat = conversation && r != null && !privateOnly;
-    void closeChat() {
-      FocusManager.instance.primaryFocus?.unfocus();
-      setState(() => conversation = false);
-    }
-
-    return PopScope(
-      canPop: !chat,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped && chat) closeChat();
-      },
-      child: SpacePaper(
-        'connect',
-        child: Scaffold(
-          appBar: connectBar(
-            context,
-            chat ? tt('Conversation') : connectText('Experience', 'التجربة'),
-            chat ? 'message' : _coverArt(category),
-            sub: chat
-                ? r['title']?.toString()
-                : tt(experienceKinds[category] ?? 'Other'),
-            actions: [
-              if (r != null && !chat)
-                ItemMenu(
-                  kind: 'experience',
-                  recordId: widget.id,
-                  title: r['title']?.toString(),
-                  onOpen: edit,
-                  moreActions: [
-                    if ((OneSpaceEnv.usesLegacyBackend ||
-                            r['private_space_id'] == null) &&
-                        r['space_id'] != null)
-                      ItemMenuAction(
-                        tt('Create from this'),
-                        MenuIcons.createFrom,
-                        () => createFromThis(
-                          context,
-                          kind: LinkKind.experience,
-                          id: widget.id,
-                          spaceId: r['space_id'].toString(),
-                          title: r['title'].toString(),
-                          date: DateTime.tryParse(
-                            r['planned_on']?.toString() ?? '',
-                          ),
-                          shared: r['visibility'] != 'private',
-                          onLinked: () => _links.currentState?.reload(),
+    final visibleComments = ExperienceCommentRules.visible(
+      comments,
+      myId,
+      showMyRetracted: showMyRetracted,
+    );
+    return SpacePaper(
+      'connect',
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: connectBar(
+          context,
+          connectText('Experience', 'التجربة'),
+          _coverArt(category),
+          sub: tt(experienceKinds[category] ?? 'Other'),
+          actions: [
+            if (r != null)
+              ItemMenu(
+                kind: 'experience',
+                recordId: widget.id,
+                title: r['title']?.toString(),
+                onOpen: edit,
+                moreActions: [
+                  if ((OneSpaceEnv.usesLegacyBackend ||
+                          r['private_space_id'] == null) &&
+                      r['space_id'] != null)
+                    ItemMenuAction(
+                      tt('Create from this'),
+                      MenuIcons.createFrom,
+                      () => createFromThis(
+                        context,
+                        kind: LinkKind.experience,
+                        id: widget.id,
+                        spaceId: r['space_id'].toString(),
+                        title: r['title'].toString(),
+                        date: DateTime.tryParse(
+                          r['planned_on']?.toString() ?? '',
                         ),
+                        shared: r['visibility'] != 'private',
+                        onLinked: () => _links.currentState?.reload(),
                       ),
-                  ],
-                  removed: r['archived_at'] != null,
-                  onRemove: busy ? null : archive,
-                ),
-            ],
-          ),
-          body: loading
-              ? const Center(child: CircularProgressIndicator())
-              : r == null
-              ? Center(child: Text(tt(error ?? 'Not found')))
-              : Column(
+                    ),
+                ],
+                removed: r['archived_at'] != null,
+                onRemove: busy ? null : archive,
+              ),
+          ],
+        ),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : r == null
+            ? Center(child: Text(tt(error ?? 'Not found')))
+            : ConversationBody(
+                composer: privateOnly
+                    ? null
+                    : ConversationComposer(
+                        spaceId: r['space_id']?.toString(),
+                        controller: comment,
+                        focusNode: _composerFocus,
+                        maxLength: 2000,
+                        hint: tt('Message… type @ to mention'),
+                        replyLabel: replyingTo == null
+                            ? null
+                            : tt('Replying to: ') +
+                                  (replyingTo!['body'] ?? '').toString(),
+                        onCancelReply: () => setState(() => replyingTo = null),
+                        onSend: busy ? null : send,
+                      ),
+                content: ListView(
+                  controller: _scroll,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.all(16),
                   children: [
-                    Expanded(
-                      child: ListView(
-                        key: PageStorageKey('experience-$chat'),
-                        padding: const EdgeInsets.all(16),
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        color: d.tint(switch (category) {
+                          'movie' || 'other' => 'amber',
+                          'music' => 'jade',
+                          'book' => 'rose',
+                          _ => 'blue',
+                        }),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (!chat) ...[
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 14),
-                              padding: const EdgeInsets.all(15),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                color: d.tint(switch (category) {
-                                  'movie' || 'other' => 'amber',
-                                  'music' => 'jade',
-                                  'book' => 'rose',
-                                  _ => 'blue',
-                                }),
+                          Wrap(
+                            spacing: 14,
+                            runSpacing: 5,
+                            children: [
+                              Text(
+                                tt(privateOnly ? 'Only me' : 'Shared'),
+                                style: TextStyle(color: d.sub, fontSize: 13),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Wrap(
-                                    spacing: 14,
-                                    runSpacing: 5,
-                                    children: [
-                                      Text(
-                                        tt(privateOnly ? 'Only me' : 'Shared'),
-                                        style: TextStyle(
-                                          color: d.sub,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      Text(
-                                        tt(
-                                          experienceStates[r['status']] ??
-                                              'Suggested',
-                                        ),
-                                        style: TextStyle(
-                                          color: d.link,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    r['title'].toString(),
-                                    style: d.title(24),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    [
-                                      if ((r['platform'] ?? '')
-                                          .toString()
-                                          .isNotEmpty)
-                                        r['platform'].toString(),
-                                      if (r['planned_on'] != null)
-                                        tt('Planned') +
-                                            ' · ' +
-                                            r['planned_on'].toString(),
-                                      if (r['enjoyed_on'] != null)
-                                        tt(
-                                              ExperiencePickerRules.completionState(
-                                                category,
-                                              ),
-                                            ) +
-                                            ' · ' +
-                                            r['enjoyed_on'].toString(),
-                                    ].join(' · '),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: d.sub,
-                                    ),
-                                  ),
-                                  if ((r['description'] ?? '')
-                                      .toString()
-                                      .isNotEmpty) ...[
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      r['description'].toString(),
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        height: 1.42,
-                                        color: d.ink,
-                                      ),
-                                    ),
-                                  ],
-                                  if ((r['source_url'] ?? '')
-                                      .toString()
-                                      .isNotEmpty)
-                                    TextButton.icon(
-                                      onPressed: openLink,
-                                      icon: const SpaceIcon(Icons.open_in_new),
-                                      label: Text(tt('Open link')),
-                                    ),
-                                ],
+                              Text(
+                                tt(
+                                  experienceStates[r['status']] ?? 'Suggested',
+                                ),
+                                style: TextStyle(
+                                  color: d.link,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
-                            ),
-                            if (OneSpaceEnv.usesLegacyBackend ||
-                                r['private_space_id'] == null)
-                              LinkedItemsStrip(
-                                key: _links,
-                                kind: LinkKind.experience,
-                                id: widget.id,
-                              ),
-                            const SizedBox(height: 8),
-                            WritingSheet(
-                              tint: _coverColor(r['category'].toString()),
-                              children: [
-                                Text(
-                                  privateOnly
-                                      ? connectText('My interest', 'اهتمامي')
-                                      : tt('Our picks'),
-                                  style: d.title(21),
-                                ),
-                                const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  children: [
-                                    for (final entry
-                                        in ExperienceInterestRules
-                                            .choices
-                                            .entries)
-                                      if (entry.key != 'undecided')
-                                        ChoiceChip(
-                                          label: Text(tt(entry.value)),
-                                          selected: myPick == entry.key,
-                                          onSelected: busy
-                                              ? null
-                                              : (_) => setInterest(entry.key),
-                                        ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                if (!privateOnly)
-                                  Text(
-                                    tt('You: ') +
-                                        tt(
-                                          myPick == 'undecided'
-                                              ? 'No pick yet'
-                                              : ExperienceInterestRules
-                                                        .choices[myPick] ??
-                                                    'No pick yet',
-                                        ) +
-                                        ' · ' +
-                                        tt(people?.partnerName ?? 'Partner') +
-                                        ': ' +
-                                        tt(
-                                          partnerPick == 'undecided'
-                                              ? 'No pick yet'
-                                              : ExperienceInterestRules
-                                                        .choices[partnerPick] ??
-                                                    'No pick yet',
-                                        ),
-                                  ),
-                                Text(
-                                  tt('Tap your choice again to clear it.'),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                                if (!privateOnly &&
-                                    ExperienceInterestRules.mutuallyInterested(
-                                      interests,
-                                      widget.id,
-                                    ))
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Row(
-                                      children: [
-                                        SpaceIcon(
-                                          Icons.favorite,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                          size: 20,
-                                        ),
-                                        const SizedBox(width: 7),
-                                        Expanded(
-                                          child: Text(
-                                            tt(
-                                              'A mutual pick! You both want to enjoy this together.',
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(r['title'].toString(), style: d.title(24)),
+                          const SizedBox(height: 8),
+                          Text(
+                            [
+                              if ((r['platform'] ?? '').toString().isNotEmpty)
+                                r['platform'].toString(),
+                              if (r['planned_on'] != null)
+                                tt('Planned') +
+                                    ' · ' +
+                                    r['planned_on'].toString(),
+                              if (r['enjoyed_on'] != null)
+                                tt(
+                                      ExperiencePickerRules.completionState(
+                                        category,
+                                      ),
+                                    ) +
+                                    ' · ' +
+                                    r['enjoyed_on'].toString(),
+                            ].join(' · '),
+                            style: TextStyle(fontSize: 13, color: d.sub),
+                          ),
+                          if ((r['description'] ?? '')
+                              .toString()
+                              .isNotEmpty) ...[
+                            const SizedBox(height: 10),
                             Text(
-                              connectText('Reviews', 'التقييمات'),
-                              style: d.title(21),
-                            ),
-                            for (final x in reviews)
-                              Card(
-                                elevation: 0,
-                                child: ListTile(
-                                  title: Text(
-                                    tt(
-                                      who(x['user_id']) +
-                                          ' · ' +
-                                          (x['rating'] ?? 'No rating')
-                                              .toString(),
-                                    ),
-                                  ),
-                                  subtitle: Text(
-                                    tt((x['review'] ?? '').toString()),
-                                  ),
-                                ),
-                              ),
-                            WritingSheet(
-                              tint: _coverColor(r['category'].toString()),
-                              children: [
-                                Text(
-                                  tt('My rating'),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: StarRating(
-                                        value: rating,
-                                        onChanged: (v) => setState(() {
-                                          rating = v;
-                                          _reviewDraftDirty = true;
-                                        }),
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () => setState(() {
-                                        rating = null;
-                                        _reviewDraftDirty = true;
-                                      }),
-                                      child: Text(tt('Clear')),
-                                    ),
-                                  ],
-                                ),
-                                TextField(
-                                  controller: review,
-                                  maxLength: 2000,
-                                  maxLines: 3,
-                                  onChanged: (_) => _reviewDraftDirty = true,
-                                  decoration: InputDecoration(
-                                    labelText: tt('My review'),
-                                  ),
-                                ),
-                                Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: FilledButton(
-                                    onPressed: busy ? null : saveReview,
-                                    child: Text(tt('Save my review')),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (!privateOnly)
-                              ListTile(
-                                leading: const SpaceArt('message', width: 47),
-                                title: Text(tt('Conversation')),
-                                trailing: const SpaceIcon(
-                                  Icons.chevron_right,
-                                  size: 18,
-                                ),
-                                onTap: () {
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                  setState(() => conversation = true);
-                                },
-                              ),
-                          ] else ...[
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    tt('Conversation'),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium,
-                                  ),
-                                ),
-                                if (comments.any(
-                                  (c) =>
-                                      ExperienceCommentRules.isRetracted(c) &&
-                                      ExperienceCommentRules.isAuthor(c, myId),
-                                ))
-                                  IconButton(
-                                    tooltip: tt(
-                                      showMyRetracted
-                                          ? 'Hide my removed messages'
-                                          : 'Show my removed messages',
-                                    ),
-                                    isSelected: showMyRetracted,
-                                    icon: const SpaceIcon(Icons.delete_outline),
-                                    selectedIcon: const SpaceIcon(Icons.delete),
-                                    onPressed: () => setState(
-                                      () => showMyRetracted = !showMyRetracted,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            if (ExperienceCommentRules.visible(
-                              comments,
-                              myId,
-                              showMyRetracted: showMyRetracted,
-                              query: '',
-                            ).isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                child: Text(
-                                  tt(
-                                    'Start talking here. Every message stays with this experience.',
-                                  ),
-                                ),
-                              ),
-                            for (final x in ExperienceCommentRules.visible(
-                              comments,
-                              myId,
-                              showMyRetracted: showMyRetracted,
-                              query: '',
-                            ))
-                              bubble(x, myId),
-                          ],
-                          if (error != null)
-                            Text(
-                              tt(error!),
+                              r['description'].toString(),
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
+                                fontSize: 15,
+                                height: 1.42,
+                                color: d.ink,
                               ),
+                            ),
+                          ],
+                          if ((r['source_url'] ?? '').toString().isNotEmpty)
+                            TextButton.icon(
+                              onPressed: openLink,
+                              icon: const SpaceIcon(Icons.open_in_new),
+                              label: Text(tt('Open link')),
                             ),
                         ],
                       ),
                     ),
-                    if (chat) composer(r['space_id']?.toString()),
+                    if (OneSpaceEnv.usesLegacyBackend ||
+                        r['private_space_id'] == null)
+                      LinkedItemsStrip(
+                        key: _links,
+                        kind: LinkKind.experience,
+                        id: widget.id,
+                      ),
+                    const SizedBox(height: 8),
+                    WritingSheet(
+                      tint: _coverColor(r['category'].toString()),
+                      children: [
+                        Text(
+                          privateOnly
+                              ? connectText('My interest', 'اهتمامي')
+                              : tt('Our picks'),
+                          style: d.title(21),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final entry
+                                in ExperienceInterestRules.choices.entries)
+                              if (entry.key != 'undecided')
+                                ChoiceChip(
+                                  label: Text(tt(entry.value)),
+                                  selected: myPick == entry.key,
+                                  onSelected: busy
+                                      ? null
+                                      : (_) => setInterest(entry.key),
+                                ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        if (!privateOnly)
+                          Text(
+                            tt('You: ') +
+                                tt(
+                                  myPick == 'undecided'
+                                      ? 'No pick yet'
+                                      : ExperienceInterestRules
+                                                .choices[myPick] ??
+                                            'No pick yet',
+                                ) +
+                                ' · ' +
+                                tt(people?.partnerName ?? 'Partner') +
+                                ': ' +
+                                tt(
+                                  partnerPick == 'undecided'
+                                      ? 'No pick yet'
+                                      : ExperienceInterestRules
+                                                .choices[partnerPick] ??
+                                            'No pick yet',
+                                ),
+                          ),
+                        Text(
+                          tt('Tap your choice again to clear it.'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (!privateOnly &&
+                            ExperienceInterestRules.mutuallyInterested(
+                              interests,
+                              widget.id,
+                            ))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Row(
+                              children: [
+                                SpaceIcon(
+                                  Icons.favorite,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 7),
+                                Expanded(
+                                  child: Text(
+                                    tt(
+                                      'A mutual pick! You both want to enjoy this together.',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      connectText('Reviews', 'التقييمات'),
+                      style: d.title(21),
+                    ),
+                    for (final x in reviews)
+                      Card(
+                        elevation: 0,
+                        child: ListTile(
+                          title: Text(
+                            tt(
+                              who(x['user_id']) +
+                                  ' · ' +
+                                  (x['rating'] ?? 'No rating').toString(),
+                            ),
+                          ),
+                          subtitle: Text(tt((x['review'] ?? '').toString())),
+                        ),
+                      ),
+                    WritingSheet(
+                      tint: _coverColor(r['category'].toString()),
+                      children: [
+                        Text(
+                          tt('My rating'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: StarRating(
+                                value: rating,
+                                onChanged: (v) => setState(() {
+                                  rating = v;
+                                  _reviewDraftDirty = true;
+                                }),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => setState(() {
+                                rating = null;
+                                _reviewDraftDirty = true;
+                              }),
+                              child: Text(tt('Clear')),
+                            ),
+                          ],
+                        ),
+                        TextField(
+                          controller: review,
+                          maxLength: 2000,
+                          maxLines: 3,
+                          onChanged: (_) => _reviewDraftDirty = true,
+                          decoration: InputDecoration(
+                            labelText: tt('My review'),
+                          ),
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: FilledButton(
+                            onPressed: busy ? null : saveReview,
+                            child: Text(tt('Save my review')),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!privateOnly) ...[
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(tt('Conversation'), style: d.title(21)),
+                          ),
+                          if (comments.any(
+                            (c) =>
+                                ExperienceCommentRules.isRetracted(c) &&
+                                ExperienceCommentRules.isAuthor(c, myId),
+                          ))
+                            IconButton(
+                              tooltip: tt(
+                                showMyRetracted
+                                    ? 'Hide my removed messages'
+                                    : 'Show my removed messages',
+                              ),
+                              isSelected: showMyRetracted,
+                              icon: const SpaceIcon(Icons.delete_outline),
+                              selectedIcon: const SpaceIcon(Icons.delete),
+                              onPressed: () => setState(
+                                () => showMyRetracted = !showMyRetracted,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      if (visibleComments.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Text(
+                            tt(
+                              'Start talking here. Every message stays with this experience.',
+                            ),
+                          ),
+                        ),
+                      for (final x in visibleComments) bubble(x, myId),
+                    ],
+                    if (error != null)
+                      Text(
+                        tt(error!),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                   ],
                 ),
-        ),
+              ),
       ),
     );
   }

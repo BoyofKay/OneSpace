@@ -101,7 +101,7 @@ void main() {
   });
 
   testWidgets(
-    'Trips can switch to plans and private notes at large Arabic text sizes',
+    'Trip plans stay switchable and notes are inline at large Arabic text sizes',
     (tester) async {
       final old = OneSpacePhrases.lang;
       OneSpacePhrases.lang = 'ar';
@@ -123,12 +123,12 @@ void main() {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   children: [
                     JourneyTabs(
-                      personal: true,
                       phase: JourneyPhase.away,
                       selected: JourneySection.itinerary,
                       itineraryCount: 15,
                       onChanged: (tab) => selection = tab,
                     ),
+                    const JourneyThreadHeading(personal: true),
                   ],
                 ),
               ),
@@ -140,8 +140,18 @@ void main() {
       expect(selection, JourneySection.documents);
       await tester.tap(find.text('خطط الرحلة'));
       expect(selection, JourneySection.plans);
-      await tester.tap(find.text('ملاحظاتي عن الرحلة'));
-      expect(selection, JourneySection.conversation);
+      final notes = find.text('ملاحظاتي عن الرحلة');
+      expect(notes, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(JourneyTabs), matching: notes),
+        findsNothing,
+      );
+      expect(
+        tester.getTopLeft(notes).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(JourneyTabs)).dy),
+      );
+      await tester.tap(notes);
+      expect(selection, JourneySection.plans);
       expect(tester.takeException(), isNull);
     },
   );

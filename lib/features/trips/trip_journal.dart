@@ -93,13 +93,11 @@ class JourneyTabs extends StatelessWidget {
     required this.phase,
     required this.selected,
     required this.itineraryCount,
-    required this.personal,
     required this.onChanged,
   });
   final JourneyPhase phase;
   final JourneySection selected;
   final int itineraryCount;
-  final bool personal;
   final ValueChanged<JourneySection> onChanged;
 
   String label(JourneySection section) => switch (section) {
@@ -108,9 +106,6 @@ class JourneyTabs extends StatelessWidget {
     JourneySection.plans => journeyCopy('Trip plans', 'خطط الرحلة'),
     JourneySection.bookings => journeyCopy('Bookings', 'الحجوزات'),
     JourneySection.places => journeyCopy('Places', 'الأماكن'),
-    JourneySection.conversation => tt(
-      personal ? 'My trip notes' : 'Conversation',
-    ),
   };
 
   @override
@@ -120,6 +115,99 @@ class JourneyTabs extends StatelessWidget {
     counts: {JourneySection.itinerary.name: itineraryCount},
     onChanged: (value) => onChanged(JourneySection.values.byName(value)),
   );
+}
+
+class JourneyThreadHeading extends StatelessWidget {
+  const JourneyThreadHeading({super.key, required this.personal});
+  final bool personal;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 10),
+    child: Text(
+      tt(personal ? 'My trip notes' : 'Conversation'),
+      style: SpaceDesign.of(context).title(21),
+    ),
+  );
+}
+
+/// Quick access to a confirmation. The itinerary remains the single source
+/// of the entry, including its dates, destinations, cost and attachments.
+class JourneyReservation extends StatelessWidget {
+  const JourneyReservation({
+    super.key,
+    required this.entry,
+    required this.onOpen,
+    required this.onCopy,
+    required this.onLink,
+  });
+  final Map<String, dynamic> entry;
+  final VoidCallback onOpen, onCopy, onLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = SpaceDesign.of(context);
+    final provider = journeyValue(entry['provider']);
+    final reference = journeyValue(entry['booking_reference']);
+    final title = journeyValue(entry['title']);
+    final hasLink = journeyValue(entry['source_url']).isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: d.soft,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (provider.isNotEmpty && provider != title)
+                        Text(provider, style: TextStyle(color: d.sub)),
+                      if (reference.isNotEmpty)
+                        Text(
+                          reference,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: d.link,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (reference.isNotEmpty)
+                  IconButton(
+                    tooltip: tt('Copy booking reference'),
+                    onPressed: onCopy,
+                    icon: const SpaceIcon(Icons.copy_outlined, size: 19),
+                  ),
+                if (hasLink)
+                  IconButton(
+                    tooltip: tt('Open booking link'),
+                    onPressed: onLink,
+                    icon: const SpaceIcon(Icons.open_in_new, size: 20),
+                  ),
+                if (reference.isEmpty && !hasLink)
+                  const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: SpaceIcon(Icons.edit_outlined, size: 18),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class JourneyDay extends StatelessWidget {

@@ -63,6 +63,8 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
   SpaceLook _dark = SpaceLook.darkDefault;
   ThemeMode _mode = ThemeMode.system;
   SeasonChoice _season = SeasonChoice.off;
+  bool _illustrated = true;
+  bool get illustrated => _illustrated;
   bool _saving = false;
   bool loaded = false;
   SeasonChoice? personalSeason;
@@ -164,10 +166,12 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final prefs = await SharedPreferences.getInstance();
       _readLegacy(prefs);
+      _illustrated = true;
       final raw = prefs.get(_pairKey);
       if (raw is String) {
         final pair = jsonDecode(raw);
         if (pair is Map<String, dynamic>) {
+          _illustrated = pair['illustrated'] != false;
           _light = _readSlot(pair, 'light', _light);
           _dark = _readSlot(pair, 'dark', _dark);
           _mode = _enumOf(ThemeMode.values, pair['mode']) ?? _mode;
@@ -188,6 +192,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
     required SpaceLook dark,
     required ThemeMode mode,
     required SeasonChoice season,
+    bool? illustrated,
   }) async {
     if (_saving ||
         light.season != SeasonChoice.off ||
@@ -206,6 +211,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
         'darkBackground': dark.background.name,
         'mode': mode.name,
         'season': season.name,
+        'illustrated': illustrated ?? _illustrated,
       });
       try {
         if (!await prefs.setString(_pairKey, encoded)) {
@@ -219,6 +225,7 @@ class OneSpaceAppearance extends ChangeNotifier with WidgetsBindingObserver {
       _light = light;
       _dark = dark;
       _mode = mode;
+      _illustrated = illustrated ?? _illustrated;
       _season = season;
       notifyListeners();
       return true;
@@ -954,6 +961,7 @@ class OneSpaceTheme {
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
+            fontFamily: 'Inter',
             fontFamilyFallback: ["OneSpaceArabic"],
           ),
         ),

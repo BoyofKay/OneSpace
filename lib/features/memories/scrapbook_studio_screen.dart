@@ -11,7 +11,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_env.dart';
-import '../../core/item_menu.dart';
+import '../../core/form_kit.dart' show ChoiceRow;
+import 'scrapbook_design_picker.dart';
 import 'memory_photo_gallery.dart';
 import 'memory_photo_service.dart';
 import 'scrapbook_templates.dart';
@@ -225,9 +226,8 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                   (!shared || widget.spaceId.isEmpty))
               ? null
               : widget.spaceId,
-          'p_title': shared && canShare
-              ? tt('Our scrapbook')
-              : tt('My scrapbook'),
+          // The name starts as editable copy, never as a fixed caption.
+          'p_title': tt(design.name),
           'p_template_key': design.key,
           'p_visibility': shared && canShare ? 'shared' : 'private',
           'p_memory_date': ScrapbookTemplates.compactDate(DateTime.now()),
@@ -238,10 +238,6 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
       justCreated = true;
       selectedPageId = null;
       await _load();
-      // The first page starts with an empty title so it can be typed in place.
-      final first = pages.firstOrNull;
-      if (first != null) drafts[first['id'].toString()] = {'title': ''};
-      if (mounted) setState(() {});
     } on PostgrestException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
@@ -277,8 +273,9 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     final current = pages
         .where((p) => p['id'].toString() == selectedPageId)
         .firstOrNull;
-    final template = (current?['template_key'] ?? 'polaroid_letters')
-        .toString();
+    final template = current == null
+        ? 'polaroid_letters'
+        : _merged(current)['template_key'].toString();
     setState(() => busy = true);
     try {
       // A new page is blank: it never takes photos from another page.
@@ -301,7 +298,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
       }
     } on PostgrestException catch (e) {
       if (mounted) {
-        setState(() => error = 'Could not create a page: ' + e.message);
+        setState(() => error = 'Could not create a page: ${e.message}');
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -362,14 +359,15 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
   }
 
   Future<void> _changeTemplate(Map<String, dynamic> page) async {
-    if (!canEdit) return;
+    if (!canEdit || busy) return;
     final key = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (ctx) => SizedBox(
         height: MediaQuery.sizeOf(ctx).height * .8,
-        child: ListView(
+        child: Column(
           children: [
             ListTile(
               title: Text(tt('Choose a page design')),
@@ -377,40 +375,18 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                 tt('Words and photos stay when you change the design.'),
               ),
             ),
-            for (final group in ScrapbookTemplates.groups) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text(
-                  tt(group),
-                  style: Theme.of(ctx).textTheme.titleSmall,
-                ),
+            Expanded(
+              child: ScrapbookDesignPicker(
+                selectedKey: _merged(page)['template_key']?.toString(),
+                onPick: (layout) => Navigator.pop(ctx, layout.key),
               ),
-              for (final d in ScrapbookTemplates.designs.where(
-                (d) => d.group == group,
-              ))
-                ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: d.paper,
-                    child: SpaceIcon(d.icon, color: d.accent),
-                  ),
-                  title: Text(tt(d.name)),
-                  subtitle: Text(
-                    tt(d.subtitle) +
-                        ' · ' +
-                        d.photoCount.toString() +
-                        tt(' photos'),
-                  ),
-                  trailing: _merged(page)['template_key'] == d.key
-                      ? const SpaceIcon(Icons.check)
-                      : null,
-                  onTap: () => Navigator.pop(ctx, d.key),
-                ),
-            ],
+            ),
           ],
         ),
       ),
     );
-    if (key != null) _draft(page, 'template_key', key);
+    // Switching layouts never writes over the title, words or photo choices.
+    if (mounted && key != null) _draft(page, 'template_key', key);
   }
 
   Future<void> _editText(Map<String, dynamic> page, String field) async {
@@ -427,9 +403,9 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
       'highlight_text': 360,
       'story_text': 2200,
     };
-    final ctl = TextEditingController(
-      text: (_merged(page)[field] ?? '').toString(),
-    );
+    final form = GlobalKey<FormState>();
+    final coverTitle = field == 'title' && page['page_order'] == 0;
+    var copy = (_merged(page)[field] ?? '').toString();
     final value = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -448,24 +424,40 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextField(
-                    controller: ctl,
-                    style: field == 'title'
-                        ? Theme.of(ctx).textTheme.titleLarge
-                        : Theme.of(ctx).textTheme.bodyLarge
-                              ?.copyWith(height: 1.5),
-                    autofocus: true,
-                    maxLength: limits[field],
-                    minLines: field == 'story_text' ? 4 : 1,
-                    maxLines: field == 'story_text' ? 8 : 2,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: tt(labels[field]!),
-                      alignLabelWithHint: true,
+                  Form(
+                    key: form,
+                    child: TextFormField(
+                      initialValue: copy,
+                      onChanged: (v) => copy = v,
+                      validator: coverTitle
+                          ? (v) {
+                              final issue = ScrapbookTemplates.validateTitle(
+                                v ?? '',
+                              );
+                              return issue == null ? null : tt(issue);
+                            }
+                          : null,
+                      style: field == 'title'
+                          ? Theme.of(ctx).textTheme.titleLarge
+                          : Theme.of(ctx).textTheme.bodyLarge
+                                ?.copyWith(height: 1.5),
+                      autofocus: true,
+                      maxLength: limits[field],
+                      minLines: field == 'story_text' ? 4 : 1,
+                      maxLines: field == 'story_text' ? 8 : 2,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: tt(labels[field]!),
+                        alignLabelWithHint: true,
+                      ),
                     ),
                   ),
                   FilledButton(
-                    onPressed: () => Navigator.pop(ctx, ctl.text.trim()),
+                    onPressed: () {
+                      if (form.currentState!.validate()) {
+                        Navigator.pop(ctx, copy.trim());
+                      }
+                    },
                     child: Text(tt('Done')),
                   ),
                 ],
@@ -475,8 +467,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         ),
       ),
     );
-    ctl.dispose();
-    if (value != null) _draft(page, field, value);
+    if (mounted && value != null) _draft(page, field, value);
   }
 
   Future<void> _pickPhoto(Map<String, dynamic> page, int slot) async {
@@ -586,7 +577,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         }
       } on PostgrestException catch (e) {
         if (mounted) {
-          setState(() => error = 'Photo upload failed: ' + e.message);
+          setState(() => error = 'Photo upload failed: ${e.message}');
         }
       } catch (_) {
         if (mounted) setState(() => error = 'Photo could not be uploaded.');
@@ -628,6 +619,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
           final t = (entry.value['title'] ?? '').toString().trim();
           if (t.isNotEmpty) {
             await db.from('memories').update({'title': t}).eq('id', id!);
+            memory?['title'] = t;
           }
         }
         drafts.remove(entry.key);
@@ -720,108 +712,52 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     }
   }
 
-  Widget _welcome() {
-    final theme = Theme.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(18),
+  Widget _welcome() => ScrapbookDesignPicker(
+    onPick: _create,
+    busy: busy,
+    header: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tt(
-            'Pick a design to start. You can name it and fill it right on the page.',
-          ),
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 12),
         if (canShare)
-          Wrap(
-            spacing: 8,
-            children: [
-              ChoiceChip(
-                avatar: const SpaceIcon(Icons.people_outline, size: 18),
-                label: Text(tt('Both of us')),
-                selected: shared,
-                onSelected: (_) => setState(() => shared = true),
-              ),
-              ChoiceChip(
-                avatar: const SpaceIcon(Icons.lock_outline, size: 18),
-                label: Text(tt('Only me')),
-                selected: !shared,
-                onSelected: (_) => setState(() => shared = false),
-              ),
-            ],
-          ),
-        const SizedBox(height: 12),
-        for (final group in ScrapbookTemplates.groups) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 6),
-            child: Text(tt(group), style: theme.textTheme.titleLarge),
-          ),
-          SizedBox(
-            height: 236,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final d in ScrapbookTemplates.designs.where(
-                  (d) => d.group == group,
-                ))
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: busy ? null : () => _create(d),
-                      child: SizedBox(
-                        width: 140,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: 140,
-                              height: 184,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: FittedBox(
-                                  fit: BoxFit.contain,
-                                  child: SizedBox(
-                                    width: 340,
-                                    height: 447,
-                                    child: ScrapbookPageCanvas(
-                                      page: {
-                                        'template_key': d.key,
-                                        'title': tt(d.name),
-                                        'subtitle': tt(d.subtitle),
-                                      },
-                                      photos: const {},
-                                      signedUrls: const {},
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              tt(d.name),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            Text(
-                              d.photoCount.toString() + tt(' photos'),
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+          IgnorePointer(
+            ignoring: busy,
+            child: ChoiceRow<bool>(
+              label: 'Who can see it',
+              options: const {true: 'Both of us', false: 'Only me'},
+              icons: const {
+                true: Icons.people_outline,
+                false: Icons.lock_outline,
+              },
+              selected: shared,
+              onSelected: (value) => setState(() => shared = value ?? false),
             ),
           ),
-        ],
-        if (busy) const LinearProgressIndicator(),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Text(
+            OneSpacePhrases.arabic
+                ? 'اختر ترتيب الصور. يمكنك تعديل العنوان وكل النصوص.'
+                : 'Pick a photo layout. You can edit the title and every word.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
         if (error != null)
-          Text(tt(error!), style: TextStyle(color: theme.colorScheme.error)),
+          Text(
+            tt(error!),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
       ],
-    );
+    ),
+  );
+
+  String get _bookTitle {
+    if (id == null) return tt('New scrapbook');
+    final cover = pages.firstOrNull;
+    if (cover != null) {
+      final name = drafts[cover['id'].toString()]?['title']?.toString();
+      if (name != null && name.isNotEmpty) return name;
+    }
+    return memory?['title']?.toString() ?? tt('Scrapbook');
   }
 
   Widget _collaboration() {
@@ -862,26 +798,16 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     final pics = <String, Map<String, dynamic>>{
       for (final x in photoRows) x['id'].toString(): x,
     };
-    final design = ScrapbookTemplates.get(page['template_key']?.toString());
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 24),
       children: [
-        PaperSky(child: _collaboration()),
         if (justCreated)
-          Card(
-            elevation: 0,
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            child: ListTile(
-              leading: const SpaceIcon(Icons.touch_app_outlined),
-              title: Text(
-                tt('Tap the title on the page to name your scrapbook.'),
-              ),
-              subtitle: Text(
-                tt('Tap any photo spot or text to fill it. Then tap Save.'),
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              tt('Tap any photo spot or text to fill it. Then tap Save.'),
             ),
           ),
-        const SizedBox(height: 6),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -913,41 +839,27 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tt(design.name) +
-                    ' · ' +
-                    (idx + 1).toString() +
-                    '/' +
-                    pages.length.toString(),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            if (canEdit)
-              AnchoredMenuButton<String>(
-                tooltip: tt('Page options'),
-                onSelected: (v) {
-                  if (v == 'design') {
-                    _changeTemplate(raw);
-                  } else if (v == 'remove') {
-                    _removePage(raw);
-                  }
-                },
-                itemBuilder: (_) => [
-                  iconMenuItem(
-                    'design',
+        if (canEdit)
+          Row(
+            children: [
+              Flexible(
+                child: TextButton.icon(
+                  onPressed: busy ? null : () => _changeTemplate(raw),
+                  icon: const SpaceIcon(
                     Icons.dashboard_customize_outlined,
-                    'Change design',
+                    size: 19,
                   ),
-                  if (pages.length > 1)
-                    iconMenuItem('remove', MenuIcons.remove, 'Remove page'),
-                ],
+                  label: Text(tt('Change design')),
+                ),
               ),
-          ],
-        ),
+              if (pages.length > 1)
+                IconButton(
+                  tooltip: tt('Remove page'),
+                  onPressed: busy ? null : () => _removePage(raw),
+                  icon: const SpaceIcon(Icons.delete_outline),
+                ),
+            ],
+          ),
         const SizedBox(height: 6),
         Center(
           child: ConstrainedBox(
@@ -963,7 +875,8 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        _collaboration(),
         if (canEdit)
           ExpansionTile(
             title: Text(tt('Photo library & searchable tags')),
@@ -1001,17 +914,9 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
       appBar: folioBar(
         context,
         art: 'scrapbook',
-        title: Text(
-          tt(
-            id == null
-                ? 'New scrapbook'
-                : (memory?['title'] ?? 'Scrapbook').toString(),
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(_bookTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          if (id != null)
+          if (id != null && !canEdit)
             IconButton(
               tooltip: tt('View'),
               onPressed: busy ? null : _view,

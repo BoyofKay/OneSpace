@@ -70,20 +70,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     void back() => Navigator.of(context).maybePop();
     return AccessPage(
       title: tt(_sent ? 'Check your email' : 'Forgot your password?'),
-      icon: Icons.mark_email_read_outlined,
       loading: _sending,
-      cancel: back,
+      support: true,
       action: _sent
           ? null
-          : FilledButton.icon(
-              icon: const SpaceIcon(Icons.send_rounded, size: 18),
-              iconAlignment: IconAlignment.end,
+          : FilledButton(
               onPressed: _sending ? null : _requestReset,
-              label: Text(
+              child: Text(
                 _sending ? tt('Sending...') : tt('Send recovery link'),
                 textAlign: TextAlign.center,
               ),
             ),
+      secondary: [
+        AccessLink(
+          label: tt('Back to sign in'),
+          onPressed: _sending ? null : back,
+        ),
+      ],
       children: [
         Text(
           tt(
@@ -93,6 +96,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       'to return to OneSpace.'
                 : 'We will send a recovery link to your account email.',
           ),
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 15),
         if (_sent)
@@ -121,13 +125,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: 12),
           AccountNotice(tt(_error!), error: true),
         ],
-        const SizedBox(height: 12),
-        AccessLink(
-          icon: Icons.person_outline,
-          label: tt('Back to sign in'),
-          onPressed: back,
-        ),
-        const AccessHelp(),
       ],
     );
   }
@@ -244,12 +241,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     return AccessPage(
       title: tt('Set a new password'),
-      icon: Icons.lock_outline_rounded,
       loading: _busy,
       action: FilledButton(
         onPressed: _busy ? null : _updatePassword,
         child: Text(_busy ? tt('Updating...') : tt('Update password')),
       ),
+      secondary: [
+        AccessLink(
+          label: tt('Cancel recovery and sign out'),
+          onPressed: _busy ? null : _cancel,
+        ),
+      ],
       children: [
         Text(tt('Choose a new password to finish account recovery.')),
         const SizedBox(height: 14),
@@ -272,11 +274,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             'Your current password remains valid until the new one is successfully saved.',
           ),
           icon: Icons.verified_user_outlined,
-        ),
-        AccessLink(
-          icon: Icons.logout_rounded,
-          label: tt('Cancel recovery and sign out'),
-          onPressed: _busy ? null : _cancel,
         ),
       ],
     );

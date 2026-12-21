@@ -86,3 +86,54 @@ class OccasionBudgetRules {
         uri.hasAuthority;
   }
 }
+
+/// A saved list refers to existing items. Choosing it only reserves ideas.
+/// Gifts that were already reserved or bought stay counted exactly once.
+class OccasionGiftSelection {
+  OccasionGiftSelection({
+    required Map<String, dynamic> plan,
+    required List<Map<String, dynamic>> items,
+    required Set<String> ids,
+  }) {
+    final live = items.where(
+      (i) =>
+          i['archived_at'] == null &&
+          const {
+            'wish',
+            'shortlisted',
+            'planned',
+            'purchased',
+          }.contains(i['status']) &&
+          ids.contains(i['id']) &&
+          i['plan_id'] == plan['id'],
+    );
+    chosen = live.toList();
+    available = ids.isNotEmpty && chosen.length == ids.length;
+    final additions = chosen.where(isOption).toList();
+    toReserve = additions.map((i) => i['id'] as String).toList();
+    final selected = OccasionBudgetRules.summarize(plan, [
+      for (final row in chosen)
+        if (isOption(row)) {...row, 'status': 'planned'} else row,
+    ]);
+    total = selected.committed;
+    unpriced = selected.unpriced;
+    foreign = selected.foreignCurrency;
+    after = OccasionBudgetRules.summarize(plan, [
+      for (final row in items.where((item) => item['plan_id'] == plan['id']))
+        if (isOption(row) && ids.contains(row['id']))
+          {...row, 'status': 'planned'}
+        else
+          row,
+    ]);
+  }
+
+  static bool isOption(Map<String, dynamic> row) =>
+      row['status'] == 'wish' || row['status'] == 'shortlisted';
+
+  late final List<Map<String, dynamic>> chosen;
+  late final List<String> toReserve;
+  late final bool available;
+  late final double total;
+  late final int unpriced, foreign;
+  late final OccasionBudgetSummary after;
+}

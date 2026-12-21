@@ -209,6 +209,15 @@ class NotePaper extends StatelessWidget {
                 size: 16,
                 color: c.onSurfaceVariant,
               ),
+              if (pinned) ...[
+                const SizedBox(width: 4),
+                SpaceIcon(
+                  Icons.push_pin_rounded,
+                  size: 16,
+                  color: c.primary,
+                  semanticLabel: tt('Pinned'),
+                ),
+              ],
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -218,25 +227,19 @@ class NotePaper extends StatelessWidget {
                   ),
                 ),
               ),
-              if (pinned)
-                SpaceIcon(
-                  Icons.push_pin_rounded,
-                  size: 16,
-                  color: c.primary,
-                  semanticLabel: tt('Pinned'),
-                ),
-              if (updated != null)
-                Flexible(
+              if (updated != null) ...[
+                const SizedBox(width: 6),
+                Expanded(
                   child: Text(
                     MaterialLocalizations.of(context)
                         .formatMediumDate(updated!.toLocal()),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
                     style: t.textTheme.labelSmall?.copyWith(
                       color: c.onSurfaceVariant,
                     ),
                   ),
                 ),
+              ],
               menu,
             ],
           ),

@@ -243,6 +243,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('My Space'), findsOneWidget);
       expect(find.text('Living arrangement & meeting dates'), findsNothing);
+      await tester.enterText(query, 'My birthday');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Birthdays, anniversary & special dates'),
+        findsOneWidget,
+      );
+      await tester.enterText(query, 'love gestures');
+      await tester.pumpAndSettle();
+      expect(find.text('My love gestures'), findsNothing);
+      expect(find.text('No matching settings'), findsOneWidget);
       await tester.enterText(query, 'usage statistics');
       await tester.pumpAndSettle();
       expect(find.text('Your data and account'), findsOneWidget);

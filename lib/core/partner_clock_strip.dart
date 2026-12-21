@@ -224,27 +224,34 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
                 const SizedBox(width: 7),
               ],
               Expanded(
-                child: Wrap(
-                  spacing: 5,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        clock,
+                        key: Key(mine ? 'my-clock' : 'partner-clock'),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: design.ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
                     Text(
                       place,
+                      key: Key(mine ? 'my-clock-place' : 'partner-clock-place'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14.4,
-                        letterSpacing: OneSpacePhrases.arabic ? 0 : -.33,
+                        fontSize: 14,
+                        letterSpacing: OneSpacePhrases.arabic ? 0 : -.25,
                         color: design.sub,
-                      ),
-                    ),
-                    Text(
-                      clock,
-                      style: TextStyle(
-                        fontSize: 14.4,
-                        fontWeight: FontWeight.w700,
-                        color: design.ink,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],

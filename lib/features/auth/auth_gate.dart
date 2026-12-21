@@ -581,10 +581,9 @@ class _SignInScreenState extends State<SignInScreen> {
       },
       child: AccessPage(
         title: registering ? tr(context, 'createAccount') : greeting,
-        icon: registering ? Icons.person_outline : Icons.lock_outline_rounded,
         language: true,
         loading: loading,
-        cancel: registering ? switchMode : null,
+        support: true,
         action: FilledButton(
           key: const Key('loginSubmit'),
           onPressed: loading ? null : _submit,
@@ -612,22 +611,51 @@ class _SignInScreenState extends State<SignInScreen> {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(width: 10),
-              if (loading)
+              if (loading) ...[
+                const SizedBox(width: 10),
                 const SizedBox.square(
                   dimension: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else
-                SpaceIcon(
-                  registering
-                      ? Icons.check_rounded
-                      : Icons.arrow_forward_rounded,
-                  size: 18,
                 ),
+              ],
             ],
           ),
         ),
+        secondary: [
+          if (widget.onSessionUnlocked == null)
+            SocialSignInButtons(
+              registering: registering,
+              termsAccepted: agreedTerms,
+              disabled: loading,
+              onNeedTerms: () => setState(
+                () => error =
+                    'Please accept the terms of use to create an account.',
+              ),
+            ),
+          if (widget.onSessionUnlocked != null)
+            TextButton(
+              key: const Key('lockedUseAnotherAccount'),
+              onPressed: loading
+                  ? null
+                  : () async {
+                      setState(() => loading = true);
+                      await signOutThisPhone();
+                      if (mounted) {
+                        setState(() => loading = false);
+                      }
+                    },
+              child: Text(tt('Sign out and use another account')),
+            ),
+          if (widget.onSessionUnlocked == null)
+            AccessLink(
+              key: const Key('authSwitch'),
+              label: registering
+                  ? tt('Back to sign in')
+                  : tr(context, 'needAccount'),
+
+              onPressed: loading ? null : switchMode,
+            ),
+        ],
         children: [
           if (InvitationLinkInbox.instance.pendingCode != null) ...[
             const SizedBox(height: 16),
@@ -903,18 +931,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   AccountNotice(tt(info!)),
                 ],
                 const SizedBox(height: 10),
-                if (widget.onSessionUnlocked == null)
-                  SocialSignInButtons(
-                    registering: registering,
-                    termsAccepted: agreedTerms,
-                    disabled: loading,
-                    onNeedTerms: () => setState(
-                      () => error = 'Please accept the terms of use to create an account.',
-                    ),
-                  ),
                 if (!registering) ...[
                   AccessLink(
-                    icon: Icons.key_outlined,
+                    alignEnd: true,
                     label: tr(context, 'forgotPassword'),
                     onPressed: loading
                         ? null
@@ -930,31 +949,6 @@ class _SignInScreenState extends State<SignInScreen> {
                           },
                   ),
                 ],
-                if (widget.onSessionUnlocked != null)
-                  TextButton(
-                    key: const Key('lockedUseAnotherAccount'),
-                    onPressed: loading
-                        ? null
-                        : () async {
-                            setState(() => loading = true);
-                            await signOutThisPhone();
-                            if (mounted) {
-                              setState(() => loading = false);
-                            }
-                          },
-                    child: Text(tt('Sign out and use another account')),
-                  ),
-                if (widget.onSessionUnlocked == null)
-                  AccessLink(
-                    key: const Key('authSwitch'),
-                    icon: Icons.person_outline,
-                    label: registering
-                        ? tt('Back to sign in')
-                        : tr(context, 'needAccount'),
-                    center: !registering,
-                    onPressed: loading ? null : switchMode,
-                  ),
-                const AccessHelp(),
               ],
             ),
           ),
@@ -991,7 +985,6 @@ class ConfirmEmailStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AccessPage(
     title: tt('Confirm your email address'),
-    icon: Icons.mark_email_read_outlined,
     loading: loading,
     children: [
       Text(tt('We sent a confirmation link to:'), textAlign: TextAlign.center),

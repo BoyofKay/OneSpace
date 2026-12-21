@@ -418,7 +418,7 @@ class SelfieMonthGrid extends StatelessWidget {
                                       if (entries.length > 1)
                                         Align(
                                           alignment:
-                                              AlignmentDirectional.bottomEnd,
+                                              AlignmentDirectional.topEnd,
                                           child: CircleAvatar(
                                             radius: 10,
                                             backgroundColor: c.primary,
@@ -460,12 +460,63 @@ class _Portrait extends StatelessWidget {
                 Icons.photo_camera_front_outlined,
                 color: Theme.of(context).colorScheme.primary,
               )
-            : MemoryCoverPhoto(
-                path: photo.path,
-                otherPath: photo.otherPath,
-                height: size,
-                thumbnail: true,
+            : SelfieFrame(
+                first: SignedMemoryPhoto(
+                  key: ValueKey(photo.path),
+                  path: photo.path,
+                  height: photo.otherPath == null
+                      ? size
+                      : size * SelfieFrame.pairScale,
+                ),
+                second: photo.otherPath == null
+                    ? null
+                    : SignedMemoryPhoto(
+                        key: ValueKey(photo.otherPath),
+                        path: photo.otherPath!,
+                        height: size * SelfieFrame.pairScale,
+                      ),
               ),
+      ),
+    );
+  }
+}
+
+/// One square per person for a single visible memory. Only the corners overlap,
+/// so neither contributor is squeezed into half of a narrow calendar column.
+class SelfieFrame extends StatelessWidget {
+  const SelfieFrame({super.key, required this.first, this.second});
+  final Widget first;
+  final Widget? second;
+  static const pairScale = .62;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget image(Widget child, AlignmentDirectional alignment) =>
+        FractionallySizedBox(
+          alignment: alignment,
+          widthFactor: second == null ? 1 : pairScale,
+          heightFactor: second == null ? 1 : pairScale,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: child,
+            ),
+          ),
+        );
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            image(first, AlignmentDirectional.topStart),
+            if (second != null) image(second!, AlignmentDirectional.bottomEnd),
+          ],
+        ),
       ),
     );
   }

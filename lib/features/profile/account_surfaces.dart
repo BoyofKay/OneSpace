@@ -1,3 +1,4 @@
+import '../../theme/space_wordmark.dart';
 import '../../theme/space_design.dart';
 
 import 'package:onespace/theme/space_icon.dart';
@@ -37,12 +38,12 @@ class AccountCover extends StatelessWidget {
     final compact =
         MediaQuery.sizeOf(context).height < 680 ||
         MediaQuery.viewInsetsOf(context).bottom > 0;
-    final withArt = art != null || brand || illustrated;
+    final withArt = art != null || illustrated;
     final wideType = MediaQuery.textScalerOf(context).scale(16) > 21;
     final titleStyle = theme.textTheme.headlineMedium?.copyWith(
-      fontFamily: rtl && !brand ? null : 'Editorial',
-      fontSize: brand ? (compact ? 30 : 34) : 26,
-      letterSpacing: rtl && !brand ? 0 : -.65,
+      fontFamily: rtl ? null : 'Editorial',
+      fontSize: 26,
+      letterSpacing: rtl ? 0 : -.65,
       height: 1.18,
       fontWeight: FontWeight.w700,
       color: c.onSurface,
@@ -50,11 +51,7 @@ class AccountCover extends StatelessWidget {
     final heading = Semantics(
       header: true,
       child: brand
-          ? FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(title, style: titleStyle, maxLines: 1),
-            )
+          ? SpaceWordmark(size: compact ? 26 : 30)
           : Text(title, style: titleStyle),
     );
     final shortCover = compact && withArt;
@@ -69,24 +66,11 @@ class AccountCover extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (shortCover && brand && emblem != null)
-            Row(
-              children: [
-                SizedBox.square(
-                  dimension: 32,
-                  child: FittedBox(child: emblem!),
-                ),
-                const SizedBox(width: 8),
-                Expanded(child: heading),
-              ],
-            )
-          else ...[
-            if (!shortCover && emblem != null) ...[
-              emblem!,
-              const SizedBox(height: 10),
-            ],
-            heading,
+          if (!shortCover && emblem != null) ...[
+            emblem!,
+            const SizedBox(height: 10),
           ],
+          heading,
           if (detail?.isNotEmpty == true) ...[
             const SizedBox(height: 6),
             Text(
@@ -111,7 +95,7 @@ class AccountCover extends StatelessWidget {
       children: [
         Expanded(child: body),
         const SizedBox(width: 8),
-        SpaceArt(art ?? (brand ? 'lock' : 'profile'), width: compact ? 56 : 78),
+        SpaceArt(art ?? 'profile', width: compact ? 56 : 78),
       ],
     );
   }

@@ -6,6 +6,7 @@ import 'trip_journal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../plans/checklist_art.dart';
 import '../plans/plans_screen.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -160,7 +161,13 @@ class _TripPreparationState extends State<TripPreparationSection> {
               child: ListTile(
                 leading: row['status'] == 'completed'
                     ? const SpaceIcon(Icons.task_alt)
-                    : const SpaceArt('checklist', width: 48),
+                    : SpaceArt(
+                        ChecklistArt.forList(
+                          row['title'].toString(),
+                          tripId: widget.tripId,
+                        ),
+                        width: 48,
+                      ),
                 title: Text(tt(row['title'].toString())),
                 subtitle: Text(tt('In To-do lists')),
                 trailing: const SpaceIcon(Icons.chevron_right),
