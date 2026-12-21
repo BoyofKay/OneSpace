@@ -1,3 +1,15 @@
+# OneSpace QA — Phone feedback on QA 504 (21 Dec 2026, D187)
+Require-Firebase-Config: true
+
+One Android QA build for device testing from PR #157 at 8c8ba891c7c078c4484fe92c92e550227e369451. Migration 0347 is applied to QA. Keep the QA signing identity, package and backend. No Production or store release.
+
+- Install over QA 0.1.504 and check the blue OneSpace mark with the amber QA badge. Check the matching account icon and open Me.
+- Compare two or more activity options in English and Arabic. Swipe to the last option and back, check the fixed criteria, open a source and choose an option. Test the four starter icons with a private and a shared activity.
+- Check Allocated, Remaining, Over budget, Wishlist and gift totals. Check Order and delivery with a reserved and a purchased item.
+- Open a scrapbook template. Swipe back to the same gallery, then back to Connect. Check the unsaved changes prompt and direct opening of saved books.
+
+---
+
 # OneSpace QA — Phone feedback and one Today feed (21 Dec 2026, D185 and D186)
 Require-Firebase-Config: true
 
