@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -22,7 +23,7 @@ import 'contact_card_entry.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
-/// Searchable, collapsible contact cards. A direct contact is never an Activity.
+/// Searchable contact cards. A direct contact is never an Activity.
 class ContactCardsScreen extends StatefulWidget {
   const ContactCardsScreen({super.key});
   @override
@@ -37,7 +38,6 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
   bool personalAvailable = false;
   bool loading = true, showDeleted = false;
   String sourceFilter = 'all';
-  final expanded = <String>{};
   @override
   void initState() {
     super.initState();
@@ -350,8 +350,10 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
       if (!mounted) return;
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) => Scaffold(
-            appBar: AppBar(
+          builder: (_) => folioPage(
+            appBar: folioBar(
+              context,
+              art: 'contacts',
               title: Text(
                 tt(source == null ? 'Contact edit history' : 'Contact history'),
               ),
@@ -417,123 +419,140 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
     }
   }
 
-  Widget card(ContactCardEntry item) {
-    final key = (item.direct ? 'direct:' : 'activity:') + item.id;
-    final isOpen = expanded.contains(key);
-    final deleted = item.isDeleted;
-    return FolioSheet(
-      key: ValueKey(key),
-      kind: FolioKind.people,
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      emphasis: isOpen,
-      child: AnimatedSize(
-        duration: folioMotion(context),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              leading: ContactMonogram(name: item.label),
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 5, 4, 5),
+  String _source(ContactCardEntry item) => item.isDeleted
+      ? tt('Recently deleted')
+      : !item.direct
+      ? tt('From shared Activity')
+      : item.visibility == 'private'
+      ? tt('Only me')
+      : tt('Saved directly');
+
+  Future<void> _details(ContactCardEntry item) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final action = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (page) {
+          final d = SpaceDesign.of(page);
+          void close(String action) => Navigator.of(page).pop(action);
+          return folioPage(
+            appBar: folioBar(
+              page,
+              art: 'contacts',
               title: Text(
-                item.label,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Editorial',
-                  fontSize: 21,
-                  fontWeight: FontWeight.w700,
-                ),
+                OneSpacePhrases.arabic ? 'بطاقة جهة الاتصال' : 'Contact card',
               ),
-              subtitle: Row(
-                children: [
-                  AnimatedRotation(
-                    turns: isOpen ? .5 : 0,
-                    duration: folioMotion(context),
-                    child: const SpaceIcon(Icons.expand_more_rounded, size: 18),
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      deleted
-                          ? tt('Recently deleted')
-                          : item.direct
-                          ? (item.visibility == 'private'
-                                ? tt('Only me')
-                                : tt('Saved directly'))
-                          : tt('From shared Activity'),
-                    ),
-                  ),
-                ],
-              ),
-              onTap: () => setState(() {
-                if (isOpen) {
-                  expanded.remove(key);
-                } else {
-                  expanded.add(key);
-                }
-              }),
-              trailing: ItemMenu(
-                kind: 'contact',
-                recordId: item.id,
-                title: item.label,
-                onOpen: deleted ? null : () => edit(item),
-                moreActions: [
-                  if (!deleted)
-                    ItemMenuAction(
-                      tt('Save to phone'),
-                      Icons.contact_phone_outlined,
-                      () => saveToPhone(item),
-                    ),
-                  if (!item.direct)
-                    ItemMenuAction(
-                      tt('Open the Activity'),
-                      Icons.open_in_new,
-                      () => openOrigin(item),
-                    ),
-                ],
-                removed: deleted,
-                onRemove: () => removal(item, !deleted),
-              ),
-            ),
-            if (isOpen)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(15, 2, 15, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Divider(height: 20),
-                    ActivityContactView(
-                      contact: item.contact,
-                      onPhone: openUri,
-                      onEmail: openUri,
-                      onMap: maps,
-                    ),
-                    if (item.contact.note.isNotEmpty) ...[
-                      const Divider(height: 20),
-                      Text(
-                        tt('Notes'),
-                        style: Theme.of(context).textTheme.labelLarge,
+              actions: [
+                ItemMenu(
+                  kind: 'contact',
+                  recordId: item.id,
+                  title: item.label,
+                  onOpen: item.isDeleted ? null : () => close('edit'),
+                  moreActions: [
+                    if (!item.isDeleted)
+                      ItemMenuAction(
+                        tt('Save to phone'),
+                        Icons.contact_phone_outlined,
+                        () => saveToPhone(item),
                       ),
-                      const SizedBox(height: 4),
-                      SelectableText(item.contact.note),
-                    ],
-                    const SizedBox(height: 10),
-                    if (item.direct)
-                      Text(
-                        tt('Created by ') + creator(item),
-                        style: Theme.of(context).textTheme.labelSmall,
-                      )
-                    else
-                      TextButton(
-                        onPressed: () => openOrigin(item),
-                        child: Text(tt('From: ') + item.activityTitle),
+                    if (!item.direct)
+                      ItemMenuAction(
+                        tt('Open the Activity'),
+                        Icons.open_in_new,
+                        () => close('origin'),
                       ),
                   ],
+                  removed: item.isDeleted,
+                  onRemove: () => close('remove'),
                 ),
-              ),
-          ],
+              ],
+            ),
+            body: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
+              children: [
+                Row(
+                  children: [
+                    ContactMonogram(name: item.label, radius: 30),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.label, style: d.title(24)),
+                          Text(
+                            _source(item),
+                            style: TextStyle(fontSize: 13, color: d.sub),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                ActivityContactView(
+                  contact: item.contact,
+                  onPhone: openUri,
+                  onEmail: openUri,
+                  onMap: maps,
+                ),
+                if (item.contact.note.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Text(tt('Notes'), style: d.title(21)),
+                  const SizedBox(height: 6),
+                  SelectableText(item.contact.note),
+                ],
+                const SizedBox(height: 16),
+                if (item.direct)
+                  Text(
+                    '${tt('Created by ')}${creator(item)}',
+                    style: TextStyle(fontSize: 13, color: d.sub),
+                  )
+                else
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const SpaceArt('activities', width: 46),
+                    title: Text(item.activityTitle),
+                    subtitle: Text(tt('From shared Activity')),
+                    onTap: () => close('origin'),
+                    trailing: const SpaceIcon(Icons.chevron_right),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'edit') await edit(item);
+    if (action == 'origin') await openOrigin(item);
+    if (action == 'remove') await removal(item, !item.isDeleted);
+  }
+
+  Widget card(ContactCardEntry item) {
+    final key = (item.direct ? 'direct:' : 'activity:') + item.id;
+    final d = SpaceDesign.of(context);
+    return ListTile(
+      key: ValueKey(key),
+      contentPadding: EdgeInsets.zero,
+      leading: ContactMonogram(name: item.label),
+      title: Text(
+        item.label,
+        style: TextStyle(
+          color: d.ink,
+          fontSize: 15.5,
+          fontWeight: FontWeight.w700,
         ),
       ),
+      subtitle: Text(
+        [
+          if (item.contact.company.isNotEmpty &&
+              item.contact.company != item.label)
+            item.contact.company,
+          _source(item),
+        ].join(' · '),
+        style: TextStyle(fontSize: 13, color: d.sub),
+      ),
+      trailing: SpaceIcon(Icons.chevron_right, size: 18, color: d.sub),
+      onTap: () => _details(item),
     );
   }
 
@@ -569,8 +588,10 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
     for (final item in visible) {
       groups.putIfAbsent(contactInitial(item.label), () => []).add(item);
     }
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'contacts',
         title: Text(tt('Contact cards')),
         actions: [
           RecordListTopActions(
@@ -604,11 +625,13 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                   tt('New contact card'),
                   Icons.person_add_alt_outlined,
                   () => edit(),
+                  art: 'contacts',
                 ),
                 AddFabOption(
                   tt('Import from phone'),
                   Icons.contacts_outlined,
                   importFromPhone,
+                  art: 'profile',
                 ),
               ],
             ),
@@ -618,38 +641,16 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 96),
           children: [
-            FolioSheet(
-              kind: FolioKind.people,
-              padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
-              child: Row(
-                children: [
-                  const FolioMark(FolioKind.people, size: 60),
-                  Expanded(
-                    child: TextField(
-                      controller: query,
-                      decoration: InputDecoration(
-                        prefixIcon: const SpaceIcon(Icons.search),
-                        labelText: tt('Search contact cards'),
-                        hintText: tt('Names, phones, places or notes'),
-                        border: const OutlineInputBorder(),
-                        suffixIcon: query.text.isEmpty
-                            ? null
-                            : IconButton(
-                                icon: const SpaceIcon(Icons.clear),
-                                tooltip: tt('Clear'),
-                                onPressed: query.clear,
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
+            LibrarySearch(
+              controller: query,
+              label: tt('Names, phones, places or notes'),
+            ),
+            if (space != null)
+              LibraryFilter(
+                options: _filterGroups().first.options,
+                value: sourceFilter,
+                onChanged: (v) => setState(() => sourceFilter = v),
               ),
-            ),
-            LibraryFilter(
-              options: _filterGroups().first.options,
-              value: sourceFilter,
-              onChanged: (v) => setState(() => sourceFilter = v),
-            ),
             if (showDeleted)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -689,8 +690,7 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
                                   color: Theme.of(context).colorScheme.primary,
-                                  fontFamily: 'Editorial',
-                                  fontSize: 28,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),

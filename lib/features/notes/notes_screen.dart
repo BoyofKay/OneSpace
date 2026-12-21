@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -139,7 +140,7 @@ class _NotesScreenState extends State<NotesScreen> {
           if (mounted && found.isNotEmpty) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
-                _openEditor(note: found.first);
+                _openEditor(note: found.first, read: true);
               }
             });
           }
@@ -154,13 +155,19 @@ class _NotesScreenState extends State<NotesScreen> {
     }
   }
 
-  Future<void> _openEditor({Map<String, dynamic>? note}) async {
+  Future<void> _openEditor({
+    Map<String, dynamic>? note,
+    bool read = false,
+  }) async {
     final id = _spaceId;
     if (id == null && OneSpaceEnv.usesLegacyBackend) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            QuillNoteEditorScreen(spaceId: id ?? '', existing: note),
+        builder: (_) => QuillNoteEditorScreen(
+          spaceId: id ?? '',
+          existing: note,
+          startReading: read,
+        ),
       ),
     );
   }
@@ -178,8 +185,10 @@ class _NotesScreenState extends State<NotesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'notes',
         title: Text(tt('Notes')),
         actions: [
           RecordListTopActions(
@@ -225,42 +234,17 @@ class _NotesScreenState extends State<NotesScreen> {
             else if (_spaceId == null && OneSpaceEnv.usesLegacyBackend)
               Text(tr(context, 'noSpace'))
             else ...[
-              FolioSheet(
-                kind: FolioKind.page,
-                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
-                child: Row(
-                  children: [
-                    const FolioMark(FolioKind.page, size: 60),
-                    Expanded(
-                      child: TextField(
-                        controller: _search,
-                        onChanged: (value) => setState(() => _query = value),
-                        decoration: InputDecoration(
-                          labelText: tt('Search notes'),
-                          hintText: tt('Titles and note text'),
-                          prefixIcon: const SpaceIcon(Icons.search),
-                          suffixIcon: _query.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: tt('Clear search'),
-                                  icon: const SpaceIcon(Icons.clear),
-                                  onPressed: () {
-                                    _search.clear();
-                                    setState(() => _query = '');
-                                  },
-                                ),
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                  ],
+              LibrarySearch(
+                controller: _search,
+                label: tt('Search notes'),
+                onChanged: (value) => setState(() => _query = value),
+              ),
+              if (_spaceId != null)
+                LibraryFilter(
+                  options: _filterGroups().first.options,
+                  value: _scope,
+                  onChanged: (v) => setState(() => _scope = v),
                 ),
-              ),
-              LibraryFilter(
-                options: _filterGroups().first.options,
-                value: _scope,
-                onChanged: (v) => setState(() => _scope = v),
-              ),
               StreamBuilder<List<Map<String, dynamic>>>(
                 stream: _stream,
                 builder: (context, snapshot) {
@@ -288,56 +272,84 @@ class _NotesScreenState extends State<NotesScreen> {
                       ),
                     );
                   }
-                  return LibraryShelf(
-                    minWidth: 225,
-                    children: shown.map((note) {
-                      final archived = note['archived_at'] != null;
-                      final body = note['body'] as String? ?? '';
-                      final canEdit = ObjectPermissions.canEdit(
-                        visibility: note['visibility'] as String,
-                        createdBy: note['created_by'] as String,
-                        userId: _client.auth.currentUser!.id,
-                      );
-                      final canShare =
-                          (OneSpaceEnv.usesLegacyBackend ||
-                              note['private_space_id'] == null) &&
-                          ObjectPermissions.canManagePrivateShare(
-                            visibility: note['visibility'] as String,
-                            createdBy: note['created_by'] as String,
-                            userId: _client.auth.currentUser!.id,
-                          );
-                      return NotePaper(
-                        key: ValueKey(note['id']),
-                        title: note['title'] as String,
-                        body: body,
-                        pinned: note['pinned'] == true,
-                        updated: DateTime.tryParse(
-                          (note['updated_at'] ?? '').toString(),
+                  final cards = shown.map((note) {
+                    final archived = note['archived_at'] != null;
+                    final body = note['body'] as String? ?? '';
+                    final canEdit = ObjectPermissions.canEdit(
+                      visibility: note['visibility'] as String,
+                      createdBy: note['created_by'] as String,
+                      userId: _client.auth.currentUser!.id,
+                    );
+                    final canShare =
+                        (OneSpaceEnv.usesLegacyBackend ||
+                            note['private_space_id'] == null) &&
+                        ObjectPermissions.canManagePrivateShare(
+                          visibility: note['visibility'] as String,
+                          createdBy: note['created_by'] as String,
+                          userId: _client.auth.currentUser!.id,
+                        );
+                    return NotePaper(
+                      key: ValueKey(note['id']),
+                      title: note['title'] as String,
+                      body: body,
+                      shared: note['visibility'] == 'shared',
+                      pinned: note['pinned'] == true,
+                      updated: DateTime.tryParse(
+                        (note['updated_at'] ?? '').toString(),
+                      ),
+                      scope: [
+                        tr(context, note['visibility'] as String),
+                        if (archived) tr(context, 'archived'),
+                        if (!canEdit) tr(context, 'viewOnly'),
+                      ].join(' · '),
+                      menu: ItemMenu(
+                        kind: 'note',
+                        recordId: note['id'].toString(),
+                        title: note['title']?.toString(),
+                        onOpen: () => _openEditor(note: note),
+                        openLabel: canEdit ? 'Edit' : 'Open',
+                        table: canEdit ? 'notes' : null,
+                        removed: archived,
+                        onChanged: _load,
+                      ),
+                      onTap: () => _openEditor(note: note, read: true),
+                      share: canShare
+                          ? PrivateShareButton(
+                              objectType: 'note',
+                              objectId: note['id'] as String,
+                            )
+                          : null,
+                    );
+                  }).toList();
+                  final count = shown
+                      .where((note) => note['pinned'] == true)
+                      .length;
+                  Widget group(String title, List<Widget> items) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 9),
+                        child: Text(
+                          title,
+                          style: SpaceDesign.of(context).title(21),
                         ),
-                        scope: [
-                          tr(context, note['visibility'] as String),
-                          if (archived) tr(context, 'archived'),
-                          if (!canEdit) tr(context, 'viewOnly'),
-                        ].join(' · '),
-                        menu: ItemMenu(
-                          kind: 'note',
-                          recordId: note['id'].toString(),
-                          title: note['title']?.toString(),
-                          onOpen: () => _openEditor(note: note),
-                          openLabel: canEdit ? 'Edit' : 'Open',
-                          table: canEdit ? 'notes' : null,
-                          removed: archived,
-                          onChanged: _load,
+                      ),
+                      LibraryShelf(children: items),
+                      const SizedBox(height: 14),
+                    ],
+                  );
+                  if (_showArchived) return LibraryShelf(children: cards);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (count > 0)
+                        group(tt('Pinned'), cards.take(count).toList()),
+                      if (count < cards.length)
+                        group(
+                          OneSpacePhrases.arabic ? 'الأحدث' : 'Recent',
+                          cards.skip(count).toList(),
                         ),
-                        onTap: () => _openEditor(note: note),
-                        share: canShare
-                            ? PrivateShareButton(
-                                objectType: 'note',
-                                objectId: note['id'] as String,
-                              )
-                            : null,
-                      );
-                    }).toList(),
+                    ],
                   );
                 },
               ),
@@ -695,9 +707,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const EditorIllustration(Icons.edit_note_outlined),
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'notes',
         title: Text(tr(context, _editing ? 'editNote' : 'newNote')),
       ),
       body: SafeArea(

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 
@@ -321,221 +322,233 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
           DateTime(2100);
       return next(a).compareTo(next(b));
     });
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt(picking ? 'Gift idea' : 'Occasions')),
-        actions: [
-          if (!picking)
-            RecordListTopActions(
-              historyKinds: const ['occasion'],
-              historyTitle: tt('Occasions'),
-              showHistory: archived,
-              onToggleHistory: () => setState(() => archived = !archived),
-            ),
-        ],
-        bottom: picking
-            ? null
-            : filterShowingBar(
-                const [],
-                removed: archived,
-                onClear: () => setState(() {
-                  archived = false;
-                  filter = 'upcoming';
-                }),
+    return SpacePaper(
+      'plan',
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: planBar(
+          context,
+          art: 'occasions',
+          title: tt(picking ? 'Gift idea' : 'Occasions'),
+          actions: [
+            if (!picking)
+              RecordListTopActions(
+                historyKinds: const ['occasion'],
+                historyTitle: tt('Occasions'),
+                showHistory: archived,
+                onToggleHistory: () => setState(() => archived = !archived),
               ),
-      ),
-      floatingActionButton:
-          !openingGift && (space != null || personalReady) && !archived
-          ? PlanAddAction(label: tt('Add occasion'), onPressed: () => edit())
-          : null,
-      body: RefreshIndicator(
-        onRefresh: load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsetsDirectional.fromSTEB(
-            16,
-            4,
-            16,
-            100 + MediaQuery.paddingOf(context).bottom,
-          ),
-          children: [
-            if (picking) ...[
-              SceneHeader(
-                mode: SceneMode.connect,
-                icon: Icons.card_giftcard_outlined,
-                title: OneSpacePhrases.arabic
-                    ? 'اختر المناسبة'
-                    : 'Choose an occasion',
-                detail: OneSpacePhrases.arabic
-                    ? 'تتبع الهدية خصوصية المناسبة. اختر «أنا فقط» لإبقائها مفاجأة.'
-                    : 'Gifts follow the occasion’s privacy. Choose Only me for a surprise.',
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (!archived && !picking)
-              PlanTabs(
-                options: const {
-                  'upcoming': 'Upcoming',
-                  'private': 'Only me',
-                  'shared': 'Both of us',
-                  'all': 'All',
-                },
-                value: filter,
-                counts: {if (!loading) filter: shown.length},
-                onChanged: (v) => setState(() => filter = v),
-              ),
-            PlanSearch(
-              key: const ValueKey('occasions-query'),
-              onChanged: (value) => setState(() => query = value),
-              label: tt('Search occasions'),
-              hint: tt('Title, person, occasion type or notes'),
-            ),
-            const SizedBox(height: 10),
-            if (archived)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  tt('Removed occasions · Open one to restore it.'),
-                  style: Theme.of(context).textTheme.bodySmall,
+          ],
+          bottom: picking
+              ? null
+              : filterShowingBar(
+                  const [],
+                  removed: archived,
+                  onClear: () => setState(() {
+                    archived = false;
+                    filter = 'upcoming';
+                  }),
                 ),
-              ),
-            if (error != null)
-              Text(
-                tt(error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (loading || openingGift)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(),
+        ),
+        floatingActionButton:
+            !openingGift && (space != null || personalReady) && !archived
+            ? PlanAddAction(label: tt('Add occasion'), onPressed: () => edit())
+            : null,
+        body: RefreshIndicator(
+          onRefresh: load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              16,
+              4,
+              16,
+              100 + MediaQuery.paddingOf(context).bottom,
+            ),
+            children: [
+              if (picking) ...[
+                SceneHeader(
+                  mode: SceneMode.connect,
+                  icon: Icons.card_giftcard_outlined,
+                  title: OneSpacePhrases.arabic
+                      ? 'اختر المناسبة'
+                      : 'Choose an occasion',
+                  detail: OneSpacePhrases.arabic
+                      ? 'تتبع الهدية خصوصية المناسبة. اختر «أنا فقط» لإبقائها مفاجأة.'
+                      : 'Gifts follow the occasion’s privacy. Choose Only me for a surprise.',
                 ),
-              )
-            else if (space == null && !personalReady)
-              Text(tt('Connect your shared space first.'))
-            else if (picking && shown.isEmpty)
-              PlanEmpty(
-                Icons.card_giftcard_outlined,
-                OneSpacePhrases.arabic
-                    ? 'لا توجد مناسبات قادمة مطابقة. أضف مناسبة للبدء.'
-                    : 'No matching upcoming occasions. Add an occasion to get started.',
-              )
-            else if (picking)
-              for (final p in shown)
-                PlanEntry(
-                  leading: PlanDateStamp(
-                    OccasionRules.nextDate(
-                      original: DateTime.parse(p['occasion_on'].toString()),
-                      annual: p['annual'] == true,
-                      today: today,
-                    )!,
+                const SizedBox(height: 12),
+              ],
+              if (!archived && !picking)
+                PlanTabs(
+                  options: {
+                    'upcoming': 'Upcoming',
+                    if (space != null) ...{
+                      'private': 'Only me',
+                      'shared': 'Shared',
+                    },
+                    'all': 'All',
+                  },
+                  value: filter,
+                  counts: {if (!loading) filter: shown.length},
+                  onChanged: (v) => setState(() => filter = v),
+                ),
+              PlanSearch(
+                key: const ValueKey('occasions-query'),
+                onChanged: (value) => setState(() => query = value),
+                label: tt('Search occasions'),
+                hint: tt('Title, person, occasion type or notes'),
+              ),
+              const SizedBox(height: 10),
+              if (archived)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    tt('Removed occasions · Open one to restore it.'),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  title: Text(p['title']?.toString() ?? tt('Occasion')),
-                  subtitle: Text(
-                    tt(p['visibility'] == 'shared' ? 'Both of us' : 'Only me'),
+                ),
+              if (error != null)
+                Text(
+                  tt(error!),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              if (loading || openingGift)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
                   ),
-                  trailing: const SpaceIcon(Icons.chevron_right_rounded),
-                  onTap: () => addGift(p['id'].toString()),
                 )
-            else if (shown.isEmpty)
-              PlanEmpty(
-                Icons.celebration_outlined,
-                tt(
-                  'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.',
-                ),
-              )
-            else
-              for (final p in shown)
-                PlanEntry(
-                  leading: PlanDateStamp(
-                    OccasionRules.nextDate(
-                          original: DateTime.parse(p['occasion_on'].toString()),
-                          annual: p['annual'] == true,
-                          today: today,
-                        ) ??
-                        DateTime.parse(p['occasion_on'].toString()),
+              else if (space == null && !personalReady)
+                Text(tt('Connect your shared space first.'))
+              else if (picking && shown.isEmpty)
+                PlanEmpty(
+                  Icons.card_giftcard_outlined,
+                  OneSpacePhrases.arabic
+                      ? 'لا توجد مناسبات قادمة مطابقة. أضف مناسبة للبدء.'
+                      : 'No matching upcoming occasions. Add an occasion to get started.',
+                )
+              else if (picking)
+                for (final p in shown)
+                  PlanEntry(
+                    leading: PlanDateStamp(
+                      OccasionRules.nextDate(
+                        original: DateTime.parse(p['occasion_on'].toString()),
+                        annual: p['annual'] == true,
+                        today: today,
+                      )!,
+                    ),
+                    title: Text(p['title']?.toString() ?? tt('Occasion')),
+                    subtitle: Text(
+                      tt(
+                        p['visibility'] == 'shared' ? 'Both of us' : 'Only me',
+                      ),
+                    ),
+                    trailing: const SpaceIcon(Icons.chevron_right_rounded),
+                    onTap: () => addGift(p['id'].toString()),
+                  )
+              else if (shown.isEmpty)
+                PlanEmpty(
+                  Icons.celebration_outlined,
+                  tt(
+                    'Nothing planned here yet. Start with an upcoming birthday, anniversary or holiday.',
                   ),
-                  footer: Row(
-                    children: [
-                      if (p['visibility'] == 'private') ...[
-                        SpaceIcon(
-                          Icons.lock_outline,
-                          size: 15,
-                          color: Theme.of(context).colorScheme.tertiary,
-                        ),
-                        const SizedBox(width: 5),
-                      ],
-                      Flexible(
-                        child: Text(
-                          tt(
-                            OccasionRules.countdown(
-                              OccasionRules.nextDate(
-                                original: DateTime.parse(
-                                  p['occasion_on'].toString(),
+                )
+              else
+                for (final p in shown)
+                  PlanEntry(
+                    leading: PlanDateStamp(
+                      OccasionRules.nextDate(
+                            original: DateTime.parse(
+                              p['occasion_on'].toString(),
+                            ),
+                            annual: p['annual'] == true,
+                            today: today,
+                          ) ??
+                          DateTime.parse(p['occasion_on'].toString()),
+                    ),
+                    footer: Row(
+                      children: [
+                        if (p['visibility'] == 'private') ...[
+                          SpaceIcon(
+                            Icons.lock_outline,
+                            size: 15,
+                            color: Theme.of(context).colorScheme.tertiary,
+                          ),
+                          const SizedBox(width: 5),
+                        ],
+                        Flexible(
+                          child: Text(
+                            tt(
+                              OccasionRules.countdown(
+                                OccasionRules.nextDate(
+                                  original: DateTime.parse(
+                                    p['occasion_on'].toString(),
+                                  ),
+                                  annual: p['annual'] == true,
+                                  today: today,
                                 ),
-                                annual: p['annual'] == true,
-                                today: today,
+                                today,
                               ),
-                              today,
+                            ),
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.tertiary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    title: Text(
+                      tt(p['title'].toString()),
+                      style: StatusLook.title(
+                        context,
+                        p['status'] == 'ready' ? null : p['status']?.toString(),
+                        Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    subtitle: Text(
+                      tt(
+                        [
+                          if ((p['honoree_name'] ?? '').toString().isNotEmpty)
+                            p['honoree_name'].toString(),
+                          occasionKinds[p['kind']] ?? 'Occasion',
+                          occasionStages[p['status']] ?? 'Planning',
+                          if (p['visibility'] == 'private') 'Only me',
+                        ].join(' · '),
+                      ),
+                    ),
+                    trailing: ItemMenu(
+                      kind: 'occasion',
+                      recordId: p['id'].toString(),
+                      title: p['title']?.toString(),
+                      onOpen: () => open(p),
+                      openLabel: tt('Open'),
+                      table: 'occasion_plans',
+                      moreActions: [
+                        if ((OneSpaceEnv.usesLegacyBackend ||
+                                p['private_space_id'] == null) &&
+                            space != null &&
+                            p['archived_at'] == null)
+                          ItemMenuAction(
+                            'Add to counters',
+                            Icons.hourglass_bottom_outlined,
+                            () => CounterSourceActions.open(
+                              context,
+                              space!,
+                              CounterSource.occasion(p),
                             ),
                           ),
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.tertiary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  title: Text(
-                    tt(p['title'].toString()),
-                    style: StatusLook.title(
-                      context,
-                      p['status'] == 'ready' ? null : p['status']?.toString(),
-                      Theme.of(context).textTheme.titleMedium,
+                      ],
+                      removed: p['archived_at'] != null,
+                      onChanged: load,
                     ),
+                    onTap: () => open(p),
                   ),
-                  subtitle: Text(
-                    tt(
-                      [
-                        if ((p['honoree_name'] ?? '').toString().isNotEmpty)
-                          p['honoree_name'].toString(),
-                        occasionKinds[p['kind']] ?? 'Occasion',
-                        occasionStages[p['status']] ?? 'Planning',
-                        if (p['visibility'] == 'private') 'Only me',
-                      ].join(' · '),
-                    ),
-                  ),
-                  trailing: ItemMenu(
-                    kind: 'occasion',
-                    recordId: p['id'].toString(),
-                    title: p['title']?.toString(),
-                    onOpen: () => open(p),
-                    openLabel: tt('Open'),
-                    table: 'occasion_plans',
-                    moreActions: [
-                      if ((OneSpaceEnv.usesLegacyBackend ||
-                              p['private_space_id'] == null) &&
-                          space != null &&
-                          p['archived_at'] == null)
-                        ItemMenuAction(
-                          'Add to counters',
-                          Icons.hourglass_bottom_outlined,
-                          () => CounterSourceActions.open(
-                            context,
-                            space!,
-                            CounterSource.occasion(p),
-                          ),
-                        ),
-                    ],
-                    removed: p['archived_at'] != null,
-                    onChanged: load,
-                  ),
-                  onTap: () => open(p),
-                ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -921,11 +934,16 @@ class _OccasionEditorState extends State<OccasionEditor>
               maxLength: 160,
               textCapitalization: TextCapitalization.sentences,
               style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
+                  ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 filled: false,
                 contentPadding: EdgeInsets.zero,
                 floatingLabelBehavior: FloatingLabelBehavior.always,
+                floatingLabelStyle: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1278,15 +1296,7 @@ class _OccasionDetailState extends State<OccasionDetail> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            colors.tertiaryContainer.withValues(alpha: .65),
-            colors.surface,
-          ],
-        ),
-        border: Border.all(color: colors.tertiary.withValues(alpha: .3)),
+        color: SpaceDesign.of(context).tint('amber'),
       ),
       child: Row(
         children: [
@@ -1377,149 +1387,157 @@ class _OccasionDetailState extends State<OccasionDetail> {
             today: DateTime.now(),
           );
     final status = (p?['status'] ?? 'planning').toString();
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt('Occasion')),
-        actions: [
-          if (p != null)
-            ItemMenu(
-              kind: 'occasion',
-              recordId: widget.id,
-              title: p['title']?.toString(),
-              statusActions: [
-                if (p['archived_at'] == null &&
-                    status != 'cancelled' &&
-                    status != 'celebrated')
-                  ItemMenuAction(
-                    tt('Cancel occasion'),
-                    MenuIcons.cancel,
-                    () => setCancelled(true),
-                  ),
-                if (p['archived_at'] == null && status == 'cancelled')
-                  ItemMenuAction(
-                    tt('Reopen'),
-                    MenuIcons.reopen,
-                    () => setCancelled(false),
-                  ),
-              ],
-              onOpen: editPlan,
-              moreActions: [
-                if ((OneSpaceEnv.usesLegacyBackend ||
-                        p['private_space_id'] == null) &&
-                    p['space_id'] != null &&
-                    p['archived_at'] == null)
-                  ItemMenuAction(
-                    'Add to counters',
-                    Icons.hourglass_bottom_outlined,
-                    () => CounterSourceActions.open(
-                      context,
-                      p['space_id'].toString(),
-                      CounterSource.occasion(p),
+    return SpacePaper(
+      'plan',
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: planBar(
+          context,
+          art: 'occasions',
+          title: p?['title']?.toString() ?? tt('Occasion'),
+          actions: [
+            if (p != null)
+              ItemMenu(
+                kind: 'occasion',
+                recordId: widget.id,
+                title: p['title']?.toString(),
+                statusActions: [
+                  if (p['archived_at'] == null &&
+                      status != 'cancelled' &&
+                      status != 'celebrated')
+                    ItemMenuAction(
+                      tt('Cancel occasion'),
+                      MenuIcons.cancel,
+                      () => setCancelled(true),
                     ),
-                  ),
-                if (p['space_id'] != null)
-                  ItemMenuAction(
-                    tt('Create from this'),
-                    MenuIcons.createFrom,
-                    () => createFromThis(
-                      context,
-                      kind: LinkKind.occasion,
-                      id: widget.id,
-                      spaceId: p['space_id'].toString(),
-                      title: p['title'].toString(),
-                      date: DateTime.tryParse(
-                        p['occasion_on']?.toString() ?? '',
-                      ),
-                      shared: p['visibility'] != 'private',
-                      onLinked: () => _links.currentState?.reload(),
+                  if (p['archived_at'] == null && status == 'cancelled')
+                    ItemMenuAction(
+                      tt('Reopen'),
+                      MenuIcons.reopen,
+                      () => setCancelled(false),
                     ),
-                  ),
-              ],
-              removed: p['archived_at'] != null,
-              onRemove: busy ? null : setArchived,
-            ),
-        ],
-      ),
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : p == null
-          ? Center(child: Text(tt(error ?? 'Not available')))
-          : RefreshIndicator(
-              onRefresh: load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 35),
-                children: [
-                  SceneHeader(
-                    title: tt(p['title'].toString()),
-                    mode: SceneMode.plan,
-                    icon: p['visibility'] == 'private'
-                        ? Icons.lock_outline_rounded
-                        : Icons.celebration_outlined,
-                    detail: tt(
-                      [
-                        occasionKinds[p['kind']] ?? 'Occasion',
-                        if ((p['honoree_name'] ?? '').toString().isNotEmpty)
-                          p['honoree_name'].toString(),
-                        p['visibility'] == 'private' ? 'Only me' : 'Both of us',
-                        occasionStages[status] ?? 'Planning',
-                      ].map(tt).join(' · '),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  dateCard(p, upcoming),
-                  const SizedBox(height: 8),
-                  if (OneSpaceEnv.usesLegacyBackend ||
-                      p['private_space_id'] == null)
-                    LinkedItemsStrip(
-                      key: _links,
-                      kind: LinkKind.occasion,
-                      id: widget.id,
-                    ),
-                  if ((p['notes'] ?? '').toString().isNotEmpty)
-                    PlanPanel(
-                      margin: const EdgeInsets.only(top: 10),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                SpaceIcon(
-                                  Icons.lightbulb_outline,
-                                  size: 18,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  tt('First ideas'),
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            SelectableText(p['notes'].toString()),
-                          ],
-                        ),
+                ],
+                onOpen: editPlan,
+                moreActions: [
+                  if ((OneSpaceEnv.usesLegacyBackend ||
+                          p['private_space_id'] == null) &&
+                      p['space_id'] != null &&
+                      p['archived_at'] == null)
+                    ItemMenuAction(
+                      'Add to counters',
+                      Icons.hourglass_bottom_outlined,
+                      () => CounterSourceActions.open(
+                        context,
+                        p['space_id'].toString(),
+                        CounterSource.occasion(p),
                       ),
                     ),
-                  const SizedBox(height: 12),
-
-                  OccasionBudgetWorkspace(plan: p, onEditPlan: editPlan),
-                  if (error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        tt(error!),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                  if (p['space_id'] != null)
+                    ItemMenuAction(
+                      tt('Create from this'),
+                      MenuIcons.createFrom,
+                      () => createFromThis(
+                        context,
+                        kind: LinkKind.occasion,
+                        id: widget.id,
+                        spaceId: p['space_id'].toString(),
+                        title: p['title'].toString(),
+                        date: DateTime.tryParse(
+                          p['occasion_on']?.toString() ?? '',
                         ),
+                        shared: p['visibility'] != 'private',
+                        onLinked: () => _links.currentState?.reload(),
                       ),
                     ),
                 ],
+                removed: p['archived_at'] != null,
+                onRemove: busy ? null : setArchived,
               ),
-            ),
+          ],
+        ),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : p == null
+            ? Center(child: Text(tt(error ?? 'Not available')))
+            : RefreshIndicator(
+                onRefresh: load,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 35),
+                  children: [
+                    Text(
+                      tt(
+                        [
+                          occasionKinds[p['kind']] ?? 'Occasion',
+                          if ((p['honoree_name'] ?? '').toString().isNotEmpty)
+                            p['honoree_name'].toString(),
+                          p['visibility'] == 'private'
+                              ? 'Only me'
+                              : 'Both of us',
+                          occasionStages[status] ?? 'Planning',
+                        ].map(tt).join(' · '),
+                      ),
+                      style: TextStyle(color: SpaceDesign.of(context).sub),
+                    ),
+                    const SizedBox(height: 12),
+                    dateCard(p, upcoming),
+                    const SizedBox(height: 8),
+                    if (OneSpaceEnv.usesLegacyBackend ||
+                        p['private_space_id'] == null)
+                      LinkedItemsStrip(
+                        key: _links,
+                        kind: LinkKind.occasion,
+                        id: widget.id,
+                      ),
+                    if ((p['notes'] ?? '').toString().isNotEmpty)
+                      PlanPanel(
+                        margin: const EdgeInsets.only(top: 10),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  SpaceIcon(
+                                    Icons.lightbulb_outline,
+                                    size: 18,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    tt('First ideas'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              SelectableText(p['notes'].toString()),
+                            ],
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+
+                    OccasionBudgetWorkspace(plan: p, onEditPlan: editPlan),
+                    if (error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Text(
+                          tt(error!),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+      ),
     );
   }
 }

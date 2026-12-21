@@ -1,6 +1,5 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
-
-import 'paper_sky.dart';
 
 import 'dart:async';
 
@@ -10,8 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
-import '../../core/editor_scaffold.dart'
-    show EditorIllustration, EditorScaffold;
+import '../../core/editor_scaffold.dart' show AddFab, EditorScaffold;
 import 'couple_letter_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -79,6 +77,7 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
         sealed = waiting;
         spaceId = id;
         personalReady = ownScope;
+        if (ownScope && id == null) view = 'drafts';
         loading = false;
         error = null;
         letters = rows;
@@ -93,29 +92,20 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
     }
   }
 
-  /// "Received Sun 15 Nov, 2:30 PM" / "Sent …" / "Edited …".
   String _stamp(Map<String, dynamic> letter) {
-    final draft = letter['status'] == 'draft';
     final at = DateTime.tryParse(
-      (draft
-                  ? letter['updated_at']
-                  : (letter['sent_at'] ?? letter['updated_at']))
-              ?.toString() ??
-          '',
+      (letter['sent_at'] ?? letter['updated_at'])?.toString() ?? '',
     )?.toLocal();
-    if (at == null) return '';
-    final days = OneSpacePhrases.weekdaysShort;
-    final months = OneSpacePhrases.monthsShort;
-    final h = at.hour % 12 == 0 ? 12 : at.hour % 12;
-    final when =
-        '${days[at.weekday - 1]} ${at.day} ${months[at.month - 1]} ${at.year}, '
-        '$h:${at.minute.toString().padLeft(2, '0')} ${at.hour >= 12 ? tt('PM') : tt('AM')}';
-    final mine = letter['author_id'] == db.auth.currentUser?.id;
-    return draft
-        ? 'Edited $when'
-        : mine
-        ? 'Sent $when'
-        : 'Received $when';
+    final action = tt(
+      view == 'drafts'
+          ? 'Private draft'
+          : view == 'sent'
+          ? 'Sent'
+          : 'Received',
+    );
+    return at == null
+        ? action
+        : '$action · ${MaterialLocalizations.of(context).formatMediumDate(at)}';
   }
 
   Future<void> compose({Map<String, dynamic>? draft}) async {
@@ -138,81 +128,263 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
     if (mounted) await load();
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tt('Letters'))),
-    floatingActionButton: spaceId == null && !personalReady
-        ? null
-        : FloatingActionButton.extended(
-            heroTag: 'fab-couple-letters',
-            icon: const SpaceIcon(Icons.edit_outlined),
-            label: Text(tt('Write')),
-            onPressed: compose,
-          ),
-    body: RefreshIndicator(
-      onRefresh: load,
-      child: ListView(
-        padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 15, 95),
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          ConnectCover(
-            title: tt('Words worth keeping'),
-            icon: Icons.mark_email_read_outlined,
-            accent: rose,
-            caption: tt(
-              'Send a letter to your partner, save a private draft, '
-              'or write back. Sent letters cannot be edited.',
+  Widget _letter(Map<String, dynamic> item, bool featured) {
+    final d = SpaceDesign.of(context);
+    final draft = item['status'] == 'draft';
+    final sent = item['status'] == 'sent' && view == 'sent';
+    final openOn = DateTime.tryParse(item['open_on']?.toString() ?? '');
+    final content = CoupleLetterRules.snippet(item['body']?.toString() ?? '');
+    void open() => draft ? compose(draft: item) : read(item);
+    final widgetBody = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      SpaceIcon(
+                        draft
+                            ? Icons.edit_outlined
+                            : sent
+                            ? Icons.done
+                            : Icons.mail_outline,
+                        size: 16,
+                        color: featured ? d.pink : d.sub,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          _stamp(item),
+                          style: TextStyle(
+                            color: featured ? d.pink : d.sub,
+                            fontSize: 12,
+                            fontWeight: featured
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: featured ? 10 : 5),
+                  Text(
+                    item['title']?.toString() ?? tt('Letter'),
+                    style: d.title(featured ? 24 : 19),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
+            if (featured) const ConnectStamp(),
+          ],
+        ),
+        if (content.isNotEmpty) ...[
+          SizedBox(height: featured ? 10 : 5),
+          Text(
+            content,
+            style: featured && !OneSpacePhrases.arabic
+                ? TextStyle(
+                    fontFamily: 'Script',
+                    fontSize: 23,
+                    fontWeight: FontWeight.w700,
+                    height: 1.22,
+                    color: d.ink,
+                  )
+                : TextStyle(
+                    fontSize: featured ? 17 : 14,
+                    height: 1.42,
+                    color: d.sub,
+                  ),
+            maxLines: featured ? 3 : 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
+        ],
+        if (sent && openOn != null)
+          Text(
+            tt('Opens on ') +
+                MaterialLocalizations.of(context).formatMediumDate(openOn),
+            style: TextStyle(fontSize: 12, color: d.sub),
+          ),
+        if (featured) ...[
+          const SizedBox(height: 12),
+          Row(
             children: [
-              for (final mailbox in [
-                ('inbox', 'Received'),
-                ('sent', 'Sent'),
-                ('drafts', 'Drafts'),
-              ])
-                ChoiceChip(
-                  avatar: SpaceIcon(switch (mailbox.$1) {
-                    'inbox' => Icons.mark_email_unread_outlined,
-                    'sent' => Icons.outgoing_mail,
-                    _ => Icons.draw_outlined,
-                  }, size: 18),
-                  showCheckmark: false,
-                  selected: view == mailbox.$1,
-                  label: Text(tt(mailbox.$2)),
-                  onSelected: (_) => setState(() => view = mailbox.$1),
+              Flexible(
+                child: Text(
+                  draft
+                      ? connectText('Continue writing', 'متابعة الكتابة')
+                      : connectText('Read letter', 'قراءة الرسالة'),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: d.link,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ),
+              const SizedBox(width: 8),
+              SpaceIcon(Icons.arrow_forward, size: 17, color: d.link),
             ],
           ),
-          const SizedBox(height: 12),
-          if (loading)
-            const Center(child: CircularProgressIndicator())
-          else if (error != null)
-            Text(tt(error!))
-          else if (spaceId == null && !personalReady)
-            Text(tt('Connect your shared space first.'))
-          else
-            Builder(
-              builder: (ctx) {
-                final data = CoupleLetterRules.filter(
-                  letters ?? const [],
-                  view,
-                  db.auth.currentUser?.id ?? '',
-                );
-                if (data.isEmpty && !(view == 'inbox' && sealed.isNotEmpty)) {
-                  return PaperSky(
-                    post: true,
-                    tint: rose,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        18,
-                        42,
-                        128,
-                        42,
+        ],
+      ],
+    );
+    if (featured) return LetterPaper(onTap: open, children: [widgetBody]);
+    return InkWell(
+      onTap: open,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Expanded(child: widgetBody),
+            SpaceIcon(Icons.chevron_right, color: d.sub, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sealed(Map<String, dynamic> item) {
+    final date = DateTime.tryParse(item['open_on']?.toString() ?? '');
+    if (date == null) return const SizedBox.shrink();
+    final d = SpaceDesign.of(context);
+    final dateLabel = MaterialLocalizations.of(context).formatFullDate(date);
+    final title = connectText('Sealed letter', 'رسالة مغلقة');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: d.tint('amber'),
+        borderRadius: BorderRadius.circular(18),
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          leading: const CircleAvatar(
+            backgroundColor: Color(0xffffbb68),
+            child: SpaceIcon(Icons.lock_outline, color: midnight, size: 20),
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(
+            tt('It opens on ') + dateLabel,
+            style: TextStyle(color: d.sub, fontSize: 13),
+          ),
+          trailing: const SpaceIcon(Icons.chevron_right, size: 18),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => SpacePaper(
+                'connect',
+                child: Scaffold(
+                  appBar: AppBar(title: Text(title)),
+                  body: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      Material(
+                        color: d.soft,
+                        borderRadius: BorderRadius.circular(22),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            children: [
+                              const SpaceArt('sealed', width: 146),
+                              const SizedBox(height: 16),
+                              Text(
+                                connectText(
+                                  'Still sealed',
+                                  'الرسالة مغلقة حاليًا',
+                                ),
+                                textAlign: TextAlign.center,
+                                style: d.title(24),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                tt('It opens on ') + dateLabel,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      child: Text(
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = SpaceDesign.of(context);
+    final solo = personalReady && spaceId == null;
+    final data = CoupleLetterRules.filter(
+      letters ?? const [],
+      view,
+      db.auth.currentUser?.id ?? '',
+    );
+    final waiting = view == 'inbox' && sealed.isNotEmpty;
+    return SpacePaper(
+      'connect',
+      child: Scaffold(
+        appBar: connectBar(
+          context,
+          tt('Letters'),
+          'letter',
+          sub: solo
+              ? connectText('Private drafts', 'مسودات خاصة')
+              : view == 'drafts'
+              ? tt('Only me')
+              : null,
+        ),
+        floatingActionButton: spaceId == null && !personalReady
+            ? null
+            : AddFab(
+                heroTag: 'fab-couple-letters',
+                label: 'Write',
+                onPressed: compose,
+              ),
+        body: RefreshIndicator(
+          onRefresh: load,
+          child: ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(19, 3, 19, 96),
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              if (!solo) ...[
+                ConnectTabs(
+                  options: {
+                    'inbox': tt('Received'),
+                    'sent': tt('Sent'),
+                    'drafts': tt('Drafts'),
+                  },
+                  value: view,
+                  onChange: (v) => setState(() => view = v),
+                ),
+                const SizedBox(height: 14),
+              ],
+              if (loading)
+                const Center(child: CircularProgressIndicator())
+              else if (error != null)
+                Text(tt(error!))
+              else if (spaceId == null && !personalReady)
+                Text(tt('Connect your shared space first.'))
+              else if (data.isEmpty && !waiting)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 36),
+                  child: Column(
+                    children: [
+                      const SpaceArt('notes', width: 84),
+                      const SizedBox(height: 14),
+                      Text(
                         tt(
                           view == 'inbox'
                               ? 'No letters received yet.'
@@ -220,104 +392,35 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                               ? 'No private drafts yet.'
                               : 'No letters sent yet.',
                         ),
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: d.title(20),
+                        textAlign: TextAlign.center,
                       ),
-                    ),
-                  );
-                }
-                final loc = MaterialLocalizations.of(context);
-                return Column(
-                  children: [
-                    if (view == 'inbox')
-                      for (final s in sealed)
-                        Card(
-                          elevation: 0,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .tertiaryContainer,
-                          child: ListTile(
-                            leading: const SpaceIcon(
-                              Icons.mark_email_unread_outlined,
-                            ),
-                            title: Text(tt('A letter is waiting for you')),
-                            subtitle: Text(
-                              tt('It opens on ') +
-                                  loc.formatFullDate(
-                                    DateTime.parse(s['open_on'].toString()),
-                                  ),
-                            ),
-                            trailing: const SpaceIcon(
-                              Icons.lock_clock_outlined,
-                            ),
-                          ),
-                        ),
-                    for (final letter in data)
-                      LetterPaper(
-                        draft: letter['status'] == 'draft',
-                        onTap: () => letter['status'] == 'draft'
-                            ? compose(draft: letter)
-                            : read(letter),
-                        children: [
-                          Text(
-                            letter['title']?.toString() ?? tt('Letter'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  fontFamily: OneSpacePhrases.arabic
-                                      ? null
-                                      : 'Editorial',
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            CoupleLetterRules.snippet(
-                              letter['body']?.toString() ?? '',
-                            ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  fontFamily: OneSpacePhrases.arabic
-                                      ? null
-                                      : 'Editorial',
-                                  height: 1.5,
-                                ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            tt(_stamp(letter)) +
-                                (letter['open_on'] != null &&
-                                        letter['status'] == 'sent'
-                                    ? ' · ' +
-                                          tt('Opens on ') +
-                                          loc.formatMediumDate(
-                                            DateTime.parse(
-                                              letter['open_on'].toString(),
-                                            ),
-                                          )
-                                    : ''),
-                            style: Theme.of(context).textTheme.labelMedium,
-                          ),
-                        ],
-                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                if (data.isNotEmpty) _letter(data.first, true),
+                if (waiting)
+                  for (final item in sealed) _sealed(item),
+                if (data.length > 1) ...[
+                  Text(
+                    view == 'drafts'
+                        ? connectText('More drafts', 'مسودات أخرى')
+                        : connectText('Earlier', 'سابقًا'),
+                    style: d.title(21),
+                  ),
+                  for (var i = 1; i < data.length; i++) ...[
+                    if (i > 1) Divider(color: d.line, height: 1),
+                    _letter(data[i], false),
                   ],
-                );
-              },
-            ),
-          const SizedBox(height: 15),
-          Text(
-            tt(
-              'Your drafts are visible only to you. Sent letters '
-              'are private to your shared space.',
-            ),
-            style: Theme.of(context).textTheme.bodySmall,
+                ],
+              ],
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class CoupleLetterEditor extends StatefulWidget {
@@ -486,10 +589,11 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
     child: _editor(context),
   );
 
-  Widget _editor(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      flexibleSpace: const EditorIllustration(Icons.mail_outline_rounded),
-      title: Text(
+  Widget _editor(BuildContext context) => SpacePaper(
+    'connect',
+    child: Scaffold(
+      appBar: connectBar(
+        context,
         tt(
           widget.parent != null
               ? 'Write a reply'
@@ -497,160 +601,199 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
               ? 'Edit private draft'
               : 'Write a letter',
         ),
+        widget.parent != null ? 'airmail' : 'letters',
+        sub: widget.spaceId.isEmpty ? tt('Only me') : null,
       ),
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (widget.parent != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(tt('Replying to: ${widget.parent!['title']}')),
-          ),
-        LetterPaper(
-          draft: true,
-          children: [
-            TextField(
-              controller: title,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-                fontWeight: FontWeight.bold,
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, box) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (widget.parent != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          tt('Replying to: ${widget.parent!['title']}'),
+                        ),
+                      ),
+                    TextField(
+                      controller: title,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: SpaceDesign.of(context).ink,
+                      ),
+                      maxLength: 160,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: tt('Title'),
+                        filled: true,
+                        fillColor: SpaceDesign.of(context).tint('blue'),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: body,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: OneSpacePhrases.arabic ? 18 : 24,
+                        height: 1.32,
+                        fontFamily: OneSpacePhrases.arabic ? null : 'Script',
+                      ),
+                      maxLength: 16000,
+                      minLines: 6,
+                      maxLines: 20,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: tt('Your letter'),
+                        hintText: tt('What do you want them to know?'),
+                        alignLabelWithHint: true,
+                        filled: true,
+                        fillColor: SpaceDesign.of(context).soft,
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // R72: a letter can wait for a special day.
+                    if (widget.spaceId.isNotEmpty)
+                      Card(
+                        elevation: 0,
+                        child: ListTile(
+                          leading: SpaceIcon(
+                            openOn == null
+                                ? Icons.schedule_send_outlined
+                                : Icons.lock_clock_outlined,
+                          ),
+                          title: Text(
+                            openOn == null
+                                ? tt('Open on a special day (optional)')
+                                : tt('Opens on ') +
+                                      MaterialLocalizations.of(context)
+                                          .formatFullDate(openOn!),
+                          ),
+                          subtitle: Text(
+                            tt(
+                              openOn == null
+                                  ? 'Your partner sees a sealed envelope until that day.'
+                                  : 'Until then your partner sees only a sealed envelope with the date.',
+                            ),
+                          ),
+                          trailing: openOn == null
+                              ? const SpaceIcon(Icons.chevron_right)
+                              : IconButton(
+                                  tooltip: tt('Clear'),
+                                  icon: const SpaceIcon(Icons.close),
+                                  onPressed: () =>
+                                      setState(() => openOn = null),
+                                ),
+                          onTap: () async {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            final now = DateTime.now();
+                            final d = await showDatePicker(
+                              context: context,
+                              initialDate:
+                                  openOn != null && openOn!.isAfter(now)
+                                  ? openOn!
+                                  : now.add(const Duration(days: 1)),
+                              firstDate: now.add(const Duration(days: 1)),
+                              lastDate: now.add(const Duration(days: 3650)),
+                            );
+                            if (d != null && mounted)
+                              setState(() => openOn = d);
+                          },
+                        ),
+                      ),
+                    if (error != null)
+                      Text(
+                        tt(error!),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    if (widget.existing != null)
+                      TextButton.icon(
+                        icon: const SpaceIcon(Icons.delete_outline),
+                        onPressed: saving ? null : deleteDraft,
+                        label: Text(tt('Delete draft')),
+                      ),
+                    const SizedBox(height: 12),
+                    if (widget.spaceId.isNotEmpty)
+                      Text(
+                        tt(
+                          'Sent letters are permanent, shared with your partner '
+                          'and cannot be silently changed afterward.',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
+                ),
               ),
-              maxLength: 160,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt('Title'),
-                filled: false,
-                border: const UnderlineInputBorder(),
-                enabledBorder: const UnderlineInputBorder(),
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: box.maxHeight * .45),
+                child: ColoredBox(
+                  color: SpaceDesign.of(context).nav,
+                  child: SingleChildScrollView(
+                    primary: false,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 9,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (saving)
+                          LinearProgressIndicator(
+                            semanticsLabel: tt('Saving…'),
+                          ),
+                        FilledButton.icon(
+                          icon: const SpaceIcon(Icons.lock_outline),
+                          onPressed: saving ? null : () => save(send: false),
+                          label: Text(tt('Save privately as draft')),
+                        ),
+                        const SizedBox(height: 7),
+                        OutlinedButton.icon(
+                          icon: SpaceIcon(
+                            openOn == null
+                                ? Icons.send_outlined
+                                : Icons.schedule_send_outlined,
+                          ),
+                          onPressed:
+                              saving ||
+                                  (!OneSpaceEnv.usesLegacyBackend &&
+                                      widget.spaceId.isEmpty)
+                              ? null
+                              : () => save(send: true),
+                          label: Text(
+                            tt(
+                              !OneSpaceEnv.usesLegacyBackend &&
+                                      widget.spaceId.isEmpty
+                                  ? 'Connect with a partner to send'
+                                  : (widget.existing?['private_space_id'] !=
+                                        null)
+                                  ? 'Send a copy (keep my draft)'
+                                  : openOn == null
+                                  ? 'Send to my partner'
+                                  : 'Send for that day',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: body,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontSize: 19,
-                height: 1.6,
-                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-              ),
-              maxLength: 16000,
-              minLines: 6,
-              maxLines: 20,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt('Your letter'),
-                hintText: tt('What do you want them to know?'),
-                alignLabelWithHint: true,
-                filled: false,
-                border: const UnderlineInputBorder(),
-                enabledBorder: const UnderlineInputBorder(),
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        // R72: a letter can wait for a special day.
-        Card(
-          elevation: 0,
-          child: ListTile(
-            leading: SpaceIcon(
-              openOn == null
-                  ? Icons.schedule_send_outlined
-                  : Icons.lock_clock_outlined,
-            ),
-            title: Text(
-              openOn == null
-                  ? tt('Open on a special day (optional)')
-                  : tt('Opens on ') +
-                        MaterialLocalizations.of(context)
-                            .formatFullDate(openOn!),
-            ),
-            subtitle: Text(
-              tt(
-                openOn == null
-                    ? 'Your partner sees a sealed envelope until that day.'
-                    : 'Until then your partner sees only a sealed envelope with the date.',
-              ),
-            ),
-            trailing: openOn == null
-                ? const SpaceIcon(Icons.chevron_right)
-                : IconButton(
-                    tooltip: tt('Clear'),
-                    icon: const SpaceIcon(Icons.close),
-                    onPressed: () => setState(() => openOn = null),
-                  ),
-            onTap: () async {
-              final now = DateTime.now();
-              final d = await showDatePicker(
-                context: context,
-                initialDate: openOn ?? now.add(const Duration(days: 1)),
-                firstDate: now.add(const Duration(days: 1)),
-                lastDate: now.add(const Duration(days: 3650)),
-              );
-              if (d != null) setState(() => openOn = d);
-            },
+            ],
           ),
         ),
-        if (error != null)
-          Text(
-            tt(error!),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        const SizedBox(height: 12),
-        if (saving) LinearProgressIndicator(semanticsLabel: tt('Saving…')),
-        FilledButton.icon(
-          icon: const SpaceIcon(Icons.lock_outline),
-          onPressed: saving ? null : () => save(send: false),
-          label: Text(tt('Save privately as draft')),
-        ),
-        const SizedBox(height: 7),
-        OutlinedButton.icon(
-          icon: SpaceIcon(
-            openOn == null ? Icons.send_outlined : Icons.schedule_send_outlined,
-          ),
-          onPressed:
-              saving ||
-                  (!OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty)
-              ? null
-              : () => save(send: true),
-          label: Text(
-            tt(
-              !OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty
-                  ? 'Connect with a partner to send'
-                  : (widget.existing?['private_space_id'] != null)
-                  ? 'Send a copy (keep my draft)'
-                  : openOn == null
-                  ? 'Send to my partner'
-                  : 'Send for that day',
-            ),
-          ),
-        ),
-        if (widget.existing != null)
-          TextButton.icon(
-            icon: const SpaceIcon(Icons.delete_outline),
-            onPressed: saving ? null : deleteDraft,
-            label: Text(tt('Delete draft')),
-          ),
-        const SizedBox(height: 12),
-        Text(
-          tt(
-            'Sent letters are permanent, shared with your partner '
-            'and cannot be silently changed afterward.',
-          ),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
+      ),
     ),
   );
 }
@@ -666,6 +809,7 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
   final db = Supabase.instance.client;
   bool? partnerRead;
   String? _author;
+  bool plain = false;
   Future<void> _resolveAuthor(String author, String user) async {
     try {
       final profile = await db
@@ -794,132 +938,130 @@ class _CoupleLetterDetailState extends State<CoupleLetterDetail> {
   @override
   Widget build(BuildContext context) {
     final letter = fresh;
-    final theme = Theme.of(context);
     final address = mine ? tt('You') : _author ?? tt('Your partner');
-    final paper = theme.brightness == Brightness.dark
-        ? const Color(0xff251a20)
-        : const Color(0xfffaf3ed);
-    return Scaffold(
-      backgroundColor: paper,
-      appBar: AppBar(
-        backgroundColor: paper,
-        centerTitle: true,
-        title: Text(
-          tt('Letters'),
-          style: TextStyle(
-            fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-            fontWeight: FontWeight.w600,
-          ),
+    return SpacePaper(
+      'connect',
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tt('Letters')),
+          actions: [
+            IconButton(
+              tooltip: plain
+                  ? connectText('Use handwriting', 'خط اليد')
+                  : connectText('Use plain type', 'خط عادي'),
+              onPressed: () => setState(() => plain = !plain),
+              icon: const SpaceIcon(Icons.text_fields),
+            ),
+            IconButton(
+              onPressed: reading ? null : load,
+              tooltip: tt('Refresh'),
+              icon: const SpaceIcon(Icons.refresh_rounded),
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            onPressed: reading ? null : load,
-            tooltip: tt('Refresh'),
-            icon: const SpaceIcon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: load,
-        child: ListView(
-          padding: const EdgeInsets.all(18),
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            if (reading) const LinearProgressIndicator(),
-            if (error != null) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    tt(error!),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+        body: RefreshIndicator(
+          onRefresh: load,
+          child: ListView(
+            padding: const EdgeInsets.all(18),
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              if (reading) const LinearProgressIndicator(),
+              if (error != null) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      tt(error!),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              TextButton.icon(
-                onPressed: load,
-                icon: const SpaceIcon(Icons.refresh),
-                label: Text(tt('Retry opening letter')),
-              ),
-            ],
-            if (letter != null && error == null) ...[
-              WritingSheet(
-                tint: rose,
-                children: [
-                  LetterStationery(
-                    author: address,
-                    title: letter['title']?.toString() ?? tt('Letter'),
-                    body: letter['body']?.toString() ?? '',
-                    sent: DateTime.tryParse(letter['sent_at']?.toString() ?? '')
-                        ?.toLocal(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (mine && partnerRead != null)
-                Row(
+                TextButton.icon(
+                  onPressed: load,
+                  icon: const SpaceIcon(Icons.refresh),
+                  label: Text(tt('Retry opening letter')),
+                ),
+              ],
+              if (letter != null && error == null) ...[
+                LetterPaper(
                   children: [
-                    SpaceIcon(
-                      partnerRead! ? Icons.done_all : Icons.done,
-                      size: 17,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        tt(
-                          partnerRead!
-                              ? 'Read by your partner'
-                              : 'Sent · not marked read yet',
-                        ),
-                      ),
+                    LetterStationery(
+                      author: address,
+                      plain: plain,
+                      title: letter['title']?.toString() ?? tt('Letter'),
+                      body: letter['body']?.toString() ?? '',
+                      sent: DateTime.tryParse(
+                        letter['sent_at']?.toString() ?? '',
+                      )?.toLocal(),
                     ),
                   ],
                 ),
-              const Divider(height: 40),
-              FilledButton.icon(
-                onPressed: reading ? null : reply,
-                icon: const SpaceIcon(Icons.edit_outlined),
-                label: Text(
-                  mine || _author == null
-                      ? tt('Write a reply')
-                      : OneSpacePhrases.arabic
-                      ? 'ردّ على $address'
-                      : 'Reply to $address',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              if (replies.isNotEmpty) ...[
-                const Divider(height: 30),
-                Text(
-                  tt('Replies'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                for (final item in replies)
-                  Card(
-                    elevation: 0,
-                    child: ListTile(
-                      title: Text(tt(item['title']?.toString() ?? 'Reply')),
-                      subtitle: Text(
-                        tt(
-                          CoupleLetterRules.snippet(
-                            item['body']?.toString() ?? '',
+                const SizedBox(height: 8),
+                if (mine && partnerRead != null)
+                  Row(
+                    children: [
+                      SpaceIcon(
+                        partnerRead! ? Icons.done_all : Icons.done,
+                        size: 17,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          tt(
+                            partnerRead!
+                                ? 'Read by your partner'
+                                : 'Sent · not marked read yet',
                           ),
                         ),
-                        maxLines: 2,
                       ),
-                      onTap: () => Navigator.push<void>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CoupleLetterDetail(letter: item),
+                    ],
+                  ),
+                const Divider(height: 40),
+                FilledButton.icon(
+                  onPressed: reading ? null : reply,
+                  icon: const SpaceIcon(Icons.edit_outlined),
+                  label: Text(
+                    mine || _author == null
+                        ? tt('Write a reply')
+                        : OneSpacePhrases.arabic
+                        ? 'ردّ على $address'
+                        : 'Reply to $address',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                if (replies.isNotEmpty) ...[
+                  const Divider(height: 30),
+                  Text(
+                    tt('Replies'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  for (final item in replies)
+                    Card(
+                      elevation: 0,
+                      child: ListTile(
+                        title: Text(tt(item['title']?.toString() ?? 'Reply')),
+                        subtitle: Text(
+                          tt(
+                            CoupleLetterRules.snippet(
+                              item['body']?.toString() ?? '',
+                            ),
+                          ),
+                          maxLines: 2,
+                        ),
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CoupleLetterDetail(letter: item),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                ],
               ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -935,125 +1077,58 @@ class LetterStationery extends StatelessWidget {
     required this.title,
     required this.body,
     required this.sent,
+    this.plain = false,
   });
   final String author, title, body;
   final DateTime? sent;
+  final bool plain;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ar = OneSpacePhrases.arabic;
-    final topStyle = theme.textTheme.headlineMedium?.copyWith(
-      fontFamily: ar ? null : 'Editorial',
-      fontSize: 30,
-      height: 1.12,
-      fontWeight: FontWeight.w600,
-    );
+    final d = SpaceDesign.of(context);
     final loc = MaterialLocalizations.of(context);
     final date = sent;
-    final showArt =
-        theme.brightness == Brightness.light &&
-        MediaQuery.textScalerOf(context).scale(14) < 21;
+    final useHand = !plain && !OneSpacePhrases.arabic;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: theme.colorScheme.tertiaryContainer,
-              child: Text(
-                author.trim().isEmpty
-                    ? ''
-                    : author.trim().characters.first.toUpperCase(),
-                style: topStyle?.copyWith(
-                  color: theme.colorScheme.onTertiaryContainer,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(author, style: topStyle),
-                  const SizedBox(height: 5),
+                  Text(
+                    author,
+                    style: TextStyle(
+                      color: d.pink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
                   Text(
                     date == null
                         ? tt('Date unavailable')
                         : '${loc.formatMediumDate(date)} · ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(date))}',
-                    style: theme.textTheme.bodyMedium,
+                    style: TextStyle(fontSize: 12, color: d.sub),
                   ),
+                  const SizedBox(height: 12),
+                  Text(title, style: d.title(24)),
                 ],
               ),
             ),
+            const ConnectStamp(),
           ],
         ),
-        const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, box) {
-            final artwork = showArt && box.maxWidth >= 290;
-            return Stack(
-              children: [
-                if (artwork)
-                  PositionedDirectional(
-                    end: 0,
-                    top: 0,
-                    width: box.maxWidth * .32,
-                    height: 144,
-                    child: ShaderMask(
-                      shaderCallback: (rect) => const RadialGradient(
-                        radius: .69,
-                        colors: [
-                          Colors.white,
-                          Colors.white,
-                          Colors.transparent,
-                        ],
-                        stops: [0, .49, 1],
-                      ).createShader(rect),
-                      blendMode: BlendMode.dstIn,
-                      child: Image.asset(
-                        'assets/editorial/flower.jpg',
-                        excludeFromSemantics: true,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    end: artwork ? box.maxWidth * .33 : 0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Divider(height: 1),
-                      SizedBox(height: artwork ? 46 : 22),
-                      Text(
-                        title,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontFamily: ar ? null : 'Script',
-                          fontSize: ar ? 27 : 36,
-                          height: 1.26,
-                          fontWeight: FontWeight.w400,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (artwork) const SizedBox(height: 148),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 15),
+        const SizedBox(height: 18),
         SelectableText(
           body,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontFamily: ar ? null : 'Editorial',
-            fontWeight: FontWeight.w400,
-            fontSize: 21,
-            height: 1.48,
+          style: TextStyle(
+            color: d.ink,
+            fontFamily: useHand ? 'Script' : null,
+            fontSize: useHand ? 25 : 17,
+            height: useHand ? 1.28 : 1.6,
+            fontWeight: useHand ? FontWeight.w700 : FontWeight.w400,
           ),
         ),
       ],

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'trip_journal.dart';
@@ -479,7 +480,7 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final design = SpaceDesign.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -516,9 +517,16 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
             );
             if (visible.isEmpty) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Text(
-                  tt('No travel documents yet. Attach a PDF or a photo.'),
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: Column(
+                  children: [
+                    const SpaceArt('documents', width: 84),
+                    const SizedBox(height: 10),
+                    Text(
+                      tt('No travel documents yet. Attach a PDF or a photo.'),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               );
             }
@@ -526,17 +534,15 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
               children: [
                 for (final doc in visible)
                   Card(
+                    color: design.soft,
                     elevation: 0,
                     margin: const EdgeInsets.only(bottom: 6),
                     child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: scheme.surface,
-                        child: SpaceIcon(
-                          doc['mime_type'] == 'application/pdf'
-                              ? Icons.picture_as_pdf_outlined
-                              : Icons.image_outlined,
-                          color: scheme.secondary,
-                        ),
+                      leading: SpaceArt(
+                        doc['mime_type'] == 'application/pdf'
+                            ? 'documents'
+                            : 'photo',
+                        width: 48,
                       ),
                       title: Text(tt(doc['title'].toString()), maxLines: 2),
                       subtitle: Text(

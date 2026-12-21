@@ -306,6 +306,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
     final existing = widget.existing;
     final shared = _visibility == TaskVisibility.shared;
     return EditorScaffold(
+      detailsInBody: true,
       illustration: Icons.checklist_rounded,
       title: existing == null ? tt('New list') : tt('Edit list'),
       isNew: existing == null,
@@ -355,11 +356,16 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
                 maxLength: 120,
                 textCapitalization: TextCapitalization.sentences,
                 style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   filled: false,
                   contentPadding: EdgeInsets.zero,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
+                  floatingLabelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -519,6 +525,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet>
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
+            const EditorDetails(),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'plan_surfaces.dart';
@@ -130,12 +131,12 @@ class _ChecklistReadoutSheetState extends State<ChecklistReadoutSheet>
           children: [
             Row(
               children: [
-                const PlanSymbol(child: SpaceIcon(Icons.graphic_eq_rounded)),
+                const SpaceArt('voice', width: 58),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     tt('Listen to checklist'),
-                    style: theme.textTheme.titleLarge,
+                    style: SpaceDesign.of(context).title(23),
                   ),
                 ),
                 IconButton(

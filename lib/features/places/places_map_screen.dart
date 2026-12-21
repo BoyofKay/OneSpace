@@ -408,9 +408,15 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
         }
       },
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt('Our map')),
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'itinerary',
+        title: Text(
+          widget.spaceId.isEmpty
+              ? (OneSpacePhrases.arabic ? 'خريطتي' : 'My map')
+              : tt('Our map'),
+        ),
         actions: [
           IconButton(
             tooltip: tt('Search the map'),
@@ -421,12 +427,10 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
       ),
       floatingActionButton: pin != null || selected != null
           ? null
-          : FloatingActionButton.extended(
+          : FloatingActionButton(
+              tooltip: tt(pinMode ? 'Cancel' : 'Pin a place'),
               onPressed: () => setState(() => pinMode = !pinMode),
-              icon: SpaceIcon(
-                pinMode ? Icons.close : Icons.add_location_alt_outlined,
-              ),
-              label: Text(tt(pinMode ? 'Cancel' : 'Pin a place')),
+              child: SpaceIcon(pinMode ? Icons.close : Icons.add),
             ),
       body: Stack(
         children: [

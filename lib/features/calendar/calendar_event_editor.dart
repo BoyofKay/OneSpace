@@ -439,6 +439,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
 
   @override
   Widget build(BuildContext context) => EditorScaffold(
+    detailsInBody: true,
     illustration: Icons.edit_calendar_outlined,
     title: _editing ? tt('Edit event') : tt('Add event'),
     isNew: !_editing,
@@ -504,11 +505,16 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
               style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
+                  ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 filled: false,
                 contentPadding: EdgeInsets.zero,
                 floatingLabelBehavior: FloatingLabelBehavior.always,
+                floatingLabelStyle: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -715,6 +721,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
+          const EditorDetails(),
         ],
       ),
     ),

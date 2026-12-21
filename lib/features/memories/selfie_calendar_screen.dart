@@ -1,3 +1,6 @@
+import '../../core/editor_scaffold.dart';
+import '../remember/folio.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/onespace_strings.dart';
 import 'package:onespace/l10n/phrases.dart';
@@ -173,23 +176,17 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
     final label = OneSpacePhrases.arabic
         ? 'أضف سيلفي اليوم'
         : 'Add today’s selfie';
-    final compact =
-        MediaQuery.textScalerOf(context).scale(16) > 22 ||
-        MediaQuery.sizeOf(context).width < 320;
-    final action = opening ? null : _add;
-    return Scaffold(
-      appBar: AppBar(title: Text(tt('Daily selfies'))),
-      floatingActionButton: compact
-          ? FloatingActionButton(
-              tooltip: label,
-              onPressed: action,
-              child: const SpaceIcon(Icons.add_a_photo_outlined),
-            )
-          : FloatingActionButton.extended(
-              onPressed: action,
-              label: Text(label),
-              icon: const SpaceIcon(Icons.add_a_photo_outlined),
-            ),
+    return folioPage(
+      pillar: 'connect',
+      appBar: folioBar(
+        context,
+        art: 'selfie',
+        title: Text(tt('Daily selfies')),
+      ),
+      floatingActionButton: AddFab(
+        label: label,
+        onPressed: opening ? null : _add,
+      ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -269,7 +266,7 @@ class SelfieMonthHeading extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 22),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           child: Row(
             children: [
               arrow(true),

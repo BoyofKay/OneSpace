@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth_redirect.dart';
-import '../../core/editor_scaffold.dart' show EditorIllustration;
+import '../auth/access_page.dart';
 import 'password_change_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -140,99 +140,69 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const EditorIllustration(Icons.lock_outline_rounded),
-        title: Text(tt('Change password')),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            AccountPanel(
-              child: AutofillGroup(
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _current,
-                      onChanged: (_) => setState(() => _error = null),
-                      obscureText: !_showPasswords,
-                      autofillHints: const [AutofillHints.password],
-                      textInputAction: TextInputAction.next,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: inputDecoration('Current password'),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _next,
-                      onChanged: (_) => setState(() => _error = null),
-                      obscureText: !_showPasswords,
-                      autofillHints: const [AutofillHints.newPassword],
-                      textInputAction: TextInputAction.next,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: inputDecoration(
-                        'New password (8+ characters)',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _confirm,
-                      onChanged: (_) => setState(() => _error = null),
-                      obscureText: !_showPasswords,
-                      textInputAction: TextInputAction.done,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: inputDecoration('Confirm new password'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: _busy ? null : _reset,
-                child: Text(tt('Send a reset email')),
-              ),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: AccountNotice(_error!, error: true),
-              ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(tt('Cancel')),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: _canUpdate ? _update : null,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        tt(_busy ? 'Updating...' : 'Update password'),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+    return AccessPage(
+      title: tt('Change password'),
+      icon: Icons.shield_outlined,
+      cancel: () => Navigator.of(context).pop(),
+      loading: _busy,
+      action: FilledButton(
+        onPressed: _canUpdate ? _update : null,
+        child: Text(
+          _busy ? tt('Updating...') : tt('Update password'),
+          textAlign: TextAlign.center,
         ),
       ),
+      children: [
+        AutofillGroup(
+          child: Column(
+            children: [
+              TextField(
+                controller: _current,
+                onChanged: (_) => setState(() => _error = null),
+                obscureText: !_showPasswords,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: inputDecoration('Current password'),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _next,
+                onChanged: (_) => setState(() => _error = null),
+                obscureText: !_showPasswords,
+                autofillHints: const [AutofillHints.newPassword],
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: inputDecoration('New password (8+ characters)'),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _confirm,
+                onChanged: (_) => setState(() => _error = null),
+                obscureText: !_showPasswords,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: inputDecoration('Confirm new password'),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 10),
+        AccessLink(
+          icon: Icons.mark_email_read_outlined,
+          label: tt('Send a reset email'),
+          onPressed: _busy ? null : _reset,
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: AccountNotice(_error!, error: true),
+          ),
+      ],
     );
   }
 }

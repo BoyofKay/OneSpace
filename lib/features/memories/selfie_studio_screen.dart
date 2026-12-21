@@ -1,6 +1,6 @@
 import 'package:onespace/theme/space_icon.dart';
 
-import '../connect/paper_sky.dart';
+import 'package:onespace/theme/space_design.dart';
 
 import 'dart:typed_data';
 
@@ -459,34 +459,20 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
               child: Container(
                 width: 354,
                 clipBehavior: Clip.antiAlias,
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 38),
                 decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: .16),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: SpaceDesign.of(context).tint('blue'),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: _bytes == null
-                      ? PaperSky(
-                          tint: scheme.tertiary,
-                          child: Center(
+                      ? Center(
                             child: SingleChildScrollView(
                               padding: const EdgeInsets.all(12),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  SpaceIcon(
-                                    Icons.photo_camera_front_outlined,
-                                    size: 54,
-                                    color: scheme.primary,
-                                  ),
+                                  const SpaceArt('selfie', width: 86),
                                   const SizedBox(height: 8),
                                   Text(
                                     tt('Tap to take today’s selfie'),
@@ -495,7 +481,6 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
                                 ],
                               ),
                             ),
-                          ),
                         )
                       : Image.memory(_bytes!, fit: BoxFit.cover),
                 ),
@@ -528,7 +513,6 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
             decoration: InputDecoration(
               labelText: tt('Caption (optional)'),
               hintText: tt('Today in a few words'),
-              border: OutlineInputBorder(),
             ),
           ),
           if (_error != null)

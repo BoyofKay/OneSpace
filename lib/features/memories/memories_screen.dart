@@ -1,6 +1,11 @@
+import '../connect/paper_sky.dart' show WritingSheet;
+
+import 'package:onespace/theme/space_design.dart';
+
+import '../remember/folio.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 
-import '../connect/paper_sky.dart';
 import '../notes/library_surfaces.dart';
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
@@ -328,8 +333,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+  Widget build(BuildContext context) => folioPage(
+    appBar: folioBar(
+      context,
+      art: 'memories',
       title: Text(tr(context, 'memories')),
       actions: [
         IconButton(
@@ -379,11 +386,13 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 tt('Story journal'),
                 Icons.menu_book_outlined,
                 () => _edit(),
+                art: 'book',
               ),
               AddFabOption(
                 tt('Daily selfie'),
                 Icons.photo_camera_outlined,
                 _dailySelfie,
+                art: 'selfie',
               ),
               if (_spaceId != null || !OneSpaceEnv.usesLegacyBackend)
                 AddFabOption(
@@ -402,6 +411,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                     );
                     if (mounted) await _load();
                   },
+                  art: 'scrapbook',
                 ),
             ],
           ),
@@ -431,35 +441,14 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
             Text(tr(context, 'noSpace'))
           else ...[
             const SizedBox(height: 8),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _search,
-              builder: (context, query, _) =>
-                  query.text.trim().isEmpty && !_archived
-                  ? PhotoCaption(
-                      title: OneSpacePhrases.arabic
-                          ? 'لحظات تستحق أن تبقى'
-                          : 'Moments worth keeping',
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            TextField(
-              controller: _search,
-              decoration: InputDecoration(
-                prefixIcon: const SpaceIcon(Icons.search),
-                labelText: tt('Search memories'),
-                hintText: tt('People, places and photo tags'),
-                border: const OutlineInputBorder(),
-                suffixIcon: _search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: tt('Clear search'),
-                        onPressed: _search.clear,
-                        icon: const SpaceIcon(Icons.clear),
-                      ),
-              ),
-            ),
+            LibrarySearch(controller: _search, label: tt('Search memories')),
             LibraryFilter(
-              options: _filterGroups().last.options,
+              options: {
+                'all': tt('All'),
+                'story': OneSpacePhrases.arabic ? 'قصص' : 'Stories',
+                'daily_selfie': OneSpacePhrases.arabic ? 'سيلفي' : 'Selfies',
+                'scrapbook': OneSpacePhrases.arabic ? 'ألبومات' : 'Scrapbooks',
+              },
               value: _type,
               onChanged: (v) => setState(() => _type = v),
             ),
@@ -508,204 +497,242 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                   (grouped[photo['memory_id'].toString()] ??= []).add(photo);
                 }
                 var remainingCovers = 4;
-                return LibraryShelf(
-                  minWidth: 320,
-                  children: shown.map((memory) {
-                    final creator = memory['created_by'] as String? ?? '';
-                    final visibility =
-                        memory['visibility'] as String? ?? 'shared';
-                    final editable = ObjectPermissions.canEdit(
-                      visibility: visibility,
-                      createdBy: creator,
-                      userId: userId,
-                    );
-                    // Personal-space memories stay private (as Notes, Feelings
-                    // and Calendar): no view-only grant button.
-                    final ownerShare =
-                        (OneSpaceEnv.usesLegacyBackend ||
-                            memory['private_space_id'] == null) &&
-                        ObjectPermissions.canManagePrivateShare(
-                          visibility: visibility,
-                          createdBy: creator,
-                          userId: userId,
-                        );
-                    final date = memory['memory_date'] as String? ?? '';
-                    final body = memory['body'] as String? ?? '';
-                    final cover = memoryCover(
-                      memory: memory,
-                      photos: grouped[memory['id'].toString()] ?? const [],
-                      viewer: userId,
-                    );
-                    final parsed = DateTime.tryParse(date);
-                    final kind = memory['memory_type'];
-                    final pinned = memory['pinned'] == true;
-                    final theme = Theme.of(context);
-                    return Card(
-                      key: ValueKey(memory['id']),
-                      elevation: 0,
-                      margin: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                        side: BorderSide(
-                          color: theme.colorScheme.onSurface.withValues(
-                            alpha: .1,
-                          ),
-                        ),
-                      ),
-                      color: Color.alphaBlend(
-                        (pinned
-                                ? theme.colorScheme.tertiary
-                                : theme.colorScheme.primary)
-                            .withValues(alpha: pinned ? .09 : .035),
-                        theme.colorScheme.surface,
-                      ),
-                      clipBehavior: Clip.antiAlias,
+                Widget page(Map<String, dynamic> memory, {bool lead = false}) {
+                  final creator = memory['created_by'] as String? ?? '';
+                  final visibility =
+                      memory['visibility'] as String? ?? 'shared';
+                  final editable = ObjectPermissions.canEdit(
+                    visibility: visibility,
+                    createdBy: creator,
+                    userId: userId,
+                  );
+                  // Personal-space memories stay private (as Notes, Feelings
+                  // and Calendar): no view-only grant button.
+                  final ownerShare =
+                      (OneSpaceEnv.usesLegacyBackend ||
+                          memory['private_space_id'] == null) &&
+                      ObjectPermissions.canManagePrivateShare(
+                        visibility: visibility,
+                        createdBy: creator,
+                        userId: userId,
+                      );
+                  final date = memory['memory_date'] as String? ?? '';
+                  final body = memory['body'] as String? ?? '';
+                  final cover = memoryCover(
+                    memory: memory,
+                    photos: grouped[memory['id'].toString()] ?? const [],
+                    viewer: userId,
+                  );
+                  final parsed = DateTime.tryParse(date);
+                  final kind = memory['memory_type'];
+                  final pinned = memory['pinned'] == true;
+                  final d = SpaceDesign.of(context);
+                  final paths = grouped[memory['id'].toString()] ?? const [];
+                  final count = paths
+                      .where((e) => e['archived_at'] == null)
+                      .length;
+                  final showImage =
+                      cover != null &&
+                      memory['archived_at'] == null &&
+                      remainingCovers-- > 0;
+                  return Material(
+                    color: Colors.transparent,
+                    key: ValueKey(memory['id']),
+                    child: InkWell(
+                      onTap: () => _view(memory),
+                      borderRadius: BorderRadius.circular(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (cover != null &&
-                              memory['archived_at'] == null &&
-                              remainingCovers-- > 0)
-                            MemoryCoverPhoto(
-                              path: cover.path,
-                              otherPath: cover.otherPath,
-                              height: 208,
-                            ),
-                          InkWell(
-                            onTap: () => _view(memory),
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.fromSTEB(
-                                18,
-                                8,
-                                12,
-                                18,
+                          if (showImage)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: ColoredBox(color: d.well),
+                                  ),
+                                  LayoutBuilder(
+                                    builder: (context, box) => MemoryCoverPhoto(
+                                      path: cover.path,
+                                      otherPath: cover.otherPath,
+                                      thumbnail: !lead,
+                                      height:
+                                          box.maxWidth /
+                                          (cover.otherPath != null
+                                              ? (lead ? 2 : 1.46)
+                                              : (lead ? 1.85 : 1.45)),
+                                    ),
+                                  ),
+                                  if (count > 1 && kind == 'story')
+                                    PositionedDirectional(
+                                      bottom: 9,
+                                      end: 9,
+                                      child: IgnorePointer(
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: d.nav,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              SpaceIcon(
+                                                Icons.photo_library_outlined,
+                                                size: 14,
+                                                color: d.ink,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                MaterialLocalizations.of(
+                                                  context,
+                                                ).formatDecimal(count),
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: d.ink,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
+                            )
+                          else
+                            Container(
+                              decoration: BoxDecoration(
+                                color: d.tint('jade'),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.all(14),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    children: [
-                                      SpaceIcon(
-                                        kind == 'scrapbook'
-                                            ? Icons
-                                                  .collections_bookmark_outlined
-                                            : kind == 'daily_selfie'
-                                            ? Icons.photo_camera_front_outlined
-                                            : Icons.auto_stories_outlined,
-                                        color: theme.colorScheme.tertiary,
-                                        size: 19,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          parsed == null
-                                              ? date
-                                              : MaterialLocalizations.of(
-                                                  context,
-                                                ).formatMediumDate(parsed),
-                                          style: theme.textTheme.labelLarge
-                                              ?.copyWith(
-                                                color:
-                                                    theme.colorScheme.tertiary,
-                                              ),
-                                        ),
-                                      ),
-                                      if (pinned)
-                                        SpaceIcon(
-                                          Icons.push_pin_rounded,
-                                          size: 17,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                      ItemMenu(
-                                        kind: 'memory',
-                                        recordId: memory['id'].toString(),
-                                        title: memory['title']?.toString(),
-                                        onOpen: () =>
-                                            memory['memory_type'] ==
-                                                    'daily_selfie' ||
-                                                !editable
-                                            ? _view(memory)
-                                            : _edit(existing: memory),
-                                        openLabel:
-                                            memory['memory_type'] ==
-                                                    'daily_selfie' ||
-                                                !editable
-                                            ? 'Open'
-                                            : 'Edit',
-                                        table: editable ? 'memories' : null,
-                                        removed: memory['archived_at'] != null,
-                                        onChanged: _load,
-                                        moreActions: [
-                                          if (!OneSpaceEnv.usesLegacyBackend &&
-                                              visibility == 'shared' &&
-                                              memory['archived_at'] == null &&
-                                              memory['space_id'] != null)
-                                            ItemMenuAction(
-                                              tt('Nudge partner'),
-                                              Icons
-                                                  .notifications_active_outlined,
-                                              () => _nudge(memory),
-                                            ),
-                                        ],
-                                      ),
-                                    ],
+                                  SpaceArt(
+                                    kind == 'daily_selfie'
+                                        ? 'selfie'
+                                        : kind == 'scrapbook'
+                                        ? 'scrapbook'
+                                        : 'book',
+                                    width: lead ? 76 : 53,
                                   ),
-                                  Text(
-                                    (memory['title'] ?? '').toString(),
-                                    style: theme.textTheme.headlineSmall
-                                        ?.copyWith(
-                                          fontFamily: 'Editorial',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
-                                  if (body.trim().isNotEmpty) ...[
-                                    const SizedBox(height: 8),
+                                  if (!lead && body.trim().isNotEmpty)
                                     Text(
                                       body.trim(),
-                                      maxLines: 3,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(height: 1.5),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: d.sub,
+                                      ),
                                     ),
-                                  ],
-                                  const SizedBox(height: 14),
-                                  Row(
-                                    children: [
-                                      SpaceIcon(
-                                        visibility == 'private'
-                                            ? Icons.lock_outline_rounded
-                                            : Icons.people_outline_rounded,
-                                        size: 16,
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          [
-                                            tr(context, visibility),
-                                            if (!editable)
-                                              tr(context, 'viewOnly'),
-                                            if (memory['archived_at'] != null)
-                                              tr(context, 'archived'),
-                                            if ((memory['place'] ?? '')
-                                                .toString()
-                                                .isNotEmpty)
-                                              memory['place'].toString(),
-                                          ].join(' · '),
-                                          style: theme.textTheme.bodySmall,
-                                        ),
-                                      ),
-                                      const SpaceIcon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 18,
-                                      ),
-                                    ],
-                                  ),
                                 ],
                               ),
                             ),
+                          Row(
+                            children: [
+                              SpaceIcon(
+                                visibility == 'private'
+                                    ? Icons.lock_outline_rounded
+                                    : Icons.people_outline_rounded,
+                                size: 15,
+                                color: d.sub,
+                                semanticLabel: tr(context, visibility),
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  [
+                                    parsed == null
+                                        ? date
+                                        : MaterialLocalizations.of(context)
+                                              .formatMediumDate(parsed),
+                                    if (lead &&
+                                        (memory['place'] ?? '')
+                                            .toString()
+                                            .isNotEmpty)
+                                      memory['place'].toString(),
+                                    if (!editable) tr(context, 'viewOnly'),
+                                    if (memory['archived_at'] != null)
+                                      tr(context, 'archived'),
+                                  ].join(' · '),
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: d.sub,
+                                  ),
+                                ),
+                              ),
+                              if (pinned)
+                                SpaceIcon(
+                                  Icons.push_pin_rounded,
+                                  size: 15,
+                                  color: d.link,
+                                ),
+                              ItemMenu(
+                                kind: 'memory',
+                                recordId: memory['id'].toString(),
+                                title: memory['title']?.toString(),
+                                onOpen: () =>
+                                    memory['memory_type'] == 'daily_selfie' ||
+                                        !editable
+                                    ? _view(memory)
+                                    : _edit(existing: memory),
+                                openLabel:
+                                    memory['memory_type'] == 'daily_selfie' ||
+                                        !editable
+                                    ? 'Open'
+                                    : 'Edit',
+                                table: editable ? 'memories' : null,
+                                removed: memory['archived_at'] != null,
+                                onChanged: _load,
+                                moreActions: [
+                                  if (!OneSpaceEnv.usesLegacyBackend &&
+                                      visibility == 'shared' &&
+                                      memory['archived_at'] == null &&
+                                      memory['space_id'] != null)
+                                    ItemMenuAction(
+                                      tt('Nudge partner'),
+                                      Icons.notifications_active_outlined,
+                                      () => _nudge(memory),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
+                          Text(
+                            (memory['title'] ?? '').toString(),
+                            style: lead
+                                ? d.title(24)
+                                : TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: d.ink,
+                                    letterSpacing: -.35,
+                                  ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (lead && body.trim().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              body.trim(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                height: 1.48,
+                                color: d.sub,
+                              ),
+                            ),
+                          ],
                           if (ownerShare)
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
@@ -716,8 +743,20 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                             ),
                         ],
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  );
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    page(shown.first, lead: true),
+                    const SizedBox(height: 18),
+                    LibraryShelf(
+                      minWidth: 130,
+                      children: [for (final item in shown.skip(1)) page(item)],
+                    ),
+                  ],
                 );
               },
             ),

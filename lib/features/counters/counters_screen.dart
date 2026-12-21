@@ -1,3 +1,6 @@
+import '../../core/record_list_top_actions.dart';
+
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -218,9 +221,11 @@ class CounterViewActions extends StatelessWidget {
     required this.timeline,
     required this.onOpenTimelines,
     required this.onSwitch,
+    this.fullWidth = false,
   });
 
   final bool timeline;
+  final bool fullWidth;
   final VoidCallback? onOpenTimelines;
   final VoidCallback onSwitch;
 
@@ -231,6 +236,30 @@ class CounterViewActions extends StatelessWidget {
         MediaQuery.sizeOf(context).width >=
         360 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1, 2);
     const book = SpaceIcon(Icons.auto_stories_outlined);
+    if (fullWidth) {
+      final switcher = LibrarySegment(
+        options: {
+          'cards': OneSpacePhrases.arabic ? 'بطاقات' : 'Cards',
+          'timeline': tt('Timeline'),
+        },
+        value: timeline ? 'timeline' : 'cards',
+        onChanged: (_) => onSwitch(),
+      );
+      return Row(
+        children: [
+          Expanded(child: switcher),
+          const SizedBox(width: 8),
+          if (roomy)
+            TextButton.icon(
+              icon: const SpaceIcon(Icons.auto_stories_outlined, size: 19),
+              label: Text(label),
+              onPressed: onOpenTimelines,
+            )
+          else
+            IconButton(icon: book, tooltip: label, onPressed: onOpenTimelines),
+        ],
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -268,7 +297,14 @@ class _CountersScreenState extends State<CountersScreen> {
   SpacePeople? people;
   List<CounterPoint> points = [];
   bool loading = true, timeline = false;
-  String filter = 'all';
+  String filter = 'all', category = 'all';
+  final search = TextEditingController();
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
   String? error;
 
   @override
@@ -374,8 +410,37 @@ class _CountersScreenState extends State<CountersScreen> {
     final loc = MaterialLocalizations.of(context);
     final today = DateTime.now();
     final t = DateTime(today.year, today.month, today.day);
+    final needle = search.text.trim().toLowerCase();
+    final groups = [
+      FilterGroupSpec(
+        id: 'when',
+        label: tt('When'),
+        options: const {
+          'all': 'All',
+          'future': 'Coming up',
+          'past': 'Looking back',
+        },
+        selected: filter,
+        defaultValue: 'all',
+      ),
+      FilterGroupSpec(
+        id: 'category',
+        label: OneSpacePhrases.arabic ? 'الفئة' : 'Category',
+        options: const {'all': 'All', ...CounterCategories.labels},
+        selected: category,
+        defaultValue: 'all',
+      ),
+    ];
     final shown = CountersRules.sortForList(
       points
+          .where(
+            (p) => needle.isEmpty || p.title.toLowerCase().contains(needle),
+          )
+          .where(
+            (p) =>
+                category == 'all' ||
+                (p.row?['category'] ?? 'other') == category,
+          )
           .where(
             (p) => switch (filter) {
               'future' => !p.target(t).isBefore(t),
@@ -386,9 +451,7 @@ class _CountersScreenState extends State<CountersScreen> {
           .toList(),
       today,
     );
-    final pinned = shown
-        .where((p) => p.pinned && !p.target(t).isBefore(t))
-        .toList();
+    final pinned = shown.where((p) => p.pinned).toList();
     final rest = shown.where((p) => !pinned.contains(p)).toList();
     final upcoming = rest.where((p) => !p.target(t).isBefore(t)).toList();
     final past = rest.where((p) => p.target(t).isBefore(t)).toList();
@@ -422,32 +485,23 @@ class _CountersScreenState extends State<CountersScreen> {
         ],
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'counters',
         title: Text(tt('Counters')),
         actions: [
-          CounterViewActions(
-            timeline: timeline,
-            onSwitch: () => setState(() => timeline = !timeline),
-            onOpenTimelines: space == null && scope == null
-                ? null
-                : () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => TimelinesListScreen(
-                          counters: {
-                            for (final p in points)
-                              if (p.saved) p.row!['id'].toString(): p.row!,
-                          }.values.toList(),
-                          sharedSpaceId: scope == null
-                              ? space
-                              : scope!.sharedSpaceId,
-                          privateSpaceId: scope?.privateSpaceId,
-                        ),
-                      ),
-                    );
-                    await _load();
-                  },
+          RecordListTopActions(
+            showHistory: false,
+            allowRemoved: false,
+            onToggleHistory: () {},
+            historyKinds: const ['counter'],
+            historyTitle: tt('Counters'),
+            groups: groups,
+            onApply: (v) => setState(() {
+              filter = v['when']!;
+              category = v['category']!;
+            }),
           ),
         ],
       ),
@@ -459,17 +513,49 @@ class _CountersScreenState extends State<CountersScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 96),
                 children: [
-                  LibraryFilter(
-                    options: const {
-                      'all': 'All',
-                      'future': 'Coming up',
-                      'past': 'Looking back',
-                    },
-                    value: filter,
-                    onChanged: (v) => setState(() => filter = v),
+                  CounterViewActions(
+                    fullWidth: true,
+                    timeline: timeline,
+                    onSwitch: () => setState(() => timeline = !timeline),
+                    onOpenTimelines: space == null && scope == null
+                        ? null
+                        : () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TimelinesListScreen(
+                                  counters: {
+                                    for (final p in points)
+                                      if (p.saved)
+                                        p.row!['id'].toString(): p.row!,
+                                  }.values.toList(),
+                                  sharedSpaceId: scope == null
+                                      ? space
+                                      : scope!.sharedSpaceId,
+                                  privateSpaceId: scope?.privateSpaceId,
+                                ),
+                              ),
+                            );
+                            await _load();
+                          },
                   ),
+                  const SizedBox(height: 14),
+                  LibrarySearch(
+                    controller: search,
+                    label: OneSpacePhrases.arabic
+                        ? 'ابحث في العدادات'
+                        : 'Search counters',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  if (groups.any((g) => g.isActive))
+                    FilterShowingLine(
+                      labels: FilterGroupSpec.showing(groups),
+                      onClear: () => setState(() {
+                        filter = 'all';
+                        category = 'all';
+                      }),
+                    ),
                   if (error != null)
                     Padding(
                       padding: const EdgeInsets.all(12),
@@ -483,9 +569,13 @@ class _CountersScreenState extends State<CountersScreen> {
                           const FolioMark(FolioKind.time, size: 112),
                           const SizedBox(height: 8),
                           Text(
-                            tt(
-                              'Count the days since your first date, until the wedding, or to anything you are looking forward to.',
-                            ),
+                            points.isEmpty
+                                ? (OneSpacePhrases.arabic
+                                      ? 'أضف تاريخًا مهمًا لتتبع الأيام منذ بدايته أو حتى موعده.'
+                                      : 'Add a date to count the days since it happened or until it arrives.')
+                                : (OneSpacePhrases.arabic
+                                      ? 'لا توجد عدادات مطابقة.'
+                                      : 'No matching counters.'),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -502,7 +592,7 @@ class _CountersScreenState extends State<CountersScreen> {
                             CounterHeroCard(point: p, onTap: () => _open(p)),
                         ],
                       ),
-                    if (upcoming.isNotEmpty && filter != 'past')
+                    if (upcoming.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 2),
                         child: Text(
@@ -518,10 +608,7 @@ class _CountersScreenState extends State<CountersScreen> {
                         minWidth: 350,
                         children: [
                           for (final p in upcoming)
-                            if (pinned.isEmpty && identical(p, upcoming.first))
-                              CounterHeroCard(point: p, onTap: () => _open(p))
-                            else
-                              CounterCard(point: p, onTap: () => _open(p)),
+                            CounterCard(point: p, onTap: () => _open(p)),
                         ],
                       ),
                     // R78: the line between what is coming and what is behind us.
@@ -529,7 +616,7 @@ class _CountersScreenState extends State<CountersScreen> {
                         (upcoming.isNotEmpty || pinned.isNotEmpty) &&
                         past.isNotEmpty)
                       todayLine(),
-                    if (past.isNotEmpty && filter == 'past')
+                    if (past.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 2),
                         child: Text(
@@ -545,20 +632,15 @@ class _CountersScreenState extends State<CountersScreen> {
                         minWidth: 350,
                         children: [
                           for (final p in past)
-                            if (pinned.isEmpty &&
-                                upcoming.isEmpty &&
-                                identical(p, past.first))
-                              CounterHeroCard(point: p, onTap: () => _open(p))
-                            else
-                              CounterCard(
-                                point: p,
-                                onTap: () => _open(p),
-                                ageShare: CountersRules.ageShare(
-                                  p.date,
-                                  oldest,
-                                  t,
-                                ),
+                            CounterCard(
+                              point: p,
+                              onTap: () => _open(p),
+                              ageShare: CountersRules.ageShare(
+                                p.date,
+                                oldest,
+                                t,
                               ),
+                            ),
                         ],
                       ),
                   ],
@@ -572,6 +654,32 @@ class _CountersScreenState extends State<CountersScreen> {
 Widget _emoji(CounterPoint p, {double size = 22}) => p.emoji.isEmpty
     ? SpaceIcon(Icons.hourglass_bottom_outlined, size: size)
     : Text(p.emoji, style: TextStyle(fontSize: size));
+
+/// Preserve personalized emoji and use the feature illustrations for defaults.
+Widget _counterArt(CounterPoint point, double width) {
+  final category = point.row?['category']?.toString();
+  if (point.emoji.isNotEmpty &&
+      point.emoji != CounterCategories.emoji[category]) {
+    return SizedBox(
+      width: width,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: _emoji(point, size: width * .55),
+      ),
+    );
+  }
+  final art = switch (category) {
+    'family' || 'home' => 'together',
+    'travel' => 'trips',
+    'study' => 'book',
+    'work' => 'tasks',
+    'love' => 'heart',
+    'health' => 'feelings',
+    'life' => 'occasions',
+    _ => 'counters',
+  };
+  return SpaceArt(art, width: width);
+}
 
 /// The small line under a title: which date it is and where it comes from.
 String _subtitle(BuildContext context, CounterPoint point) {
@@ -613,12 +721,11 @@ class CounterCard extends StatelessWidget {
     final now = DateTime.now();
     final span = SmartSpan.between(now, point.target(now));
     final (major, minor) = span.parts();
-    final color = span.future || span.isToday
-        ? theme.colorScheme.primary
-        : theme.colorScheme.tertiary;
+    final color = SpaceDesign.of(context).link;
     final progress = point.progress(now);
     return FolioSheet(
-      kind: span.future || span.isToday ? FolioKind.time : FolioKind.page,
+      kind: FolioKind.time,
+      tone: 'clear',
       padding: EdgeInsets.zero,
       onTap: onTap,
       child: Stack(
@@ -626,10 +733,10 @@ class CounterCard extends StatelessWidget {
           if (ageShare != null && ageShare! > 0)
             Positioned.fill(
               child: Align(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: AlignmentDirectional.bottomStart,
                 child: FractionallySizedBox(
                   widthFactor: ageShare,
-                  heightFactor: 1,
+                  heightFactor: .05,
                   child: ColoredBox(
                     color: theme.colorScheme.tertiary.withValues(alpha: .13),
                   ),
@@ -642,11 +749,7 @@ class CounterCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    CounterDial(
-                      progress: progress,
-                      size: 48,
-                      child: _emoji(point),
-                    ),
+                    _counterArt(point, 44),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -745,98 +848,88 @@ class CounterHeroCard extends StatelessWidget {
     final span = SmartSpan.between(now, point.target(now));
     final (major, minor) = span.parts();
     final progress = point.progress(now);
-    final colors = theme.colorScheme;
-    final large = MediaQuery.textScalerOf(context).scale(16) > 21;
+    final d = SpaceDesign.of(context);
+    final shared = point.row?['visibility'] == 'shared';
     return FolioSheet(
-      kind: span.future || span.isToday ? FolioKind.time : FolioKind.page,
+      kind: FolioKind.time,
       emphasis: true,
       onTap: onTap,
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  point.title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontFamily: 'Editorial',
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (point.pinned)
+              if (point.pinned) ...[
                 SpaceIcon(
-                  Icons.push_pin_rounded,
-                  size: 18,
-                  color: colors.primary,
+                  Icons.push_pin_outlined,
+                  size: 15,
+                  color: d.sub,
                   semanticLabel: tt('Pinned'),
                 ),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  _subtitle(context, point),
+                  style: TextStyle(fontSize: 12.5, color: d.sub),
+                ),
+              ),
+              if (point.row != null) ...[
+                const SizedBox(width: 8),
+                SpaceIcon(
+                  shared ? Icons.people_outline : Icons.lock_outline,
+                  size: 16,
+                  color: d.sub,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    tt(shared ? 'Shared' : 'Only me'),
+                    style: TextStyle(fontSize: 12.5, color: d.sub),
+                  ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 14),
-          Flex(
-            direction: large ? Axis.vertical : Axis.horizontal,
-            crossAxisAlignment: large
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
+          const SizedBox(height: 12),
+          Row(
             children: [
-              CounterDial(
-                progress: progress,
-                size: large ? 70 : 82,
-                child: _emoji(point, size: 34),
-              ),
-              const SizedBox(width: 15, height: 10),
-              Flexible(
-                flex: large ? 0 : 1,
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      major,
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontFamily: 'Editorial',
-                        fontSize: 38,
-                        height: 1.1,
+                      [major, minor].where((e) => e.isNotEmpty).join(' '),
+                      style: d.title(28),
+                    ),
+                    if (span.caption.isNotEmpty)
+                      Text(span.caption, style: theme.textTheme.bodySmall),
+                    Text(
+                      point.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: colors.primary,
                       ),
                     ),
-                    if (minor.isNotEmpty)
-                      Text(minor, style: theme.textTheme.titleMedium),
-                    if (span.caption.isNotEmpty)
-                      Text(
-                        span.caption,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
+              _counterArt(point, 70),
             ],
           ),
-          if (progress != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                tt('{}% of the wait is behind us')
-                    .replaceFirst('{}', '${(progress * 100).round()}'),
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.primary,
-                ),
-              ),
+          if (progress != null || span.totalDays > 13) ...[
+            const SizedBox(height: 10),
+            Text(
+              [
+                if (span.totalDays > 13)
+                  SmartUnits.format(span.totalDays, 'day'),
+                if (progress != null)
+                  tt('{}% of the wait is behind us')
+                      .replaceFirst('{}', '${(progress * 100).round()}'),
+              ].join(' · '),
+              style: theme.textTheme.bodySmall,
             ),
-          const Divider(height: 24),
-          Text(
-            [
-              _subtitle(context, point),
-              if (span.totalDays > 13) SmartUnits.format(span.totalDays, 'day'),
-            ].join(' · '),
-            style: theme.textTheme.bodyMedium,
-          ),
+          ],
         ],
       ),
     );
@@ -1206,8 +1299,10 @@ class _CounterDetailState extends State<CounterDetail> {
     final at = (r?['at_time'] ?? '').toString();
     Widget fact(IconData icon, String text) =>
         ListTile(dense: true, leading: SpaceIcon(icon), title: Text(text));
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'counters',
         title: Text(tt('Counter')),
         actions: [
           if (r != null)
@@ -1249,13 +1344,7 @@ class _CounterDetailState extends State<CounterDetail> {
               FolioSection(
                 kind: FolioKind.time,
                 children: [
-                  Center(
-                    child: CounterDial(
-                      size: 112,
-                      progress: point.progress(now),
-                      child: _emoji(point, size: 42),
-                    ),
-                  ),
+                  Center(child: _counterArt(point, 88)),
                   const SizedBox(height: 12),
                   Text(
                     point.title,
@@ -1643,6 +1732,7 @@ class CounterDatePreview extends StatelessWidget {
       kind: span != null && !span.future && !span.isToday
           ? FolioKind.page
           : FolioKind.time,
+      tone: 'jade',
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Flex(
         direction: large ? Axis.vertical : Axis.horizontal,
@@ -2051,19 +2141,8 @@ class _CounterEditorState extends State<CounterEditor>
                   hintStyle: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  filled: false,
-                  border: const UnderlineInputBorder(),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: theme.colorScheme.outlineVariant,
-                    ),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: theme.colorScheme.primary,
-                      width: 2,
-                    ),
-                  ),
+                  filled: true,
+                  fillColor: SpaceDesign.of(context).tint('blue'),
                 ),
               ),
               const SizedBox(height: 6),
@@ -2177,6 +2256,8 @@ class _CounterEditorState extends State<CounterEditor>
             side: [
               ExpansionTile(
                 initiallyExpanded: hasStory,
+                onExpansionChanged: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
                 maintainState: true,
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(top: 12, bottom: 16),

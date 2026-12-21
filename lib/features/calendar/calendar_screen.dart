@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 
@@ -67,7 +68,8 @@ class CalendarScreen extends StatefulWidget {
   State<CalendarScreen> createState() => _CalendarScreenState();
 }
 
-class _CalendarScreenState extends State<CalendarScreen> {
+class _CalendarScreenState extends State<CalendarScreen>
+    with PlanRecordView<CalendarScreen> {
   final _client = Supabase.instance.client;
   DateTime get _month => DateTime(_selected.year, _selected.month);
   DateTime _selected = CalendarRules.day(DateTime.now());
@@ -698,54 +700,36 @@ class _CalendarScreenState extends State<CalendarScreen> {
     required String next,
     required DateTime Function(int delta) move,
   }) {
-    final colors = Theme.of(context).colorScheme;
+    final d = SpaceDesign.of(context);
     Widget arrow(int delta) => IconButton(
-      style: IconButton.styleFrom(
-        backgroundColor: colors.surface.withValues(alpha: .75),
-        foregroundColor: colors.onSurface,
-      ),
+      style: IconButton.styleFrom(foregroundColor: d.link),
       tooltip: delta < 0 ? previous : next,
       onPressed: () => _selectDate(move(delta)),
       icon: SpaceIcon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
     );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: CalendarLandscape(month: _selected.month),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: CalendarLandscape(month: _selected.month),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            const SizedBox(width: 5),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(label, style: d.title(21)),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 19),
-            child: Row(
-              children: [
-                arrow(-1),
-                Expanded(
-                  flex: 5,
-
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-                const Spacer(flex: 2),
-                arrow(1),
-              ],
-            ),
-          ),
-        ],
-      ),
+            arrow(-1),
+            arrow(1),
+          ],
+        ),
+      ],
     );
   }
 
@@ -810,7 +794,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 for (final holiday in _holidaysOn(date)) _holidayTile(holiday),
                 for (final occasion in _occasionsOn(date))
                   _occasionTile(occasion),
-                for (final event in _entriesOn(date)) _eventTile(event),
+                for (final event in _entriesOn(date))
+                  _eventTile(event, occurrence: date),
                 for (final task in _tasksOn(date))
                   ListTile(
                     dense: true,
@@ -955,6 +940,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _monthGrid() {
+    final d = SpaceDesign.of(context);
     final first = _month;
     final offset = first.weekday % 7; // Sunday is the first day of the week.
     final weekdays = [
@@ -966,184 +952,189 @@ class _CalendarScreenState extends State<CalendarScreen> {
       tr(context, 'fri'),
       tr(context, 'sat'),
     ];
-    return Column(
-      children: [
-        _periodHeading(
-          label: MaterialLocalizations.of(context).formatMonthYear(first),
-          previous: tr(context, 'previousMonth'),
-          next: tr(context, 'nextMonth'),
-          move: (delta) => CalendarScreen.adjacentMonth(_selected, delta),
-        ),
-        Row(
+    final legend = <Color, String>{
+      d.link: tt('Only me'),
+      if (_spaceId != null) SpaceDesign.jade: tt('Shared'),
+      SpaceDesign.orange: tt('Day off'),
+      d.pink: tt('Occasion'),
+    };
+    Widget dot(Color color, double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+    return PlanPanel(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+        child: Column(
           children: [
-            for (final label in weekdays)
-              Expanded(
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      tt(label),
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount:
-              ((offset +
-                      DateUtils.getDaysInMonth(first.year, first.month) +
-                      6) ~/
-                  7) *
-              7,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            mainAxisExtent:
-                MediaQuery.textScalerOf(context).scale(16) * 1.6 +
-                (_couple.isEmpty ? 24 : 38),
-          ),
-          itemBuilder: (context, index) {
-            final date = DateTime(first.year, first.month, index + 1 - offset);
-            final selected = CalendarRules.day(date) == _selected;
-            final today =
-                CalendarRules.day(date) == CalendarRules.day(DateTime.now());
-            final currentMonth = date.month == first.month;
-            final hasEvent = _events.any(
-              (entry) =>
-                  entry['archived_at'] == null &&
-                  (_who == 'all' || entry['visibility'] == _who) &&
-                  _occurs(entry, date),
-            );
-            final hasTask = _tasksOn(date).isNotEmpty;
-            final hasOff = _offOn(date).isNotEmpty;
-            final hasHoliday = _holidaysOn(date).isNotEmpty;
-            final hasOccasion = _occasionsOn(date).isNotEmpty;
-            return Semantics(
-              selected: selected,
-              label: MaterialLocalizations.of(context).formatFullDate(date),
-              child: InkWell(
-                key: Key('day-${CalendarRules.sqlDate(date)}'),
-                borderRadius: BorderRadius.circular(17),
-                onTap: () => _selectDate(date),
-                child: AnimatedContainer(
-                  curve: Curves.easeOutCubic,
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.all(1.5),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? Theme.of(context).colorScheme.primary
-                        : today
-                        ? Theme.of(context).colorScheme.primaryContainer
-                              .withValues(alpha: .3)
-                        : Colors.transparent,
-                    border: today && !selected
-                        ? Border.all(
-                            color: Theme.of(context).colorScheme.primary,
-                          )
-                        : null,
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FittedBox(
+            _periodHeading(
+              label: MaterialLocalizations.of(context).formatMonthYear(first),
+              previous: tr(context, 'previousMonth'),
+              next: tr(context, 'nextMonth'),
+              move: (delta) => CalendarScreen.adjacentMonth(_selected, delta),
+            ),
+            Row(
+              children: [
+                for (final label in weekdays)
+                  Expanded(
+                    child: Center(
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          MaterialLocalizations.of(context)
-                              .formatDecimal(date.day),
-                          style: TextStyle(
-                            fontWeight: today || selected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: selected
-                                ? Theme.of(context).colorScheme.onPrimary
-                                : currentMonth
-                                ? null
-                                : Theme.of(context).colorScheme.outline,
-                          ),
+                          tt(label),
+                          style: Theme.of(context).textTheme.labelSmall,
                         ),
                       ),
-                      if (_couple.isNotEmpty)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: CoupleDayMarkers(
-                            people: _couple,
-                            day: date,
-                            daysOff: _daysOff,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount:
+                  ((offset +
+                          DateUtils.getDaysInMonth(first.year, first.month) +
+                          6) ~/
+                      7) *
+                  7,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                mainAxisExtent:
+                    MediaQuery.textScalerOf(context).scale(16) * 1.7 + 18,
+              ),
+              itemBuilder: (context, index) {
+                final date = DateTime(
+                  first.year,
+                  first.month,
+                  index + 1 - offset,
+                );
+                final selected = CalendarRules.day(date) == _selected;
+                final today =
+                    CalendarRules.day(date) ==
+                    CalendarRules.day(DateTime.now());
+                final currentMonth = date.month == first.month;
+                final entries = [..._entriesOn(date), ..._tasksOn(date)];
+                final marks = <Color>{
+                  for (final item in entries)
+                    if (item['private_space_id'] != null ||
+                        item['visibility'] == 'private' ||
+                        _spaceId == null)
+                      d.link
+                    else
+                      SpaceDesign.jade,
+                  if (_offOn(date).isNotEmpty || _holidaysOn(date).isNotEmpty)
+                    SpaceDesign.orange,
+                  if (_occasionsOn(date).isNotEmpty) d.pink,
+                };
+                return Semantics(
+                  selected: selected,
+                  label: MaterialLocalizations.of(context).formatFullDate(date),
+                  value: [
+                    for (final mark in marks)
+                      if (legend.containsKey(mark)) legend[mark],
+                  ].join(' · '),
+                  child: InkWell(
+                    key: Key('day-${CalendarRules.sqlDate(date)}'),
+                    borderRadius: BorderRadius.circular(17),
+                    onTap: () => _selectDate(date),
+                    child: AnimatedContainer(
+                      curve: Curves.easeOutCubic,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.all(1.5),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? SpaceDesign.blue
+                            : today
+                            ? d.tint('blue')
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              MaterialLocalizations.of(context)
+                                  .formatDecimal(date.day),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: today || selected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: selected
+                                    ? Colors.white
+                                    : today
+                                    ? d.link
+                                    : currentMonth
+                                    ? null
+                                    : Theme.of(context).colorScheme.outline,
+                              ),
+                            ),
                           ),
-                        ),
-                      if (hasEvent ||
-                          hasTask ||
-                          (hasOff && _couple.isEmpty) ||
-                          hasHoliday ||
-                          hasOccasion)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (hasHoliday)
-                                SpaceIcon(
-                                  Icons.circle,
-                                  size: 7,
-                                  color: selected
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : Theme.of(context).colorScheme.tertiary,
-                                ),
-                              if (hasOccasion)
-                                SpaceIcon(
-                                  Icons.circle,
-                                  size: 7,
-                                  color: selected
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : Theme.of(context).colorScheme.secondary,
-                                ),
-                              if (hasEvent)
-                                SpaceIcon(
-                                  Icons.circle,
-                                  size: 7,
-                                  color: selected
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : Theme.of(context).colorScheme.primary,
-                                ),
-                              if (hasOff)
-                                SpaceIcon(
-                                  Icons.circle,
-                                  size: 7,
-                                  color: selected
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : Theme.of(context).colorScheme.tertiary,
-                                ),
-                              if (hasTask)
-                                SpaceIcon(
-                                  Icons.circle,
-                                  size: 7,
-                                  color: selected
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : Theme.of(context).colorScheme.secondary,
-                                ),
-                            ],
+                          const SizedBox(height: 2),
+                          SizedBox(
+                            height: 5,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 2,
+                                children: [
+                                  for (final mark in marks)
+                                    dot(selected ? Colors.white : mark, 5),
+                                ],
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final entry in legend.entries)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      dot(entry.key, 6),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          entry.value,
+                          style: TextStyle(fontSize: 12, color: d.sub),
                         ),
+                      ),
                     ],
                   ),
-                ),
-              ),
-            );
-          },
+              ],
+            ),
+          ],
         ),
-        if (_couple.isNotEmpty) CoupleMarkersLegend(people: _couple),
-      ],
+      ),
     );
   }
 
-  Widget _eventTile(Map<String, dynamic> event, {bool upcoming = false}) {
+  DateTime? _occurrence;
+  Widget _eventTile(
+    Map<String, dynamic> event, {
+    bool upcoming = false,
+    DateTime? occurrence,
+    bool full = false,
+  }) {
     final id = _client.auth.currentUser?.id ?? '';
     final visibility = event['visibility'] as String? ?? 'shared';
     final creator = event['created_by'] as String? ?? '';
@@ -1172,145 +1163,239 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ? ''
         : '${CalendarRules.calendarDaysUntil(DateTime.now(), next)} '
               '${tr(context, 'daysAway')}';
-    return PlanPanel(
-      child: Column(
-        children: [
-          ListTile(
-            leading: PlanSymbol(
-              color: event['for_user_id'] == null
-                  ? Theme.of(context).colorScheme.tertiary
-                  : event['for_user_id'] == id
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.secondary,
-              child: SpaceIcon(
-                event['kind'] == 'occasion'
-                    ? Icons.celebration_outlined
-                    : Icons.event_outlined,
-              ),
-            ),
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (event['starts_at'] != null)
-                  Text(
-                    TimeOfDay.fromDateTime(
-                      DateTime.parse(event['starts_at'].toString()).toLocal(),
-                    ).format(context),
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                Text(
-                  tt(event['title'] as String? ?? ''),
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-            subtitle: Text(
-              tt(
-                [
-                  tr(context, event['kind'] as String? ?? 'event'),
-                  if (upcoming && countdown.isNotEmpty) countdown,
-                  // Other rows are already grouped by the occurrence date.
-                  // Showing the original date again can be misleading for
-                  // recurring events as well as redundant for one-offs.
-                  if (_showArchived && sourceDate != null)
-                    MaterialLocalizations.of(context)
-                        .formatShortDate(sourceDate),
-                  if (event['repeat_rule'] is Map)
-                    ReminderRepeat.describe(event['repeat_rule'])
-                  else if (event['recurrence'] == 'yearly')
-                    tr(context, 'yearly'),
-                  if ((event['location'] ?? '').toString().isNotEmpty)
-                    event['location'].toString(),
-                  event['private_space_id'] != null
-                      ? 'Only me'
-                      : event['for_user_id'] == null
-                      ? 'Both'
-                      : event['for_user_id'] == id
-                      ? 'Me'
-                      : (_people[event['for_user_id']] ?? 'Partner'),
-                  if (visibility == 'private') tr(context, 'private'),
-                  if (!canEdit) tr(context, 'viewOnly'),
-                  if (event['archived_at'] != null) tr(context, 'archived'),
-                ].join(' • '),
-              ),
-            ),
-            trailing: ItemMenu(
-              kind: 'event',
-              recordId: event['id'].toString(),
-              title: event['title']?.toString(),
-              onOpen: () => _openEditor(existing: event),
-              openLabel: canEdit ? 'Edit' : 'Open',
-              moreActions: [
-                if ((OneSpaceEnv.usesLegacyBackend ||
-                        event['private_space_id'] == null) &&
-                    event['archived_at'] == null &&
-                    CounterSource.event(event) != null &&
-                    _spaceId != null)
-                  ItemMenuAction(
-                    'Add to counters',
-                    Icons.hourglass_bottom_outlined,
-                    () => CounterSourceActions.open(
-                      context,
-                      _spaceId!,
-                      CounterSource.event(event),
-                    ),
-                  ),
-                if (event['space_id'] != null)
-                  ItemMenuAction(
-                    tt('Create from this'),
-                    Icons.add_link,
-                    () => createFromThis(
-                      context,
-                      kind: LinkKind.event,
-                      id: event['id'].toString(),
-                      spaceId: event['space_id'].toString(),
-                      title: event['title']?.toString() ?? 'Event',
-                      date: DateTime.tryParse(
-                        event['event_date']?.toString() ?? '',
+    final d = SpaceDesign.of(context);
+    final starts = DateTime.tryParse(event['starts_at']?.toString() ?? '')
+        ?.toLocal();
+    final stamp = starts == null
+        ? tt('All day')
+        : TimeOfDay.fromDateTime(starts).format(context);
+    final tone = event['kind'] == 'occasion'
+        ? d.pink
+        : visibility == 'private'
+        ? d.link
+        : SpaceDesign.jade;
+    final date = _occurrence ?? sourceDate;
+    final ends = DateTime.tryParse(event['ends_at']?.toString() ?? '')
+        ?.toLocal();
+    final shared = event['private_space_id'] == null && visibility == 'shared';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (full)
+          PlanPanel(
+            color: d.tint('blue'),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      SpaceIcon(
+                        shared ? Icons.people_outline : Icons.lock_outline,
+                        size: 17,
                       ),
-                      shared: event['visibility'] != 'private',
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          tt(shared ? 'Shared' : 'Only me'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    event['title']?.toString() ?? tt('Event'),
+                    style: d.title(24),
+                  ),
+                  if (date != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      MaterialLocalizations.of(context).formatFullDate(date),
                     ),
+                  ],
+                  Text(
+                    [
+                      stamp,
+                      if (ends != null)
+                        TimeOfDay.fromDateTime(ends).format(context),
+                    ].join(' – '),
                   ),
-                if (OneSpaceEnv.usesLegacyBackend ||
-                    event['private_space_id'] == null)
-                  ItemMenuAction(
-                    tt('Linked items'),
-                    Icons.link,
-                    () => _showLinked(event),
-                  ),
-                ItemMenuAction(
-                  tt('Share by email'),
-                  Icons.mail_outline,
-                  () => _emailEvent(event),
-                ),
-                if (visibility == 'shared' && event['archived_at'] == null)
-                  ItemMenuAction(
-                    tt('Remind partner now'),
-                    Icons.notifications_active_outlined,
-                    () => _remindPartner(event),
-                  ),
-              ],
-              table: canEdit ? 'space_events' : null,
-              removed: event['archived_at'] != null,
-              onChanged: _load,
+                ],
+              ),
             ),
-            onTap: () => _openEditor(existing: event),
           ),
-          if (canShare)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: full
+              ? const SpaceIcon(Icons.event_outlined)
+              : SizedBox(
+                  width: 76,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          stamp,
+                          style: TextStyle(
+                            color: d.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tone,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          title: full
+              ? null
+              : Text(
+                  tt(event['title'] as String? ?? ''),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: d.ink,
+                  ),
+                ),
+          subtitle: Text(
+            tt(
+              [
+                tr(context, event['kind'] as String? ?? 'event'),
+                if (upcoming && countdown.isNotEmpty) countdown,
+                // Other rows are already grouped by the occurrence date.
+                // Showing the original date again can be misleading for
+                // recurring events as well as redundant for one-offs.
+                if (_showArchived && sourceDate != null)
+                  MaterialLocalizations.of(context).formatShortDate(sourceDate),
+                if (event['repeat_rule'] is Map)
+                  ReminderRepeat.describe(event['repeat_rule'])
+                else if (event['recurrence'] == 'yearly')
+                  tr(context, 'yearly'),
+                if ((event['location'] ?? '').toString().isNotEmpty)
+                  event['location'].toString(),
+                event['private_space_id'] != null
+                    ? 'Only me'
+                    : event['for_user_id'] == null
+                    ? 'Both'
+                    : event['for_user_id'] == id
+                    ? 'Me'
+                    : (_people[event['for_user_id']] ?? 'Partner'),
+                if (visibility == 'private') tr(context, 'private'),
+                if (!canEdit) tr(context, 'viewOnly'),
+                if (event['archived_at'] != null) tr(context, 'archived'),
+              ].join(' • '),
+            ),
+          ),
+          trailing: ItemMenu(
+            kind: 'event',
+            recordId: event['id'].toString(),
+            title: event['title']?.toString(),
+            onOpen: () => _openEditor(existing: event),
+            openLabel: canEdit ? 'Edit' : 'Open',
+            moreActions: [
+              if ((OneSpaceEnv.usesLegacyBackend ||
+                      event['private_space_id'] == null) &&
+                  event['archived_at'] == null &&
+                  CounterSource.event(event) != null &&
+                  _spaceId != null)
+                ItemMenuAction(
+                  'Add to counters',
+                  Icons.hourglass_bottom_outlined,
+                  () => CounterSourceActions.open(
+                    context,
+                    _spaceId!,
+                    CounterSource.event(event),
+                  ),
+                ),
+              if (event['space_id'] != null)
+                ItemMenuAction(
+                  tt('Create from this'),
+                  Icons.add_link,
+                  () => createFromThis(
+                    context,
+                    kind: LinkKind.event,
+                    id: event['id'].toString(),
+                    spaceId: event['space_id'].toString(),
+                    title: event['title']?.toString() ?? 'Event',
+                    date: DateTime.tryParse(
+                      event['event_date']?.toString() ?? '',
+                    ),
+                    shared: event['visibility'] != 'private',
+                  ),
+                ),
+              if (OneSpaceEnv.usesLegacyBackend ||
+                  event['private_space_id'] == null)
+                ItemMenuAction(
+                  tt('Linked items'),
+                  Icons.link,
+                  () => _showLinked(event),
+                ),
+              ItemMenuAction(
+                tt('Share by email'),
+                Icons.mail_outline,
+                () => _emailEvent(event),
+              ),
+              if (visibility == 'shared' && event['archived_at'] == null)
+                ItemMenuAction(
+                  tt('Remind partner now'),
+                  Icons.notifications_active_outlined,
+                  () => _remindPartner(event),
+                ),
+            ],
+            table: canEdit ? 'space_events' : null,
+            removed: event['archived_at'] != null,
+            onChanged: _load,
+          ),
+          onTap: full
+              ? null
+              : () {
+                  _occurrence = _showArchived
+                      ? sourceDate
+                      : occurrence ?? _selected;
+                  showRecord(event['id'].toString());
+                },
+        ),
+        if (full) ...[
+          if ((event['details'] ?? '').toString().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(tt('Notes'), style: d.title(20)),
+            const SizedBox(height: 8),
+            Text(event['details'].toString()),
+          ],
+          if (OneSpaceEnv.usesLegacyBackend ||
+              event['private_space_id'] == null)
+            LinkedItemsStrip(kind: LinkKind.event, id: event['id'].toString()),
+          if (canEdit && event['archived_at'] == null)
             Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: PrivateShareButton(
-                objectType: 'event',
-                objectId: event['id'] as String,
-                onChanged: _load,
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const SpaceIcon(Icons.edit_outlined, size: 18),
+                label: Text(tt('Edit event')),
+                onPressed: () => _openEditor(existing: event),
               ),
             ),
         ],
-      ),
+        if (canShare)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: PrivateShareButton(
+              objectType: 'event',
+              objectId: event['id'] as String,
+              onChanged: _load,
+            ),
+          ),
+      ],
     );
   }
 
@@ -1325,21 +1410,49 @@ class _CalendarScreenState extends State<CalendarScreen> {
       children: [
         Row(
           children: [
-            PlanDateStamp(
-              _selected,
-              accent: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(width: 14),
             Expanded(
               child: Text(
-                OneSpacePhrases.weekdaysLong[_selected.weekday - 1],
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                MaterialLocalizations.of(context).formatMediumDate(_selected),
+                style: SpaceDesign.of(context).title(21),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                if (CalendarRules.day(DateTime.now()) == _selected) {
+                  setState(() => _view = 'day');
+                  _refreshExtras();
+                } else {
+                  _selectDate(DateTime.now());
+                }
+              },
+              child: Text(
+                tt(
+                  CalendarRules.day(DateTime.now()) == _selected
+                      ? 'Day'
+                      : 'Today',
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        if (_couple.isNotEmpty)
+          Wrap(
+            spacing: 15,
+            runSpacing: 4,
+            children: [
+              for (final person in _couple)
+                if (person.statusOn(_selected, _daysOff)
+                    case final String status)
+                  Text(
+                    [
+                      person.first,
+                      tt(status == 'off' ? 'Day off' : 'Working day'),
+                    ].join(' · '),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+            ],
+          ),
+        const SizedBox(height: 6),
         if (events.isEmpty &&
             tasks.isEmpty &&
             off.isEmpty &&
@@ -1501,125 +1614,147 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(tt('Calendar')),
-      actions: [
-        RecordListTopActions(
-          historyKinds: const ['event'],
-          historyTitle: tt('Calendar'),
-          showHistory: _showArchived,
-          onToggleHistory: () => setState(() => _showArchived = !_showArchived),
-          groups: _filterGroups(),
-          onApply: (v) => setState(() => _who = v['who']!),
-        ),
-      ],
-      bottom: filterShowingBar(
-        _filterGroups(),
-        removed: _showArchived,
-        onClear: () => setState(() {
-          _showArchived = false;
-          _who = 'all';
-        }),
-      ),
-    ),
-    floatingActionButton: (_spaceId != null || _personalReady) && !_showArchived
-        ? PlanAddAction(label: tt('Add event'), onPressed: () => _openEditor())
-        : null,
-    body: RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          16,
-          4,
-          16,
-          100 + MediaQuery.paddingOf(context).bottom,
-        ),
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          if (_error != null) ...[
-            Text(
-              tt(_error!),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+  Widget build(BuildContext context) => SpacePaper(
+    'plan',
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: planBar(
+        context,
+        art: 'event',
+        title: recordId == null
+            ? tt('Calendar')
+            : OneSpacePhrases.arabic
+            ? 'تفاصيل الحدث'
+            : 'Event details',
+        actions: [
+          if (recordId == null)
+            RecordListTopActions(
+              historyKinds: const ['event'],
+              historyTitle: tt('Calendar'),
+              showHistory: _showArchived,
+              onToggleHistory: () =>
+                  setState(() => _showArchived = !_showArchived),
+              groups: _filterGroups(),
+              onApply: (v) => setState(() => _who = v['who']!),
             ),
-            TextButton.icon(
-              onPressed: _load,
-              icon: const SpaceIcon(Icons.refresh),
-              label: Text(tr(context, 'retry')),
-            ),
-          ],
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_spaceId == null && !_personalReady)
-            Text(tr(context, 'noSpace'))
-          else if (_showArchived)
-            _removedEvents()
-          else ...[
-            // Regional holidays are managed in Settings > Preferences.
-            if (_holidayError != null)
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(
-                  tt(_holidayError!),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+        ],
+        bottom: recordId != null
+            ? null
+            : filterShowingBar(
+                _filterGroups(),
+                removed: _showArchived,
+                onClear: () => setState(() {
+                  _showArchived = false;
+                  _who = 'all';
+                }),
               ),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              runSpacing: 4,
-              children: [
-                PlanTabs(
-                  options: const {
-                    'month': 'Month',
-                    'week': 'Week',
-                    'day': 'Day',
-                  },
-                  value: _view,
-                  onChanged: (value) {
-                    setState(() => _view = value);
-                    _refreshExtras();
-                  },
+      ),
+      floatingActionButton:
+          recordId == null &&
+              (_spaceId != null || _personalReady) &&
+              !_showArchived
+          ? PlanAddAction(
+              label: tt('Add event'),
+              onPressed: () => _openEditor(),
+            )
+          : null,
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          key: ValueKey(recordId),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            16,
+            4,
+            16,
+            100 + MediaQuery.paddingOf(context).bottom,
+          ),
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            if (_error != null) ...[
+              Text(
+                tt(_error!),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              TextButton.icon(
+                onPressed: _load,
+                icon: const SpaceIcon(Icons.refresh),
+                label: Text(tr(context, 'retry')),
+              ),
+            ],
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(40),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_spaceId == null && !_personalReady)
+              Text(tr(context, 'noSpace'))
+            else if (recordId != null)
+              if (_events.where((e) => e['id'] == recordId).firstOrNull
+                  case final event?)
+                _eventTile(event, full: true)
+              else
+                PlanEmpty(Icons.event_outlined, tt('Not available'))
+            else if (_showArchived)
+              _removedEvents()
+            else ...[
+              // Regional holidays are managed in Settings > Preferences.
+              if (_holidayError != null)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    tt(_holidayError!),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
-                TextButton.icon(
-                  icon: const SpaceIcon(Icons.today_outlined, size: 18),
-                  label: Text(tt('Today')),
-                  onPressed: () => _selectDate(DateTime.now()),
-                ),
-              ],
-            ),
-            if (_view == 'month')
-              LayoutBuilder(
-                builder: (context, box) {
-                  final grid = _monthGrid();
-                  if (box.maxWidth >= 680 &&
-                      MediaQuery.textScalerOf(context).scale(16) <= 24) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 11, child: grid),
-                        const SizedBox(width: 20),
-                        Expanded(flex: 10, child: _selectedDay()),
-                      ],
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      grid,
-                      const SizedBox(height: 22),
-                      _selectedDay(),
-                    ],
-                  );
+              PlanTabs(
+                segmented: true,
+                options: const {'month': 'Month', 'week': 'Week', 'day': 'Day'},
+                value: _view,
+                onChanged: (value) {
+                  setState(() => _view = value);
+                  _refreshExtras();
                 },
               ),
-            if (_view == 'week') _weekAgenda(),
-            if (_view == 'day') _dayTimeline(),
-            const SizedBox(height: 24),
+              if (_view != 'month')
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    icon: const SpaceIcon(Icons.today_outlined, size: 18),
+                    label: Text(tt('Today')),
+                    onPressed: () => _selectDate(DateTime.now()),
+                  ),
+                ),
+              if (_view == 'month')
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final grid = _monthGrid();
+                    if (box.maxWidth >= 680 &&
+                        MediaQuery.textScalerOf(context).scale(16) <= 24) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 11, child: grid),
+                          const SizedBox(width: 20),
+                          Expanded(flex: 10, child: _selectedDay()),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        grid,
+                        const SizedBox(height: 12),
+                        _selectedDay(),
+                      ],
+                    );
+                  },
+                ),
+              if (_view == 'week') _weekAgenda(),
+              if (_view == 'day') _dayTimeline(),
+              const SizedBox(height: 24),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

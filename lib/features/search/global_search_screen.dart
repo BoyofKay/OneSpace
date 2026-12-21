@@ -1,8 +1,8 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 
-import '../profile/account_surfaces.dart';
 import '../contacts/contact_cards_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
 
@@ -234,19 +234,20 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       appBar: AppBar(
         title: Text(tt('Search our space')),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: tt('Filter search results'),
-            icon: Badge(
-              isLabelVisible: section != 'All',
-              child: const SpaceIcon(Icons.tune_rounded),
+          if (ready)
+            PopupMenuButton<String>(
+              tooltip: tt('Filter search results'),
+              icon: Badge(
+                isLabelVisible: section != 'All',
+                child: const SpaceIcon(Icons.tune_rounded),
+              ),
+              initialValue: section,
+              onSelected: _filter,
+              itemBuilder: (_) => [
+                for (final category in SearchCategories.kinds)
+                  PopupMenuItem(value: category, child: Text(tt(category))),
+              ],
             ),
-            initialValue: section,
-            onSelected: _filter,
-            itemBuilder: (_) => [
-              for (final category in SearchCategories.kinds)
-                PopupMenuItem(value: category, child: Text(tt(category))),
-            ],
-          ),
         ],
       ),
       body: SafeArea(
@@ -342,7 +343,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 40),
                       child: Column(
                         children: [
-                          const AccountGlyph(Icons.search_off_rounded),
+                          const SpaceArt('folder', width: 82),
                           const SizedBox(height: 12),
                           Text(
                             tt('No matching items found.'),
@@ -358,8 +359,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                           for (final (index, hit) in filtered.indexed) ...[
                             if (index > 0) const Divider(indent: 72, height: 1),
                             ListTile(
-                              leading: AccountGlyph(
-                                SearchCategories.icon(hit.kind),
+                              leading: SpaceArt(
+                                SearchCategories.drawing(hit.kind),
+                                width: 48,
                               ),
                               title: Text(
                                 hit.title,
@@ -415,6 +417,23 @@ class SearchCategories extends StatelessWidget {
     'Reminder',
     'Memory',
   ];
+  static String drawing(String kind) => switch (kind) {
+    'Activity' => 'activities',
+    'Calendar' => 'event',
+    'To-do' => 'tasks',
+    'Note' => 'notes',
+    'Letter' => 'letters',
+    'Reminder' => 'reminders',
+    'Memory' => 'memories',
+    'Occasion' => 'occasions',
+    'Trip' => 'trips',
+    'Trip item' => 'itinerary',
+    'Experience' => 'experiences',
+    'Travel document' => 'documents',
+    'Contact' => 'contacts',
+    'Item to sort' => 'inbox',
+    _ => 'folder',
+  };
   static IconData icon(String kind) => switch (kind) {
     'All' => Icons.grid_view_rounded,
     'Activity' => Icons.hub_outlined,
@@ -439,6 +458,7 @@ class SearchCategories extends StatelessWidget {
       for (final (index, kind) in kinds.indexed)
         PaletteTile(
           icon: icon(kind),
+          drawing: kind == 'All' || kind == 'Tag' ? null : drawing(kind),
           label: tt(kind),
           tone: index,
           selected: kind == selected,

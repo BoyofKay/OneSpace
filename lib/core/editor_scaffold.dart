@@ -1,3 +1,6 @@
+import 'form_kit.dart';
+
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/editor_art.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,47 +88,128 @@ class EditorIllustration extends StatelessWidget {
   }
 }
 
-/// Editor sheets without an app bar use the same full-width artwork. The
-/// non-positioned heading alone determines the layout, including in Arabic.
+/// Editor sheets use the same treatment as pages. The illustration never
+/// takes focus or displaces the first field in high contrast mode.
 class EditorHeading extends StatelessWidget {
   const EditorHeading({
     super.key,
     required this.title,
     required this.icon,
     this.detail,
+    this.scope,
   });
   final String title;
   final IconData icon;
   final String? detail;
+  final Widget? scope;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Stack(
-          fit: StackFit.passthrough,
-          children: [
-            Positioned.fill(child: EditorIllustration(icon)),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+    final colors = SpaceDesign.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final tallType = MediaQuery.textScalerOf(context).scale(16) > 20;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth.isFinite ? box.maxWidth : size.width;
+        final sizeArt = (size.width * .24)
+            .clamp(60.0, 101.0)
+            .clamp(0.0, width * (tallType ? .21 : .30));
+        final textSize = (size.width * (title.length > 17 ? .062 : .069)).clamp(
+          21.0,
+          29.0,
+        );
+        return SizedBox(
+          width: width,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: colors.title(textSize).copyWith(height: 1.18),
+                        ),
+                      ),
+                    ),
+                    if (detail != null)
+                      Text(
+                        detail!,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ?scope,
+                  ],
                 ),
               ),
-            ),
-          ],
-        ),
-        if (detail != null) Text(detail!, style: theme.textTheme.bodyMedium),
-      ],
+              SizedBox(
+                width: sizeArt,
+                height: sizeArt * .8125,
+                child: MediaQuery.highContrastOf(context)
+                    ? null
+                    : IgnorePointer(
+                        child: ExcludeSemantics(child: EditorArt(symbol: icon)),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
+}
+
+/// Insert this into the scrolling form at the appropriate reading position.
+/// It uses the same metadata as the scope under the heading, including the
+/// linked visibility and assignee rules of the specific editor.
+class EditorDetails extends StatelessWidget {
+  const EditorDetails({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_InlineDetails>()
+          ?.source
+          ?.details() ??
+      const SizedBox.shrink();
+}
+
+class _InlineDetails extends InheritedWidget {
+  const _InlineDetails({required this.source, required super.child});
+  final MetaStrip? source;
+  @override
+  bool updateShouldNotify(_InlineDetails oldWidget) =>
+      source != oldWidget.source;
+}
+
+AppBar _headingBar(
+  BuildContext context,
+  String title,
+  IconData icon, {
+  Widget? scope,
+  List<Widget> actions = const [],
+}) {
+  final screen = MediaQuery.sizeOf(context);
+  final compact = screen.height - MediaQuery.viewInsetsOf(context).bottom < 360;
+  final large = MediaQuery.textScalerOf(context).scale(16) > 20;
+  return AppBar(
+    toolbarHeight: compact ? 78 : (large ? 118 : 98),
+    backgroundColor: Colors.transparent,
+    scrolledUnderElevation: 0,
+    elevation: 0,
+    centerTitle: false,
+    leadingWidth: 46,
+    titleSpacing: Navigator.canPop(context) ? 0 : 18,
+    title: Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: EditorHeading(title: title, icon: icon, scope: scope),
+    ),
+    actions: actions,
+  );
 }
 
 /// R55 (Ahmed, 15 Nov): every "Add new …" / "Edit …" page looks and behaves
@@ -151,6 +235,7 @@ class EditorScaffold extends StatelessWidget {
     this.actions = const [],
     this.missingHint = 'Fill in the fields marked *',
     this.meta,
+    this.detailsInBody = false,
   });
 
   final String title;
@@ -175,8 +260,10 @@ class EditorScaffold extends StatelessWidget {
   final List<Widget> actions;
   final String? missingHint;
 
-  /// Persistent visibility and ownership controls above Cancel/Save.
+  /// A [MetaStrip] presents scope below the title and the remaining fields
+  /// in [EditorDetails] or above the save action.
   final Widget? meta;
+  final bool detailsInBody;
 
   static Future<bool> confirmDiscard(BuildContext context) async =>
       await showDialog<bool>(
@@ -204,6 +291,7 @@ class EditorScaffold extends StatelessWidget {
     listenable: Listenable.merge(listenTo),
     builder: (context, _) {
       final theme = Theme.of(context);
+      final strip = meta is MetaStrip ? meta as MetaStrip : null;
       final dirty = isChanged();
       final complete = isComplete();
       final canSave = (isNew || dirty) && complete && !saving;
@@ -215,83 +303,94 @@ class EditorScaffold extends StatelessWidget {
             Navigator.of(context).pop();
           }
         },
-        child: Scaffold(
-          appBar: AppBar(
+        child: SpacePaper(
+          EditorArt.section(illustration),
+          child: Scaffold(
             backgroundColor: Colors.transparent,
-            flexibleSpace: EditorIllustration(illustration),
-            title: Text(
+            appBar: _headingBar(
+              context,
               tt(title),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontFamily: 'Editorial',
-                fontWeight: FontWeight.bold,
-              ),
+              illustration,
+              scope: strip,
+              actions: actions,
             ),
-            actions: actions,
-          ),
-          body: _EditorLayout(
-            content: body,
-            meta: meta,
-            hint: complete ? null : missingHint,
-            actions: Row(
-              children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: saving
-                        ? null
-                        : () => Navigator.of(context).maybePop(),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      minimumSize: const Size(48, 48),
-                    ),
-                    child: Text(tt('Cancel'), textAlign: TextAlign.center),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 11,
+            body: _EditorLayout(
+              content: _InlineDetails(source: strip, child: body),
+              meta: strip == null
+                  ? meta
+                  : !detailsInBody && strip.hasDetails
+                  ? strip.details()
+                  : null,
+              hint: complete ? null : missingHint,
+              actions: Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: saving
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        minimumSize: const Size(48, 48),
                       ),
-                      disabledForegroundColor:
-                          theme.colorScheme.onSurfaceVariant,
-                      disabledBackgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
+                      child: Text(tt('Cancel'), textAlign: TextAlign.center),
                     ),
-                    onPressed: canSave ? onSave : null,
-                    child: saving
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (canSave && saveLabel == 'Save') ...[
-                                const SpaceIcon(Icons.check_rounded, size: 18),
-                                const SizedBox(width: 7),
-                              ],
-                              Flexible(
-                                child: Text(
-                                  tt(saveLabel),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              if (canSave && saveLabel == 'Next') ...[
-                                const SizedBox(width: 7),
-                                const SpaceIcon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 18,
-                                ),
-                              ],
-                            ],
-                          ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        foregroundColor: Colors.white,
+                        backgroundColor: SpaceDesign.blue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        disabledForegroundColor:
+                            theme.colorScheme.onSurfaceVariant,
+                        disabledBackgroundColor:
+                            theme.colorScheme.surfaceContainerHighest,
+                      ),
+                      onPressed: canSave ? onSave : null,
+                      child: saving
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    tt(saveLabel),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                                if (canSave && saveLabel == 'Save') ...[
+                                  const SizedBox(width: 7),
+                                  const SpaceIcon(
+                                    Icons.check_rounded,
+                                    size: 18,
+                                  ),
+                                ],
+                                if (canSave && saveLabel == 'Next') ...[
+                                  const SizedBox(width: 7),
+                                  const SpaceIcon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 18,
+                                  ),
+                                ],
+                              ],
+                            ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -359,14 +458,7 @@ class _EditorLayout extends StatelessWidget {
                       ),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              scheme.surface.withValues(alpha: .26),
-                              scheme.surface.withValues(alpha: .88),
-                            ],
-                          ),
+                          color: SpaceDesign.of(context).nav,
                         ),
                         child: SingleChildScrollView(
                           reverse: true,
@@ -450,85 +542,76 @@ class AddFab extends StatelessWidget {
   final VoidCallback? onPressed;
   final Object? heroTag;
   @override
-  Widget build(BuildContext context) => FloatingActionButton.extended(
+  Widget build(BuildContext context) => FloatingActionButton(
     heroTag: heroTag ?? label,
-    onPressed: onPressed,
-    icon: const SpaceIcon(Icons.add),
-    label: Text(tt(label)),
+    tooltip: tt(label),
+    onPressed: onPressed == null
+        ? null
+        : () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            onPressed!();
+          },
+    elevation: 0,
+    highlightElevation: 0,
+    shape: const CircleBorder(),
+    backgroundColor: SpaceDesign.blue,
+    foregroundColor: Colors.white,
+    child: const SpaceIcon(Icons.add, size: 29),
   );
 }
 
-/// One choice in a fold-up add button.
 class AddFabOption {
-  const AddFabOption(this.label, this.icon, this.onPressed);
+  const AddFabOption(this.label, this.icon, this.onPressed, {this.art});
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
+  final String? art;
 }
 
-/// An add button that folds up a short menu of choices (e.g. Memories:
-/// Story journal · Daily selfie · Scrapbook studio).
-class AddFabMenu extends StatefulWidget {
+/// Keep the list unobstructed. The sheet is dismissible with system Back
+/// and its complete rows are targets even with large Arabic text.
+class AddFabMenu extends StatelessWidget {
   const AddFabMenu({super.key, required this.label, required this.options});
   final String label;
   final List<AddFabOption> options;
-  @override
-  State<AddFabMenu> createState() => _AddFabMenuState();
-}
 
-class _AddFabMenuState extends State<AddFabMenu> {
-  bool open = false;
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        if (open)
-          for (final o in widget.options)
+  Future<void> _choose(BuildContext context) async {
+    final action = await showModalBottomSheet<AddFabOption>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          children: [
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Material(
-                    elevation: 2,
-                    borderRadius: BorderRadius.circular(8),
-                    color: theme.colorScheme.surfaceContainerHigh,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      child: Text(
-                        tt(o.label),
-                        style: theme.textTheme.labelLarge,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  FloatingActionButton.small(
-                    heroTag: 'fab-${o.label}',
-                    tooltip: o.label,
-                    onPressed: () {
-                      setState(() => open = false);
-                      o.onPressed();
-                    },
-                    child: SpaceIcon(o.icon),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+              child: Text(tt(label), style: SpaceDesign.of(sheet).title(24)),
             ),
-        FloatingActionButton.extended(
-          heroTag: 'fab-${widget.label}',
-          onPressed: () => setState(() => open = !open),
-          icon: SpaceIcon(open ? Icons.close : Icons.add),
-          label: Text(tt(open ? 'Close' : widget.label)),
+            for (final option in options)
+              ListTile(
+                leading: option.art == null
+                    ? SpaceIcon(option.icon)
+                    : SpaceArt(option.art!, width: 48),
+                title: Text(tt(option.label)),
+                trailing: const SpaceIcon(Icons.chevron_right),
+                onTap: () => Navigator.of(sheet).pop(option),
+              ),
+          ],
         ),
-      ],
+      ),
     );
+    if (context.mounted) action?.onPressed();
   }
+
+  @override
+  Widget build(BuildContext context) => AddFab(
+    heroTag: 'fab-$label',
+    label: label,
+    onPressed: () => _choose(context),
+  );
 }
 
 /// One text field on a [FormPage].
@@ -650,7 +733,14 @@ class _FormPageState extends State<_FormPage> {
             padding: const EdgeInsets.only(bottom: 6),
             child: TextField(
               controller: controllers[i],
-              autofocus: i == 0,
+              style: i == 0 && widget.fields[i].lines == 1
+                  ? TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: SpaceDesign.of(context).ink,
+                    )
+                  : null,
+              autofocus: false,
               maxLength: widget.fields[i].maxLength,
               minLines: widget.fields[i].lines,
               maxLines: widget.fields[i].lines == 1
@@ -659,6 +749,11 @@ class _FormPageState extends State<_FormPage> {
               keyboardType: widget.fields[i].keyboard,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
+                filled: true,
+                fillColor: i == 0
+                    ? SpaceDesign.of(context).tint('blue')
+                    : SpaceDesign.of(context).soft,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
                 labelText: widget.fields[i].required
                     ? requiredLabel(tt(widget.fields[i].label))
                     : tt(widget.fields[i].label),
@@ -690,27 +785,39 @@ class EditorPage extends StatelessWidget {
   final Widget content;
   final List<Widget> actions;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: title,
-      flexibleSpace: EditorIllustration(illustration),
-    ),
-    body: _EditorLayout(
-      content: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
-        child: content,
+  Widget build(BuildContext context) {
+    final text = title is Text ? (title as Text).data : null;
+    return SpacePaper(
+      EditorArt.section(illustration),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: text == null
+            ? AppBar(
+                title: title,
+                flexibleSpace: EditorIllustration(illustration),
+              )
+            : _headingBar(context, text, illustration),
+        body: _EditorLayout(
+          content: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 24),
+            child: content,
+          ),
+          actions: actions.isEmpty
+              ? null
+              : Row(
+                  children: [
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 12),
+                      Expanded(
+                        flex: actions.length == 2 && i == 1 ? 2 : 1,
+                        child: actions[i],
+                      ),
+                    ],
+                  ],
+                ),
+        ),
       ),
-      actions: actions.isEmpty
-          ? null
-          : Row(
-              children: [
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: actions[i]),
-                ],
-              ],
-            ),
-    ),
-  );
+    );
+  }
 }

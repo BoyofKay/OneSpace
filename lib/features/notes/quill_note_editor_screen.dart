@@ -1,3 +1,6 @@
+import '../../core/item_menu.dart';
+
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -29,10 +32,12 @@ class QuillNoteEditorScreen extends StatefulWidget {
     super.key,
     required this.spaceId,
     this.existing,
+    this.startReading = false,
     this.initialTitle = '',
     this.initialBody = '',
   });
   final String spaceId;
+  final bool startReading;
 
   /// R60: pre-filled by voice ("take a note …").
   final String initialTitle, initialBody;
@@ -57,7 +62,7 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
   late final quill.QuillController editor;
   late String visibility;
   late bool pinned;
-  bool busy = false;
+  bool busy = false, reading = false;
   String? error;
   StreamSubscription<List<Map<String, dynamic>>>? revocationWatcher;
 
@@ -99,7 +104,8 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
       document: document,
       selection: const TextSelection.collapsed(offset: 0),
     );
-    editor.readOnly = !canEdit || archived;
+    reading = editing && (widget.startReading || !canEdit || archived);
+    editor.readOnly = reading || !canEdit || archived;
     visibility =
         (old?['visibility'] ??
                 (!OneSpaceEnv.usesLegacyBackend && widget.spaceId.isEmpty
@@ -297,9 +303,102 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
     }
   }
 
+  Widget _reader(BuildContext context) {
+    final d = SpaceDesign.of(context);
+    final id = record!['id'].toString();
+    final stamp = DateTime.tryParse(record!['updated_at']?.toString() ?? '');
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'notes',
+        title: Text(tt('Note')),
+        actions: [
+          ItemMenu(
+            kind: 'note',
+            recordId: id,
+            title: title.text,
+            table: canEdit ? 'notes' : null,
+            removed: archived,
+            onOpen: canEdit && !archived
+                ? () => setState(() {
+                    editor.readOnly = false;
+                    reading = false;
+                  })
+                : null,
+            onChanged: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 40),
+        children: [
+          Row(
+            children: [
+              SpaceIcon(
+                visibility == 'shared'
+                    ? Icons.people_outline
+                    : Icons.lock_outline,
+                size: 17,
+                color: d.sub,
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  [
+                    tt(visibility == 'shared' ? 'Shared' : 'Only me'),
+                    if (archived) tt('Removed'),
+                    if (!canEdit) tt('Read-only note'),
+                  ].join(' · '),
+                  style: TextStyle(color: d.sub, fontSize: 13),
+                ),
+              ),
+              if (pinned)
+                SpaceIcon(Icons.push_pin_rounded, size: 17, color: d.link),
+              if (stamp != null)
+                Flexible(
+                  child: Text(
+                    MaterialLocalizations.of(context)
+                        .formatMediumDate(stamp.toLocal()),
+                    style: TextStyle(color: d.sub, fontSize: 13),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          FolioSheet(
+            kind: FolioKind.page,
+            tone: 'amber',
+            padding: const EdgeInsets.all(19),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title.text, style: d.title(24)),
+                const SizedBox(height: 14),
+                quill.QuillEditor.basic(
+                  controller: editor,
+                  config: const quill.QuillEditorConfig(scrollable: false),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          NotePhotosPanel(noteId: id, canEdit: false),
+          if (OneSpaceEnv.usesLegacyBackend || visibility == 'shared')
+            NoteReferencesPanel(
+              noteId: id,
+              spaceId: widget.spaceId,
+              noteVisibility: visibility,
+              canEdit: false,
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditingAllowed = canEdit && !archived;
+    if (reading) return _reader(context);
     return EditorScaffold(
       illustration: Icons.edit_note_outlined,
       title: editing ? tt('Edit note') : tt('Add note'),
@@ -344,7 +443,8 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
               main: [
                 FolioSheet(
                   kind: FolioKind.page,
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.zero,
+                  tone: 'clear',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -355,12 +455,7 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
                         ),
                       TextField(
                         controller: title,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontFamily: 'Editorial',
-                              fontSize: 30,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: SpaceDesign.of(context).title(23),
                         minLines: 1,
                         maxLines: 3,
                         textInputAction: TextInputAction.next,
@@ -370,21 +465,8 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
                         textCapitalization: TextCapitalization.sentences,
                         decoration: InputDecoration(
                           labelText: tt('Title *'),
-                          filled: false,
-                          border: const UnderlineInputBorder(),
-                          enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant,
-                            ),
-                          ),
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Theme.of(context).colorScheme.primary,
-                              width: 2,
-                            ),
-                          ),
+                          filled: true,
+                          fillColor: SpaceDesign.of(context).tint('blue'),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -396,16 +478,8 @@ class _QuillNoteEditorState extends State<QuillNoteEditorScreen>
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).shadowColor
-                                  .withValues(alpha: .06),
-                              blurRadius: 24,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+                          color: SpaceDesign.of(context).soft,
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: MentionInput.rich(
                           spaceId: isEditingAllowed && visibility == 'shared'

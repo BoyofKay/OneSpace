@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 import 'package:onespace/theme/scene.dart';
@@ -108,7 +109,8 @@ class _NotificationBellState extends State<NotificationBell>
           ),
           icon: Badge(
             isLabelVisible: unread > 0,
-            label: Text(tt(unread > 99 ? '99+' : '$unread')),
+            smallSize: 8,
+            backgroundColor: SpaceDesign.of(context).pink,
             child: const SpaceIcon(Icons.notifications_none_outlined),
           ),
         );
@@ -358,7 +360,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return false;
       },
       child: Material(
-        color: color.withValues(alpha: unreadItem ? .12 : .035),
+        color: unreadItem
+            ? SpaceDesign.of(context).tint('blue')
+            : SpaceDesign.of(context).soft,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -372,6 +376,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ? GestureNotificationIcon(
                         gestureId: item['object_id'].toString(),
                       )
+                    : _drawing(item) != null &&
+                          !MediaQuery.highContrastOf(context)
+                    ? SpaceArt(_drawing(item)!, width: 46)
                     : CircleAvatar(
                         radius: 20,
                         backgroundColor: color.withValues(alpha: .12),
@@ -596,6 +603,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 /// Icon for a notification row; follows the item type, then the action.
+String? _drawing(Map<String, dynamic> item) {
+  final kind = item['kind']?.toString() ?? '';
+  if (kind.startsWith('checkin_')) return 'feelings';
+  return switch (kind) {
+    'change' => null, // The action symbol distinguishes a removal, restoration or reassignment.
+    'gesture' => 'gestures',
+    'joined' => 'together',
+    'letter' => 'letters',
+    'reply' => 'reply',
+    'trip_message' || 'message' || 'experience_comment' => 'message',
+    'scrapbook_invite' => 'scrapbook',
+    _ => switch (item['object_kind']) {
+      'reminder' => 'reminders',
+      'task' => 'tasks',
+      'activity' => 'activities',
+      'trip' => 'trips',
+      'memory' => 'memories',
+      'note' => 'notes',
+      'event' => 'event',
+      'occasion' => 'occasions',
+      'experience' => 'experiences',
+      _ => null,
+    },
+  };
+}
+
 IconData notificationIcon(Map<String, dynamic> item) {
   final kind = item['kind']?.toString() ?? '';
   final object = item['object_kind']?.toString() ?? '';

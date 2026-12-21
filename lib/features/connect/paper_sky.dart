@@ -333,9 +333,8 @@ class WritingSheet extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 18, 14, 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: Color.alphaBlend(tone.withValues(alpha: .045), c.surface),
-        border: Border.all(color: c.onSurface.withValues(alpha: .1)),
+        borderRadius: BorderRadius.circular(19),
+        color: Color.alphaBlend(tone.withValues(alpha: .05), c.surface),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -10,8 +10,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'dart:typed_data';
-
 import '../../core/editor_scaffold.dart';
 import '../../core/app_env.dart';
 import '../../core/form_kit.dart';
@@ -482,7 +480,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
         'diagnostics': details == null
             ? null
             : (details.length > 8000 ? details.substring(0, 8000) : details),
-        if (shotPath != null) 'screenshot_path': shotPath,
+        'screenshot_path': ?shotPath,
       });
       if (!mounted) return;
       await showDialog<void>(
@@ -572,83 +570,63 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          AccountCover(
-            emblem: AccountGlyph(
-              issue ? Icons.bug_report_outlined : Icons.mail_outline,
-              inverted: true,
+          LeadField(
+            controller: subject,
+            label: tt(issue ? 'Short summary *' : 'Subject *'),
+            hint: tt(
+              issue
+                  ? 'The calendar does not open'
+                  : 'How do I invite my partner?',
             ),
-            title: issue
-                ? (OneSpacePhrases.arabic ? 'ما الذي حدث؟' : 'What happened?')
-                : (OneSpacePhrases.arabic ? 'اكتب لنا' : 'Write to us'),
-            detail: tt(
+            maxLength: 120,
+            next: true,
+          ),
+          const SizedBox(height: 12),
+          ChoicePickerField<String>(
+            label: issue ? 'What kind of problem?' : 'What is it about?',
+            options: shown,
+            selected: topic.isEmpty ? null : topic,
+            icon: Icons.sell_outlined,
+            noneLabel: tt('Choose'),
+            onSelected: (v) => setState(() => topic = v ?? ''),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: message,
+            maxLength: 4000,
+            minLines: 5,
+            maxLines: 12,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: tt(issue ? 'What happened? *' : 'Your message *'),
+              hintText: tt(
+                issue
+                    ? 'What you tapped, what you expected and what you saw instead.'
+                    : 'Write as much as you like.',
+              ),
+              alignLabelWithHint: true,
+              hintMaxLines: 4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: email,
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(
+              labelText: tt(signedOut ? 'Your email *' : 'Reply to (email)'),
+              helperText: tt('We only use it to answer you.'),
+              helperMaxLines: 3,
+              prefixIcon: const SpaceIcon(Icons.alternate_email),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            tt(
               issue
                   ? 'Tell us what happened and we will fix it. Your notes, photos and messages are never included.'
                   : 'Questions, feedback or ideas — we read everything and reply by email.',
             ),
-          ),
-          const SizedBox(height: 16),
-          ChoiceRow<String>(
-            label: issue ? 'What kind of problem?' : 'What is it about?',
-            options: shown,
-            selected: topic.isEmpty ? null : topic,
-            allowNone: true,
-            onSelected: (v) => setState(() => topic = v ?? ''),
-          ),
-          const SizedBox(height: 12),
-          AccountPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: subject,
-                  textInputAction: TextInputAction.next,
-                  maxLength: 120,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: tt(issue ? 'Short summary *' : 'Subject *'),
-                    hintText: tt(
-                      issue
-                          ? 'The calendar does not open'
-                          : 'How do I invite my partner?',
-                    ),
-                    prefixIcon: const SpaceIcon(Icons.short_text_rounded),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: message,
-                  maxLength: 4000,
-                  minLines: 5,
-                  maxLines: 12,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: tt(
-                      issue ? 'What happened? *' : 'Your message *',
-                    ),
-                    hintText: tt(
-                      issue
-                          ? 'What you tapped, what you expected and what you saw instead.'
-                          : 'Write as much as you like.',
-                    ),
-                    alignLabelWithHint: true,
-                    hintMaxLines: 4,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: tt(
-                      signedOut ? 'Your email *' : 'Reply to (email)',
-                    ),
-                    helperText: tt('We only use it to answer you.'),
-                    helperMaxLines: 3,
-                    prefixIcon: const SpaceIcon(Icons.alternate_email),
-                  ),
-                ),
-              ],
-            ),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           if (issue) ...[
             const SizedBox(height: 12),

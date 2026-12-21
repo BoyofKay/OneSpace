@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'dart:async';
@@ -195,7 +196,7 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
     required bool mine,
   }) {
     final actual = mine && time == null ? DateTime.now() : time;
-    final theme = Theme.of(context);
+    final design = SpaceDesign.of(context);
     final night = actual != null && (actual.hour < 6 || actual.hour >= 18);
 
     final clock = actual == null ? '—' : PartnerTimeZones.timeLabel(actual);
@@ -216,29 +217,33 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
             children: [
               if (actual != null) ...[
                 SpaceIcon(
-                  night ? Icons.dark_mode_rounded : Icons.wb_sunny_rounded,
-                  size: 20,
-                  color: night
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.tertiary,
+                  night ? Icons.dark_mode_outlined : Icons.wb_sunny_outlined,
+                  size: 18,
+                  color: design.ink,
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 7),
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Wrap(
+                  spacing: 5,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       place,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+                      style: TextStyle(
+                        fontSize: 14.4,
+                        letterSpacing: OneSpacePhrases.arabic ? 0 : -.33,
+                        color: design.sub,
+                      ),
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       clock,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: TextStyle(
+                        fontSize: 14.4,
                         fontWeight: FontWeight.w700,
+                        color: design.ink,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -283,18 +288,13 @@ class _PartnerClockStripState extends State<PartnerClockStrip> {
               borderRadius: BorderRadius.circular(18),
               onTap: () => setState(() => _details = !_details),
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 9, 0, 19),
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 0, 4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _column(mine, mineTime, mine: true),
                     if (other != null) ...[
-                      Container(
-                        width: 1,
-                        height: 40,
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                        margin: const EdgeInsets.symmetric(horizontal: 9),
-                      ),
+                      const SizedBox(width: 14),
                       _column(other, otherTime, mine: false),
                     ],
                   ],

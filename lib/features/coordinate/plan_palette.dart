@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/destination_mark.dart';
 import 'package:onespace/theme/space_icon.dart';
@@ -57,6 +58,7 @@ class PaletteTile extends StatelessWidget {
     this.selected,
     this.compact = false,
     this.art,
+    this.drawing,
   });
   final IconData icon;
   final String label;
@@ -65,6 +67,7 @@ class PaletteTile extends StatelessWidget {
   final bool? selected;
   final bool compact;
   final DestinationArt? art;
+  final String? drawing;
 
   @override
   Widget build(BuildContext context) {
@@ -75,8 +78,12 @@ class PaletteTile extends StatelessWidget {
     final ink = active ? c.onPrimary : c.onSurface;
     final bg = active
         ? c.primary
-        : Color.alphaBlend(accent.withValues(alpha: .08), c.surface);
-    final glyph = art != null
+        : SpaceDesign.of(context)
+              .tint(['blue', 'amber', 'jade', 'rose'][tone % 4]);
+    final glyph =
+        drawing != null && !active && !MediaQuery.highContrastOf(context)
+        ? SpaceArt(drawing!, width: compact ? 32 : 44)
+        : art != null
         ? DestinationMark(art!, size: 36)
         : SpaceIcon(
             icon,
@@ -101,19 +108,7 @@ class PaletteTile extends StatelessWidget {
               ? Duration.zero
               : SpaceMotion.tap,
           curve: SpaceMotion.settle,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                bg,
-                Color.alphaBlend(
-                  (active ? c.onPrimary : accent).withValues(alpha: .09),
-                  bg,
-                ),
-              ],
-            ),
-          ),
+          decoration: BoxDecoration(color: bg),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(

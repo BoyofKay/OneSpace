@@ -1,95 +1,15 @@
-import '../../core/current_space_cache.dart';
-import '../../theme/header_art.dart';
+import '../../theme/space_design.dart';
 
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Account artwork sits behind the title and dissolves into the page.
+/// A continuous page pattern replaces the old orbital header decoration.
 class AccountOrbit extends StatelessWidget {
   const AccountOrbit({super.key, required this.child, this.accent});
   final Widget child;
   final Color? accent;
   @override
-  Widget build(BuildContext context) {
-    final still =
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: HeaderFade(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: still ? 1.0 : 0.0, end: 1),
-              duration: still
-                  ? Duration.zero
-                  : const Duration(milliseconds: 750),
-              curve: Curves.easeOutCubic,
-              builder: (context, t, _) => CustomPaint(
-                painter: _OrbitPainter(
-                  accent ?? Theme.of(context).colorScheme.primary,
-                  Directionality.of(context) == TextDirection.rtl,
-                  t,
-                ),
-              ),
-            ),
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
-class _OrbitPainter extends CustomPainter {
-  const _OrbitPainter(this.ink, this.rtl, this.progress);
-  final Color ink;
-  final bool rtl;
-  final double progress;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    if (rtl) {
-      canvas.translate(w, 0);
-      canvas.scale(-1, 1);
-    }
-    final center = Offset(w - 31, h * .22);
-    final brush = Paint();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(.55 + .34 * progress);
-    for (final sign in [-1.0, 1.0]) {
-      final oval = Rect.fromCenter(
-        center: Offset(sign * 24, 0),
-        width: 110,
-        height: 217,
-      );
-      brush
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = ink.withValues(alpha: .20);
-      canvas.drawOval(oval, brush);
-      brush
-        ..style = PaintingStyle.fill
-        ..color = ink.withValues(alpha: .045);
-      canvas.drawOval(oval, brush);
-    }
-    brush.color = ink.withValues(alpha: .48);
-    canvas.drawCircle(const Offset(-79, 0), 3.5, brush);
-    canvas.drawCircle(const Offset(-31, 0), 2, brush);
-    canvas.translate(-66, 12);
-    canvas.rotate(-.55 - .34 * progress);
-    final glint = Path()
-      ..moveTo(0, -11)
-      ..quadraticBezierTo(1, -1, 9, 0)
-      ..quadraticBezierTo(1, 1, 0, 11)
-      ..quadraticBezierTo(-1, 1, -9, 0)
-      ..quadraticBezierTo(-1, -1, 0, -11)
-      ..close();
-    canvas.drawPath(glint, brush);
-  }
-
-  @override
-  bool shouldRepaint(_OrbitPainter old) =>
-      old.progress != progress || old.ink != ink || old.rtl != rtl;
+  Widget build(BuildContext context) => child;
 }
 
 class AccountCover extends StatelessWidget {
@@ -101,12 +21,14 @@ class AccountCover extends StatelessWidget {
     this.footer,
     this.brand = false,
     this.illustrated = false,
+    this.art,
   });
   final String title;
   final String? detail;
   final Widget? emblem, footer;
   final bool brand;
   final bool illustrated;
+  final String? art;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -115,7 +37,7 @@ class AccountCover extends StatelessWidget {
     final compact =
         MediaQuery.sizeOf(context).height < 680 ||
         MediaQuery.viewInsetsOf(context).bottom > 0;
-    final photo = brand || illustrated;
+    final withArt = art != null || brand || illustrated;
     final wideType = MediaQuery.textScalerOf(context).scale(16) > 21;
     final titleStyle = theme.textTheme.headlineMedium?.copyWith(
       fontFamily: rtl && !brand ? null : 'Editorial',
@@ -135,7 +57,7 @@ class AccountCover extends StatelessWidget {
             )
           : Text(title, style: titleStyle),
     );
-    final shortCover = compact && photo;
+    final shortCover = compact && withArt;
     final body = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         0,
@@ -182,44 +104,15 @@ class AccountCover extends StatelessWidget {
         ],
       ),
     );
-    if (!photo)
-      return AccountOrbit(
-        child: SizedBox(width: double.infinity, child: body),
-      );
-    return LayoutBuilder(
-      builder: (context, box) {
-        final quiet = wideType || compact;
-        return Stack(
-          clipBehavior: Clip.none,
-          alignment: AlignmentDirectional.centerStart,
-          children: [
-            PositionedDirectional(
-              top: -12,
-              bottom: -12,
-              start: -16,
-              end: -16,
-              child: ValueListenableBuilder<bool?>(
-                valueListenable: CurrentSpaceCache.paired,
-                builder: (_, paired, _) =>
-                    HeaderPhotograph(quiet: quiet, paired: paired == true),
-              ),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(minHeight: compact ? 82 : 168),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                heightFactor: 1,
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    end: quiet ? 0 : box.maxWidth * .39,
-                  ),
-                  child: SizedBox(width: double.infinity, child: body),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+    if (!withArt || wideType || MediaQuery.highContrastOf(context)) {
+      return SizedBox(width: double.infinity, child: body);
+    }
+    return Row(
+      children: [
+        Expanded(child: body),
+        const SizedBox(width: 8),
+        SpaceArt(art ?? (brand ? 'lock' : 'profile'), width: compact ? 56 : 78),
+      ],
     );
   }
 }
@@ -389,9 +282,9 @@ class AccountShortcut extends StatelessWidget {
     final theme = Theme.of(context);
     final c = theme.colorScheme;
     final paint = icon == Icons.palette_outlined;
-    final color = paint ? c.tertiary : c.primary;
+    final d = SpaceDesign.of(context);
     return Material(
-      color: Color.alphaBlend(color.withValues(alpha: .10), c.surface),
+      color: d.tint(paint ? 'blue' : 'jade'),
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -403,30 +296,20 @@ class AccountShortcut extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  SpaceIcon(icon, size: 25, color: color),
-                  const Spacer(),
-                  if (paint)
-                    for (final ink in [c.primary, c.secondary, c.tertiary])
-                      Container(
-                        width: 13,
-                        height: 13,
-                        decoration: BoxDecoration(
-                          color: ink,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: c.surface),
-                        ),
-                      )
-                  else
-                    SpaceIcon(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? Icons.north_west
-                          : Icons.north_east,
-                      size: 17,
-                      color: c.onSurfaceVariant,
-                    ),
+                  Flexible(
+                    child: SpaceArt(paint ? 'display' : 'settings', width: 68),
+                  ),
+                  const SizedBox(width: 4),
+                  SpaceIcon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.north_west
+                        : Icons.north_east,
+                    size: 17,
+                    color: c.onSurfaceVariant,
+                  ),
                 ],
               ),
-              const SizedBox(height: 17),
+              const SizedBox(height: 8),
               Text(
                 title,
                 style: theme.textTheme.titleMedium?.copyWith(

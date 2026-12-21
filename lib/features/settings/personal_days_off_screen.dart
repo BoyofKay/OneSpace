@@ -1,5 +1,7 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
+
+import '../../core/form_kit.dart';
+import '../../theme/space_design.dart';
 
 import '../profile/account_surfaces.dart';
 import '../../core/editor_scaffold.dart';
@@ -210,75 +212,84 @@ class _PersonalDaysOffScreenState extends State<PersonalDaysOffScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tt('My days off'))),
-    floatingActionButton: FloatingActionButton.extended(
-      heroTag: 'fab-personal-days-off',
-      onPressed: busy ? null : () => _edit(),
-      icon: const SpaceIcon(Icons.add),
-      label: Text(tt('Day off')),
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          SceneHeader(
-            title: tt('Exceptions to my usual working days'),
-            mode: SceneMode.plan,
-            icon: Icons.beach_access_outlined,
-            detail: tt(
-              'Choose whether a day off is personal or shared. '
-              'Shared dates appear on both calendars; personal dates stay with your account. '
-              'Your normal sleep and notification schedule remains in Settings.',
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (error != null)
+  Widget build(BuildContext context) => SpacePaper(
+    'plan',
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        toolbarHeight: 92,
+        titleSpacing: 0,
+        leadingWidth: 46,
+        title: EditorHeading(
+          title: tt('My days off'),
+          icon: Icons.wb_sunny_outlined,
+        ),
+      ),
+      floatingActionButton: AddFab(
+        heroTag: 'fab-personal-days-off',
+        onPressed: busy ? null : () => _edit(),
+        label: tt('Day off'),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
             Text(
-              tt(error!),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          if (busy) const Center(child: CircularProgressIndicator()),
-          if (!busy && days.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(25),
-              child: AccountNotice(
-                tt('No days off added. Tap Day off to create one.'),
-                icon: Icons.event_available_outlined,
+              tt(
+                'Choose whether a day off is personal or shared. '
+                'Shared dates appear on both calendars; personal dates stay with your account. '
+                'Your normal sleep and notification schedule remains in Settings.',
               ),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          for (final day in days)
-            Material(
-              type: MaterialType.transparency,
-              child: ListTile(
-                leading: AccountGlyph(
-                  OneSpaceEnv.usesLegacyBackend ||
-                          day['private_space_id'] == null
-                      ? Icons.people_outline
-                      : Icons.lock_outline_rounded,
+            const SizedBox(height: 16),
+            if (error != null)
+              Text(
+                tt(error!),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            if (busy) const Center(child: CircularProgressIndicator()),
+            if (!busy && days.isEmpty)
+              Padding(
+                padding: EdgeInsets.all(25),
+                child: AccountNotice(
+                  tt('No days off added. Tap Day off to create one.'),
+                  icon: Icons.event_available_outlined,
                 ),
-                title: Text(tt(day['label']?.toString() ?? 'Day off')),
-                subtitle: Text(
-                  tt(
-                    [
-                      day['off_date'].toString(),
-                      if (!OneSpaceEnv.usesLegacyBackend)
-                        day['private_space_id'] != null
-                            ? 'Only me'
-                            : 'Both of us',
-                    ].join(' · '),
+              ),
+            for (final day in days)
+              Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  leading: AccountGlyph(
+                    OneSpaceEnv.usesLegacyBackend ||
+                            day['private_space_id'] == null
+                        ? Icons.people_outline
+                        : Icons.lock_outline_rounded,
+                  ),
+                  title: Text(tt(day['label']?.toString() ?? 'Day off')),
+                  subtitle: Text(
+                    tt(
+                      [
+                        day['off_date'].toString(),
+                        if (!OneSpaceEnv.usesLegacyBackend)
+                          day['private_space_id'] != null
+                              ? 'Only me'
+                              : 'Both of us',
+                      ].join(' · '),
+                    ),
+                  ),
+                  onTap: () => _edit(day),
+                  trailing: IconButton(
+                    tooltip: tt('Remove day off'),
+                    icon: const SpaceIcon(Icons.delete_outline),
+                    onPressed: () => _remove(day),
                   ),
                 ),
-                onTap: () => _edit(day),
-                trailing: IconButton(
-                  tooltip: tt('Remove day off'),
-                  icon: const SpaceIcon(Icons.delete_outline),
-                  onPressed: () => _remove(day),
-                ),
               ),
-            ),
-          const SizedBox(height: 90),
-        ],
+            const SizedBox(height: 90),
+          ],
+        ),
       ),
     ),
   );
@@ -327,111 +338,65 @@ class _DayOffEditorPageState extends State<DayOffEditorPage> {
     saveLabel: tt('Save day off'),
     onSave: () =>
         Navigator.pop(context, (date, label.text.trim(), until, shared)),
+    meta: OneSpaceEnv.usesLegacyBackend
+        ? null
+        : MetaStrip(
+            personal: !widget.allowShared,
+            enabled: widget.isNew,
+            showBelongs: false,
+            showDate: false,
+            value: MetaValues(shared: shared),
+            onChanged: (next) =>
+                setState(() => shared = widget.allowShared && next.shared),
+          ),
     body: ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(18),
       children: [
-        AccountOrbit(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: ListTile(
-              leading: const AccountGlyph(
-                Icons.calendar_month_outlined,
-                inverted: true,
-              ),
-              titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-              ),
-              title: Text(
-                tt(MaterialLocalizations.of(context).formatFullDate(date)),
-              ),
-              subtitle: Text(tt(requiredLabel(tt('Date')))),
-              trailing: const SpaceIcon(Icons.edit_calendar_outlined),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: date,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2100),
-                );
-                if (picked != null) {
-                  setState(() {
-                    date = picked;
-                    if (until != null && until!.isBefore(picked)) until = null;
-                  });
-                }
-              },
-            ),
-          ),
+        LeadField(
+          controller: label,
+          maxLength: 120,
+          label: tt('Name or reason (optional)'),
+        ),
+        const SizedBox(height: 12),
+        DateField(
+          label: tt('Date'),
+          required: true,
+          value: date,
+          first: DateTime(2020),
+          last: DateTime(2100),
+          onChanged: (picked) {
+            if (picked == null) return;
+            setState(() {
+              date = picked;
+              if (until != null &&
+                  (until!.isBefore(date) ||
+                      until!.isAfter(date.add(const Duration(days: 61))))) {
+                until = null;
+              }
+            });
+          },
         ),
         if (widget.isNew) ...[
-          const SizedBox(height: 10),
-          AccountPanel(
-            padding: EdgeInsets.zero,
-            child: ListTile(
-              leading: const AccountGlyph(Icons.date_range_outlined),
-              title: Text(
-                tt(
-                  until == null
-                      ? 'Until (for several days)'
-                      : MaterialLocalizations.of(context)
-                            .formatFullDate(until!),
-                ),
+          DateField(
+            label: tt('Until (for several days)'),
+            value: until,
+            first: date,
+            last: date.add(const Duration(days: 61)),
+            onChanged: (picked) => setState(() => until = picked),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(
+              tt(
+                until == null
+                    ? 'Optional: a vacation or a long weekend'
+                    : '${until!.difference(date).inDays + 1} days off',
               ),
-              subtitle: Text(
-                tt(
-                  until == null
-                      ? 'Optional: a vacation or a long weekend'
-                      : '${until!.difference(date).inDays + 1} days off',
-                ),
-              ),
-              trailing: until == null
-                  ? const SpaceIcon(Icons.add)
-                  : IconButton(
-                      tooltip: tt('Clear'),
-                      icon: const SpaceIcon(Icons.close),
-                      onPressed: () => setState(() => until = null),
-                    ),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: until ?? date.add(const Duration(days: 1)),
-                  firstDate: date,
-                  lastDate: date.add(const Duration(days: 61)),
-                );
-                if (picked != null) setState(() => until = picked);
-              },
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
         ],
-        const SizedBox(height: 18),
-        TextField(
-          controller: label,
-          textCapitalization: TextCapitalization.sentences,
-          maxLength: 120,
-          decoration: InputDecoration(
-            labelText: tt('Name or reason (optional)'),
-            prefixIcon: const SpaceIcon(Icons.edit_outlined),
-          ),
-        ),
-        if (widget.isNew && !OneSpaceEnv.usesLegacyBackend)
-          AccountPanel(
-            padding: EdgeInsets.zero,
-            child: SwitchListTile.adaptive(
-              title: Text(tt('Share this day off with my partner')),
-              subtitle: Text(
-                tt(
-                  widget.allowShared
-                      ? 'Turn off to keep this date only in your account.'
-                      : 'Join a partner before sharing days off.',
-                ),
-              ),
-              value: shared,
-              onChanged: widget.allowShared
-                  ? (v) => setState(() => shared = v)
-                  : null,
-            ),
-          ),
-        const SizedBox(height: 12),
         AccountNotice(
           tt(
             shared

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -100,13 +101,9 @@ class PlacesScreen extends StatefulWidget {
   State<PlacesScreen> createState() => _PlacesScreenState();
 }
 
-class _PlacesScreenState extends State<PlacesScreen>
-    with SingleTickerProviderStateMixin {
+class _PlacesScreenState extends State<PlacesScreen> {
   final db = Supabase.instance.client;
-  late final TabController tabs = TabController(length: 2, vsync: this)
-    ..addListener(() {
-      if (!tabs.indexIsChanging && mounted) setState(() => picking.clear());
-    });
+  String status = 'visited';
   String? space;
   bool personalReady = false;
   List<Map<String, dynamic>> places = [];
@@ -119,12 +116,6 @@ class _PlacesScreenState extends State<PlacesScreen>
   void initState() {
     super.initState();
     _load(openInitial: true);
-  }
-
-  @override
-  void dispose() {
-    tabs.dispose();
-    super.dispose();
   }
 
   Future<void> _load({bool openInitial = false}) async {
@@ -202,7 +193,7 @@ class _PlacesScreenState extends State<PlacesScreen>
         builder: (_) => PlaceEditor(
           spaceId: s ?? '',
           existing: existing,
-          initialStatus: tabs.index == 1 ? 'wishlist' : 'visited',
+          initialStatus: status,
         ),
       ),
     );
@@ -236,7 +227,6 @@ class _PlacesScreenState extends State<PlacesScreen>
 
   @override
   Widget build(BuildContext context) {
-    final status = tabs.index == 1 ? 'wishlist' : 'visited';
     final shown = places
         .where(
           (p) =>
@@ -256,21 +246,14 @@ class _PlacesScreenState extends State<PlacesScreen>
             PlaceRules.where(place).isNotEmpty)
           PlaceRules.where(place),
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt('Our places')),
-        bottom: TabBar(
-          controller: tabs,
-          tabs: [
-            Tab(
-              icon: const SpaceIcon(Icons.favorite_outline),
-              text: tt('Been there'),
-            ),
-            Tab(
-              icon: const SpaceIcon(Icons.explore_outlined),
-              text: tt('Bucket list'),
-            ),
-          ],
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'places',
+        title: Text(
+          space == null && personalReady
+              ? (OneSpacePhrases.arabic ? 'أماكني' : 'My places')
+              : tt('Our places'),
         ),
       ),
       floatingActionButton: picking.isNotEmpty
@@ -294,8 +277,22 @@ class _PlacesScreenState extends State<PlacesScreen>
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 96),
                 children: [
+                  LibrarySegment(
+                    options: {
+                      'visited': tt('Been there'),
+                      'wishlist': tt('Bucket list'),
+                    },
+                    value: status,
+                    onChanged: (v) => setState(() {
+                      status = v;
+                      picking.clear();
+                      category = null;
+                      favoritesOnly = false;
+                    }),
+                  ),
+                  const SizedBox(height: 14),
                   if (space != null || personalReady)
                     PlaceAtlas(
                       locations: locations.take(3).join('   ·   '),
@@ -313,37 +310,28 @@ class _PlacesScreenState extends State<PlacesScreen>
                       },
                     ),
                   const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        FilterChip(
-                          avatar: const SpaceIcon(Icons.star_outline, size: 18),
-                          label: Text(tt('Favourites')),
-                          selected: favoritesOnly,
-                          onSelected: (v) => setState(() => favoritesOnly = v),
-                        ),
-                        const SizedBox(width: 6),
-                        for (final c in PlaceCategories.labels.keys.where(
-                          usedCategories.contains,
-                        ))
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 6),
-                            child: ChoiceChip(
-                              avatar: SpaceIcon(
-                                PlaceCategories.icon(c),
-                                size: 18,
-                              ),
-                              label: Text(tt(PlaceCategories.labels[c]!)),
-                              selected: category == c,
-                              onSelected: (on) =>
-                                  setState(() => category = on ? c : null),
-                            ),
-                          ),
-                      ],
-                    ),
+                  LibraryFilter(
+                    options: {
+                      'all': 'All',
+                      'favorites': 'Favourites',
+                      for (final key in PlaceCategories.labels.keys.where(
+                        usedCategories.contains,
+                      ))
+                        key: PlaceCategories.labels[key]!,
+                    },
+                    value: category ?? (favoritesOnly ? 'favorites' : 'all'),
+                    onChanged: (value) => setState(() {
+                      if (value == 'all') {
+                        favoritesOnly = false;
+                        category = null;
+                      } else if (value == 'favorites') {
+                        favoritesOnly = !favoritesOnly;
+                      } else {
+                        category = category == value ? null : value;
+                      }
+                    }),
                   ),
-                  if (status == 'wishlist' && shown.isNotEmpty)
+                  if (status == 'wishlist' && space != null && shown.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Text(
@@ -369,11 +357,15 @@ class _PlacesScreenState extends State<PlacesScreen>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            tt(
-                              status == 'wishlist'
-                                  ? 'Where do you dream of going together? Add places, then plan a trip with them.'
-                                  : 'Add the places you have been together — the café of your first date, cities, beaches — with photos and stories.',
-                            ),
+                            space == null
+                                ? (OneSpacePhrases.arabic
+                                      ? 'أضف مكانًا تريد تذكّره.'
+                                      : 'Add a place you want to remember.')
+                                : tt(
+                                    status == 'wishlist'
+                                        ? 'Where do you dream of going together? Add places, then plan a trip with them.'
+                                        : 'Add the places you have been together — the café of your first date, cities, beaches — with photos and stories.',
+                                  ),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -412,7 +404,7 @@ class _PlacesScreenState extends State<PlacesScreen>
     ];
     return FolioSheet(
       kind: FolioKind.map,
-      emphasis: picking.contains(id),
+      tone: picking.contains(id) ? 'blue' : 'clear',
       padding: EdgeInsets.zero,
       onTap: () => _open(p),
       onLongPress:
@@ -757,7 +749,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
     final theme = Theme.of(context);
     final loc = MaterialLocalizations.of(context);
     if (p == null) {
-      return Scaffold(
+      return folioPage(
         appBar: AppBar(),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -766,8 +758,10 @@ class _PlaceDetailState extends State<PlaceDetail> {
     final first = visits.isEmpty
         ? null
         : DateTime.tryParse(visits.last['visited_on'].toString());
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'places',
         title: Text(
           tt(
             wish
@@ -824,10 +818,11 @@ class _PlaceDetailState extends State<PlaceDetail> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AddFab(
+        label: _isPersonal
+            ? (OneSpacePhrases.arabic ? 'أضف زيارة' : 'Add visit')
+            : tt(wish ? 'We went!' : 'We were here again'),
         onPressed: () => _addVisit(),
-        icon: const SpaceIcon(Icons.where_to_vote_outlined),
-        label: Text(tt(wish ? 'We went!' : 'We were here again')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -1327,30 +1322,20 @@ class _PlaceEditorState extends State<PlaceEditor>
                   ],
                 ),
                 children: [
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      for (final choice in const [
-                        ('visited', Icons.favorite_outline, 'Been there'),
-                        ('wishlist', Icons.explore_outlined, 'Bucket list'),
-                      ])
-                        ChoiceChip(
-                          label: Text(tt(choice.$3)),
-                          avatar: SpaceIcon(choice.$2, size: 17),
-                          selected: status == choice.$1,
-                          showCheckmark: false,
-                          onSelected: (_) => setState(() => status = choice.$1),
-                        ),
-                    ],
+                  LibrarySegment(
+                    options: {
+                      'visited': tt('Been there'),
+                      'wishlist': tt('Bucket list'),
+                    },
+                    value: status,
+                    onChanged: (v) => setState(() => status = v),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: name,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontFamily: 'Editorial',
-                      fontSize: 28,
+                      fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
                     minLines: 1,
@@ -1361,19 +1346,8 @@ class _PlaceEditorState extends State<PlaceEditor>
                     decoration: InputDecoration(
                       labelText: tt(requiredLabel('Name')),
                       hintText: tt('A café, a beach, a city…'),
-                      filled: false,
-                      border: const UnderlineInputBorder(),
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.outlineVariant,
-                        ),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.primary,
-                          width: 2,
-                        ),
-                      ),
+                      filled: true,
+                      fillColor: SpaceDesign.of(context).tint('blue'),
                     ),
                   ),
                   LibraryShelf(
@@ -1580,27 +1554,20 @@ class PlaceStamp extends StatelessWidget {
   final bool wish;
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final d = SpaceDesign.of(context);
     return Semantics(
       label: tt(PlaceCategories.labels[category] ?? 'Other'),
-      child: DecoratedBox(
+      child: Container(
+        width: 42,
+        height: 42,
         decoration: BoxDecoration(
-          color: wish ? scheme.primaryContainer : scheme.tertiaryContainer,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(30),
-            bottom: Radius.circular(14),
-          ),
+          color: d.tint(wish ? 'rose' : 'jade'),
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: SizedBox(
-          width: 54,
-          height: 68,
-          child: SpaceIcon(
-            PlaceCategories.icon(category),
-            size: 27,
-            color: wish
-                ? scheme.onPrimaryContainer
-                : scheme.onTertiaryContainer,
-          ),
+        child: SpaceIcon(
+          PlaceCategories.icon(category),
+          size: 22,
+          color: wish ? d.danger : d.green,
         ),
       ),
     );
@@ -1613,135 +1580,37 @@ class PlaceAtlas extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Material(
-      color: t.colorScheme.primaryContainer,
-      clipBehavior: Clip.antiAlias,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        onTap: onTap,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: folioMotion(context, 720),
-          curve: Curves.easeOutCubic,
-          builder: (context, v, child) => CustomPaint(
-            painter: _ContourLines(
-              t.colorScheme,
-              v,
-              Directionality.of(context) == TextDirection.rtl,
-            ),
-            child: child,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
+    final d = SpaceDesign.of(context);
+    return FolioSheet(
+      kind: FolioKind.map,
+      tone: 'jade',
+      onTap: onTap,
+      child: Row(
+        children: [
+          const SpaceArt('itinerary', width: 62),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const FolioMark(FolioKind.map, size: 52),
-                      const SizedBox(height: 6),
-                      Text(
-                        tt('Our map'),
-                        style: t.textTheme.headlineSmall?.copyWith(
-                          fontFamily: 'Editorial',
-                          color: t.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (locations.isNotEmpty)
-                        Text(
-                          locations,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.textTheme.bodyMedium?.copyWith(
-                            color: t.colorScheme.onPrimaryContainer,
-                          ),
-                        ),
-                    ],
+                Text(
+                  OneSpacePhrases.arabic ? 'افتح الخريطة' : 'Open map',
+                  style: d.title(21),
+                ),
+                if (locations.isNotEmpty)
+                  Text(
+                    locations,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: d.sub),
                   ),
-                ),
-                const SizedBox(width: 12),
-                CircleAvatar(
-                  backgroundColor: t.colorScheme.surface,
-                  foregroundColor: t.colorScheme.onSurface,
-                  child: const SpaceIcon(Icons.arrow_forward_rounded),
-                ),
               ],
             ),
           ),
-        ),
+          const SizedBox(width: 8),
+          const SpaceIcon(Icons.arrow_forward_rounded, size: 20),
+        ],
       ),
     );
   }
-}
-
-/// Decorative contour drawing. Never suggests an actual map position.
-class _ContourLines extends CustomPainter {
-  const _ContourLines(this.colors, this.t, this.rtl);
-  final ColorScheme colors;
-  final double t;
-  final bool rtl;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    if (rtl) {
-      canvas.translate(w, 0);
-      canvas.scale(-1, 1);
-    }
-    final brush = Paint()..style = PaintingStyle.fill;
-    canvas.drawCircle(
-      Offset(w * .80, h * (.23 + .2 * (1 - t))),
-      h * .155,
-      brush..color = colors.tertiary.withValues(alpha: .32),
-    );
-    final mountain = Path()
-      ..moveTo(0, h)
-      ..cubicTo(.35 * w, h * 1.02, .52 * w, h * .77, .73 * w, h * .44)
-      ..cubicTo(.88 * w, h * .25, .93 * w, h * .58, w, h * .30)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(
-      mountain,
-      brush..color = colors.tertiary.withValues(alpha: .12),
-    );
-    for (var i = 0; i < 11; i++) {
-      final y = (1 - t) * 24 + i * 7;
-      final p = Path()
-        ..moveTo(.28 * w, h + y)
-        ..cubicTo(
-          .6 * w,
-          h * .86 + y,
-          .58 * w,
-          h * .65 + y,
-          .8 * w,
-          h * .61 + y,
-        )
-        ..quadraticBezierTo(.9 * w, h * .6 + y, w, h * .34 + y);
-      canvas.drawPath(
-        p,
-        brush
-          ..color = colors.primary.withValues(alpha: .22)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      );
-    }
-    final route = Path()
-      ..moveTo(.37 * w, -3)
-      ..cubicTo(.4 * w, .7 * h, .7 * w, -.2 * h, .80 * w, .45 * h)
-      ..quadraticBezierTo(.9 * w, .9 * h, w * 1.02, h * .72);
-    final metrics = route.computeMetrics().first;
-    brush
-      ..color = colors.onPrimaryContainer.withValues(alpha: .48)
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.6;
-    for (double d = 0; d < metrics.length * t; d += 10) {
-      canvas.drawPath(metrics.extractPath(d, d + 4), brush);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ContourLines old) =>
-      old.colors != colors || old.t != t || old.rtl != rtl;
 }

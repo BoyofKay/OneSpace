@@ -1,8 +1,13 @@
+import '../../core/editor_scaffold.dart';
+import '../notes/library_surfaces.dart';
+
+import 'package:onespace/theme/space_design.dart';
+
+import '../remember/folio.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
-import 'package:onespace/theme/scene.dart';
 
-import '../profile/account_surfaces.dart';
 import '../../core/item_menu.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -173,9 +178,15 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
     if (mounted) await _load();
   }
 
-  String query = '';
+  final search = TextEditingController();
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
   bool _matches(Map<String, dynamic> item) {
-    final q = query.trim().toLowerCase();
+    final q = search.text.trim().toLowerCase();
     if (q.isEmpty) return true;
     return [
       item['title'],
@@ -200,9 +211,21 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final me = db.auth.currentUser?.id;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt('Library')),
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'inbox',
+        title: Text(tt('Items to sort')),
+        subtitle: loading || error != null
+            ? null
+            : showRemoved
+            ? tt('Removed')
+            : OneSpacePhrases.arabic
+            ? 'عدد العناصر: ${MaterialLocalizations.of(context).formatDecimal(items.where(_matches).length)}'
+            : (items.where(_matches).length == 1
+                  ? '1 saved item'
+                  : '${items.where(_matches).length} saved items'),
+
         actions: [
           RecordListTopActions(
             showHistory: showRemoved,
@@ -215,39 +238,21 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AddFab(
         heroTag: 'add-sort-item',
+        label: tt('Add item'),
         onPressed: _add,
-        icon: const SpaceIcon(Icons.add),
-        label: Text(tt('Add item')),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 96),
           children: [
-            SceneHeader(
-              title: tt('Items to sort'),
-              icon: Icons.inbox_outlined,
-              detail: loading || error != null
-                  ? null
-                  : showRemoved
-                  ? tt('Removed')
-                  : OneSpacePhrases.arabic
-                  ? 'عدد العناصر: ${MaterialLocalizations.of(context).formatDecimal(items.where(_matches).length)}'
-                  : (items.where(_matches).length == 1
-                        ? '1 saved item'
-                        : '${items.where(_matches).length} saved items'),
+            LibrarySearch(
+              controller: search,
+              label: tt('Search items to sort'),
+              onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(height: 14),
-            TextField(
-              onChanged: (v) => setState(() => query = v),
-              decoration: InputDecoration(
-                prefixIcon: SpaceIcon(Icons.search),
-                labelText: tt('Search items to sort'),
-              ),
-            ),
-            const SizedBox(height: 10),
             if (showRemoved)
               FilterShowingLine(
                 labels: const ['Removed'],
@@ -289,14 +294,9 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
               for (final item in items.where(_matches))
                 Card(
                   elevation: 0,
-                  color:
-                      (item['visibility'] == 'shared'
-                              ? theme.colorScheme.secondary
-                              : theme.colorScheme.primary)
-                          .withValues(alpha: .08),
-
+                  color: SpaceDesign.of(context).soft,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(23),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
@@ -306,10 +306,15 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                       children: [
                         Row(
                           children: [
-                            AccountGlyph(
-                              item['visibility'] == 'shared'
-                                  ? Icons.people_outline
-                                  : Icons.lock_outline,
+                            SpaceArt(
+                              item['file_path'] != null
+                                  ? (item['file_mime'] == 'application/pdf'
+                                        ? 'documents'
+                                        : 'photo')
+                                  : (item['link']?.toString() ?? '').isNotEmpty
+                                  ? 'book'
+                                  : 'notes',
+                              width: 48,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -326,6 +331,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                               ),
                             ),
                             PopupMenuButton<String>(
+                              icon: const SpaceIcon(Icons.more_horiz),
                               tooltip: tt('More'),
                               onSelected: (choice) {
                                 switch (choice) {
@@ -478,7 +484,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                               ),
                             ),
                             if (item['archived_at'] == null)
-                              FilledButton.tonal(
+                              TextButton(
                                 onPressed: () => _sort(item),
                                 child: Text(tt('Sort')),
                               ),

@@ -1,6 +1,43 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
+
+/// A single title with feature art and the original actions.
+AppBar planBar(
+  BuildContext context, {
+  required String title,
+  required String art,
+  List<Widget> actions = const [],
+  PreferredSizeWidget? bottom,
+}) {
+  final d = SpaceDesign.of(context);
+  final media = MediaQuery.of(context);
+  final h = media.textScaler.scale(28);
+  final compact = media.size.width < 360 || h > 36;
+  return AppBar(
+    toolbarHeight: (h * 2.45 + 8).clamp(82.0, 160.0).toDouble(),
+    titleSpacing: 2,
+    leadingWidth: 48,
+    title: Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: d.title(compact || title.length > 18 ? 23 : 28),
+    ),
+    centerTitle: false,
+    backgroundColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    actions: [
+      ExcludeSemantics(child: SpaceArt(art, width: compact ? 56 : 80)),
+      ...actions,
+      SizedBox(width: actions.isEmpty ? 16 : 4),
+    ],
+    bottom: bottom,
+  );
+}
 
 /// One creation action at the lower trailing edge. The list reserves space
 /// for the last item to scroll above the button, including the system inset.
@@ -16,39 +53,26 @@ class PlanAddAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelLarge;
-    final measure = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final compact =
-        measure.width + 88 > MediaQuery.sizeOf(context).width * .72 ||
-        measure.height > 36;
-    measure.dispose();
-    final icon = SpaceIcon(
-      Icons.add,
-      color: Theme.of(context).colorScheme.onPrimary,
-    );
     final colors = Theme.of(context).colorScheme;
     return Opacity(
       opacity: onPressed == null ? .52 : 1,
-      child: compact
-          ? FloatingActionButton(
-              tooltip: label,
-              onPressed: onPressed,
-              foregroundColor: colors.onPrimary,
-              backgroundColor: colors.primary,
-              child: icon,
-            )
-          : FloatingActionButton.extended(
-              tooltip: label,
-              onPressed: onPressed,
-              foregroundColor: colors.onPrimary,
-              backgroundColor: colors.primary,
-              icon: icon,
-              label: Text(label),
-            ),
+      child: FloatingActionButton(
+        heroTag: null,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: SpaceDesign.of(context).paper,
+            width: 3,
+            strokeAlign: BorderSide.strokeAlignOutside,
+          ),
+        ),
+        elevation: 0,
+        highlightElevation: 0,
+        tooltip: label,
+        onPressed: onPressed,
+        foregroundColor: colors.onPrimary,
+        backgroundColor: SpaceDesign.blue,
+        child: SpaceIcon(Icons.add, color: colors.onPrimary, size: 29),
+      ),
     );
   }
 }
@@ -63,114 +87,153 @@ class PlanTabs extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.counts = const {},
+    this.segmented = false,
   });
   final Map<String, String> options;
   final String value;
   final ValueChanged<String> onChanged;
   final Map<String, int> counts;
+  final bool segmented;
 
   @override
   Widget build(BuildContext context) {
     if (options.isEmpty) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final style =
-        (theme.textTheme.labelLarge ?? DefaultTextStyle.of(context).style)
-            .copyWith(fontWeight: FontWeight.w600);
-    final labels = {
-      for (final entry in options.entries)
-        entry.key: [
-          tt(entry.value),
-          if (counts[entry.key] != null)
-            MaterialLocalizations.of(context).formatDecimal(counts[entry.key]!),
-        ].join('  '),
-    };
+    final d = SpaceDesign.of(context);
+    final labels = {for (final e in options.entries) e.key: tt(e.value)};
+    final style = Theme.of(context).textTheme.labelLarge!.copyWith(
+      fontSize: 13.5,
+      letterSpacing: OneSpacePhrases.arabic ? 0 : -.27,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: LayoutBuilder(
-        builder: (context, bounds) {
-          // Use natural text widths for a single row. This leaves more room
-          // for "Completed" and "Cancelled" than for "All".
-          final measure = TextPainter(
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-            locale: Localizations.maybeLocaleOf(context),
-          );
-          final widths = <String, double>{};
-          for (final entry in labels.entries) {
-            measure.text = TextSpan(text: entry.value, style: style);
-            measure.layout();
-            widths[entry.key] = (measure.width.ceilToDouble() + 14)
-                .clamp(48.0, double.infinity)
-                .toDouble();
-          }
-          measure.dispose();
-          final natural = widths.values.reduce((a, b) => a + b);
-          final available = bounds.maxWidth;
-          final balanced = natural > available;
-          final columns =
-              available < MediaQuery.textScalerOf(context).scale(120) * 2
-              ? 1
-              : 2;
-          final extra = bounds.hasBoundedWidth && !balanced
-              ? ((available - natural) / options.length)
-                    .clamp(0.0, 22.0)
-                    .toDouble()
-              : 0.0;
-          Widget tab(String id, String label) {
-            final active = id == value;
-            return SizedBox(
-              width: balanced ? available / columns : widths[id]! + extra,
-              child: Semantics(
-                button: true,
-                selected: active,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => onChanged(id),
-                    child: AnimatedContainer(
-                      duration: _timing(context),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.center,
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            width: active ? 2.5 : 1,
-                            color: active
-                                ? scheme.primary
-                                : scheme.outlineVariant.withValues(alpha: .5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: segmented ? d.well : Colors.transparent,
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(segmented ? 4 : 0),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final scaler = MediaQuery.textScalerOf(context);
+              final direction = Directionality.of(context);
+              final widths = <String, double>{
+                for (final e in labels.entries)
+                  e.key:
+                      (TextPainter.computeWidth(
+                                text: TextSpan(
+                                  text: e.value,
+                                  style: style.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                textDirection: direction,
+                                textScaler: scaler,
+                                maxLines: 1,
+                              ) +
+                              14)
+                          .clamp(48.0, double.infinity)
+                          .toDouble(),
+              };
+              final natural = widths.values.reduce((a, b) => a + b);
+              final n = widths.length;
+              final room = box.hasBoundedWidth ? box.maxWidth : natural;
+              final balanced = natural > room;
+              final cols = scaler.scale(110) * 2 > room ? 1 : 2;
+              final extra = segmented
+                  ? (room - natural) / n
+                  : ((room - natural) / n).clamp(0.0, 9.0).toDouble();
+              Widget tab(String id, String label) {
+                final active = id == value;
+                final count = counts[id];
+                return SizedBox(
+                  width: balanced ? room / cols : widths[id]! + extra,
+                  child: Semantics(
+                    button: true,
+                    selected: active,
+                    value: count == null
+                        ? null
+                        : MaterialLocalizations.of(context)
+                              .formatDecimal(count),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(11),
+                        onTap: () {
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          onChanged(id);
+                        },
+                        child: AnimatedContainer(
+                          constraints: BoxConstraints(
+                            minHeight: scaler.scale(14) > 17
+                                ? 48
+                                : segmented
+                                ? 36
+                                : 40,
                           ),
-                        ),
-                      ),
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: style.copyWith(
-                          color: active
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant,
+                          duration: _timing(context),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 6,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: active && segmented
+                                ? d.nav
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            alignment: AlignmentDirectional.centerStart,
+                            children: [
+                              Text(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: style.copyWith(
+                                  color: active ? d.link : d.sub,
+                                  fontWeight: active
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                              if (active && !segmented)
+                                PositionedDirectional(
+                                  start: 0,
+                                  end: 0,
+                                  bottom: -8,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: FractionallySizedBox(
+                                      widthFactor: .56,
+                                      child: Container(
+                                        height: 3,
+                                        decoration: BoxDecoration(
+                                          color: d.link,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            );
-          }
+                );
+              }
 
-          return Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final entry in labels.entries) tab(entry.key, entry.value),
-            ],
-          );
-        },
+              return Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [for (final e in labels.entries) tab(e.key, e.value)],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -182,8 +245,7 @@ Duration _timing(BuildContext context) =>
     ? Duration.zero
     : const Duration(milliseconds: 240);
 
-/// A leading glyph and one directional focus line let the title sit on the
-/// page itself. Keep the original field in place when focus or theme changes.
+/// Soft, tinted writing surface around the original title input.
 class PlanTitleField extends StatefulWidget {
   const PlanTitleField({super.key, required this.icon, required this.child});
   final IconData icon;
@@ -196,71 +258,30 @@ class _PlanTitleFieldState extends State<PlanTitleField> {
   bool active = false;
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final motion = _timing(context);
+    final d = SpaceDesign.of(context);
     return Focus(
       canRequestFocus: false,
       onFocusChange: (focused) {
         if (mounted && active != focused) setState(() => active = focused);
       },
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 7, end: 11),
-                  child: AnimatedScale(
-                    duration: motion,
-                    scale: active ? 1 : .9,
-                    child: SpaceIcon(
-                      widget.icon,
-                      color: active ? scheme.primary : scheme.onSurfaceVariant,
-                      size: 23,
-                    ),
-                  ),
-                ),
-                Expanded(child: widget.child),
-              ],
-            ),
-            const SizedBox(height: 5),
-            Stack(
-              alignment: AlignmentDirectional.centerStart,
-              children: [
-                ColoredBox(
-                  color: scheme.outlineVariant.withValues(alpha: .65),
-                  child: const SizedBox(height: 1, width: double.infinity),
-                ),
-                AnimatedFractionallySizedBox(
-                  widthFactor: active ? 1 : .1,
-                  duration: motion,
-                  curve: Curves.easeOutCubic,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
-                      gradient: LinearGradient(
-                        begin: AlignmentDirectional.centerStart,
-                        end: AlignmentDirectional.centerEnd,
-                        colors: [scheme.primary, scheme.tertiary],
-                      ),
-                    ),
-                    child: const SizedBox(height: 2),
-                  ),
-                ),
-              ],
-            ),
-          ],
+      child: AnimatedContainer(
+        duration: _timing(context),
+        margin: const EdgeInsets.only(top: 4, bottom: 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12),
+        decoration: BoxDecoration(
+          color: d.tint('blue'),
+          border: Border.all(
+            width: 1.5,
+            color: active ? d.link : Colors.transparent,
+          ),
+          borderRadius: BorderRadius.circular(20),
         ),
+        child: widget.child,
       ),
     );
   }
 }
 
-/// A surface whose tint conveys selection, urgency or state. The Material
-/// remains above the gradient so taps are visible even over calendar cells.
 class PlanPanel extends StatelessWidget {
   const PlanPanel({
     super.key,
@@ -274,30 +295,25 @@ class PlanPanel extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final tone = accent ?? c.primary;
-    final bg = color ?? c.primaryContainer.withValues(alpha: .22);
+    final d = SpaceDesign.of(context);
+    final tone = accent;
     return AnimatedContainer(
-      duration: _timing(context),
       margin: margin,
+      duration: _timing(context),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            Color.alphaBlend(
-              tone.withValues(alpha: accent == null ? .04 : .095),
-              bg,
-            ),
-            bg,
-          ],
-        ),
-
-        borderRadius: BorderRadius.circular(24),
+        color:
+            color ??
+            (tone == null
+                ? d.soft
+                : Color.alphaBlend(
+                    tone.withValues(alpha: d.dark ? .16 : .09),
+                    d.soft,
+                  )),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(23),
+        borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: child,
       ),
@@ -305,36 +321,18 @@ class PlanPanel extends StatelessWidget {
   }
 }
 
-/// A section of related controls. Each original control retains its own
-/// controller, disabled state, focus order and action.
 class PlanChapter extends StatelessWidget {
   const PlanChapter(this.icon, this.label, {super.key});
   final IconData icon;
   final String label;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final d = SpaceDesign.of(context);
     return Semantics(
       header: true,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(0, 12, 0, 12),
-        child: Row(
-          children: [
-            SpaceIcon(icon, color: theme.colorScheme.primary, size: 20),
-            const SizedBox(width: 9),
-            Flexible(
-              flex: 4,
-              child: Text(
-                label,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
-          ],
-        ),
+        child: Text(label, style: d.title(20)),
       ),
     );
   }
@@ -384,11 +382,7 @@ class PlanDateStamp extends StatelessWidget {
     final color = accent ?? theme.colorScheme.primary;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: .18), color.withValues(alpha: .06)],
-        ),
+        color: color.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(17),
       ),
       child: Padding(
@@ -430,15 +424,18 @@ class PlanEntry extends StatelessWidget {
     required this.trailing,
     required this.onTap,
     this.header,
+    this.color,
     this.footer,
   });
   final Widget leading, title, subtitle, trailing;
   final Widget? header, footer;
+  final Color? color;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return PlanPanel(
+      color: color,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -456,9 +453,7 @@ class PlanEntry extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       DefaultTextStyle(
-                        style: theme.textTheme.titleMedium!.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: SpaceDesign.of(context).title(19),
                         child: title,
                       ),
                       const SizedBox(height: 6),
@@ -549,17 +544,19 @@ class PlanSearch extends StatefulWidget {
     super.key,
     required this.label,
     this.hint,
+    this.initialQuery = '',
     required this.onChanged,
   });
   final String label;
   final String? hint;
+  final String initialQuery;
   final ValueChanged<String> onChanged;
   @override
   State<PlanSearch> createState() => _PlanSearchState();
 }
 
 class _PlanSearchState extends State<PlanSearch> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialQuery);
   @override
   void dispose() {
     _controller.dispose();
@@ -572,9 +569,24 @@ class _PlanSearchState extends State<PlanSearch> {
     return TextField(
       controller: _controller,
       textInputAction: TextInputAction.search,
+      style: TextStyle(color: scheme.onSurface, fontSize: 15),
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       onChanged: widget.onChanged,
       decoration: InputDecoration(
-        prefixIcon: SpaceIcon(Icons.search_rounded, color: scheme.primary),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 11,
+          horizontal: 12,
+        ),
+        isDense: true,
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 42,
+          minHeight: 42,
+        ),
+        prefixIcon: SpaceIcon(
+          Icons.search_rounded,
+          color: scheme.onSurfaceVariant,
+          size: 19,
+        ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: _controller,
           builder: (context, value, _) => value.text.isEmpty
@@ -588,17 +600,16 @@ class _PlanSearchState extends State<PlanSearch> {
                   icon: const SpaceIcon(Icons.close_rounded),
                 ),
         ),
-        labelText: widget.label,
-        hintText: widget.hint,
+        hintText: widget.hint ?? widget.label,
         filled: true,
-        fillColor: scheme.surfaceContainerLow.withValues(alpha: .82),
+        fillColor: SpaceDesign.of(context).soft,
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide.none,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(color: scheme.primary, width: 1.6),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
     );
@@ -642,7 +653,14 @@ class PlanEmpty extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
     child: Column(
       children: [
-        SpaceIcon(icon, size: 36, color: Theme.of(context).colorScheme.primary),
+        SpaceArt(switch (icon) {
+          Icons.hub_outlined => 'activities',
+          Icons.checklist_rounded => 'tasks',
+          Icons.notifications_none_rounded => 'reminders',
+          Icons.celebration_outlined ||
+          Icons.card_giftcard_outlined => 'occasions',
+          _ => 'event',
+        }, width: 82),
         const SizedBox(height: 12),
         Text(
           message,
@@ -653,4 +671,22 @@ class PlanEmpty extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Display a record using the same scoped stream as its parent list.
+/// The system back gesture closes the record before leaving the list.
+mixin PlanRecordView<T extends StatefulWidget> on State<T> {
+  String? recordId;
+  void showRecord(String id) {
+    if (!mounted || id == recordId) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    ModalRoute.of(context)?.addLocalHistoryEntry(
+      LocalHistoryEntry(
+        onRemove: () {
+          if (mounted) setState(() => recordId = null);
+        },
+      ),
+    );
+    setState(() => recordId = id);
+  }
 }

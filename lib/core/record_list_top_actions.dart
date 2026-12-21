@@ -35,16 +35,8 @@ class FilterGroupSpec {
   ];
 }
 
-/// R50/R55 (spec 2.3/2.4, backlog B-13/B-14): the same two top actions on every
-/// collection screen.
-///
-/// * Clock: the change log page ("who did what, when") with people and action chips.
-/// * Slider: a filter panel that drops down under the icon (never a bottom
-///   sheet). "Status: Active | Removed" first, then the screen's own groups as
-///   chips, Clear and Apply pinned at the bottom. Nothing changes until Apply.
-///   A dot on the icon shows while any filter is on.
-///
-/// Filters live in the screen's state, so they reset when you leave it.
+/// Lists with several actions use one overflow button. A single available
+/// action stays one tap away. Filters are applied only after confirmation.
 class RecordListTopActions extends StatelessWidget {
   const RecordListTopActions({
     super.key,
@@ -75,64 +67,76 @@ class RecordListTopActions extends StatelessWidget {
   bool get active => showHistory || groups.any((g) => g.isActive);
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (historyKinds != null)
-        IconButton(
-          tooltip: tt('Change log'),
-          icon: const SpaceIcon(Icons.history_rounded),
-          onPressed: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => CollectionHistoryScreen(
-                kinds: historyKinds!,
-                title: historyTitle,
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) {
+    final hasFilters = allowRemoved || groups.isNotEmpty;
+    final kinds = historyKinds;
+    final filterLabel = active ? tt('Filters (on)') : tt('Filters');
+
+    void history() {
+      if (kinds == null) return;
+      FocusManager.instance.primaryFocus?.unfocus();
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              CollectionHistoryScreen(kinds: kinds, title: historyTitle),
         ),
-      if (allowRemoved || groups.isNotEmpty)
-        Builder(
-          builder: (anchor) => IconButton(
-            tooltip: active ? tt('Filters (on)') : tt('Filters'),
-            icon: AnimatedContainer(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 180),
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: active
-                    ? Theme.of(context).colorScheme.primaryContainer
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Badge(
-                isLabelVisible: active,
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                smallSize: 7,
-                child: SpaceIcon(
-                  Icons.tune,
-                  color: active
-                      ? Theme.of(context).colorScheme.onPrimaryContainer
-                      : null,
-                  size: 22,
-                ),
-              ),
-            ),
-            onPressed: () => showFilterPanel(
-              anchor,
-              removed: showHistory,
-              allowRemoved: allowRemoved,
-              groups: groups,
-              onApply: (removed, values) {
-                if (removed != showHistory) onToggleHistory();
-                onApply?.call(values);
-              },
-            ),
+      );
+    }
+
+    void filters() => showFilterPanel(
+      context,
+      removed: showHistory,
+      allowRemoved: allowRemoved,
+      groups: groups,
+      onApply: (removed, values) {
+        if (removed != showHistory) onToggleHistory();
+        onApply?.call(values);
+      },
+    );
+
+    if (!hasFilters) {
+      return kinds == null
+          ? const SizedBox.shrink()
+          : IconButton(
+              tooltip: tt('Change log'),
+              icon: const SpaceIcon(Icons.history_rounded),
+              onPressed: history,
+            );
+    }
+    final icon = Badge(
+      isLabelVisible: active,
+      smallSize: 7,
+      backgroundColor: Theme.of(context).colorScheme.primary,
+      child: SpaceIcon(kinds == null ? Icons.tune : Icons.more_horiz),
+    );
+    if (kinds == null) {
+      return IconButton(tooltip: filterLabel, icon: icon, onPressed: filters);
+    }
+
+    PopupMenuItem<bool> option(bool value, IconData symbol, String label) =>
+        PopupMenuItem<bool>(
+          value: value,
+          child: Row(
+            children: [
+              SpaceIcon(symbol, size: 20),
+              const SizedBox(width: 12),
+              Flexible(child: Text(label)),
+            ],
           ),
-        ),
-    ],
-  );
+        );
+    return PopupMenuButton<bool>(
+      tooltip: tt('More'),
+      icon: icon,
+      position: PopupMenuPosition.under,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      onOpened: () => FocusManager.instance.primaryFocus?.unfocus(),
+      onSelected: (showLog) => showLog ? history() : filters(),
+      itemBuilder: (_) => [
+        option(false, Icons.tune, filterLabel),
+        option(true, Icons.history_rounded, tt('Change log')),
+      ],
+    );
+  }
 }
 
 /// Opens the drop-down filter panel under [anchor] (spec 2.3).
@@ -143,6 +147,7 @@ Future<void> showFilterPanel(
   required void Function(bool removed, Map<String, String> values) onApply,
   bool allowRemoved = true,
 }) {
+  FocusManager.instance.primaryFocus?.unfocus();
   final box = anchor.findRenderObject() as RenderBox?;
   final media = MediaQuery.of(anchor);
   final top = box == null
@@ -191,18 +196,9 @@ Future<void> showFilterPanel(
                     : media.padding.right),
             width: width,
             child: Material(
-              elevation: 7,
-              shadowColor: c.shadow.withValues(alpha: .25),
+              elevation: 0,
               color: c.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: const BorderRadiusDirectional.only(
-                  topStart: Radius.circular(24),
-                  topEnd: Radius.circular(10),
-                  bottomStart: Radius.circular(24),
-                  bottomEnd: Radius.circular(24),
-                ),
-                side: BorderSide(color: c.outlineVariant.withValues(alpha: .6)),
-              ),
+              borderRadius: BorderRadius.circular(22),
               clipBehavior: Clip.antiAlias,
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: freeHeight),
@@ -242,7 +238,9 @@ Future<void> showFilterPanel(
                                   selected: value == o.key,
                                   showCheckmark: true,
                                   checkmarkColor: c.onPrimary,
-                                  shape: const StadiumBorder(),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                   selectedColor: c.primary,
                                   backgroundColor: c.surfaceContainerLow,
                                   side: BorderSide.none,
@@ -295,16 +293,6 @@ Future<void> showFilterPanel(
                             6,
                             6,
                             6,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: AlignmentDirectional.centerStart,
-                              end: AlignmentDirectional.centerEnd,
-                              colors: [
-                                c.primaryContainer.withValues(alpha: .5),
-                                c.surface,
-                              ],
-                            ),
                           ),
                           child: Row(
                             children: [

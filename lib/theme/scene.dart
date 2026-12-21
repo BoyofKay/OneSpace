@@ -2,15 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'header_art.dart';
+import 'space_design.dart';
 import 'motion.dart';
 import 'onespace_appearance.dart';
 import 'space_icon.dart';
 
 enum SceneMode { plan, library, connect, travel, personal }
 
-/// Hand-drawn miniatures use the same inks as the user's chosen palette.
-/// Decorative elements live outside the accessible reading order.
+/// A compact, contextual header for pickers, child routes and empty states.
+/// The heading always has its own column, including at 200% text scaling.
 class SceneHeader extends StatelessWidget {
   const SceneHeader({
     super.key,
@@ -28,71 +28,59 @@ class SceneHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final compact =
-            box.maxWidth < 310 ||
-            MediaQuery.textScalerOf(context).scale(16) > 21;
-        return Stack(
-          clipBehavior: Clip.none,
-          alignment: AlignmentDirectional.centerStart,
-          children: [
-            PositionedDirectional(
-              start: -12,
-              end: -12,
-              top: -8,
-              bottom: -8,
-              child: HeaderFade(
-                quiet: compact,
-                child: SceneArt(mode: mode),
-              ),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 100),
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  2,
-                  10,
-                  compact ? 14 : math.min(box.maxWidth * .345, 202),
-                  17,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        SpaceIcon(icon, color: colors.primary, size: 22),
-                        if (trailing != null) ...[
-                          const SizedBox(width: 8),
-                          Flexible(child: trailing!),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 7),
-                    Semantics(
-                      header: true,
-                      child: Text(title, style: theme.textTheme.headlineSmall),
-                    ),
-                    if (detail?.isNotEmpty == true) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        detail!,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurface,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
+    final d = SpaceDesign.of(context);
+    final art = switch (icon) {
+      Icons.calendar_month_outlined ||
+      Icons.link_rounded ||
+      Icons.event_available_outlined => 'event',
+      Icons.public_rounded || Icons.place_outlined => 'places',
+      Icons.cloud_outlined => 'dayoff',
+      Icons.home_outlined => 'invite',
+      Icons.compare_arrows_rounded => 'compare',
+      Icons.shopping_bag_outlined => 'budget',
+      Icons.add_alarm_outlined ||
+      Icons.notifications_active_outlined => 'reminders',
+      Icons.done_all_rounded => 'inbox',
+      Icons.celebration_outlined || Icons.card_giftcard_outlined => 'occasions',
+      _ => switch (mode) {
+        SceneMode.plan => 'tasks',
+        SceneMode.library => 'folder',
+        SceneMode.connect => 'heart',
+        SceneMode.travel => 'trips',
+        SceneMode.personal => 'profile',
       },
+    };
+    final large = MediaQuery.textScalerOf(context).scale(16) > 21;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: d.title(22)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (MediaQuery.highContrastOf(context))
+                SpaceIcon(icon, size: 28, color: d.ink)
+              else
+                SpaceArt(art, width: large ? 48 : 76),
+            ],
+          ),
+          if (detail != null && detail!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(detail!, style: TextStyle(color: d.sub, height: 1.4)),
+            ),
+          if (trailing != null)
+            Padding(padding: const EdgeInsets.only(top: 6), child: trailing!),
+        ],
+      ),
     );
   }
 }
@@ -100,27 +88,14 @@ class SceneHeader extends StatelessWidget {
 class SceneSurface extends StatelessWidget {
   const SceneSurface({super.key, required this.child});
   final Widget child;
+
   @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Material(
-      type: MaterialType.transparency,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              c.primaryContainer.withValues(alpha: .39),
-              c.secondaryContainer.withValues(alpha: .16),
-            ],
-          ),
-        ),
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Material(
+    color: SpaceDesign.of(context).soft,
+    borderRadius: BorderRadius.circular(18),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
 }
 
 /// The illustrations have one short entrance. A stable key prevents sheet

@@ -1,3 +1,6 @@
+import '../coordinate/plan_palette.dart';
+
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../plans/plan_surfaces.dart';
@@ -37,7 +40,41 @@ class OccasionBudgetWorkspace extends StatefulWidget {
       _OccasionBudgetWorkspaceState();
 }
 
-class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
+class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace>
+    with PlanRecordView<OccasionBudgetWorkspace> {
+  Widget _shortcut(String id, String title, String asset, String tone) {
+    final d = SpaceDesign.of(context);
+    return Material(
+      color: d.tint(tone),
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showRecord(id),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  SpaceArt(asset, width: 56),
+                  const Spacer(),
+                  const SpaceIcon(Icons.arrow_forward_rounded, size: 17),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   final db = Supabase.instance.client;
   late Stream<List<Map<String, dynamic>>> stream;
   bool showArchived = false, busy = false;
@@ -159,6 +196,10 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
       case 'purchase':
         edit();
       default:
+        if (recordId == null) {
+          showRecord('gifts');
+          return;
+        }
         final context = _itemsAnchor.currentContext;
         if (context != null) {
           Scrollable.ensureVisible(
@@ -385,6 +426,13 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: stream,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Text(
+            tt('Could not load the gifts. Reopen the occasion to retry.'),
+            style: TextStyle(color: colors.error),
+          );
+        }
+        if (!snapshot.hasData) return const LinearProgressIndicator();
         final data = snapshot.data ?? const <Map<String, dynamic>>[];
         final budget = OccasionBudgetRules.summarize(widget.plan, data);
         final live = data.where((r) => r['archived_at'] == null).toList();
@@ -410,245 +458,278 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: LinearGradient(
-                  colors: [
-                    colors.primaryContainer,
-                    Color.alphaBlend(
-                      colors.primary.withValues(alpha: .06),
-                      colors.surface,
+            if (error != null)
+              Text(tt(error!), style: TextStyle(color: colors.error)),
+            if (recordId == null || recordId == 'budget')
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  color: SpaceDesign.of(context).tint('jade'),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const SpaceArt('budget', width: 44),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            tt('Occasion budget'),
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                border: Border.all(
-                  color: colors.primary.withValues(alpha: .25),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      SpaceIcon(
-                        Icons.account_balance_wallet_outlined,
-                        color: colors.primary,
+                    const SizedBox(height: 9),
+                    Text(tt('Left after reserved and bought gifts')),
+                    Text(
+                      tt(currency(budget.available)),
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: budget.overBudget ? colors.error : null,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
+                    ),
+                    const SizedBox(height: 10),
+                    Stack(
+                      children: [
+                        PlanProgress(
+                          budget.progress,
+                          color: budget.overBudget
+                              ? colors.error
+                              : colors.primary,
+                        ),
+                        if (budget.spent > 0 &&
+                            budget.budget != null &&
+                            budget.budget! > 0 &&
+                            !budget.overBudget)
+                          ExcludeSemantics(
+                            child: PlanProgress(
+                              budget.spent / budget.budget!,
+                              color: colors.tertiary,
+                              transparentTrack: true,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (recordId == 'budget')
+                      PlanFields(
+                        children: [
+                          _BudgetStat(
+                            label: tt('Total budget'),
+                            amount: currency(budget.budget),
+                            icon: Icons.savings_outlined,
+                          ),
+                          _BudgetStat(
+                            label: tt('Wishlist (not deducted)'),
+                            amount: currency(budget.wishlist),
+                            icon: Icons.favorite_outline,
+                          ),
+                          _BudgetStat(
+                            label: tt('Reserved'),
+                            amount: currency(budget.planned),
+                            icon: Icons.bookmark_border,
+                          ),
+                          _BudgetStat(
+                            label: tt('Spent'),
+                            accent: colors.tertiary,
+                            amount: currency(budget.spent),
+                            icon: Icons.receipt_long_outlined,
+                          ),
+                        ],
+                      ),
+                    if (budget.overBudget)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
                         child: Text(
-                          tt('Occasion budget'),
-                          style: theme.textTheme.titleLarge,
+                          tt('Over budget by ') +
+                              currency(-budget.available!) +
+                              tt('. Review the reserved gifts or the budget.'),
+                          style: TextStyle(color: colors.error),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 9),
-                  Text(tt('Left after reserved and bought gifts')),
-                  Text(
-                    tt(currency(budget.available)),
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: budget.overBudget ? colors.error : null,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Stack(
-                    children: [
-                      PlanProgress(
-                        budget.progress,
-                        color: budget.overBudget
-                            ? colors.error
-                            : colors.primary,
+                    if (budget.foreignCurrency > 0 || budget.unpriced > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Text(
+                          tt('Other currencies: ') +
+                              budget.foreignCurrency.toString() +
+                              tt(' · Without a price: ') +
+                              budget.unpriced.toString() +
+                              tt('. Exchange rates are never guessed.'),
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ),
-                      if (budget.spent > 0 &&
-                          budget.budget != null &&
-                          budget.budget! > 0 &&
-                          !budget.overBudget)
-                        ExcludeSemantics(
-                          child: PlanProgress(
-                            budget.spent / budget.budget!,
-                            color: colors.tertiary,
-                            transparentTrack: true,
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            if (recordId == null) ...[
+              PlanPalette(
+                columns: 2,
+                children: [
+                  _shortcut('gifts', tt('Gifts'), 'occasions', 'rose'),
+                  _shortcut(
+                    'lists',
+                    OneSpacePhrases.arabic ? 'قوائم الهدايا' : 'Gift lists',
+                    'checklist',
+                    'blue',
+                  ),
+                ],
+              ),
+              ListTile(
+                leading: const SpaceArt('reminders', width: 46),
+                title: Text(tt('Start preparing')),
+                trailing: const SpaceIcon(Icons.chevron_right),
+                onTap: widget.onEditPlan,
+              ),
+              ListTile(
+                leading: const SpaceArt('budget', width: 46),
+                title: Text(tt('Occasion budget')),
+                trailing: const SpaceIcon(Icons.chevron_right),
+                onTap: () => showRecord('budget'),
+              ),
+            ] else
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).maybePop(),
+                label: Text(tt('Occasion')),
+                icon: const SpaceIcon(Icons.arrow_back, size: 17),
+              ),
+            if (recordId == null || recordId == 'gifts')
+              PlanPanel(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PlanChapter(
+                        Icons.auto_awesome_outlined,
+                        tt('Planning intelligence'),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () => edit(),
+                        icon: const SpaceIcon(Icons.add),
+                        label: Text(tt('Add a gift option')),
+                      ),
+                      for (final hint in suggestions.take(2))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tt(hint.message),
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              if (hint.action != 'purchase') ...[
+                                TextButton(
+                                  onPressed: () => followInsight(hint.action),
+                                  child: Text(tt(hint.actionLabel)),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  PlanFields(
-                    children: [
-                      _BudgetStat(
-                        label: tt('Total budget'),
-                        amount: currency(budget.budget),
-                        icon: Icons.savings_outlined,
-                      ),
-                      _BudgetStat(
-                        label: tt('Wishlist (not deducted)'),
-                        amount: currency(budget.wishlist),
-                        icon: Icons.favorite_outline,
-                      ),
-                      _BudgetStat(
-                        label: tt('Reserved'),
-                        amount: currency(budget.planned),
-                        icon: Icons.bookmark_border,
-                      ),
-                      _BudgetStat(
-                        label: tt('Spent'),
-                        accent: colors.tertiary,
-                        amount: currency(budget.spent),
-                        icon: Icons.receipt_long_outlined,
-                      ),
-                    ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            if (recordId == 'lists') ...[
+              FilledButton.icon(
+                icon: const SpaceIcon(Icons.compare_arrows),
+                label: Text(
+                  tt('Compare and save gift lists'),
+                  textAlign: TextAlign.center,
+                ),
+                onPressed: comparable.length >= 2
+                    ? () => compareCombinations(comparable)
+                    : null,
+              ),
+              if (comparable.length < 2)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    OneSpacePhrases.arabic
+                        ? 'أضف فكرتين على الأقل لإنشاء قائمة.'
+                        : 'Add at least two gift ideas to build a list.',
                   ),
-                  if (budget.overBudget)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        tt('Over budget by ') +
-                            currency(-budget.available!) +
-                            tt('. Review the reserved gifts or the budget.'),
-                        style: TextStyle(color: colors.error),
+                ),
+              _SavedGiftProposals(
+                key: ValueKey('proposals-$_proposalRefresh'),
+                plan: widget.plan,
+                onUsed: () => setState(() => _proposalRefresh++),
+              ),
+            ],
+            if (recordId == 'gifts') ...[
+              const SizedBox(height: 8),
+              Row(
+                key: _itemsAnchor,
+                children: [
+                  Expanded(
+                    child: Text(tt('Gifts'), style: theme.textTheme.titleLarge),
+                  ),
+                  IconButton(
+                    tooltip: tt('Compare and save gift lists'),
+                    icon: const SpaceIcon(Icons.compare_arrows),
+                    onPressed: comparable.length < 2
+                        ? null
+                        : () => compareCombinations(comparable),
+                  ),
+                  if (removed.isNotEmpty)
+                    IconButton(
+                      tooltip: tt(
+                        showArchived ? 'Hide removed' : 'Show removed',
                       ),
-                    ),
-                  if (budget.foreignCurrency > 0 || budget.unpriced > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        tt('Other currencies: ') +
-                            budget.foreignCurrency.toString() +
-                            tt(' · Without a price: ') +
-                            budget.unpriced.toString() +
-                            tt('. Exchange rates are never guessed.'),
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      isSelected: showArchived,
+                      icon: const SpaceIcon(Icons.delete_outline),
+                      selectedIcon: const SpaceIcon(Icons.delete),
+                      onPressed: () =>
+                          setState(() => showArchived = !showArchived),
                     ),
                 ],
               ),
-            ),
-            const SizedBox(height: 12),
-            PlanPanel(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PlanChapter(
-                      Icons.auto_awesome_outlined,
-                      tt('Planning intelligence'),
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed: () => edit(),
-                      icon: const SpaceIcon(Icons.add),
-                      label: Text(tt('Add a gift option')),
-                    ),
-                    for (final hint in suggestions.take(2))
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tt(hint.message),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                            if (hint.action != 'purchase') ...[
-                              TextButton(
-                                onPressed: () => followInsight(hint.action),
-                                child: Text(tt(hint.actionLabel)),
-                              ),
-                            ],
-                          ],
+              if (live.isEmpty && !snapshot.hasError)
+                PlanPanel(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      children: [
+                        const SpaceArt('occasions', width: 66),
+                        const SizedBox(height: 8),
+                        Text(
+                          tt(
+                            'Add gift options, compare them, then reserve and buy within the budget.',
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            _SavedGiftProposals(
-              key: ValueKey('proposals-$_proposalRefresh'),
-              plan: widget.plan,
-              onUsed: () => setState(() => _proposalRefresh++),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              key: _itemsAnchor,
-              children: [
-                Expanded(
-                  child: Text(tt('Gifts'), style: theme.textTheme.titleLarge),
-                ),
-                IconButton(
-                  tooltip: tt('Compare and save gift lists'),
-                  icon: const SpaceIcon(Icons.compare_arrows),
-                  onPressed: comparable.length < 2
-                      ? null
-                      : () => compareCombinations(comparable),
-                ),
-                if (removed.isNotEmpty)
-                  IconButton(
-                    tooltip: tt(showArchived ? 'Hide removed' : 'Show removed'),
-                    isSelected: showArchived,
-                    icon: const SpaceIcon(Icons.delete_outline),
-                    selectedIcon: const SpaceIcon(Icons.delete),
-                    onPressed: () =>
-                        setState(() => showArchived = !showArchived),
-                  ),
-              ],
-            ),
-            if (snapshot.connectionState == ConnectionState.waiting &&
-                !snapshot.hasData)
-              const LinearProgressIndicator(),
-            if (snapshot.hasError)
-              Text(
-                tt('Could not load the gifts. Reopen the occasion to retry.'),
-                style: TextStyle(color: colors.error),
-              ),
-            if (error != null)
-              Text(tt(error!), style: TextStyle(color: colors.error)),
-            if (live.isEmpty && !snapshot.hasError)
-              PlanPanel(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    children: [
-                      SpaceIcon(
-                        Icons.card_giftcard_outlined,
-                        size: 32,
-                        color: colors.primary,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        tt(
-                          'Add gift options, compare them, then reserve and buy within the budget.',
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+              group(
+                'Ideas',
+                Icons.lightbulb_outline,
+                ideas,
+                total: budget.wishlist > 0 ? currency(budget.wishlist) : null,
               ),
-            group(
-              'Ideas',
-              Icons.lightbulb_outline,
-              ideas,
-              total: budget.wishlist > 0 ? currency(budget.wishlist) : null,
-            ),
-            group(
-              'Reserved',
-              Icons.bookmark_border,
-              reserved,
-              total: budget.planned > 0 ? currency(budget.planned) : null,
-            ),
-            group(
-              'Purchased',
-              Icons.shopping_bag_outlined,
-              bought,
-              total: budget.spent > 0 ? currency(budget.spent) : null,
-            ),
-            group('Excluded', Icons.block, excluded),
-            if (showArchived) group('Removed', Icons.delete_outline, removed),
+              group(
+                'Reserved',
+                Icons.bookmark_border,
+                reserved,
+                total: budget.planned > 0 ? currency(budget.planned) : null,
+              ),
+              group(
+                'Purchased',
+                Icons.shopping_bag_outlined,
+                bought,
+                total: budget.spent > 0 ? currency(budget.spent) : null,
+              ),
+              group('Excluded', Icons.block, excluded),
+              if (showArchived) group('Removed', Icons.delete_outline, removed),
+            ],
           ],
         );
       },

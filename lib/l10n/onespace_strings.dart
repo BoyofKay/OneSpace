@@ -60,7 +60,7 @@ class OneSpaceStrings {
     'plans': 'Plans',
     'memories': 'Memories',
     'more': 'More',
-    'themeSettings': 'Appearance & themes',
+    'themeSettings': 'Appearance',
     'themePersonalize': 'Make OneSpace yours',
     'themeDeviceHint': 'Themes belong to this phone. Each partner can choose a different look.',
     'themePalettes': 'Color collection',
@@ -456,7 +456,7 @@ class OneSpaceStrings {
     'plans': 'الخطط',
     'memories': 'الذكريات',
     'more': 'المزيد',
-    'themeSettings': 'المظهر والسمات',
+    'themeSettings': 'المظهر',
     'themePersonalize': 'اجعل OneSpace على ذوقك',
     'themeDeviceHint':
         'إعدادات المظهر تخص هذا الهاتف، ويمكن لكل شريك اختيار مظهر مختلف.',
