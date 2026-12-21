@@ -954,6 +954,7 @@ class OneSpaceTheme {
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
+            fontFamily: 'Inter',
             fontFamilyFallback: ["OneSpaceArabic"],
           ),
         ),
