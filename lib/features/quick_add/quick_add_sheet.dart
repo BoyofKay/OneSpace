@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -30,7 +31,7 @@ enum QuickAddKind {
   todo('To-do', Icons.add_task_outlined),
   event('Event', Icons.event_outlined),
   note('Note', Icons.note_add_outlined),
-  research('Something to research', Icons.travel_explore_outlined),
+  research('Something to research', Icons.lightbulb_outline),
   gift('Gift idea', Icons.card_giftcard_outlined),
   trip('Trip', Icons.flight_takeoff_outlined),
   memory('Story', Icons.add_photo_alternate_outlined),
@@ -101,7 +102,7 @@ class QuickAddSheet extends StatelessWidget {
       QuickAddKind.todo => Icons.checklist_rounded,
       QuickAddKind.event => Icons.edit_calendar_outlined,
       QuickAddKind.note => Icons.edit_note_outlined,
-      QuickAddKind.research => Icons.explore_outlined,
+      QuickAddKind.research => Icons.lightbulb_outline,
       QuickAddKind.gift => Icons.card_giftcard_outlined,
       QuickAddKind.trip => Icons.flight_takeoff_rounded,
       QuickAddKind.memory => Icons.photo_album_outlined,
@@ -109,14 +110,13 @@ class QuickAddSheet extends StatelessWidget {
       QuickAddKind.letter => Icons.mail_outline_rounded,
     };
     Widget option(QuickAddKind item, bool featured) {
-      final ink = switch (item) {
-        QuickAddKind.note ||
-        QuickAddKind.memory ||
-        QuickAddKind.todo => c.tertiary,
+      final tone = switch (item) {
+        QuickAddKind.todo || QuickAddKind.trip => 'jade',
         QuickAddKind.feeling ||
         QuickAddKind.letter ||
-        QuickAddKind.gift => c.primary,
-        _ => c.secondary,
+        QuickAddKind.gift => 'rose',
+        QuickAddKind.reminder || QuickAddKind.note => 'amber',
+        _ => 'blue',
       };
       final label = tt(item.label);
       final showArt = featured && !contrast;
@@ -125,22 +125,13 @@ class QuickAddSheet extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: Ink(
-            decoration: !featured
-                ? null
-                : BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: contrast ? Border.all(color: c.onSurface) : null,
-                    gradient: contrast
-                        ? null
-                        : LinearGradient(
-                            begin: AlignmentDirectional.topEnd,
-                            end: AlignmentDirectional.bottomStart,
-                            colors: [
-                              ink.withValues(alpha: .15),
-                              ink.withValues(alpha: .055),
-                            ],
-                          ),
-                  ),
+            decoration: BoxDecoration(
+              color: contrast
+                  ? c.surface
+                  : SpaceDesign.of(context).tint(featured ? tone : 'plain'),
+              borderRadius: BorderRadius.circular(featured ? 21 : 15),
+              border: contrast ? Border.all(color: c.onSurface) : null,
+            ),
             child: InkWell(
               key: ValueKey(item),
               borderRadius: BorderRadius.circular(featured ? 20 : 14),
@@ -148,50 +139,49 @@ class QuickAddSheet extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: showArt
-                    ? Stack(
-                        children: [
-                          PositionedDirectional(
-                            start: 44,
-                            end: 2,
-                            top: 6,
-                            height: 56,
-                            child: ExcludeSemantics(
-                              child: EditorArt(symbol: illustration(item)),
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          12,
+                          10,
+                          12,
+                          13,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 76,
+                              height: 60,
+                              child: ExcludeSemantics(
+                                child: EditorArt(symbol: illustration(item)),
+                              ),
                             ),
-                          ),
-                          // The caption has its own baseline outside the art slot.
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              14,
-                              17,
-                              10,
-                              14,
+                            const SizedBox(height: 5),
+                            Text(
+                              label,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SpaceIcon(item.icon, color: ink, size: 26),
-                                const SizedBox(height: 20),
-                                Text(label, style: theme.textTheme.titleMedium),
-                              ],
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       )
                     : Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: contrast && featured ? 10 : 5,
-                          vertical: 9,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 10,
                         ),
                         child: Row(
                           children: [
-                            SpaceIcon(
-                              item.icon,
-                              size: 23,
-                              color: contrast ? c.onSurface : ink,
-                            ),
-                            const SizedBox(width: 10),
+                            if (contrast)
+                              SpaceIcon(item.icon, size: 24, color: c.onSurface)
+                            else
+                              SpaceArt(
+                                EditorArt.drawing(illustration(item)),
+                                width: 42,
+                              ),
+                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 label,

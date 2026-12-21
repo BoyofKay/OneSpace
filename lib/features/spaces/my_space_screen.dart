@@ -1,4 +1,8 @@
 import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/space_design.dart';
+
+import 'invite_partner_screen.dart';
+import '../settings/special_dates.dart';
 
 import '../profile/account_surfaces.dart';
 import '../hubs/section_hubs.dart' show RelationshipSettings;
@@ -296,148 +300,186 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  if (_spaceName == null) ...[
-                    AccountCover(
-                      title: tt('Your private space belongs to your account.'),
-                      detail: tt(
-                        'You are currently unpaired. Your private records '
-                        'will remain yours when you connect with a partner.',
-                      ),
-                      emblem: const AccountGlyph(
-                        Icons.lock_outline,
-                        inverted: true,
-                      ),
-                    ),
-                  ] else ...[
-                    AccountCover(
-                      title: _spaceName!,
-                      emblem: const AccountGlyph(
-                        Icons.people_outline,
-                        inverted: true,
-                      ),
-                      detail: tt(
-                        _members == 2
-                            ? (_owner
-                                  ? 'Space owner and partner'
-                                  : 'Shared with your partner')
-                            : 'Not currently paired',
-                      ),
-                      footer: AccountPanel(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 11,
+      body: SpacePaper(
+        'today',
+        child: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    if (_spaceName == null) ...[
+                      AccountCover(
+                        title: tt(
+                          'Your private space belongs to your account.',
                         ),
-                        child: Row(
-                          children: [
-                            SpaceIcon(
-                              Icons.people_outline,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _memberNames.isEmpty
-                                    ? tt('Current members: $_members / 2')
-                                    : _memberNames.join(' · '),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: theme.colorScheme.primary,
+                        detail: tt(
+                          'You are currently unpaired. Your private records '
+                          'will remain yours when you connect with a partner.',
+                        ),
+                        art: 'privacy',
+                      ),
+                    ] else ...[
+                      AccountCover(
+                        title: _spaceName!,
+                        art: _members == 2 ? 'together' : 'profile',
+                        detail: tt(
+                          _members == 2
+                              ? (_owner
+                                    ? 'Space owner and partner'
+                                    : 'Shared with your partner')
+                              : 'Not currently paired',
+                        ),
+                        footer: AccountPanel(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 11,
+                          ),
+                          child: Row(
+                            children: [
+                              SpaceIcon(
+                                Icons.people_outline,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _memberNames.isEmpty
+                                      ? tt('Current members: $_members / 2')
+                                      : _memberNames.join(' · '),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
 
-                  if (_error == null || _spaceId != null) ...[
-                    const SizedBox(height: 12),
-                    LivingArrangementTile(paired: _members == 2, busy: _busy),
-                  ],
-                  if (_legacyPending != null) ...[
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tt('Earlier preparation request — not executed'),
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            const SizedBox(height: 7),
-                            Text(
-                              tt(
-                                'This request was made under the previous archive '
-                                'workflow. Nobody has been removed and no shared content '
-                                'has been deleted. Any future permanent deletion requires '
-                                'a new, explicit confirmation.',
+                    if (_error == null || _spaceId != null) ...[
+                      const SizedBox(height: 12),
+                      if (_members == 2)
+                        LivingArrangementTile(paired: true, busy: _busy)
+                      else if (!OneSpaceEnv.usesLegacyBackend &&
+                          _members < 2 &&
+                          (_owner || _spaceId == null))
+                        ListTile(
+                          leading: const SpaceArt('invite', width: 47),
+                          title: Text(tt('Invite my partner')),
+                          trailing: const SpaceIcon(Icons.chevron_right),
+                          onTap: _busy
+                              ? null
+                              : () async {
+                                  await Navigator.of(context).push<void>(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => InvitePartnerScreen(
+                                        spaceId: _spaceId,
+                                      ),
+                                    ),
+                                  );
+                                  if (mounted) await _load();
+                                },
+                        ),
+                      ListTile(
+                        leading: const SpaceArt('occasions', width: 47),
+                        title: Text(
+                          OneSpacePhrases.arabic ? 'عيد ميلادي' : 'My birthday',
+                        ),
+                        trailing: const SpaceIcon(Icons.chevron_right),
+                        onTap: _busy
+                            ? null
+                            : () => Navigator.of(context).push<void>(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const SpecialDatesScreen(
+                                    action: SpecialDateAction.birthday,
+                                  ),
+                                ),
                               ),
-                            ),
-                            if (_legacyPending!['requested_by_me'] == true)
-                              TextButton.icon(
-                                onPressed: _busy ? null : _cancelOldRequest,
-                                icon: const SpaceIcon(Icons.close),
-                                label: Text(tt('Cancel old request')),
+                      ),
+                    ],
+                    if (_legacyPending != null) ...[
+                      const SizedBox(height: 12),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tt(
+                                  'Earlier preparation request — not executed',
+                                ),
+                                style: theme.textTheme.titleSmall,
                               ),
-                          ],
+                              const SizedBox(height: 7),
+                              Text(
+                                tt(
+                                  'This request was made under the previous archive '
+                                  'workflow. Nobody has been removed and no shared content '
+                                  'has been deleted. Any future permanent deletion requires '
+                                  'a new, explicit confirmation.',
+                                ),
+                              ),
+                              if (_legacyPending!['requested_by_me'] == true)
+                                TextButton.icon(
+                                  onPressed: _busy ? null : _cancelOldRequest,
+                                  icon: const SpaceIcon(Icons.close),
+                                  label: Text(tt('Cancel old request')),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
+                    if (_spaceName != null) ...[
+                      const SizedBox(height: 16),
+                      AccountSectionTitle(tt('Relationship actions')),
+                      AccountNotice(
+                        error: true,
+                        icon: Icons.warning_amber_rounded,
+                        tt(
+                          'Leaving, removing a partner or deleting a space will '
+                          'permanently erase the shared content and its attachments. '
+                          'Neither person will be able to restore it. Each person will '
+                          'keep their own private content, even when unpaired or '
+                          'connected to a different partner.',
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (_members == 2 && _owner)
+                        _relationshipAction(
+                          Icons.person_remove_outlined,
+                          'Remove partner',
+                          RelationshipExitAction.removePartner,
+                        ),
+                      if (_members == 2 && !_owner)
+                        _relationshipAction(
+                          Icons.logout,
+                          'Leave this space',
+                          RelationshipExitAction.leaveSpace,
+                        ),
+                      if (_owner)
+                        _relationshipAction(
+                          Icons.delete_outline,
+                          'Delete this space',
+                          RelationshipExitAction.deleteSpace,
+                        ),
+                    ],
+                    if (_message != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: AccountNotice(_message!),
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: AccountNotice(_error!, error: true),
+                      ),
                   ],
-                  if (_spaceName != null) ...[
-                    const SizedBox(height: 16),
-                    AccountSectionTitle(tt('Relationship actions')),
-                    AccountNotice(
-                      error: true,
-                      icon: Icons.warning_amber_rounded,
-                      tt(
-                        'Leaving, removing a partner or deleting a space will '
-                        'permanently erase the shared content and its attachments. '
-                        'Neither person will be able to restore it. Each person will '
-                        'keep their own private content, even when unpaired or '
-                        'connected to a different partner.',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    if (_members == 2 && _owner)
-                      _relationshipAction(
-                        Icons.person_remove_outlined,
-                        'Remove partner',
-                        RelationshipExitAction.removePartner,
-                      ),
-                    if (_members == 2 && !_owner)
-                      _relationshipAction(
-                        Icons.logout,
-                        'Leave this space',
-                        RelationshipExitAction.leaveSpace,
-                      ),
-                    if (_owner)
-                      _relationshipAction(
-                        Icons.delete_outline,
-                        'Delete this space',
-                        RelationshipExitAction.deleteSpace,
-                      ),
-                  ],
-                  if (_message != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: AccountNotice(_message!),
-                    ),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: AccountNotice(_error!, error: true),
-                    ),
-                ],
-              ),
+                ),
+        ),
       ),
     );
   }
@@ -473,14 +515,7 @@ class LivingArrangementTile extends StatelessWidget {
             ? null
             : () => Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
-                  builder: (_) => Scaffold(
-                    appBar: AppBar(title: Text(tt('Our relationship'))),
-                    body: const SafeArea(
-                      child: SingleChildScrollView(
-                        child: RelationshipSettings(),
-                      ),
-                    ),
-                  ),
+                  builder: (_) => const RelationshipSettings(),
                 ),
               ),
       ),

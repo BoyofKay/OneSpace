@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'paper_sky.dart';
@@ -27,7 +28,8 @@ import 'package:onespace/core/space_members_cache.dart';
 /// Intentionally sent gestures. Messages are explicitly identified as presets;
 /// there is no automated impersonation or push-notification claim here.
 class PartnerGesturesScreen extends StatefulWidget {
-  const PartnerGesturesScreen({super.key, this.manageOnly = false});
+  const PartnerGesturesScreen({super.key, this.manageOnly = false, this.type});
+  final String? type;
   final bool manageOnly;
   @override
   State<PartnerGesturesScreen> createState() => _PartnerGesturesScreenState();
@@ -273,6 +275,15 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
 
   /// R75: living together — no "from miles away" messages, no missing-home types.
   bool together = false;
+  String query = '';
+  Future<void> _library([String? type]) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PartnerGesturesScreen(manageOnly: true, type: type),
+      ),
+    );
+    if (mounted) await _load();
+  }
 
   @override
   void initState() {
@@ -448,55 +459,22 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
     }
   }
 
-  Color _tint(String kind) {
-    switch (kind) {
-      case 'hug':
-        return const Color(0xFFE77992);
-      case 'thinking':
-        return const Color(0xFF9977D7);
-      case 'smile':
-        return const Color(0xFFE5A440);
-      case 'morning':
-        return const Color(0xFFD99242);
-      case 'goodnight':
-        return const Color(0xFF7382C7);
-      case 'proud':
-        return const Color(0xFF409F8B);
-      case 'thanks':
-        return const Color(0xFF218E80);
-      case 'lucky':
-        return const Color(0xFF9977D7);
-      case 'miss_you':
-        return const Color(0xFFE56D8A);
-      case 'miss_together':
-        return const Color(0xFFDC658A);
-      case 'miss_home':
-        return const Color(0xFFDC9960);
-      case 'miss_kids':
-        return const Color(0xFF729CC8);
-      case 'miss_pets':
-        return const Color(0xFFBC804D);
-      case 'love_you':
-        return const Color(0xFFE0566F);
-      case 'kiss':
-        return const Color(0xFFE86FA0);
-      case 'sorry':
-        return const Color(0xFF8E8FB8);
-      case 'celebrate':
-        return const Color(0xFFE0A33A);
-      case 'get_well':
-        return const Color(0xFF5FA88A);
-      case 'safe_travels':
-        return const Color(0xFF4F8FC0);
-      case 'call_me':
-        return const Color(0xFF3C9C9A);
-      case 'date_night':
-        return const Color(0xFFB0577A);
-
-      default:
-        return const Color(0xFF518FB7);
-    }
-  }
+  Color _tint(String kind) => switch (kind) {
+    'hug' ||
+    'goodnight' ||
+    'miss_home' ||
+    'miss_kids' ||
+    'proud' ||
+    'safe_travels' ||
+    'date_night' => SpaceDesign.blue,
+    'morning' ||
+    'lucky' ||
+    'kiss' ||
+    'thanks' ||
+    'call_me' => SpaceDesign.orange,
+    'thinking' || 'support' || 'miss_pets' || 'get_well' => SpaceDesign.jade,
+    _ => SpaceDesign.rose,
+  };
 
   List<String> pool(_GestureOption option) => GesturePoolRules.activeMessages(
     kind: option.id,
@@ -594,108 +572,111 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
   }
 
   Widget gestureLibrary() {
+    final d = SpaceDesign.of(context);
+    final options = sendable.where((option) {
+      if (query.isEmpty) return true;
+      return [
+        tt(option.title),
+        ...pool(option).map((x) => tt(x)),
+      ].any((x) => x.toLowerCase().contains(query));
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.tonalIcon(
-          onPressed: () => _createCustom(),
-          icon: const SpaceIcon(Icons.add_reaction_outlined),
-          label: Text(tt('Create my own gesture')),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          tt('Gesture types · tap to expand'),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 7),
-        for (final option in _options)
-          Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            color: Color.alphaBlend(
-              _tint(option.id).withValues(alpha: .085),
-              Theme.of(context).colorScheme.surface,
+        if (widget.type == null) ...[
+          TextField(
+            onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
+            decoration: InputDecoration(
+              prefixIcon: const SpaceIcon(Icons.search),
+              hintText: connectText('Find a message', 'البحث عن رسالة'),
             ),
-            elevation: 0,
-            clipBehavior: Clip.antiAlias,
-            child: ExpansionTile(
-              leading: CircleAvatar(
-                backgroundColor: _tint(option.id).withValues(alpha: .16),
-                child: GestureKindSymbol(
-                  kind: option.id,
-                  color: _tint(option.id),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            connectText(
+              'Each gesture sends one of your active messages at random.',
+              'تُرسل رسالة عشوائية من رسائلك النشطة مع كل لفتة.',
+            ),
+            style: TextStyle(fontSize: 13, color: d.sub),
+          ),
+          const SizedBox(height: 10),
+          for (final option in options)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: SpaceArt(gestureArtwork(option.id), width: 44),
+              title: Text(
+                tt(option.title),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              title: Text(tt(option.title)),
               subtitle: Text(
                 tt(pool(option).length.toString() + ' active messages'),
               ),
-              childrenPadding: const EdgeInsetsDirectional.fromSTEB(
-                12,
-                2,
-                12,
-                12,
-              ),
-              children: [
-                for (var index = 0; index < option.messages.length; index++)
-                  ListTile(
-                    dense: true,
-                    title: Text(
-                      tt(
-                        overrides
-                                .where(
-                                  (o) =>
-                                      o['kind'] == option.id &&
-                                      o['message_index'] == index,
-                                )
-                                .firstOrNull?['message']
-                                ?.toString() ??
-                            option.messages[index],
-                      ),
-                    ),
-                    subtitle: Text(
-                      tt(
-                        overrides.any(
+              trailing: const SpaceIcon(Icons.chevron_right, size: 18),
+              onTap: () => _library(option.id),
+            ),
+          if (options.isEmpty)
+            Text(connectText('No matching messages', 'لا توجد رسائل مطابقة')),
+        ] else
+          for (final option in _options.where((o) => o.id == widget.type)) ...[
+            for (var index = 0; index < option.messages.length; index++)
+              ListTile(
+                dense: true,
+                title: Text(
+                  tt(
+                    overrides
+                            .where(
                               (o) =>
                                   o['kind'] == option.id &&
-                                  o['message_index'] == index &&
-                                  o['disabled'] == true,
+                                  o['message_index'] == index,
                             )
-                            ? 'Hidden from pool'
-                            : 'Built-in · editable',
-                      ),
-                    ),
-                    trailing: IconButton(
-                      tooltip: tt('Edit this message'),
+                            .firstOrNull?['message']
+                            ?.toString() ??
+                        option.messages[index],
+                  ),
+                ),
+                subtitle: Text(
+                  tt(
+                    overrides.any(
+                          (o) =>
+                              o['kind'] == option.id &&
+                              o['message_index'] == index &&
+                              o['disabled'] == true,
+                        )
+                        ? 'Hidden from pool'
+                        : 'Built-in · editable',
+                  ),
+                ),
+                trailing: IconButton(
+                  tooltip: tt('Edit this message'),
+                  icon: const SpaceIcon(Icons.edit_outlined),
+                  onPressed: () => editPreset(option, index),
+                ),
+              ),
+            for (final item in custom.where((row) => row['kind'] == option.id))
+              ListTile(
+                dense: true,
+                title: Text(tt(item['message']?.toString() ?? '')),
+                subtitle: Text(tt('My message')),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: tt('Edit'),
                       icon: const SpaceIcon(Icons.edit_outlined),
-                      onPressed: () => editPreset(option, index),
+                      onPressed: () => _createCustom(item),
                     ),
-                  ),
-                for (final item in custom.where(
-                  (row) => row['kind'] == option.id,
-                ))
-                  ListTile(
-                    dense: true,
-                    title: Text(tt(item['message']?.toString() ?? '')),
-                    subtitle: Text(tt('My message')),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: tt('Edit'),
-                          icon: const SpaceIcon(Icons.edit_outlined),
-                          onPressed: () => _createCustom(item),
-                        ),
-                        IconButton(
-                          tooltip: tt('Remove'),
-                          icon: const SpaceIcon(Icons.delete_outline),
-                          onPressed: () => _deleteCustom(item['id'].toString()),
-                        ),
-                      ],
+                    IconButton(
+                      tooltip: tt('Remove'),
+                      icon: const SpaceIcon(Icons.delete_outline),
+                      onPressed: () => _deleteCustom(item['id'].toString()),
                     ),
-                  ),
-              ],
-            ),
-          ),
+                  ],
+                ),
+              ),
+          ],
       ],
     );
   }
@@ -707,7 +688,12 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
         MaterialPageRoute(
           builder: (_) => GestureEditorPage(
             original: original,
-            options: {for (final o in _options) o.id: o.title},
+            options: {
+              if (widget.type != null)
+                for (final o in _options.where((x) => x.id == widget.type))
+                  o.id: o.title,
+              for (final o in sendable) o.id: o.title,
+            },
           ),
         ),
       );
@@ -780,6 +766,70 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
     }
   }
 
+  Future<void> _chooseGesture() async {
+    if (busyKind != null || recipientId == null) return;
+    final choices = sendable;
+    var kind = together ? 'thinking' : 'miss_you';
+    final chosen = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (route) => StatefulBuilder(
+          builder: (ctx, update) => EditorScaffold(
+            title: tt('A little love'),
+            illustration: Icons.favorite_border_rounded,
+            saveLabel: tt('Send'),
+            isNew: true,
+            isChanged: () => false,
+            isComplete: () => true,
+            onSave: () => Navigator.pop(route, kind),
+            body: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                ChoicePickerField<String>(
+                  label: connectText('Gesture', 'اللفتة'),
+                  icon: Icons.favorite_border,
+                  options: {
+                    for (final choice in choices) choice.id: choice.title,
+                  },
+                  selected: kind,
+                  onSelected: (v) {
+                    if (v != null) update(() => kind = v);
+                  },
+                ),
+                const SizedBox(height: 15),
+                ConnectCover(
+                  title:
+                      tt('Send to ') +
+                      (sendToLabel ?? recipientName ?? tt('Your partner')),
+                  icon: Icons.shuffle,
+                  accent: rose,
+                  caption: connectText(
+                    'One of your active messages will be chosen at random.',
+                    'سيتم اختيار رسالة عشوائية من رسائلك النشطة.',
+                  ),
+                ),
+                ListTile(
+                  leading: const SpaceArt('love', width: 46),
+                  title: Text(tt('Create my own gesture')),
+                  trailing: const SpaceIcon(Icons.chevron_right),
+                  onTap: () => _createCustom(),
+                ),
+                ListTile(
+                  leading: SpaceArt(gestureArtwork(kind), width: 46),
+                  title: Text(connectText('Edit messages', 'تعديل الرسائل')),
+                  trailing: const SpaceIcon(Icons.chevron_right),
+                  onTap: () => _library(kind),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || chosen == null) return;
+    final option = sendable.where((o) => o.id == chosen).firstOrNull;
+    if (option != null) await _send(option);
+  }
+
   Future<void> _send(_GestureOption option) async {
     if (busyKind != null || spaceId == null || recipientId == null) {
       return;
@@ -840,104 +890,129 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          tt(
-            widget.manageOnly
-                ? tt('Love gesture settings')
-                : tt('A little love'),
-          ),
+    final d = SpaceDesign.of(context);
+    final type = _options.where((o) => o.id == widget.type).firstOrNull;
+    final to = sendToLabel ?? recipientName ?? tt('Your partner');
+    final last = LovePromptRules.lastSentSummary(lastSentAt, DateTime.now());
+    final options = sendable;
+    final groups = [
+      (0, 6, connectText('Everyday love', 'حب كل يوم')),
+      (6, 8, connectText('Morning & night', 'الصباح والمساء')),
+      (8, 13, connectText('Care & support', 'الاهتمام والدعم')),
+      (13, 17, connectText('Plans & moments', 'خطط ولحظات')),
+      (17, 22, connectText('Missing you', 'الاشتياق')),
+    ];
+    return SpacePaper(
+      'connect',
+      child: Scaffold(
+        appBar: connectBar(
+          context,
+          type != null
+              ? tt(type.title)
+              : widget.manageOnly
+              ? connectText('Gesture messages', 'رسائل اللفتات')
+              : tt('A little love'),
+          type != null
+              ? gestureArtwork(type.id)
+              : widget.manageOnly
+              ? 'gestures'
+              : 'love',
+          sub: widget.manageOnly
+              ? tt('My gesture library')
+              : recipientId != null
+              ? tt('Send to ') + to
+              : null,
         ),
-        actions: [
-          if (!widget.manageOnly)
-            IconButton(
-              tooltip: tt('Sent and received history'),
-              icon: const SpaceIcon(Icons.history),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const GestureHistoryScreen(),
-                ),
-              ),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(18),
-          children: [
-            ConnectCover(
-              title: tt(
-                widget.manageOnly
-                    ? 'My gesture library'
-                    : 'Small gestures, felt across any distance.',
-              ),
-              caption: tt(
-                widget.manageOnly
-                    ? 'Each gesture type has one randomized message pool. Edit or hide built-in messages and add your own.'
-                    : 'Tap a gesture to send it. Manage your gesture library in Settings.',
-              ),
-              accent: rose,
-              icon: Icons.volunteer_activism_rounded,
-            ),
-            if (!widget.manageOnly && recipientId != null) ...[
-              FilledButton.tonalIcon(
-                onPressed: _createCustom,
-                icon: const SpaceIcon(Icons.add_reaction_outlined),
-                label: Text(tt('Create my own gesture')),
-              ),
-              if (LovePromptRules.lastSentSummary(lastSentAt, DateTime.now()) !=
-                  null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    tt(
-                      LovePromptRules.lastSentSummary(
-                        lastSentAt,
-                        DateTime.now(),
-                      )!,
-                    ),
-                    style: Theme.of(context).textTheme.bodySmall,
+        floatingActionButton: recipientId == null
+            ? null
+            : !widget.manageOnly
+            ? AddFabMenu(
+                label: tt('A little love'),
+                options: [
+                  AddFabOption(
+                    connectText('Choose a gesture', 'اختر لفتة حب'),
+                    Icons.favorite_border,
+                    _chooseGesture,
+                    art: 'gestures',
                   ),
-                ),
-              const SizedBox(height: 12),
-            ],
-            if (loading) const Center(child: CircularProgressIndicator()),
-            if (!loading && recipientId == null)
-              Text(tt('Connect your partner to send a gesture.')),
-            if (error != null)
-              Text(
-                tt(error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  AddFabOption(
+                    tt('Create my own gesture'),
+                    Icons.edit_outlined,
+                    () => _createCustom(),
+                    art: 'love',
+                  ),
+                ],
+              )
+            : AddFab(
+                label: 'Create my own gesture',
+                onPressed: () => _createCustom(),
               ),
-            if (recipientId != null) ...[
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 18, 100),
+            children: [
               if (!widget.manageOnly)
-                Text(
-                  tt('Send to ') +
-                      (sendToLabel ?? recipientName ?? 'your partner'),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              if (!widget.manageOnly) const SizedBox(height: 12),
-              if (!widget.manageOnly)
-                ConnectShelf(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
-                    for (final option in sendable)
-                      ConnectTile(
-                        accent: _tint(option.id),
-                        title: tt(option.title),
-                        busy: busyKind == option.id,
-                        onTap: busyKind == null ? () => _send(option) : null,
-                        symbol: GestureKindSymbol(
-                          kind: option.id,
-                          color: _tint(option.id),
-                          size: 29,
+                    TextButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const GestureHistoryScreen(),
                         ),
+                      ),
+                      icon: const SpaceIcon(Icons.history, size: 18),
+                      label: Text(tt('Our gestures')),
+                    ),
+                    if (recipientId != null)
+                      TextButton.icon(
+                        onPressed: () => _library(),
+                        icon: const SpaceIcon(Icons.tune, size: 18),
+                        label: Text(connectText('Messages', 'الرسائل')),
                       ),
                   ],
                 ),
-              if (widget.manageOnly) gestureLibrary(),
+              if (!widget.manageOnly && last != null)
+                Text(tt(last), style: TextStyle(color: d.sub, fontSize: 12)),
+              if (loading) const Center(child: CircularProgressIndicator()),
+              if (!loading && recipientId == null)
+                Text(tt('Connect your partner to send a gesture.')),
+              if (error != null)
+                Text(tt(error!), style: TextStyle(color: d.danger)),
+              if (recipientId != null)
+                if (widget.manageOnly)
+                  gestureLibrary()
+                else
+                  for (final group in groups)
+                    if (group.$1 < options.length) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16, bottom: 12),
+                        child: Text(group.$3, style: d.title(21)),
+                      ),
+                      ConnectShelf(
+                        children: [
+                          for (final option
+                              in options
+                                  .skip(group.$1)
+                                  .take(group.$2 - group.$1))
+                            ConnectTile(
+                              title: tt(option.title),
+                              accent: _tint(option.id),
+                              busy: busyKind == option.id,
+                              onTap: busyKind == null
+                                  ? () => _send(option)
+                                  : null,
+                              symbol: SpaceArt(
+                                gestureArtwork(option.id),
+                                width: 63,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -989,18 +1064,6 @@ class _GestureEditorPageState extends State<GestureEditorPage>
     body: ListView(
       padding: const EdgeInsets.all(18),
       children: [
-        AnimatedBuilder(
-          animation: Listenable.merge([name, body]),
-          builder: (context, _) => ConnectCover(
-            compactPreview: true,
-            title: name.text.trim().isEmpty
-                ? tt(widget.options[kind] ?? 'Theme')
-                : name.text.trim(),
-            caption: body.text.trim().isEmpty ? null : body.text.trim(),
-            icon: Icons.favorite_rounded,
-            accent: GestureTheme.forKind(kind).color,
-          ),
-        ),
         WritingSheet(
           tint: GestureTheme.forKind(kind).color,
           children: [
@@ -1033,7 +1096,7 @@ class _GestureEditorPageState extends State<GestureEditorPage>
         ),
         widget.options.length <= 6
             ? ChoiceRow<String>(
-                label: tt('Theme'),
+                label: connectText('Gesture type', 'نوع اللفتة'),
                 options: widget.options,
                 selected: widget.options.containsKey(kind)
                     ? kind
@@ -1043,8 +1106,8 @@ class _GestureEditorPageState extends State<GestureEditorPage>
                 },
               )
             : ChoicePickerField<String>(
-                label: tt('Theme'),
-                icon: Icons.palette_outlined,
+                label: connectText('Gesture type', 'نوع اللفتة'),
+                icon: Icons.favorite_border,
                 options: widget.options,
                 selected: widget.options.containsKey(kind)
                     ? kind

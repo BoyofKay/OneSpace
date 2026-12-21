@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -111,6 +112,7 @@ class _SavedContactEditorState extends State<SavedContactEditor>
     padding: const EdgeInsets.only(bottom: 12),
     child: TextField(
       controller: c,
+      style: c == name ? SpaceDesign.of(context).title(21) : null,
       maxLength: max,
       minLines: lines,
       maxLines: lines == 1 ? 1 : lines + 3,
@@ -122,7 +124,10 @@ class _SavedContactEditorState extends State<SavedContactEditor>
         labelText: tt(label),
         hintText: hint,
         prefixIcon: icon == null ? null : SpaceIcon(icon),
-        border: const OutlineInputBorder(),
+        filled: true,
+        fillColor: c == name
+            ? SpaceDesign.of(context).tint('blue')
+            : SpaceDesign.of(context).soft,
         counterText: '',
       ),
     ),
@@ -292,40 +297,6 @@ class _SavedContactEditorState extends State<SavedContactEditor>
               main: [
                 FolioSection(
                   kind: FolioKind.people,
-                  intro: ListenableBuilder(
-                    listenable: Listenable.merge([name, person]),
-                    builder: (context, _) => Row(
-                      children: [
-                        ContactMonogram(name: name.text, radius: 29),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name.text.trim().isEmpty
-                                    ? tt('New contact card')
-                                    : name.text.trim(),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(
-                                      fontFamily: 'Editorial',
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                              if (person.text.trim().isNotEmpty)
-                                Text(
-                                  person.text.trim(),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   children: [
                     if (widget.imported != null)
                       Padding(
@@ -456,27 +427,21 @@ class ContactMonogram extends StatelessWidget {
   final double radius;
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final initial = contactInitial(name);
-    final colors = [
-      c.primaryContainer,
-      c.tertiaryContainer,
-      c.secondaryContainer,
-    ];
-    final foreground = [
-      c.onPrimaryContainer,
-      c.onTertiaryContainer,
-      c.onSecondaryContainer,
-    ];
-    final index = initial.runes.first % colors.length;
+    final d = SpaceDesign.of(context);
+    final initial = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .take(2)
+        .map(contactInitial)
+        .join();
     return ExcludeSemantics(
       child: AnimatedSwitcher(
         duration: folioMotion(context),
         child: CircleAvatar(
           key: ValueKey(initial),
           radius: radius,
-          backgroundColor: colors[index],
-          foregroundColor: foreground[index],
+          backgroundColor: d.tint('rose'),
+          foregroundColor: d.danger,
           child: name.trim().isEmpty
               ? SpaceIcon(Icons.person_outline, size: radius)
               : Padding(
@@ -486,8 +451,7 @@ class ContactMonogram extends StatelessWidget {
                     child: Text(
                       initial,
                       style: TextStyle(
-                        fontFamily: 'Editorial',
-                        fontSize: radius * 1.05,
+                        fontSize: radius * .72,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

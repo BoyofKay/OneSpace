@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,73 +42,46 @@ TextStyle journeyHeading(BuildContext context, double size, {Color? color}) =>
       color: color ?? Theme.of(context).colorScheme.onSurface,
     );
 
-/// Extend the theme over the top inset and fade it into the page. Never
-/// infer a destination from the title or use a travel document as artwork.
+/// One unboxed, responsive route header. Artwork is chosen from the travel
+/// mode, never from a trip name or private documents.
 class JourneyMasthead extends StatelessWidget {
   const JourneyMasthead({
     super.key,
     required this.overview,
+    this.art = 'trips',
     required this.menu,
   });
   final Widget overview, menu;
+  final String art;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            colors.primaryContainer.withValues(alpha: .38),
-            colors.surface.withValues(alpha: 0),
-          ],
-        ),
-      ),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: 0,
-            start: 0,
-            end: 0,
-            height: 175,
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (bounds) => const RadialGradient(
-                center: AlignmentDirectional.topEnd,
-                radius: .92,
-                colors: [
-                  Color(0x80ffffff),
-                  Color(0x33ffffff),
-                  Colors.transparent,
-                ],
-              ).createShader(bounds, textDirection: Directionality.of(context)),
-              child: const SceneArt(mode: SceneMode.travel),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 850),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(children: [const BackButton(), const Spacer(), menu]),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: overview,
-                      ),
-                    ],
-                  ),
+    return SafeArea(
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 850),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const BackButton(),
+                    const Spacer(),
+                    SpaceArt(art, width: 76),
+                    menu,
+                  ],
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: overview,
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -182,7 +156,7 @@ class JourneyDay extends StatelessWidget {
           spacing: 12,
           runSpacing: 4,
           children: [
-            Text(label, style: journeyHeading(context, 30)),
+            Text(label, style: journeyHeading(context, 22)),
             if (day != null && n > 0)
               Text(
                 loc.formatMediumDate(day),

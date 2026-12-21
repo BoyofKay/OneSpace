@@ -1,3 +1,7 @@
+import 'package:onespace/theme/space_design.dart';
+
+import '../plans/plan_surfaces.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 import 'package:onespace/theme/scene.dart';
@@ -80,7 +84,112 @@ class ActivityScreen extends StatefulWidget {
   State<ActivityScreen> createState() => _ActivityScreenState();
 }
 
+enum _ActivityPage { overview, options, details, outcomes, conversation }
+
 class _ActivityScreenState extends State<ActivityScreen> {
+  _ActivityPage _page = _ActivityPage.overview;
+
+  /// All sections share the original activity streams, draft and permissions.
+  /// The system back gesture and the app bar traverse the same local history.
+  void _visit(_ActivityPage next) {
+    if (next == _page ||
+        (_personalActivity && next == _ActivityPage.conversation))
+      return;
+    final previous = _page;
+    FocusScope.of(context).unfocus();
+    ModalRoute.of(context)?.addLocalHistoryEntry(
+      LocalHistoryEntry(
+        onRemove: () {
+          if (mounted)
+            setState(() {
+              _page = previous;
+              showRemovedComponents = false;
+              if (next == _ActivityPage.conversation) voiceMode = false;
+            });
+        },
+      ),
+    );
+    setState(() {
+      _page = next;
+      showRemovedComponents = false;
+    });
+  }
+
+  Widget _destinations(int optionCount, int detailCount) {
+    final d = SpaceDesign.of(context);
+    Widget tile(
+      _ActivityPage destination,
+      String art,
+      String name,
+      String tone,
+      int count,
+    ) => Material(
+      color: d.tint(tone),
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _visit(destination),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  SpaceArt(art, width: 58),
+                  const Spacer(),
+                  const SpaceIcon(Icons.arrow_forward_rounded, size: 17),
+                ],
+              ),
+              const SizedBox(height: 9),
+              Text(
+                [
+                  tt(name),
+                  if (count > 0)
+                    MaterialLocalizations.of(context).formatDecimal(count),
+                ].join(' · '),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PlanPalette(
+          columns: 2,
+          children: [
+            tile(
+              _ActivityPage.options,
+              'compare',
+              'Options',
+              'blue',
+              optionCount,
+            ),
+            tile(
+              _ActivityPage.details,
+              'folder',
+              'Details',
+              'amber',
+              detailCount,
+            ),
+          ],
+        ),
+        if (!_personalActivity)
+          ListTile(
+            leading: const SpaceArt('message', width: 42),
+            title: Text(tt('Conversation')),
+            trailing: const SpaceIcon(Icons.chevron_right),
+            onTap: () => _visit(_ActivityPage.conversation),
+          ),
+        const SizedBox(height: 14),
+      ],
+    );
+  }
+
   final db = Supabase.instance.client;
   final composer = TextEditingController();
   final composerFocus = FocusNode();
@@ -114,6 +223,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.focusConversation) _page = _ActivityPage.conversation;
     SpacePeople.load().then((p) {
       if (mounted) setState(() => people = p);
     });
@@ -813,13 +923,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   void focusOnComponent(Map<String, dynamic> item) {
+    if (_personalActivity) return;
+    _visit(_ActivityPage.conversation);
     setState(() {
       onComponent = item['id'] as String;
       onComponentTitle = item['label']?.toString();
       replyingTo = null;
       replyPreview = null;
     });
-    composerFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _page == _ActivityPage.conversation)
+        composerFocus.requestFocus();
+    });
   }
 
   void startReply(Map<String, dynamic> message) {
@@ -1389,13 +1504,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         color: done
-            ? Theme.of(context).colorScheme.surfaceContainerLow
+            ? SpaceDesign.of(context).tint('jade')
             : kind == 'option'
-            ? Color.alphaBlend(
-                Theme.of(context).colorScheme.tertiary.withValues(alpha: .09),
-                Theme.of(context).colorScheme.surface,
-              )
-            : null,
+            ? SpaceDesign.of(context).soft
+            : kind == 'step'
+            ? Colors.transparent
+            : SpaceDesign.of(context).soft,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           // Voice content is controlled by its player, not by a card tap.
@@ -1621,6 +1735,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (_page == _ActivityPage.overview)
+                _destinations(options.length, references.length),
               if (items.any((i) => i['archived_at'] != null))
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
@@ -1642,45 +1758,21 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     ),
                   ),
                 ),
-              if (items.isEmpty) ...[
-                Text(
-                  tt('Add to this Activity'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    tt('Add a product, link, note, step or map location.'),
+              if (_page == _ActivityPage.options) ...[
+                if (options.length >= 2)
+                  FilledButton.icon(
+                    icon: const SpaceIcon(Icons.compare_arrows),
+                    label: Text(tt('Compare options')),
+                    onPressed: () => compare(items, votes),
                   ),
-                ),
-              ],
-              if (options.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${tt('Options')} · ${options.length}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    if (options.length >= 2)
-                      IconButton(
-                        tooltip: tt('Compare options'),
-                        onPressed: () => compare(items, votes),
-                        icon: const SpaceIcon(Icons.compare_arrows),
-                      ),
-                    IconButton(
-                      tooltip: tt('Add option'),
-                      onPressed: () => openEditor('option'),
-                      icon: const SpaceIcon(Icons.add),
-                    ),
-                  ],
-                ),
+                if (options.isEmpty)
+                  PlanEmpty(Icons.hub_outlined, tt('Add option')),
+                const SizedBox(height: 12),
                 for (final option in options)
                   ...attachedTree(option, visible, votes),
                 const SizedBox(height: 10),
               ],
-              if (steps.isNotEmpty) ...[
+              if (_page == _ActivityPage.overview) ...[
                 Row(
                   children: [
                     Expanded(
@@ -1698,25 +1790,34 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: LinearProgressIndicator(
-                    value:
-                        steps
+                if (steps.isNotEmpty)
+                  PlanProgress(
+                    steps
                             .where(
                               (i) =>
                                   (i['payload'] as Map?)?['status'] == 'done',
                             )
                             .length /
                         steps.length,
-                    borderRadius: BorderRadius.circular(6),
-                    minHeight: 6,
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      OneSpacePhrases.arabic
+                          ? 'لا توجد خطوات بعد.'
+                          : 'No steps yet.',
+                    ),
                   ),
-                ),
                 for (final step in steps) ...attachedTree(step, visible, votes),
                 const SizedBox(height: 10),
               ],
-              if (references.isNotEmpty) ...[
+              if (_page == _ActivityPage.details) ...[
+                if (references.isEmpty)
+                  PlanEmpty(
+                    Icons.hub_outlined,
+                    tt('Add a product, link, note, step or map location.'),
+                  ),
                 Text(
                   tt('Notes & references'),
                   style: Theme.of(context).textTheme.titleMedium,
@@ -2044,33 +2145,45 @@ class _ActivityScreenState extends State<ActivityScreen> {
     stream: activity,
     builder: (context, s) {
       if (s.hasError) {
-        return Scaffold(
-          appBar: AppBar(title: Text(tt('Activity'))),
-          body: PlanNotice(
-            message: tt('This Activity could not be loaded.'),
-            mode: SceneMode.plan,
-            onRetry: () async => setState(() {
-              activity = db
-                  .from('activities')
-                  .stream(primaryKey: ['id'])
-                  .eq('id', widget.id);
-            }),
+        return SpacePaper(
+          'plan',
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(title: Text(tt('Activity'))),
+            body: PlanNotice(
+              message: tt('This Activity could not be loaded.'),
+              mode: SceneMode.plan,
+              onRetry: () async => setState(() {
+                activity = db
+                    .from('activities')
+                    .stream(primaryKey: ['id'])
+                    .eq('id', widget.id);
+              }),
+            ),
           ),
         );
       }
       if (!s.hasData) {
-        return Scaffold(
-          appBar: AppBar(title: Text(tt('Activity'))),
-          body: const Center(child: CircularProgressIndicator()),
+        return SpacePaper(
+          'plan',
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(title: Text(tt('Activity'))),
+            body: const Center(child: CircularProgressIndicator()),
+          ),
         );
       }
       if (s.data!.isEmpty) {
-        return Scaffold(
-          appBar: AppBar(title: Text(tt('Activity'))),
-          body: PlanNotice(
-            message: tt('Activity not available.'),
-            icon: Icons.hub_outlined,
-            mode: SceneMode.plan,
+        return SpacePaper(
+          'plan',
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(title: Text(tt('Activity'))),
+            body: PlanNotice(
+              message: tt('Activity not available.'),
+              icon: Icons.hub_outlined,
+              mode: SceneMode.plan,
+            ),
           ),
         );
       }
@@ -2079,124 +2192,165 @@ class _ActivityScreenState extends State<ActivityScreen> {
       _personalActivity =
           item['private_space_id'] != null || item['visibility'] == 'private';
       conversationSpaceId = item['space_id']?.toString();
-      return Scaffold(
-        resizeToAvoidBottomInset: true,
-        appBar: AppBar(
-          title: Text(tt('Activity')),
-          actions: [
-            Builder(
-              builder: (_) {
-                final stage = item['stage']?.toString() ?? 'exploring';
-                final archived = item['archived_at'] != null;
-                final finished =
-                    stage == 'completed' ||
-                    stage == 'cancelled' ||
-                    stage == 'on_hold';
-                return ItemMenu(
-                  kind: 'activity',
-                  recordId: widget.id,
-                  title: item['title']?.toString(),
-                  statusActions: [
-                    if (!archived && !finished)
-                      ItemMenuAction(
-                        tt('Mark completed'),
-                        Icons.task_alt,
-                        () => _finishActivity(item),
-                      ),
-                    if (!archived && finished)
-                      ItemMenuAction(
-                        tt('Reopen'),
-                        Icons.undo,
-                        () => recordDecision('reopened'),
-                      ),
-                  ],
-                  onOpen: () => editActivity(item),
-                  moreActions: [
-                    if (item['space_id'] != null)
-                      ItemMenuAction(
-                        tt('Create from this'),
-                        Icons.add_link,
-                        () => createFromThis(
-                          context,
-                          kind: LinkKind.activity,
-                          id: widget.id,
-                          spaceId: item['space_id'].toString(),
-                          title: item['title']?.toString() ?? 'Activity',
-                          date: DateTime.tryParse(
-                            item['due_on']?.toString() ?? '',
-                          ),
-                          shared: item['visibility'] != 'private',
-                          onLinked: () => _links.currentState?.reload(),
-                        ),
-                      ),
-                  ],
-                  removed: archived,
-                  onRemove: () => _setActivityArchived(item, !archived),
-                );
-              },
-            ),
-          ],
+      if (_personalActivity && _page == _ActivityPage.conversation)
+        _page = _ActivityPage.overview;
+      final home = _page == _ActivityPage.overview;
+      final chatting = _page == _ActivityPage.conversation;
+      final (title, art) = switch (_page) {
+        _ActivityPage.overview => (
+          item['title']?.toString() ?? tt('Activity'),
+          'activities',
         ),
-        body: ConversationBody(
-          onAdd: voiceMode ? null : chooseAdd,
-          composer: _personalActivity ? null : bottomComposer(),
-          content: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 100),
-            children: [
-              SceneHeader(
-                title: tt(item['title']?.toString() ?? 'Activity'),
-                icon: _personalActivity
-                    ? Icons.lock_outline
-                    : Icons.hub_outlined,
-                mode: SceneMode.plan,
-                detail: _personalActivity ? tt('Only me') : tt('Shared'),
-              ),
-              const SizedBox(height: 12),
-              LinkedItemsStrip(
-                key: _links,
-                kind: LinkKind.activity,
-                id: widget.id,
-              ),
-              toolbar(item),
-              if (issue != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    tt(issue!),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 12),
-                child: InkWell(
-                  onTap: () => editBody(item),
-                  child: Text(
-                    tt(
-                      (item['body']?.toString() ?? '').isEmpty
-                          ? 'Tap to add details…'
-                          : item['body'].toString(),
-                    ),
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-              ),
-              componentSection(),
-              decisionSection(item['space_id']?.toString()),
-              // A personal activity has no one to talk to: no chat, no voice notes.
-              if (!_personalActivity)
-                conversation(item['space_id']?.toString()),
-              const SizedBox(height: 12),
-              Text(
-                tt(
-                  'Created by ${author(item['created_by']?.toString(), item['space_id']?.toString())}'
-                  ' · ${when(item['created_at'])}',
-                ),
-                style: Theme.of(context).textTheme.labelSmall,
+        _ActivityPage.options => (tt('Options'), 'compare'),
+        _ActivityPage.details => (tt('Details'), 'folder'),
+        _ActivityPage.outcomes => (tt('Decision & outcome'), 'checklist'),
+        _ActivityPage.conversation => (tt('Conversation'), 'message'),
+      };
+      return SpacePaper(
+        'plan',
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          resizeToAvoidBottomInset: true,
+          appBar: planBar(
+            context,
+            title: title,
+            art: art,
+            actions: [
+              Builder(
+                builder: (_) {
+                  final stage = item['stage']?.toString() ?? 'exploring';
+                  final archived = item['archived_at'] != null;
+                  final finished =
+                      stage == 'completed' ||
+                      stage == 'cancelled' ||
+                      stage == 'on_hold';
+                  return ItemMenu(
+                    kind: 'activity',
+                    recordId: widget.id,
+                    title: item['title']?.toString(),
+                    statusActions: [
+                      if (!archived && !finished)
+                        ItemMenuAction(
+                          tt('Mark completed'),
+                          Icons.task_alt,
+                          () => _finishActivity(item),
+                        ),
+                      if (!archived && finished)
+                        ItemMenuAction(
+                          tt('Reopen'),
+                          Icons.undo,
+                          () => recordDecision('reopened'),
+                        ),
+                    ],
+                    onOpen: () => editActivity(item),
+                    moreActions: [
+                      if (item['space_id'] != null)
+                        ItemMenuAction(
+                          tt('Create from this'),
+                          Icons.add_link,
+                          () => createFromThis(
+                            context,
+                            kind: LinkKind.activity,
+                            id: widget.id,
+                            spaceId: item['space_id'].toString(),
+                            title: item['title']?.toString() ?? 'Activity',
+                            date: DateTime.tryParse(
+                              item['due_on']?.toString() ?? '',
+                            ),
+                            shared: item['visibility'] != 'private',
+                            onLinked: () => _links.currentState?.reload(),
+                          ),
+                        ),
+                    ],
+                    removed: archived,
+                    onRemove: () => _setActivityArchived(item, !archived),
+                  );
+                },
               ),
             ],
+          ),
+          body: ConversationBody(
+            onAdd: chatting || voiceMode || _page == _ActivityPage.outcomes
+                ? null
+                : _page == _ActivityPage.options
+                ? () => openEditor('option')
+                : chooseAdd,
+            composer: chatting ? bottomComposer() : null,
+            content: ListView(
+              key: ValueKey(_page),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 100),
+              children: [
+                if (!home)
+                  Text(
+                    item['title']?.toString() ?? tt('Activity'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                if (home) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(tt(_personalActivity ? 'Only me' : 'Shared')),
+                  ),
+                  LinkedItemsStrip(
+                    key: _links,
+                    kind: LinkKind.activity,
+                    id: widget.id,
+                  ),
+                  toolbar(item),
+                ],
+                if (issue != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      tt(issue!),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (home)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 12),
+                    child: InkWell(
+                      onTap: () => editBody(item),
+                      child: Text(
+                        tt(
+                          (item['body']?.toString() ?? '').isEmpty
+                              ? 'Tap to add details…'
+                              : item['body'].toString(),
+                        ),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
+                  ),
+                if (home ||
+                    _page == _ActivityPage.options ||
+                    _page == _ActivityPage.details)
+                  componentSection(),
+                if (home)
+                  PlanPanel(
+                    color: SpaceDesign.of(context).tint('jade'),
+                    child: ListTile(
+                      leading: const SpaceArt('checklist', width: 48),
+                      title: Text(tt('Decision & outcome')),
+                      trailing: const SpaceIcon(Icons.chevron_right),
+                      onTap: () => _visit(_ActivityPage.outcomes),
+                    ),
+                  ),
+                if (_page == _ActivityPage.outcomes)
+                  decisionSection(item['space_id']?.toString()),
+                if (chatting && !_personalActivity)
+                  conversation(item['space_id']?.toString()),
+                const SizedBox(height: 12),
+                Text(
+                  tt(
+                    'Created by ${author(item['created_by']?.toString(), item['space_id']?.toString())}'
+                    ' · ${when(item['created_at'])}',
+                  ),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
+            ),
           ),
         ),
       );

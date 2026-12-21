@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,7 +13,7 @@ import 'package:onespace/l10n/phrases.dart';
 /// * Small sets (≤ 6 options) → [ChoiceRow] (chips).
 /// * Long sets → [ChoicePickerField] (one tile that opens a searchable list).
 /// * No dropdowns.
-/// * Visibility and ownership live in [MetaStrip] above Cancel/Save.
+/// * Visibility lives under the title and ownership in the form body.
 /// * Deadlines belong in a [DateField] alongside scheduling controls.
 
 // Pickers can also be opened by assistive activation without a touch event.
@@ -164,7 +165,8 @@ class MetaRules {
       : (people?.partnerName ?? 'Partner');
 }
 
-/// The three fixed chips above Cancel/Save.
+/// Visibility, assignment and other metadata share a single source of truth.
+/// [build] paints visibility. [details] supplies the inline fields.
 class MetaStrip extends StatelessWidget {
   const MetaStrip({
     super.key,
@@ -182,9 +184,7 @@ class MetaStrip extends StatelessWidget {
     this.personal = false,
   });
 
-  /// QA: the item lives in my personal space, so it can only be "Only me".
-  /// The visibility chip still shows "Shared" (disabled) so people learn it
-  /// exists in the shared space.
+  /// A personal item cannot be shared from this editor.
   final bool personal;
 
   /// false: who can see it and who it is for are chosen independently
@@ -202,218 +202,172 @@ class MetaStrip extends StatelessWidget {
   final bool showVisibility, showBelongs, showDate, withTime;
   final String dateLabel;
 
-  Future<void> _pickDate(BuildContext context) async {
-    _releaseTextFocus();
-    final now = DateTime.now();
-    final first = DateTime(now.year - 2);
-    final last = DateTime(now.year + 10);
-    final day = await showDatePicker(
-      context: context,
-      initialDate: _pickerStart(value.date ?? now, first, last),
-      firstDate: first,
-      lastDate: last,
-    );
-    if (day == null || !context.mounted) return;
-    var picked = day;
-    if (withTime) {
-      final t = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(
-          value.date ?? now.add(const Duration(hours: 1)),
-        ),
-      );
-      if (t == null) return;
-      picked = DateTime(day.year, day.month, day.day, t.hour, t.minute);
-    }
-    if (context.mounted) onChanged(value.copyWith(date: picked));
-  }
-
   @override
   Widget build(BuildContext context) {
+    if (!showVisibility) return const SizedBox.shrink();
     final me = people?.me ?? '';
-    final loc = MaterialLocalizations.of(context);
-    final chips = <Widget>[
-      if (showVisibility)
-        ValueListenableBuilder<bool?>(
-          valueListenable: CurrentSpaceCache.paired,
-          builder: (context, paired, _) {
-            // QA: alone in a space, new content is "Only me" and "Shared" is
-            // unavailable until a partner joins. Existing records keep theirs.
-            final privateOnly =
-                !OneSpaceEnv.usesLegacyBackend && (personal || paired == false);
-            final soloNew = privateOnly && enabled;
-            if (soloNew && value.shared) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (value.shared) {
-                  onChanged(
-                    linked
-                        ? MetaRules.setShared(value, false, me)
-                        : value.copyWith(shared: false),
-                  );
-                }
-              });
+    return ValueListenableBuilder<bool?>(
+      valueListenable: CurrentSpaceCache.paired,
+      builder: (context, paired, _) {
+        final privateOnly =
+            !OneSpaceEnv.usesLegacyBackend && (personal || paired == false);
+        final shared = value.shared && !(privateOnly && enabled);
+        if (privateOnly && enabled && value.shared) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted &&
+                value.shared &&
+                (personal || CurrentSpaceCache.paired.value == false)) {
+              onChanged(
+                linked
+                    ? MetaRules.setShared(value, false, me)
+                    : value.copyWith(shared: false),
+              );
             }
-            return _MenuChip<bool>(
-              enabled: enabled,
-              icon: value.shared ? Icons.people_outline : Icons.lock_outline,
-              label: value.shared ? tt('Shared') : tt('Only me'),
-              tooltip: tt('Who can see it'),
-              options: const {true: 'Shared', false: 'Only me'},
-              icons: const {
-                true: Icons.people_outline,
-                false: Icons.lock_outline,
-              },
-              disabled: privateOnly ? const {true} : const {},
-              selected: value.shared,
-              onSelected: (v) => onChanged(
-                linked
-                    ? MetaRules.setShared(value, v, me)
-                    : value.copyWith(shared: v),
+          });
+        }
+        final canChange = enabled && !privateOnly;
+        final palette = SpaceDesign.of(context);
+        final color = canChange ? palette.link : palette.sub;
+        final label = shared ? tt('Shared') : tt('Only me');
+        final partner = people?.partnerName;
+        final detail = shared && people?.paired == true && partner != null
+            ? (OneSpacePhrases.arabic
+                  ? 'مشترك مع $partner'
+                  : 'Shared with $partner')
+            : label;
+        final scope = ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SpaceIcon(
+                shared ? Icons.people_outline : Icons.lock_outline,
+                size: 15,
+                color: color,
               ),
-            );
-          },
-        ),
-      if (showBelongs)
-        ValueListenableBuilder<bool?>(
-          valueListenable: CurrentSpaceCache.paired,
-          builder: (context, paired, _) {
-            // QA: with no partner (alone, or after a separation) only "Me" can
-            // be chosen for new items, and a former partner is never listed.
-            // A private item in my personal space is mine alone (calendar
-            // events, which are not linked, may still be for both of us).
-            final solo =
-                !OneSpaceEnv.usesLegacyBackend &&
-                (paired == false || (personal && linked));
-            final partnerId = solo ? null : people?.partnerId;
-            return _MenuChip<String>(
-              enabled: enabled,
-              icon: value.belongsTo == null
-                  ? Icons.group_outlined
-                  : Icons.person_outline,
-              label: MetaRules.belongsLabel(value.belongsTo, people),
-              tooltip: tt('Belongs to'),
-              options: {
-                '': 'Both of us',
-                if (me.isNotEmpty) me: 'Me',
-                if (partnerId != null) partnerId: people!.partnerName,
-              },
-              icons: {
-                '': Icons.group_outlined,
-                if (me.isNotEmpty) me: Icons.person_outline,
-                if (partnerId != null) partnerId: Icons.favorite_border,
-              },
-              disabled: solo && enabled ? const {''} : const {},
-              selected: value.belongsTo ?? '',
-              onSelected: (v) => onChanged(
-                linked
-                    ? MetaRules.setBelongsTo(value, v.isEmpty ? null : v, me)
-                    : value.copyWith(belongsTo: v.isEmpty ? null : v),
-              ),
-            );
-          },
-        ),
-      if (showDate)
-        InputChip(
-          avatar: const SpaceIcon(Icons.event_outlined, size: 18),
-          label: Text(
-            value.date == null
-                ? (OneSpacePhrases.arabic
-                      ? '${tt('Add')} ${tt(dateLabel)}'
-                      : 'Add ${dateLabel.toLowerCase()}')
-                : tt(
-                    value.date == null
-                        ? ''
-                        : withTime
-                        ? '${loc.formatShortDate(value.date!)} ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(value.date!))}'
-                        : loc.formatShortDate(value.date!),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  detail,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: canChange ? FontWeight.w700 : FontWeight.w500,
                   ),
+                ),
+              ),
+              if (canChange)
+                SpaceIcon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 16,
+                  color: color,
+                ),
+            ],
           ),
-          tooltip: tt(dateLabel),
-          onPressed: () => _pickDate(context),
-          onDeleted: value.date == null
-              ? null
-              : () => onChanged(value.copyWith(date: null)),
-        ),
-      ...extras,
-    ];
-    if (chips.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 7,
-      runSpacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: chips,
-    );
-  }
-}
-
-class _MenuChip<T> extends StatelessWidget {
-  const _MenuChip({
-    required this.icon,
-    required this.label,
-    required this.tooltip,
-    required this.options,
-    required this.selected,
-    required this.onSelected,
-    this.icons = const {},
-    this.enabled = true,
-    this.disabled = const {},
-  });
-  final bool enabled;
-
-  /// Options shown but not selectable (e.g. "Shared" before a partner joins).
-  final Set<T> disabled;
-  final IconData icon;
-  final String label, tooltip;
-  final Map<T, String> options;
-  final Map<T, IconData> icons;
-  final T selected;
-  final ValueChanged<T> onSelected;
-  @override
-  Widget build(BuildContext context) => !enabled
-      ? Tooltip(
-          message: '$tooltip (${tt('set when it was created')})',
-          child: Chip(
-            avatar: SpaceIcon(icon, size: 18),
-            label: Text(tt(label)),
-          ),
-        )
-      : PopupMenuButton<T>(
-          tooltip: tooltip,
+        );
+        if (!canChange) {
+          return Tooltip(message: tt('Who can see it'), child: scope);
+        }
+        return PopupMenuButton<bool>(
+          tooltip: tt('Who can see it'),
           onOpened: _releaseTextFocus,
-          initialValue: selected,
-          onSelected: onSelected,
+          initialValue: value.shared,
+          onSelected: (next) => onChanged(
+            linked
+                ? MetaRules.setShared(value, next, me)
+                : value.copyWith(shared: next),
+          ),
           itemBuilder: (_) => [
-            for (final e in options.entries)
-              CheckedPopupMenuItem<T>(
-                value: e.key,
-                checked: e.key == selected,
-                enabled: !disabled.contains(e.key),
+            for (final v in [false, true])
+              CheckedPopupMenuItem<bool>(
+                value: v,
+                checked: value.shared == v,
                 child: Row(
                   children: [
-                    if (icons[e.key] != null) ...[
-                      SpaceIcon(icons[e.key], size: 20),
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(child: Text(tt(e.value))),
+                    SpaceIcon(
+                      v ? Icons.people_outline : Icons.lock_outline,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(child: Text(v ? tt('Shared') : tt('Only me'))),
                   ],
                 ),
               ),
           ],
-          child: Chip(
-            avatar: SpaceIcon(icon, size: 18),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(tt(label))),
-                const SizedBox(width: 2),
-                const SpaceIcon(Icons.arrow_drop_down, size: 18),
-              ],
-            ),
-          ),
+          child: scope,
         );
+      },
+    );
+  }
+
+  bool get hasDetails => showBelongs || showDate || extras.isNotEmpty;
+
+  Widget details() {
+    final me = people?.me ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showDate)
+          DateField(
+            label: dateLabel,
+            value: value.date,
+            withTime: withTime,
+            first: DateTime(DateTime.now().year - 2),
+            onChanged: (day) => onChanged(value.copyWith(date: day)),
+          ),
+        if (showBelongs)
+          ValueListenableBuilder<bool?>(
+            valueListenable: CurrentSpaceCache.paired,
+            builder: (context, paired, _) {
+              final solo =
+                  !OneSpaceEnv.usesLegacyBackend &&
+                  (paired == false || (personal && linked));
+              if (solo && enabled) return const SizedBox.shrink();
+              final partner = solo ? null : people?.partnerId;
+              if (!enabled || me.isEmpty) {
+                return _FormRow(
+                  icon: Icons.person_outline,
+                  label: tt('Belongs to'),
+                  text: tt(
+                    MetaRules.belongsLabel(
+                      value.belongsTo,
+                      solo ? null : people,
+                    ),
+                  ),
+                  enabled: false,
+                );
+              }
+              return ChoiceRow<String>(
+                label: tt('Belongs to'),
+                options: {
+                  me: 'Me',
+                  ?partner: people!.partnerName,
+                  '': 'Both of us',
+                },
+                selected: value.belongsTo ?? '',
+                onSelected: (id) {
+                  final next = id == '' ? null : id;
+                  onChanged(
+                    linked
+                        ? MetaRules.setBelongsTo(value, next, me)
+                        : value.copyWith(belongsTo: next),
+                  );
+                },
+              );
+            },
+          ),
+        if (extras.isNotEmpty)
+          Wrap(spacing: 7, runSpacing: 2, children: extras),
+      ],
+    );
+  }
 }
 
-/// A labelled row of choice chips (≤ 6 options).
+/// Small choice sets use one segmented well. Longer labels wrap onto further
+/// rows without clipping translated words or requiring a horizontal scroll.
 class ChoiceRow<T> extends StatelessWidget {
   const ChoiceRow({
     super.key,
@@ -431,37 +385,192 @@ class ChoiceRow<T> extends StatelessWidget {
   final T? selected;
   final ValueChanged<T?> onSelected;
   final bool required, allowNone;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          tt(required ? '$label *' : label),
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
+  Widget build(BuildContext context) {
+    final colors = SpaceDesign.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tt(required ? '$label *' : label),
+            style: TextStyle(
+              color: colors.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: colors.well,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
+                final width = box.maxWidth.isFinite ? box.maxWidth : 256.0;
+                final capacity = (width / ((icons.isEmpty ? 79 : 97) * scale))
+                    .floor();
+                final columns = capacity.clamp(1, options.length.clamp(1, 4));
+                final optionWidth = (width - (columns - 1) * 4) / columns;
+                return Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (final e in options.entries)
+                      SizedBox(
+                        width: optionWidth,
+                        child: Semantics(
+                          selected: selected == e.key,
+                          child: TextButton(
+                            onPressed: () {
+                              _releaseTextFocus();
+                              onSelected(
+                                allowNone && selected == e.key ? null : e.key,
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: selected == e.key
+                                  ? colors.link
+                                  : colors.sub,
+                              backgroundColor: selected == e.key
+                                  ? (colors.dark
+                                        ? const Color(0xFF383E48)
+                                        : Colors.white)
+                                  : Colors.transparent,
+                              minimumSize: const Size(0, 40),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              textStyle: TextStyle(
+                                fontSize: 13,
+                                height: 1.25,
+                                fontWeight: selected == e.key
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (icons[e.key] != null &&
+                                    optionWidth >= 88) ...[
+                                  SpaceIcon(icons[e.key], size: 17),
+                                  const SizedBox(width: 5),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    tt(e.value),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact readout of a picker or date. Use separate tap targets for the
+/// field and its clear action so clearing never reopens the picker.
+class _FormRow extends StatelessWidget {
+  const _FormRow({
+    required this.icon,
+    required this.label,
+    required this.text,
+    this.enabled = true,
+    this.clear,
+  });
+  final IconData icon;
+  final String label, text;
+  final bool enabled;
+  final VoidCallback? clear;
+  @override
+  Widget build(BuildContext context) {
+    final colors = SpaceDesign.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.soft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsetsDirectional.only(start: 14, end: 6),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Row(
           children: [
-            for (final e in options.entries)
-              ChoiceChip(
-                avatar: icons[e.key] == null
-                    ? null
-                    : SpaceIcon(icons[e.key], size: 18),
-                showCheckmark: false,
-                label: Text(tt(e.value)),
-                selected: selected == e.key,
-                onSelected: (on) =>
-                    onSelected(on ? e.key : (allowNone ? null : e.key)),
+            SpaceIcon(
+              icon,
+              color: enabled ? colors.link : colors.sub,
+              size: 19,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Text(
+                        label,
+                        style: TextStyle(fontSize: 14, color: colors.ink),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 5,
+                      child: Text(
+                        text,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          color: enabled ? colors.ink : colors.sub,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (clear != null)
+              IconButton(
+                tooltip: tt('Clear'),
+                icon: const SpaceIcon(Icons.close, size: 18),
+                onPressed: enabled ? clear : null,
+              )
+            else if (enabled)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: SpaceIcon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: colors.sub,
+                ),
               ),
           ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// A long list (category, currency, time zone…): one tile showing the
@@ -516,26 +625,20 @@ class ChoicePickerField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final T? value = selected;
     final text = value == null
         ? (noneLabel ?? 'Choose')
         : (shownAs != null ? shownAs!(value) : (options[value] ?? 'Choose'));
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 6),
       child: InkWell(
         borderRadius: BorderRadius.circular(19),
         onTap: enabled ? () => _open(context) : null,
-        child: InputDecorator(
-          decoration: InputDecoration(
-            enabled: enabled,
-            labelText: tt(required ? '$label *' : label),
-            prefixIcon: SpaceIcon(
-              icons[selected] ?? icon ?? Icons.list_alt_outlined,
-            ),
-            suffixIcon: const SpaceIcon(Icons.keyboard_arrow_down_rounded),
-          ),
-          child: Text(tt(text), style: theme.textTheme.bodyLarge),
+        child: _FormRow(
+          enabled: enabled,
+          label: tt(required ? '$label *' : label),
+          icon: icons[selected] ?? icon ?? Icons.list_alt_outlined,
+          text: tt(text),
         ),
       ),
     );
@@ -687,9 +790,9 @@ class DateField extends StatelessWidget {
         ? 'Choose'
         : withTime
         ? '${loc.formatMediumDate(value!)} · ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(value!))}'
-        : loc.formatFullDate(value!);
+        : loc.formatShortDate(value!);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 6),
       child: InkWell(
         borderRadius: BorderRadius.circular(19),
         onTap: !enabled
@@ -716,22 +819,12 @@ class DateField extends StatelessWidget {
                 }
                 if (context.mounted) onChanged(picked);
               },
-        child: InputDecorator(
-          decoration: InputDecoration(
-            enabled: enabled,
-            labelText: tt(required ? '$label *' : label),
-            prefixIcon: SpaceIcon(
-              withTime ? Icons.schedule : Icons.event_outlined,
-            ),
-            suffixIcon: !required && value != null
-                ? IconButton(
-                    tooltip: tt('Clear'),
-                    icon: const SpaceIcon(Icons.close),
-                    onPressed: enabled ? () => onChanged(null) : null,
-                  )
-                : const SpaceIcon(Icons.keyboard_arrow_down_rounded),
-          ),
-          child: Text(tt(text)),
+        child: _FormRow(
+          enabled: enabled,
+          label: tt(required ? '$label *' : label),
+          icon: withTime ? Icons.schedule : Icons.event_outlined,
+          text: tt(text),
+          clear: !required && value != null ? () => onChanged(null) : null,
         ),
       ),
     );
@@ -744,34 +837,15 @@ class FormSection extends StatelessWidget {
   final String title;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 20, bottom: 10),
+    padding: const EdgeInsets.only(top: 12, bottom: 10),
     child: Semantics(
       header: true,
-      child: Row(
-        children: [
-          Container(
-            width: 5,
-            height: 20,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              tt(title),
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
-      ),
+      child: Text(tt(title), style: SpaceDesign.of(context).title(21)),
     ),
   );
 }
 
-/// A yes/no option as one chip (Urgent, Flexible dates, Every year…).
+/// Binary options are full-row toggles, separate from mutually exclusive choices.
 class OptionChip extends StatelessWidget {
   const OptionChip({
     super.key,
@@ -787,15 +861,30 @@ class OptionChip extends StatelessWidget {
   final IconData? icon;
   final String? help;
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: help ?? label,
-    child: FilterChip(
-      avatar: icon == null ? null : SpaceIcon(icon, size: 18),
-      label: Text(tt(label)),
-      selected: value,
-      onSelected: onChanged,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final colors = SpaceDesign.of(context);
+    final toggle = Material(
+      color: colors.soft,
+      borderRadius: BorderRadius.circular(16),
+      child: SwitchListTile.adaptive(
+        contentPadding: const EdgeInsetsDirectional.only(start: 14, end: 8),
+        dense: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        secondary: icon == null
+            ? null
+            : SpaceIcon(icon!, color: colors.link, size: 19),
+        title: Text(
+          tt(label),
+          style: TextStyle(fontSize: 14, color: colors.ink),
+        ),
+        value: value,
+        activeTrackColor: SpaceDesign.blue,
+        activeThumbColor: Colors.white,
+        onChanged: onChanged,
+      ),
+    );
+    return help == null ? toggle : Tooltip(message: tt(help!), child: toggle);
+  }
 }
 
 /// Mood 1–5 as faces with words (used by check-ins and responses).
@@ -819,12 +908,8 @@ class MoodPicker extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    Color tone(int m) => m <= 2
-        ? scheme.error
-        : m == 3
-        ? scheme.tertiary
-        : scheme.primary;
+    final colors = SpaceDesign.of(context);
+    const faces = ['very-low', 'low', 'okay', 'good', 'great'];
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -832,48 +917,52 @@ class MoodPicker extends StatelessWidget {
         children: [
           Text(tt(label), style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              for (var m = 1; m <= 5; m++)
-                Expanded(
-                  child: InkWell(
-                    key: Key('mood-$m'),
-                    borderRadius: BorderRadius.circular(19),
-                    onTap: onChanged == null ? null : () => onChanged!(m),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: value == m
-                            ? tone(m).withValues(alpha: .14)
-                            : null,
-                        border: Border.all(
-                          color: value == m ? tone(m) : scheme.outlineVariant,
+          Container(
+            decoration: BoxDecoration(
+              color: colors.soft,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+            child: Row(
+              children: [
+                for (var m = 1; m <= 5; m++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: value == m,
+                      child: InkWell(
+                        key: Key('mood-$m'),
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: onChanged == null ? null : () => onChanged!(m),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          decoration: BoxDecoration(
+                            color: value == m ? colors.tint('rose') : null,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Column(
+                            children: [
+                              SpaceArt(faces[m - 1], width: 46),
+                              const SizedBox(height: 2),
+                              Text(
+                                tt(words[m - 1]),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: value == m ? colors.pink : colors.sub,
+                                  fontWeight: value == m
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        borderRadius: BorderRadius.circular(19),
-                      ),
-                      child: Column(
-                        children: [
-                          SpaceIcon(
-                            icons[m - 1],
-                            color: value == m
-                                ? tone(m)
-                                : scheme.onSurfaceVariant,
-                            size: 28,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            tt(words[m - 1]),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                        ],
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -928,4 +1017,81 @@ class StarRating extends StatelessWidget {
       );
     },
   );
+}
+
+/// A prominent first field for simple editors that do not have their own
+/// specialized title input. The character cap applies even when unfocused.
+class LeadField extends StatelessWidget {
+  const LeadField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.maxLength,
+    this.hint,
+    this.words = false,
+    this.next = false,
+  });
+  final TextEditingController controller;
+  final String label;
+  final String? hint;
+  final int maxLength;
+  final bool words, next;
+  @override
+  Widget build(BuildContext context) {
+    final colors = SpaceDesign.of(context);
+    return TextField(
+      controller: controller,
+      maxLength: maxLength,
+      textInputAction: next ? TextInputAction.next : TextInputAction.done,
+      textCapitalization: words
+          ? TextCapitalization.words
+          : TextCapitalization.sentences,
+      minLines: 1,
+      maxLines: 3,
+      style: TextStyle(
+        color: colors.ink,
+        fontSize: 20,
+        height: 1.45,
+        fontWeight: FontWeight.w700,
+        letterSpacing: colors.rtl ? 0 : -.56,
+      ),
+      buildCounter:
+          (
+            context, {
+            required currentLength,
+            required isFocused,
+            required maxLength,
+          }) => isFocused
+          ? Text(
+              '$currentLength/$maxLength',
+              style: TextStyle(color: colors.sub, fontSize: 11),
+            )
+          : null,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: colors.dark
+            ? const Color(0xff272c34)
+            : const Color(0xffe8effe),
+        labelText: label,
+        hintText: hint,
+        hintMaxLines: 2,
+        alignLabelWithHint: true,
+        hintStyle: TextStyle(
+          fontWeight: FontWeight.w500,
+          color: colors.sub,
+          fontSize: 15,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 17,
+          vertical: 16,
+        ),
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        floatingLabelStyle: TextStyle(
+          color: colors.link,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 }

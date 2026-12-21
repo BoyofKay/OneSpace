@@ -1,4 +1,4 @@
-import '../../theme/header_art.dart';
+import 'package:onespace/theme/space_design.dart';
 
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +8,25 @@ import 'today_scope.dart';
 
 String todayCopy(String english, String arabic) =>
     OneSpacePhrases.arabic ? arabic : english;
+
+/// Today uses a paper veil beneath the wash so the stitched background
+/// remains visible at the same strength as in the approved light preview.
+/// The dark preview uses the neutral sheet without a colored wash.
+Color todayCardColor(BuildContext context, String tone) {
+  final design = SpaceDesign.of(context);
+  if (MediaQuery.highContrastOf(context)) return design.base;
+  if (design.dark) return design.base.withValues(alpha: .9);
+  final wash = switch (tone) {
+    'rose' => SpaceDesign.rose,
+    'jade' => SpaceDesign.jade,
+    'amber' => SpaceDesign.orange,
+    _ => SpaceDesign.blue,
+  };
+  return Color.alphaBlend(
+    wash.withValues(alpha: tone == 'amber' ? .15 : .103),
+    design.base.withValues(alpha: .57),
+  );
+}
 
 String todayDate(DateTime date) {
   const months = [
@@ -44,293 +63,316 @@ class TodayMasthead extends StatelessWidget {
     required this.scope,
     required this.onChanged,
     this.compact = false,
-    this.personal = false,
   });
   final DateTime date;
   final String greeting;
   final TodayScope scope;
   final ValueChanged<TodayScope> onChanged;
-  final bool compact, personal;
+  final bool compact;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final design = SpaceDesign.of(context);
     final ar = OneSpacePhrases.arabic;
     final split = greeting.indexOf(RegExp('[,،] '));
-    final dateWidget = Text(
-      todayDate(date),
-      style: theme.textTheme.labelMedium?.copyWith(
-        fontSize: 11,
-        letterSpacing: ar ? 0 : 1.85,
-        fontWeight: FontWeight.w600,
-        color: theme.colorScheme.onSurface,
-      ),
-    );
-    final c = theme.colorScheme;
-    final heading = Semantics(
-      header: true,
-      label: greeting,
-      excludeSemantics: true,
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: split < 0 ? greeting : greeting.substring(0, split + 1),
-            ),
-            if (split >= 0)
-              TextSpan(
-                text: ' ${greeting.substring(split + 2)}',
-                style: TextStyle(
-                  color: c.primary,
-                  fontStyle: ar ? FontStyle.normal : FontStyle.italic,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-          ],
-        ),
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontFamily: ar ? null : 'Editorial',
-          fontSize: personal
-              ? 27
-              : ar
-              ? 30
-              : 31,
-          letterSpacing: ar ? 0 : -1.2,
-          height: 1.24,
-        ),
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: dateWidget),
-            if (compact)
-              PopupMenuButton<TodayScope>(
-                tooltip: todayCopy('Filter Today', 'تصفية اليوم'),
-                initialValue: scope,
-                onSelected: onChanged,
-                itemBuilder: (_) => [
-                  for (final view in TodayScope.values)
-                    CheckedPopupMenuItem(
-                      value: view,
-                      checked: view == scope,
-                      child: Text(_label(view)),
-                    ),
-                ],
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: 46,
-                    maxWidth: MediaQuery.sizeOf(context).width * .39,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.primary.withValues(alpha: .07),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SpaceIcon(
-                              switch (scope) {
-                                TodayScope.all => Icons.layers_outlined,
-                                TodayScope.mine => Icons.lock_outline,
-                                TodayScope.together =>
-                                  Icons.people_alt_outlined,
-                              },
-                              color: c.primary,
-                              size: 17,
-                            ),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                _label(scope),
-                                style: theme.textTheme.labelLarge,
-                              ),
-                            ),
-                            const SpaceIcon(Icons.expand_more, size: 17),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        if (personal) PersonalMasthead(child: heading) else heading,
-        if (!compact) ...[
-          const SizedBox(height: 12),
+    final size = (MediaQuery.sizeOf(context).width * .089)
+        .clamp(28.0, 34.5)
+        .toDouble();
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4, end: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Row(
             children: [
-              for (final view in TodayScope.values)
-                Expanded(
-                  child: Semantics(
-                    selected: scope == view,
-                    child: TextButton(
-                      key: ValueKey(view),
-                      onPressed: () => onChanged(view),
-                      child: Text(_label(view)),
+              Expanded(
+                child: Text(
+                  todayDate(date),
+                  style: TextStyle(
+                    fontSize: ar ? 14 : 11.8,
+                    letterSpacing: ar ? 0 : 1.42,
+                    fontWeight: FontWeight.w700,
+                    color: design.sub,
+                  ),
+                ),
+              ),
+              if (compact)
+                PopupMenuButton<TodayScope>(
+                  tooltip: todayCopy('Filter Today', 'تصفية اليوم'),
+                  initialValue: scope,
+                  onSelected: onChanged,
+                  itemBuilder: (_) => [
+                    for (final view in TodayScope.values)
+                      CheckedPopupMenuItem(
+                        value: view,
+                        checked: view == scope,
+                        child: Text(_label(view)),
+                      ),
+                  ],
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: 48,
+                      maxWidth: MediaQuery.sizeOf(context).width * .39,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SpaceIcon(
+                          switch (scope) {
+                            TodayScope.all => Icons.layers_outlined,
+                            TodayScope.mine => Icons.lock_outline,
+                            TodayScope.together => Icons.people_alt_outlined,
+                          },
+                          color: design.link,
+                          size: 17,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            _label(scope),
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: design.link,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        SpaceIcon(
+                          Icons.expand_more,
+                          size: 19,
+                          color: design.link,
+                        ),
+                      ],
                     ),
                   ),
                 ),
             ],
           ),
+          Semantics(
+            header: true,
+            label: greeting,
+            excludeSemantics: true,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: split < 0
+                        ? greeting
+                        : greeting.substring(0, split + 1),
+                  ),
+                  if (split >= 0)
+                    TextSpan(
+                      text: ' ${greeting.substring(split + 2)}',
+                      style: TextStyle(
+                        color: design.link,
+                        fontStyle: ar ? FontStyle.normal : FontStyle.italic,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                ],
+              ),
+              style: design
+                  .title(size)
+                  .copyWith(height: 1.18, letterSpacing: ar ? 0 : -1.12),
+            ),
+          ),
+          if (!compact)
+            Row(
+              children: [
+                for (final view in TodayScope.values)
+                  Expanded(
+                    child: Semantics(
+                      selected: scope == view,
+                      child: TextButton(
+                        key: ValueKey(view),
+                        onPressed: () => onChanged(view),
+                        child: Text(_label(view)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
         ],
-        const SizedBox(height: 13),
-      ],
+      ),
     );
   }
 }
 
-/// Personal space gets a quiet seasonal view behind the greeting. No
-/// relationship prompt or shared imagery is shown before membership is known.
-class PersonalMasthead extends StatelessWidget {
-  const PersonalMasthead({super.key, required this.child});
-  final Widget child;
+/// A single text line carries the living arrangement. Only a confirmed
+/// partner reaches this widget, and only future meetings get a countdown.
+class TodayConnection extends StatelessWidget {
+  const TodayConnection({
+    super.key,
+    required this.partner,
+    required this.onConfigure,
+    this.days,
+    this.unset = false,
+  });
+  final String partner;
+  final VoidCallback onConfigure;
+  final int? days;
+  final bool unset;
+
   @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    alignment: AlignmentDirectional.centerStart,
-    children: [
-      PositionedDirectional(
-        start: -16,
-        end: -16,
-        top: -10,
-        bottom: -8,
-        child: HeaderPhotograph(
-          quiet: MediaQuery.textScalerOf(context).scale(16) > 21,
-        ),
-      ),
-      ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 142),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: FractionallySizedBox(
-            widthFactor: MediaQuery.textScalerOf(context).scale(16) > 21
-                ? .88
-                : .53,
-            alignment: AlignmentDirectional.centerStart,
-            child: child,
+  Widget build(BuildContext context) {
+    final design = SpaceDesign.of(context);
+    final n = days;
+    final ar = OneSpacePhrases.arabic;
+    final quantity = n == null || n < 0
+        ? null
+        : n == 0
+        ? todayCopy('today', 'اليوم')
+        : todayCopy(
+            n == 1 ? '1 day' : '$n days',
+            n == 1
+                ? 'يوم واحد'
+                : n == 2
+                ? 'يومان'
+                : n <= 10
+                ? '$n أيام'
+                : '$n يومًا',
+          );
+    const strong = TextStyle(fontWeight: FontWeight.w700);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onConfigure,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(3, 7, 3, 7),
+          child: Row(
+            children: [
+              SpaceIcon(Icons.favorite_rounded, size: 19, color: design.pink),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      if (unset)
+                        TextSpan(text: tt('Tell OneSpace how you live'))
+                      else if (quantity != null) ...[
+                        if (n == 0) ...[
+                          TextSpan(
+                            text: todayCopy(
+                              'You see $partner ',
+                              'لقاؤك مع $partner ',
+                            ),
+                          ),
+                          TextSpan(text: quantity, style: strong),
+                        ] else ...[
+                          TextSpan(text: quantity, style: strong),
+                          TextSpan(
+                            text: todayCopy(
+                              ' until you see $partner',
+                              ' حتى لقائك مع $partner',
+                            ),
+                          ),
+                        ],
+                      ] else ...[
+                        TextSpan(
+                          text: todayCopy('Your space with ', 'مساحتك مع '),
+                        ),
+                        TextSpan(text: partner, style: strong),
+                      ],
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    color: design.ink,
+                    letterSpacing: ar ? 0 : -.32,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
-    ],
-  );
+    );
+  }
 }
 
-class TodayPhotograph extends StatelessWidget {
-  const TodayPhotograph({
+/// Both wide editorial cards use a single row. Content can wrap naturally
+/// for large text or long names, without covering the illustration.
+class TodayFeature extends StatelessWidget {
+  const TodayFeature({
     super.key,
-    required this.heading,
-    required this.value,
-    required this.onConfigure,
+    required this.title,
+    required this.subtitle,
+    required this.onOpen,
+    required this.art,
+    required this.tone,
+    this.trailing,
+    this.unread = false,
   });
-  final String heading, value;
-  final VoidCallback onConfigure;
+  final String title, subtitle, art, tone;
+  final VoidCallback onOpen;
+  final Widget? trailing;
+  final bool unread;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = theme.colorScheme;
-    final ar = OneSpacePhrases.arabic;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const PositionedDirectional(
-              start: -16,
-              end: -16,
-              top: -8,
-              bottom: -8,
-              child: HeaderPhotograph(paired: true),
-            ),
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onConfigure,
-                borderRadius: BorderRadius.circular(24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: width,
-                    minHeight: (width * .56).clamp(180.0, 288.0),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      top: 30,
-                      bottom: 30,
-                      end: width * .45,
-                    ),
+    final design = SpaceDesign.of(context);
+    final compact =
+        MediaQuery.sizeOf(context).width < 350 ||
+        MediaQuery.textScalerOf(context).scale(16) > 22;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      child: Material(
+        color: todayCardColor(context, tone),
+        borderRadius: BorderRadius.circular(21),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(21),
+          onTap: onOpen,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 98),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 12, 9, 12),
+              child: Row(
+                children: [
+                  SpaceArt(art, width: compact ? 60 : 82),
+                  const SizedBox(width: 10),
+                  Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SpaceIcon(
-                          Icons.favorite_rounded,
-                          size: 20,
-                          color: c.primary,
-                        ),
-                        const SizedBox(height: 10),
                         Text(
-                          heading,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: c.onSurface,
-                            fontWeight: FontWeight.w700,
-                            shadows: [Shadow(color: c.surface, blurRadius: 8)],
-                          ),
+                          title,
+                          style: design.title(21.4),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (value.isNotEmpty)
-                          Text(
-                            value,
-                            style: theme.textTheme.headlineLarge?.copyWith(
-                              fontSize: value.length > 16 ? 24 : 42,
-                              letterSpacing: ar ? 0 : -1.4,
-                              fontStyle: ar
-                                  ? FontStyle.normal
-                                  : FontStyle.italic,
-                              fontWeight: FontWeight.w500,
-                              color: c.onSurface,
-                              height: ar ? 1.38 : 1.18,
-                              shadows: [
-                                Shadow(color: c.surface, blurRadius: 8),
-                              ],
-                            ),
-                          ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: TextStyle(fontSize: 14.6, color: design.sub),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),
-                ),
+                  if (unread) ...[
+                    const SizedBox(width: 4),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: design.pink,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const SizedBox.square(dimension: 8),
+                    ),
+                  ],
+                  trailing ??
+                      SpaceIcon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: design.sub,
+                      ),
+                ],
               ),
             ),
-            PositionedDirectional(
-              top: 0,
-              end: 0,
-              child: IconButton(
-                tooltip: tt('How we live'),
-                onPressed: onConfigure,
-                icon: CircleAvatar(
-                  radius: 15,
-                  backgroundColor: c.surface.withValues(alpha: .79),
-                  child: SpaceIcon(
-                    Icons.more_horiz,
-                    color: c.primary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ),
+      ),
     );
   }
 }
@@ -347,118 +389,19 @@ class TodayLetter extends StatelessWidget {
   final VoidCallback onOpen;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final ar = OneSpacePhrases.arabic;
-    final title = sender.isEmpty
-        ? tt('Letters')
-        : todayCopy('A letter from $sender', 'رسالة من $sender');
-    return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 6),
-      child: Semantics(
-        label: tt('{} unread').replaceFirst(
-          '{}',
-          MaterialLocalizations.of(context).formatDecimal(unread),
-        ),
-        child: Material(
-          color: dark ? const Color(0xff472f36) : const Color(0xfff5e7dd),
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: onOpen,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 91,
-                  height: 66,
-                  child: ClipRect(
-                    child: Transform.rotate(
-                      angle: -.24,
-                      child: CustomPaint(painter: _Envelope()),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: ar ? null : 'Script',
-                      fontSize: ar ? 18 : 24,
-                      height: 1.3,
-                      color: dark
-                          ? const Color(0xfffff0e7)
-                          : const Color(0xff4b1e2e),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: CircleAvatar(
-                    radius: 5,
-                    backgroundColor: dark
-                        ? const Color(0xffffbec9)
-                        : const Color(0xff803254),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return TodayFeature(
+      title: sender.isEmpty
+          ? tt('Letters')
+          : todayCopy('A letter from $sender', 'رسالة من $sender'),
+      // Unopened and sealed letter text is never fetched by Today.
+      subtitle: tt('{} unread').replaceFirst(
+        '{}',
+        MaterialLocalizations.of(context).formatDecimal(unread),
       ),
+      art: 'letter',
+      tone: 'rose',
+      unread: true,
+      onOpen: onOpen,
     );
   }
-}
-
-class _Envelope extends CustomPainter {
-  @override
-  void paint(Canvas c, Size s) {
-    c.translate(-18, 10);
-    final rect = Rect.fromLTWH(-8, 0, s.width + 12, s.height + 15);
-    final body = Path()..addRect(rect);
-    c.drawShadow(body, const Color(0xff603c2d), 6, false);
-    c.drawPath(
-      body,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xffd2ad93), Color(0xfff4e4d4)],
-        ).createShader(rect),
-    );
-    final flap = Path()
-      ..moveTo(-8, 0)
-      ..lineTo(46, 40)
-      ..lineTo(s.width + 4, 0)
-      ..close();
-    c.drawShadow(flap, const Color(0xff5e3527), 4, false);
-    c.drawPath(
-      flap,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xffebceba), Color(0xfffff5e9)],
-        ).createShader(rect),
-    );
-    c.drawCircle(
-      const Offset(46, 38),
-      10,
-      Paint()..color = const Color(0xff722e26),
-    );
-    c.drawCircle(
-      const Offset(46, 38),
-      8,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = const Color(0xffc78364),
-    );
-    c.drawPath(
-      Path()
-        ..moveTo(46, 42)
-        ..cubicTo(34, 33, 45, 33, 46, 37)
-        ..cubicTo(49, 31, 56, 35, 46, 42),
-      Paint()..color = const Color(0xffa65745),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Envelope oldDelegate) => false;
 }

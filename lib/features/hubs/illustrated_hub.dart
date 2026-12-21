@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,23 +22,21 @@ class HomeDock extends StatelessWidget {
     final scheme = theme.colorScheme;
     final contrast = MediaQuery.highContrastOf(context);
     final largeType = MediaQuery.textScalerOf(context).scale(12) > 17;
-    final paper = contrast
-        ? scheme.surface
-        : theme.cardTheme.color ?? scheme.surface;
+    final design = SpaceDesign.of(context);
     Widget label(HomeDestination tab) {
       final selected = tab == current;
       return Text(
         tt(tab.title),
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 11.5,
+          fontSize: 12.6,
           height: 1.4,
           color: contrast
               ? scheme.onSurface
               : selected
-              ? scheme.primary
-              : scheme.onSurfaceVariant,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ? design.link
+              : design.sub,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
         ),
       );
     }
@@ -76,67 +75,51 @@ class HomeDock extends StatelessWidget {
       );
     }
 
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.fromLTRB(10, 4, 10, 9),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: paper,
-          borderRadius: BorderRadius.circular(34),
-          border: contrast ? Border.all(color: scheme.onSurface) : null,
-          boxShadow: contrast
-              ? null
-              : [
-                  BoxShadow(
-                    color: scheme.shadow.withValues(alpha: .105),
-                    blurRadius: 24,
-                    offset: const Offset(0, 7),
-                  ),
-                  BoxShadow(
-                    color: scheme.primary.withValues(alpha: .065),
-                    blurRadius: 6,
-                  ),
-                ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: contrast ? scheme.surface : design.nav,
+        border: Border(
+          top: BorderSide(
+            color: contrast
+                ? scheme.onSurface
+                : design.ink.withValues(alpha: .105),
+            width: 1,
+          ),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(34),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(5, 4, 5, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    for (final tab in HomeDestination.values) ...[
-                      if (tab == HomeDestination.connect && create != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: create,
-                        ),
-                      Expanded(child: item(tab)),
-                    ],
-                  ],
-                ),
-                // Give larger type the full width. All four tab names remain
-                // individually available to assistive technology.
-                if (largeType)
-                  ExcludeSemantics(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: label(current),
+                for (final tab in HomeDestination.values) ...[
+                  if (tab == HomeDestination.connect && create != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 11),
+                      child: create,
                     ),
-                  ),
+                  Expanded(child: item(tab)),
+                ],
               ],
             ),
-          ),
+            if (largeType)
+              ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: label(current),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Each tab completes a small action as its ink settles. The bloom and glyph
-/// share a clock so reversing a selection never leaves an old pill behind.
+/// A brief lift joins the outline and selected states without moving the target.
 class DestinationGlyph extends StatelessWidget {
   const DestinationGlyph(this.tab, {super.key, required this.active})
     : _inDock = false;
@@ -176,27 +159,20 @@ class _DockMark extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final lift = 4 * t * (1 - t);
     final center = size.center(Offset.zero);
-    if (dock && t > 0) {
+    if (contrast && dock && t > 0) {
       final bounds = Rect.fromCenter(
         center: center,
         width: size.width * (.61 + .39 * t + .08 * lift),
         height: 30 - 3 * lift,
       );
       final shape = RRect.fromRectAndRadius(bounds, const Radius.circular(17));
-      final tint = c.brightness == Brightness.dark ? .19 : .13;
       canvas.drawRRect(
         shape,
-        Paint()..color = c.primary.withValues(alpha: t * tint),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = c.onSurface
+          ..strokeWidth = 1.6,
       );
-      if (contrast) {
-        canvas.drawRRect(
-          shape,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..color = c.onSurface
-            ..strokeWidth = 1.6,
-        );
-      }
     }
     final color = contrast
         ? c.onSurface
@@ -363,40 +339,16 @@ class _CreateMarkState extends State<CreateMark> {
           transformHitTests: false,
           child: child,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: c.primary,
-            boxShadow: contrast
-                ? null
-                : [
-                    BoxShadow(
-                      color: c.primary.withValues(alpha: .24),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-            gradient: contrast
-                ? null
-                : RadialGradient(
-                    center: const Alignment(-.55, -.85),
-                    radius: 1.08,
-                    colors: [
-                      Color.lerp(c.primary, c.tertiary, .57)!,
-                      c.primary,
-                      Color.lerp(c.primary, c.onSurface, .1)!,
-                    ],
-                    stops: const [0, .58, 1],
-                  ),
-          ),
+        child: SizedBox.square(
+          dimension: 58,
           child: FloatingActionButton(
             key: const Key('globalQuickAdd'),
             heroTag: 'quick-add',
             shape: const CircleBorder(),
             elevation: 0,
             highlightElevation: 0,
-            backgroundColor: Colors.transparent,
-            foregroundColor: c.onPrimary,
+            backgroundColor: contrast ? c.primary : SpaceDesign.blue,
+            foregroundColor: contrast ? c.onPrimary : Colors.white,
             tooltip: tt('Quick add'),
             onPressed: widget.onPressed,
             child: const SpaceIcon(Icons.add_rounded, size: 33),

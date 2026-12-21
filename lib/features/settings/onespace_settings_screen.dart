@@ -1,11 +1,12 @@
 import 'package:onespace/theme/space_icon.dart';
+
+import '../../theme/space_design.dart';
+
 import 'package:onespace/theme/scene.dart';
 
 import '../profile/change_password_screen.dart';
 import 'account_data_screen.dart';
 import '../spaces/my_space_screen.dart';
-import '../../theme/onespace_appearance.dart';
-import '../../theme/space_look.dart';
 import '../profile/account_surfaces.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -50,14 +51,8 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         });
   }
 
-  void page(String title, Widget child) => push(
-    Scaffold(
-      appBar: AppBar(title: Text(tt(title))),
-      body: SafeArea(child: child),
-    ),
-  );
-  void preference(String title, String section) =>
-      page(title, ProfileSettingsScreen(settingsOnly: true, section: section));
+  void preference(String section) =>
+      push(ProfileSettingsScreen(settingsOnly: true, section: section));
   @override
   Widget build(BuildContext context) {
     final query = search.text.trim().toLowerCase();
@@ -121,27 +116,17 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
           Icons.palette_outlined,
           tr(context, 'themeSettings'),
           () => push(const AppearanceSettingsScreen()),
-          hint: SpaceLook.current.label(OneSpacePhrases.arabic),
+          hint: AppearanceSettingsScreen.currentLabel,
           tags: [
-            tt('Colors, background and dark mode'),
-            tt('Seasons'),
             tr(context, 'themeBrightness'),
-            for (final look in [
-              ...SpaceLook.everyday,
-              ...SpaceLook.special,
-              SpaceLook.automatic(SpaceLook.everyday.first),
-            ])
-              look.label(OneSpacePhrases.arabic),
-            for (final p in OneSpacePalette.values)
-              AppearanceSettingsScreen.paletteLabel(context, p),
-            for (final b in BackgroundStyle.values)
-              tt(OneSpaceAppearance.backgroundName(b)),
+            for (final mode in ThemeMode.values)
+              AppearanceSettingsScreen.label(mode),
           ].join(' '),
         ),
       item(
         Icons.language_rounded,
         tt('Language and currency'),
-        () => preference('Language and currency', 'language'),
+        () => preference('language'),
         tags: tt('Preferred currency'),
       ),
     ]);
@@ -149,7 +134,7 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
       item(
         Icons.badge_outlined,
         tt('Preferred names & labels'),
-        () => preference('Preferred names & labels', 'labels'),
+        () => preference('labels'),
         tags: tt('Manage the names used for your partner'),
       ),
       item(
@@ -168,7 +153,7 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
       item(
         Icons.bedtime_outlined,
         tt('Working hours & sleep'),
-        () => preference('Daily schedule', 'schedule'),
+        () => preference('schedule'),
         tags: tt('Set days, hours and quiet-time preferences'),
       ),
       item(
@@ -195,7 +180,7 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
       item(
         Icons.cloud_outlined,
         tt('Weather city'),
-        () => preference('Weather city', 'weather'),
+        () => preference('weather'),
         tags: tt('Choose your city; use the phone time zone automatically'),
       ),
       (
@@ -235,6 +220,12 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(tt('Settings')),
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 18),
+            child: SpaceArt('settings', width: 68),
+          ),
+        ],
         backgroundColor: Colors.transparent,
       ),
       body: SafeArea(

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/onespace_locale_controller.dart';
@@ -12,10 +13,11 @@ class AuthLanguageSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.topEnd,
-    child: DecoratedBox(
+    child: Container(
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(30),
+        color: SpaceDesign.of(context).well,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -43,12 +45,14 @@ class AuthLanguageSwitcher extends StatelessWidget {
     ),
   );
   ButtonStyle _style(BuildContext context, bool active) {
-    final c = Theme.of(context).colorScheme;
+    final c = SpaceDesign.of(context);
     return TextButton.styleFrom(
-      minimumSize: const Size(56, 46),
-      shape: const StadiumBorder(),
-      backgroundColor: active ? c.primaryContainer : null,
-      foregroundColor: active ? c.onPrimaryContainer : c.onSurfaceVariant,
+      minimumSize: const Size(46, 39),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+      backgroundColor: active ? c.base : null,
+      foregroundColor: active ? c.link : c.sub,
     );
   }
 }

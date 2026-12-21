@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 import 'package:material_ui/material_ui.dart';
@@ -303,17 +304,11 @@ class _CollectionHistoryScreenState extends State<CollectionHistoryScreen> {
                     child: Stack(
                       alignment: AlignmentDirectional.centerStart,
                       children: [
-                        const Positioned.fill(
-                          child: SceneArt(mode: SceneMode.personal),
-                        ),
                         Padding(
                           padding: const EdgeInsets.all(14),
                           child: Row(
                             children: [
-                              SpaceIcon(
-                                Icons.history_rounded,
-                                color: theme.colorScheme.primary,
-                              ),
+                              const SpaceArt('timeline', width: 52),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(

@@ -1,4 +1,6 @@
-import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/space_design.dart';
+
+import 'connect_surfaces.dart';
 
 import 'paper_sky.dart';
 
@@ -9,7 +11,29 @@ import '../../core/current_space_cache.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
-/// Recognizable emojis are kept within the same colored icon circle.
+String gestureArtwork(String? kind) => switch (kind) {
+  'hug' => 'hug',
+  'kiss' => 'kiss',
+  'thinking' => 'letter',
+  'smile' => 'great',
+  'lucky' => 'occasions',
+  'morning' => 'morning',
+  'goodnight' => 'night',
+  'thanks' => 'letters',
+  'proud' => 'medal',
+  'support' => 'checkin',
+  'get_well' => 'flower',
+  'celebrate' => 'occasions',
+  'date_night' => 'dinner',
+  'call_me' => 'call',
+  'safe_travels' => 'plane',
+  'miss_you' => 'apart',
+  'miss_home' || 'miss_together' => 'together',
+  'miss_kids' => 'scrapbook',
+  'miss_pets' => 'photo',
+  _ => 'heart',
+};
+
 class GestureKindSymbol extends StatelessWidget {
   const GestureKindSymbol({
     super.key,
@@ -22,9 +46,7 @@ class GestureKindSymbol extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
-    // Use native symbols for consistent Material iconography instead of emoji.
-    // This also avoids inconsistent platform-dependent emoji rendering.
-    return SpaceIcon(GestureTheme.forKind(kind).icon, color: color, size: size);
+    return SpaceArt(gestureArtwork(kind), width: size, height: size);
   }
 }
 
@@ -253,134 +275,197 @@ class _GestureHistoryScreenState extends State<GestureHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final me = Supabase.instance.client.auth.currentUser?.id;
-    return Scaffold(
-      appBar: AppBar(title: Text(tt('Our gestures'))),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: PaperSky(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 12,
-                ),
-                child: Center(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 10,
-                    children: [
-                      for (final box in [
-                        ('received', 'Received', Icons.favorite_outline),
-                        ('sent', 'Sent', Icons.outgoing_mail),
-                      ])
-                        ChoiceChip(
-                          avatar: SpaceIcon(box.$3, size: 18),
-                          showCheckmark: false,
-                          label: Text(tt(box.$2)),
-                          selected: tab == box.$1,
-                          onSelected: (_) => setState(() => tab = box.$1),
-                        ),
-                    ],
-                  ),
-                ),
+    return SpacePaper(
+      'connect',
+      child: Scaffold(
+        appBar: connectBar(context, tt('Our gestures'), 'love'),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 18, 14),
+              child: ConnectTabs(
+                options: {'received': tt('Received'), 'sent': tt('Sent')},
+                value: tab,
+                onChange: (v) => setState(() => tab = v),
               ),
             ),
-          ),
-          Expanded(
-            child: space == null || me == null
-                ? const Center(child: CircularProgressIndicator())
-                : StreamBuilder<List<Map<String, dynamic>>>(
-                    stream: Supabase.instance.client
-                        .from('partner_gestures')
-                        .stream(primaryKey: ['id'])
-                        .eq('space_id', space!)
-                        .order('created_at', ascending: false)
-                        .limit(100),
-                    builder: (ctx, s) {
-                      if (s.hasError) {
-                        return Center(
-                          child: Text(tt('Unable to load gesture history')),
-                        );
-                      }
-                      if (!s.hasData) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final items = s.data!
-                          .where(
-                            (item) => tab == 'sent'
-                                ? item['sender_id'] == me
-                                : item['recipient_id'] == me,
-                          )
-                          .toList();
-                      if (items.isEmpty) {
-                        return Center(
-                          child: Text(tt('No ') + tab + ' gestures yet.'),
-                        );
-                      }
-                      return ListView.builder(
-                        itemCount: items.length,
-                        itemBuilder: (ctx, i) {
-                          final item = items[i];
-                          final style = GestureTheme.forKind(
-                            item['kind']?.toString(),
+            Expanded(
+              child: space == null || me == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : StreamBuilder<List<Map<String, dynamic>>>(
+                      stream: Supabase.instance.client
+                          .from('partner_gestures')
+                          .stream(primaryKey: ['id'])
+                          .eq('space_id', space!)
+                          .order('created_at', ascending: false)
+                          .limit(100),
+                      builder: (ctx, s) {
+                        if (s.hasError) {
+                          return Center(
+                            child: Text(tt('Unable to load gesture history')),
                           );
-                          return Card(
-                            color: Color.alphaBlend(
-                              style.color.withValues(alpha: .10),
-                              Theme.of(context).colorScheme.surface,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusDirectional.only(
-                                topStart: const Radius.circular(22),
-                                topEnd: const Radius.circular(22),
-                                bottomStart: Radius.circular(
-                                  tab == 'sent' ? 22 : 4,
-                                ),
-                                bottomEnd: Radius.circular(
-                                  tab == 'sent' ? 4 : 22,
-                                ),
-                              ),
-                            ),
-                            elevation: 0,
-                            margin: EdgeInsetsDirectional.fromSTEB(
-                              tab == 'sent' ? 36 : 12,
-                              4,
-                              tab == 'sent' ? 12 : 36,
-                              6,
-                            ),
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: style.color.withValues(
-                                  alpha: .16,
-                                ),
-                                child: GestureKindSymbol(
-                                  kind: item['kind']?.toString(),
-                                  color: style.color,
-                                ),
-                              ),
-                              title: Text(
-                                tt(item['message']?.toString() ?? ''),
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(height: 1.4),
-                              ),
-                              subtitle: Text(
-                                tt(
-                                  _sentAt(ctx, item['created_at']) +
-                                      '\n' +
-                                      (item['automated'] == true
-                                          ? 'Scheduled automatically'
-                                          : 'Sent personally'),
-                                ),
-                              ),
+                        }
+                        if (!s.hasData) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        final items = s.data!
+                            .where(
+                              (item) => tab == 'sent'
+                                  ? item['sender_id'] == me
+                                  : item['recipient_id'] == me,
+                            )
+                            .toList();
+                        if (items.isEmpty) {
+                          return Center(
+                            child: Text(
+                              tab == 'sent'
+                                  ? connectText(
+                                      'No sent gestures yet.',
+                                      'لا توجد لفتات مرسلة بعد.',
+                                    )
+                                  : connectText(
+                                      'No received gestures yet.',
+                                      'لا توجد لفتات مستلمة بعد.',
+                                    ),
                             ),
                           );
-                        },
-                      );
-                    },
-                  ),
-          ),
-        ],
+                        }
+                        return ListView.builder(
+                          itemCount: items.length,
+                          itemBuilder: (ctx, i) {
+                            final item = items[i];
+                            final style = GestureTheme.forKind(
+                              item['kind']?.toString(),
+                            );
+                            final d = SpaceDesign.of(ctx);
+                            final art = gestureArtwork(
+                              item['kind']?.toString(),
+                            );
+                            final message = item['message']?.toString() ?? '';
+                            final content = tt(message);
+                            final when = _sentAt(ctx, item['created_at']);
+                            return Card(
+                              color: d.tint(tab == 'sent' ? 'blue' : 'rose'),
+                              elevation: 0,
+                              margin: const EdgeInsetsDirectional.fromSTEB(
+                                18,
+                                0,
+                                18,
+                                14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
+                                leading: SpaceArt(art, width: 52),
+                                onTap: () => Navigator.push(
+                                  ctx,
+                                  MaterialPageRoute<void>(
+                                    builder: (context) => SpacePaper(
+                                      'connect',
+                                      child: Scaffold(
+                                        appBar: AppBar(
+                                          title: Text(tt('Our gestures')),
+                                        ),
+                                        body: ListView(
+                                          padding: const EdgeInsets.all(18),
+                                          children: [
+                                            Material(
+                                              borderRadius:
+                                                  BorderRadius.circular(22),
+                                              color: d.soft,
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 22,
+                                                      vertical: 30,
+                                                    ),
+                                                child: Column(
+                                                  children: [
+                                                    SpaceArt(art, width: 109),
+                                                    const SizedBox(height: 16),
+                                                    Text(
+                                                      tt(style.title),
+                                                      style: d.title(24),
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                    ),
+                                                    const SizedBox(height: 10),
+                                                    Text(
+                                                      when,
+                                                      style: TextStyle(
+                                                        color: d.sub,
+                                                        fontSize: 13,
+                                                      ),
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                    ),
+                                                    const SizedBox(height: 16),
+                                                    SelectableText(
+                                                      content,
+                                                      style: TextStyle(
+                                                        color: d.ink,
+                                                        fontFamily:
+                                                            OneSpacePhrases
+                                                                .arabic
+                                                            ? null
+                                                            : 'Script',
+                                                        fontSize:
+                                                            OneSpacePhrases
+                                                                .arabic
+                                                            ? 19
+                                                            : 25,
+                                                        height: 1.28,
+                                                      ),
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                title: Text(
+                                  content,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: d.ink,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  tt(
+                                    _sentAt(ctx, item['created_at']) +
+                                        '\n' +
+                                        (item['automated'] == true
+                                            ? 'Scheduled automatically'
+                                            : 'Sent personally'),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

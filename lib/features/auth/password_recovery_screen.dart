@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth_redirect.dart';
-import '../../core/editor_scaffold.dart' show EditorIllustration;
+import 'access_page.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
@@ -67,80 +67,68 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tt('Password recovery'))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              shrinkWrap: true,
-              children: [
-                AccountCover(
-                  illustrated: true,
-                  title: tt(
-                    _sent ? 'Check your email' : 'Forgot your password?',
-                  ),
-                  emblem: const AccountGlyph(
-                    Icons.mark_email_read_outlined,
-                    inverted: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  tt(
-                    _sent
-                        ? 'If that email address has an account, follow the '
-                              'recovery link. Open the link on this device '
-                              'to return to OneSpace.'
-                        : 'We will send a recovery link to your account email.',
-                  ),
-                ),
-                if (_sent) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    tt(
-                      'Your current password remains valid until the new one is successfully saved.',
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 22),
-                if (!_sent)
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: InputDecoration(
-                      prefixIcon: const SpaceIcon(Icons.alternate_email),
-                      labelText: tt('Email address'),
-                    ),
-                  ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  AccountNotice(tt(_error!), error: true),
-                ],
-                const SizedBox(height: 18),
-                if (!_sent)
-                  FilledButton.icon(
-                    icon: const SpaceIcon(Icons.send_rounded),
-                    onPressed: _sending ? null : _requestReset,
-                    label: Text(
-                      tt(
-                        _sending ? tt('Sending...') : tt('Send recovery link'),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                OutlinedButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(tt('Back to sign in')),
-                ),
-              ],
+    void back() => Navigator.of(context).maybePop();
+    return AccessPage(
+      title: tt(_sent ? 'Check your email' : 'Forgot your password?'),
+      icon: Icons.mark_email_read_outlined,
+      loading: _sending,
+      cancel: back,
+      action: _sent
+          ? null
+          : FilledButton.icon(
+              icon: const SpaceIcon(Icons.send_rounded, size: 18),
+              iconAlignment: IconAlignment.end,
+              onPressed: _sending ? null : _requestReset,
+              label: Text(
+                _sending ? tt('Sending...') : tt('Send recovery link'),
+                textAlign: TextAlign.center,
+              ),
             ),
+      children: [
+        Text(
+          tt(
+            _sent
+                ? 'If that email address has an account, follow the '
+                      'recovery link. Open the link on this device '
+                      'to return to OneSpace.'
+                : 'We will send a recovery link to your account email.',
           ),
         ),
-      ),
+        const SizedBox(height: 15),
+        if (_sent)
+          Text(
+            tt(
+              'Your current password remains valid until the new one is successfully saved.',
+            ),
+          )
+        else
+          TextField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            autocorrect: false,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) {
+              if (!_sending) _requestReset();
+            },
+            decoration: InputDecoration(
+              prefixIcon: const SpaceIcon(Icons.alternate_email, size: 20),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelText: tt('Email address'),
+            ),
+          ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          AccountNotice(tt(_error!), error: true),
+        ],
+        const SizedBox(height: 12),
+        AccessLink(
+          icon: Icons.person_outline,
+          label: tt('Back to sign in'),
+          onPressed: back,
+        ),
+        const AccessHelp(),
+      ],
     );
   }
 }
@@ -215,99 +203,82 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     await Supabase.instance.client.auth.signOut();
   }
 
+  bool hideNew = true;
+  bool hideConfirmation = true;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const EditorIllustration(Icons.shield_outlined),
-        title: Text(tt('Set a new password')),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Flexible(
-                    child: SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            tt(
-                              'Choose a new password to finish account recovery.',
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          AccountNotice(
-                            tt(
-                              'Your current password remains valid until the new one is successfully saved.',
-                            ),
-                            icon: Icons.verified_user_outlined,
-                          ),
-                          const SizedBox(height: 14),
-                          TextField(
-                            controller: _password,
-                            textInputAction: TextInputAction.next,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            obscureText: true,
-                            autofillHints: const [AutofillHints.newPassword],
-                            decoration: InputDecoration(
-                              labelText: tt('New password (8+ characters)'),
-                              prefixIcon: const SpaceIcon(
-                                Icons.lock_outline,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          TextField(
-                            controller: _confirmation,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            autofillHints: const [AutofillHints.newPassword],
-                            obscureText: true,
-                            decoration: InputDecoration(
-                              labelText: tt('Confirm new password'),
-                              prefixIcon: const SpaceIcon(
-                                Icons.lock_outline,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                          if (_error != null) ...[
-                            const SizedBox(height: 12),
-                            AccountNotice(tt(_error!), error: true),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  FilledButton(
-                    onPressed: _busy ? null : _updatePassword,
-                    child: Text(
-                      tt(_busy ? tt('Updating...') : tt('Update password')),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _busy ? null : _cancel,
-                    child: Text(tt('Cancel recovery and sign out')),
-                  ),
-                ],
-              ),
+    Widget passwordField({required bool first}) {
+      final hidden = first ? hideNew : hideConfirmation;
+      return TextField(
+        controller: first ? _password : _confirmation,
+        textInputAction: first ? TextInputAction.next : TextInputAction.done,
+        autocorrect: false,
+        enableSuggestions: false,
+        obscureText: hidden,
+        autofillHints: const [AutofillHints.newPassword],
+        decoration: InputDecoration(
+          labelText: first
+              ? tt('New password (8+ characters)')
+              : tt('Confirm new password'),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          prefixIcon: const SpaceIcon(Icons.lock_outline, size: 20),
+          suffixIcon: IconButton(
+            tooltip: hidden ? tt('Show passwords') : tt('Hide passwords'),
+            icon: SpaceIcon(
+              hidden
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
             ),
+            onPressed: () => setState(() {
+              if (first) {
+                hideNew = !hidden;
+              } else {
+                hideConfirmation = !hidden;
+              }
+            }),
           ),
         ),
+      );
+    }
+
+    return AccessPage(
+      title: tt('Set a new password'),
+      icon: Icons.lock_outline_rounded,
+      loading: _busy,
+      action: FilledButton(
+        onPressed: _busy ? null : _updatePassword,
+        child: Text(_busy ? tt('Updating...') : tt('Update password')),
       ),
+      children: [
+        Text(tt('Choose a new password to finish account recovery.')),
+        const SizedBox(height: 14),
+        AutofillGroup(
+          child: Column(
+            children: [
+              passwordField(first: true),
+              const SizedBox(height: 12),
+              passwordField(first: false),
+            ],
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          AccountNotice(tt(_error!), error: true),
+        ],
+        const SizedBox(height: 14),
+        AccountNotice(
+          tt(
+            'Your current password remains valid until the new one is successfully saved.',
+          ),
+          icon: Icons.verified_user_outlined,
+        ),
+        AccessLink(
+          icon: Icons.logout_rounded,
+          label: tt('Cancel recovery and sign out'),
+          onPressed: _busy ? null : _cancel,
+        ),
+      ],
     );
   }
 }

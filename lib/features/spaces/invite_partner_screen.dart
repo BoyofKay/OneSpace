@@ -1,4 +1,7 @@
 import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/space_design.dart';
+
+import '../../core/editor_scaffold.dart';
 
 import '../profile/account_surfaces.dart';
 
@@ -176,6 +179,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       setState(() {
         _recipient = address;
         _token = token;
+        _editingRecipient = false;
       });
       await _load();
       try {
@@ -213,11 +217,8 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
         icon: const SpaceIcon(Icons.mark_email_unread_outlined, size: 30),
         title: Text(tt('Resend the invitation?')),
         content: Text(
-          tt('Send another OneSpace invitation to') +
-              ' ' +
-              _recipient! +
-              '? ' +
-              tt('The code and expiry date will stay the same.'),
+          "${tt('Send another OneSpace invitation to')} $_recipient? "
+          "${tt('The code and expiry date will stay the same.')}",
         ),
         actions: [
           TextButton(
@@ -324,227 +325,260 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ar = OneSpacePhrases.arabic;
+    final design = SpaceDesign.of(context);
+    if (!_loading && (!_hasActive || _editingRecipient)) {
+      final replace = _hasActive && _editingRecipient;
+      return EditorScaffold(
+        title: replace
+            ? (ar ? 'استبدال الدعوة' : 'Replace invitation')
+            : (ar ? 'دعوة الشريك' : 'Invite a partner'),
+        illustration: Icons.person_add_alt_1_outlined,
+        saveLabel: replace
+            ? (ar ? 'استبدال الدعوة' : 'Replace invitation')
+            : (ar ? 'إرسال الدعوة' : 'Send invitation'),
+        listenTo: [_email],
+        isNew: true,
+        isChanged: () => _email.text.trim() != (_recipient ?? ''),
+        isComplete: () => _validEmail,
+        saving: _busy,
+        missingHint: null,
+        onSave: () => _invite(replace: replace),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          children: [
+            TextField(
+              controller: _email,
+              enabled: !_busy,
+              onChanged: (_) => setState(() => _error = null),
+              textInputAction: TextInputAction.done,
+              keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.email],
+              decoration: InputDecoration(
+                labelText: tt('Partner email'),
+                hintText: 'name@example.com',
+                prefixIcon: const SpaceIcon(Icons.alternate_email),
+                errorText: _emailHint,
+                errorMaxLines: 4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              ar
+                  ? 'وحده من يؤكد هذا البريد الإلكتروني يستطيع قبول الدعوة.'
+                  : 'Only someone who verifies this email can accept.',
+              style: TextStyle(color: design.sub),
+            ),
+            const SizedBox(height: 18),
+            AccountNotice(
+              replace
+                  ? tt(
+                      'The previous invitation code will stop working immediately, even if the email has already been sent.',
+                    )
+                  : (ar
+                        ? 'لن يرى شريكك إلا ما تختار مشاركته.'
+                        : 'Your partner will only see what you choose to share.'),
+              icon: replace
+                  ? Icons.autorenew_rounded
+                  : Icons.lock_outline_rounded,
+            ),
+            if (replace)
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _email.text = _recipient ?? '';
+                        _editingRecipient = false;
+                        _error = null;
+                      }),
+                child: Text(tt('Keep invitation')),
+              ),
+            if (_error != null) AccountNotice(_error!, error: true),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(tt('Invite my partner'))),
-      body: SafeArea(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(18),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                children: [
-                  AccountCover(
-                    illustrated: !_hasActive,
-                    emblem: AccountGlyph(
-                      _hasActive
-                          ? Icons.mark_email_read_outlined
-                          : Icons.favorite_border,
-                      inverted: true,
+      body: SpacePaper(
+        'today',
+        child: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.all(18),
+                  children: [
+                    AccountCover(
+                      art: 'invite',
+                      title: tt('Your invitation is ready'),
+                      detail: tt(
+                        'Your invitation is tied to the email address below. Only that verified account can join.',
+                      ),
                     ),
-                    title: tt(
-                      _hasActive
-                          ? 'Your invitation is ready'
-                          : 'Start your shared space',
-                    ),
-                    detail: tt(
-                      _hasActive
-                          ? 'Your invitation is tied to the email address below. '
-                                'Only that verified account can join.'
-                          : 'Enter your partner’s email to send a private OneSpace invitation.',
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  TextField(
-                    controller: _email,
-                    enabled: !_busy && (!_hasActive || _editingRecipient),
-                    onChanged: (_) => setState(() {}),
-                    textInputAction: TextInputAction.done,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: InputDecoration(
-                      labelText: tt('Partner email'),
-                      prefixIcon: const SpaceIcon(Icons.alternate_email),
-                      errorText: _emailHint,
-                      errorMaxLines: 3,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  if (!_hasActive)
-                    FilledButton.icon(
-                      onPressed: _busy || !_validEmail ? null : () => _invite(),
-                      icon: const SpaceIcon(Icons.mail_outlined),
-                      label: Text(tt('Invite')),
-                    )
-                  else ...[
-                    AccountPanel(
-                      padding: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(15),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            AccountSectionTitle(tt('Invitation status')),
-                            const SizedBox(height: 6),
-                            AccountNotice(
-                              error: _delivery == 'send_failed',
-                              icon: _delivery == 'sent'
-                                  ? Icons.mark_email_read_outlined
-                                  : Icons.mail_outline_rounded,
-                              tt(
-                                _delivery == 'sent'
-                                    ? 'Email submitted to delivery provider'
-                                    : _delivery == 'send_failed'
-                                    ? 'Email not sent'
-                                    : 'Invitation saved',
+                    if (_recipient != null)
+                      Text(
+                        _recipient!,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: design.link,
+                        ),
+                      ),
+                    const SizedBox(height: 14),
+                    if (_hasActive) ...[
+                      AccountPanel(
+                        padding: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(15),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AccountSectionTitle(tt('Invitation status')),
+                              const SizedBox(height: 6),
+                              AccountNotice(
+                                error: _delivery == 'send_failed',
+                                icon: _delivery == 'sent'
+                                    ? Icons.mark_email_read_outlined
+                                    : Icons.mail_outline_rounded,
+                                tt(
+                                  _delivery == 'sent'
+                                      ? 'Email submitted to delivery provider'
+                                      : _delivery == 'send_failed'
+                                      ? 'Email not sent'
+                                      : 'Invitation saved',
+                                ),
                               ),
-                            ),
-                            if (_expiry != null) ...[
-                              const SizedBox(height: 9),
-                              Text(
-                                '${tt('Expires')}: ${_expiry!.toLocal().toString().split('.').first}',
-                              ),
-                            ],
-                            const SizedBox(height: 14),
-                            InvitationQr(code: _token!),
-                            const SizedBox(height: 12),
-                            Text(tt('Invitation code')),
-                            const SizedBox(height: 7),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color:
-                                    theme.colorScheme.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: SelectableText(
-                                      _token!,
-                                      textDirection: TextDirection.ltr,
-                                      style: const TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 13,
+                              if (_expiry != null) ...[
+                                const SizedBox(height: 9),
+                                Text(
+                                  '${tt('Expires')}: ${_expiry!.toLocal().toString().split('.').first}',
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                              InvitationQr(code: _token!),
+                              const SizedBox(height: 12),
+                              Text(tt('Invitation code')),
+                              const SizedBox(height: 7),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color:
+                                      theme.colorScheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: SelectableText(
+                                        _token!,
+                                        textDirection: TextDirection.ltr,
+                                        style: const TextStyle(
+                                          fontFamily: 'monospace',
+                                          fontSize: 13,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  IconButton(
-                                    tooltip: tt('Copy code'),
-                                    onPressed: () async {
-                                      await Clipboard.setData(
-                                        ClipboardData(text: _token!),
-                                      );
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  tt('Invitation code copied'),
-                                                ),
+                                    IconButton(
+                                      tooltip: tt('Copy code'),
+                                      onPressed: () async {
+                                        await Clipboard.setData(
+                                          ClipboardData(text: _token!),
+                                        );
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                tt('Invitation code copied'),
                                               ),
-                                            );
-                                      }
-                                    },
-                                    icon: const SpaceIcon(Icons.copy),
-                                  ),
-                                ],
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      icon: const SpaceIcon(Icons.copy),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 22),
-                    FilledButton.icon(
-                      onPressed: _busy || _recipient == null ? null : _resend,
-                      icon: const SpaceIcon(Icons.send_outlined),
-                      label: Text(tt('Resend email — same code')),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 10,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _busy ? null : () => _share('whatsapp'),
-                          icon: const SpaceIcon(
-                            Icons.chat_bubble_outline,
-                            size: 19,
+                      const SizedBox(height: 22),
+                      FilledButton.icon(
+                        onPressed: _busy || _recipient == null ? null : _resend,
+                        icon: const SpaceIcon(Icons.send_outlined),
+                        label: Text(tt('Resend email — same code')),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : () => _share('whatsapp'),
+                            icon: const SpaceIcon(
+                              Icons.chat_bubble_outline,
+                              size: 19,
+                            ),
+                            label: const Text('WhatsApp'),
                           ),
-                          label: const Text('WhatsApp'),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : () => _share('sms'),
+                            icon: const SpaceIcon(Icons.sms_outlined, size: 19),
+                            label: Text(tt('Text message')),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      const Divider(height: 1),
+                      const SizedBox(height: 18),
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() {
+                                _editingRecipient = true;
+                                _error = null;
+                              }),
+                        icon: const SpaceIcon(Icons.autorenew),
+                        label: Text(tt('Generate a replacement code')),
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.colorScheme.error,
+                          ),
+                          onPressed: _busy ? null : _revoke,
+                          icon: const SpaceIcon(Icons.link_off),
+                          label: Text(tt('Revoke invitation')),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: _busy ? null : () => _share('sms'),
-                          icon: const SpaceIcon(Icons.sms_outlined, size: 19),
-                          label: Text(tt('Text message')),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 22),
-                    const Divider(height: 1),
-                    const SizedBox(height: 18),
-                    OutlinedButton.icon(
+                      ),
+                    ],
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: AccountNotice(_error!, error: true),
+                      ),
+                    if (_busy)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: LinearProgressIndicator(),
+                      ),
+                    const SizedBox(height: 16),
+                    TextButton(
                       onPressed: _busy
                           ? null
-                          : () async {
-                              if (!_editingRecipient) {
-                                setState(() => _editingRecipient = true);
-                                return;
-                              }
-                              if (!_validEmail) {
-                                setState(
-                                  () => _error =
-                                      _emailHint ??
-                                      tt('Enter a valid partner email.'),
-                                );
-                                return;
-                              }
-                              await _invite(replace: true);
-                              if (mounted) {
-                                setState(() => _editingRecipient = false);
-                              }
-                            },
-                      icon: const SpaceIcon(Icons.autorenew),
-                      label: Text(
-                        tt(
-                          _editingRecipient
-                              ? 'Confirm replacement'
-                              : 'Generate a replacement code',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: TextButton.icon(
-                        style: TextButton.styleFrom(
-                          foregroundColor: theme.colorScheme.error,
-                        ),
-                        onPressed: _busy ? null : _revoke,
-                        icon: const SpaceIcon(Icons.link_off),
-                        label: Text(tt('Revoke invitation')),
-                      ),
+                          : () => Navigator.of(context).pop(),
+                      child: Text(tt('Close')),
                     ),
                   ],
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: AccountNotice(_error!, error: true),
-                    ),
-                  if (_busy)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: LinearProgressIndicator(),
-                    ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                    child: Text(tt('Close')),
-                  ),
-                ],
-              ),
+                ),
+        ),
       ),
     );
   }

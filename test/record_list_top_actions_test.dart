@@ -82,38 +82,52 @@ void main() {
     expect(find.text('Who can see'), findsNothing);
   });
 
-  testWidgets('clock appears only when the screen has a change log', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          appBar: AppBar(
-            actions: [
-              RecordListTopActions(
-                showHistory: false,
-                onToggleHistory: () {},
-                historyKinds: const ['note'],
-              ),
-            ],
+  testWidgets(
+    'history and filters share the menu only when both are available',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: AppBar(
+              actions: [
+                RecordListTopActions(
+                  showHistory: false,
+                  onToggleHistory: () {},
+                  historyKinds: const ['note'],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    expect(find.byTooltip('Change log'), findsOneWidget);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          appBar: AppBar(
-            actions: [
-              RecordListTopActions(showHistory: false, onToggleHistory: () {}),
-            ],
+      );
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      expect(find.text('Change log'), findsOneWidget);
+      expect(find.text('Filters'), findsOneWidget);
+      await tester.tap(find.text('Filters'));
+      await tester.pumpAndSettle();
+      expect(find.text('Active'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: AppBar(
+              actions: [
+                RecordListTopActions(
+                  showHistory: false,
+                  onToggleHistory: () {},
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    expect(find.byTooltip('Change log'), findsNothing);
-  });
+      );
+      expect(find.byTooltip('More'), findsNothing);
+      expect(find.byTooltip('Filters'), findsOneWidget);
+      expect(find.byTooltip('Change log'), findsNothing);
+    },
+  );
 
   test('showing line lists Removed and active groups', () {
     expect(FilterGroupSpec.showing(const [group], removed: true), ['Removed']);

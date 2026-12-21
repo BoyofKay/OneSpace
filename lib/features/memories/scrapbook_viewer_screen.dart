@@ -1,3 +1,5 @@
+import '../remember/folio.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 
 import '../connect/paper_sky.dart';
@@ -182,8 +184,11 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final pics = {for (final p in photos) p['id'].toString(): p};
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      pillar: 'connect',
+      appBar: folioBar(
+        context,
+        art: 'book',
         title: Text(
           tt((memory?['title'] ?? 'Scrapbook').toString()),
           maxLines: 1,

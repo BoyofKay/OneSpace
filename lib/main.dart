@@ -1,3 +1,5 @@
+import 'package:onespace/theme/space_design.dart';
+
 import 'core/editor_scaffold.dart' show EditorFocusPolicy;
 import 'features/share_in/items_to_sort_screen.dart';
 import 'theme/appearance_settings_screen.dart';
@@ -50,7 +52,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'features/auth/auth_gate.dart';
 import 'theme/onespace_appearance.dart';
-import 'theme/onespace_canvas.dart';
 import 'core/weather_unit_preference.dart';
 import 'core/back_exit_policy.dart';
 import 'features/search/global_search_screen.dart';
@@ -294,8 +295,8 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF244C73)),
+        scaffoldBackgroundColor: const Color(0xFFF7F8FC),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF155BF5)),
       ),
       home: Scaffold(
         body: SafeArea(
@@ -368,60 +369,15 @@ class OneSpaceApp extends StatefulWidget {
   State<OneSpaceApp> createState() => _OneSpaceAppState();
 }
 
-/// The whole app, including open routes and overlays, changes on the same
-/// local clock tick. Calendar boundaries are local instants across DST.
-class _OneSpaceAppState extends State<OneSpaceApp> with WidgetsBindingObserver {
-  Timer? _boundary;
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _schedule();
-  }
-
-  void _schedule() {
-    _boundary?.cancel();
-    final now = DateTime.now();
-    final next = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      now.hour < 6
-          ? 6
-          : now.hour < 18
-          ? 18
-          : 24,
-    );
-    _boundary = Timer(next.difference(now), () {
-      if (!mounted) return;
-      _schedule();
-      OneSpaceAppearance.instance.refreshClock();
-    });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _schedule();
-      setState(() {});
-    }
-  }
-
-  @override
-  void dispose() {
-    _boundary?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
+/// The framework listens for system brightness changes, including while a
+/// route or form is open. No clock-based refresh or recreated navigator.
+class _OneSpaceAppState extends State<OneSpaceApp> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: OneSpaceAppearance.instance,
       builder: (context, _) {
         final appearance = OneSpaceAppearance.instance;
-        final now = DateTime.now();
-        final look = appearance.lookAt(now);
         return ValueListenableBuilder<Locale?>(
           valueListenable: OneSpaceLocaleController.instance,
           builder: (context, currentLocale, child) => MaterialApp(
@@ -430,23 +386,13 @@ class _OneSpaceAppState extends State<OneSpaceApp> with WidgetsBindingObserver {
             supportedLocales: const [Locale('en'), Locale('ar')],
             localizationsDelegates: OneSpaceApp.localizationDelegates,
             debugShowCheckedModeBanner: false,
-            theme: OneSpaceTheme.build(
-              palette: look.palette,
-              brightness: Brightness.light,
-              season: look.season,
-            ),
-            darkTheme: OneSpaceTheme.build(
-              palette: look.palette,
-              brightness: Brightness.dark,
-              season: look.season,
-            ),
-            themeMode: appearance.modeAt(now),
+            theme: OneSpaceTheme.app(Brightness.light),
+            darkTheme: OneSpaceTheme.app(Brightness.dark),
+            themeMode: appearance.mode,
             builder: (context, child) {
               OneSpacePhrases.follow(context);
-              return OneSpaceCanvas(
-                season: look.season,
-                style: look.background,
-                landscape: look.id,
+              return SpacePaper(
+                'today',
                 child: EditorFocusPolicy(
                   child: child ?? const SizedBox.shrink(),
                 ),
@@ -707,7 +653,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         : const SizedBox.shrink(),
   );
 
-  /// The Today wordmark opens Me. Keep the same destination on return.
+  /// The Today title and overflow menu open Me. Keep the same destination on return.
   void openMe() {
     _exitPolicy.reset();
     UsageEvents.instance.log('tab/me');
@@ -744,19 +690,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         : rtl
         ? screen.width - hinge.right - media.padding.right
         : hinge.left - media.padding.left;
-    final largeText = media.textScaler.scale(16) > 22;
-    final compact = screen.width < 390 || largeText;
-    final wordmark = Text(
-      tt('OneSpace'),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontFamily: 'Editorial',
-        fontSize: compact ? 20 : 24,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -.8,
-      ),
-    );
+    final today = !overlay && destination == HomeDestination.today;
+    final design = SpaceDesign.of(context);
     final selected = destination.index;
     final pages = IndexedStack(
       index: visible,
@@ -816,12 +751,17 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         if (!didPop) _handleAndroidBack();
       },
       child: Scaffold(
-        appBar: !overlay && destination != HomeDestination.today
+        backgroundColor: today ? Colors.transparent : null,
+        appBar: !overlay && !today
             ? null
             : AppBar(
                 automaticallyImplyLeading: false,
-                toolbarHeight: 60,
+                toolbarHeight: 64,
                 backgroundColor: Colors.transparent,
+                scrolledUnderElevation: 0,
+                foregroundColor: design.ink,
+                surfaceTintColor: Colors.transparent,
+                centerTitle: false,
                 leading: overlay
                     ? IconButton(
                         icon: const SpaceIcon(Icons.arrow_back),
@@ -832,34 +772,25 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                         tooltip: tr(context, 'backHome'),
                       )
                     : null,
-                titleSpacing: 0,
+                titleSpacing: overlay ? 0 : 18,
                 title: overlay
                     ? Text(tr(context, 'meTab'))
                     : Tooltip(
                         message: tr(context, 'meTab'),
                         child: InkWell(
                           key: const Key('openMe'),
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(12),
                           onTap: openMe,
-                          child: SizedBox(
-                            height: 48,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                  ),
-                                  child: ClipOval(
-                                    child: Image.asset(
-                                      OneSpaceEnv.brandMark,
-                                      width: 38,
-                                      height: 38,
-                                    ),
-                                  ),
-                                ),
-                                Flexible(child: wordmark),
-                              ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 5,
+                            ),
+                            child: Text(
+                              tt('Today'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: design.title(30),
                             ),
                           ),
                         ),

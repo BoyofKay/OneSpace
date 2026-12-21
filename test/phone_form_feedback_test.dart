@@ -8,7 +8,8 @@ import 'package:onespace/features/plans/task_editor_sheet.dart';
 import 'package:onespace/features/reminders/reminders_screen.dart';
 import 'package:onespace/features/spaces/today_attention_rules.dart';
 import 'package:onespace/features/spaces/today_attention_section.dart';
-import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/editor_art.dart';
+import 'package:onespace/theme/space_design.dart';
 
 Widget _app(Widget home) => MaterialApp(
   builder: (_, child) => EditorFocusPolicy(child: child!),
@@ -129,8 +130,12 @@ void main() {
       final drawing = find.descendant(
         of: find.byType(AppBar),
         matching: find.byWidgetPredicate(
-          (w) => w is SpaceIcon && w.icon == Icons.checklist_rounded,
+          (w) => w is EditorArt && EditorArt.drawing(w.symbol) == 'tasks',
         ),
+      );
+      expect(
+        find.descendant(of: drawing, matching: find.byType(SpaceArt)),
+        findsOneWidget,
       );
       expect(tester.getCenter(drawing).dx, lessThan(title.center.dx));
       await tester.enterText(find.byType(TextField), 'رحلة');

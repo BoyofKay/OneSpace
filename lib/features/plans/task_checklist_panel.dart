@@ -420,6 +420,22 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                 if (contextLoaded && scheduled && widget.recurrence != 'none')
                   Text(tt('Current occurrence: ') + currentDay),
                 const SizedBox(height: 12),
+                if (items.isNotEmpty)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      onPressed:
+                          busy || !checkData.hasData || checkData.hasError
+                          ? null
+                          : () => readAloud(items, checkMap),
+                      icon: const SpaceIcon(Icons.volume_up_outlined, size: 20),
+                      label: Text(
+                        OneSpacePhrases.arabic
+                            ? 'استمع للقائمة'
+                            : 'Listen to checklist',
+                      ),
+                    ),
+                  ),
                 if (checkData.hasError)
                   Text(
                     tt('Checkmarks could not synchronize.'),
@@ -428,9 +444,7 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
                 for (final item in items)
                   CheckboxListTile(
                     controlAffinity: ListTileControlAffinity.leading,
-                    checkboxShape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(7),
-                    ),
+                    checkboxShape: const CircleBorder(),
                     contentPadding: EdgeInsets.zero,
                     value:
                         checkMap[item['id'].toString()]?['completed'] == true,

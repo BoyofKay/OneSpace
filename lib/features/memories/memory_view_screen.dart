@@ -1,6 +1,8 @@
-import 'package:onespace/theme/space_icon.dart';
+import 'package:onespace/theme/space_design.dart';
 
-import '../connect/paper_sky.dart';
+import '../remember/folio.dart';
+
+import 'package:onespace/theme/space_icon.dart';
 
 import 'package:flutter/services.dart';
 
@@ -308,88 +310,72 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
     final mine = photos.where((p) => p['created_by'] == me).toList();
     final theirs = photos.where((p) => p['created_by'] != me).toList();
     final shared = memory?['visibility'] == 'shared';
-    Widget polaroid(
+    final d = SpaceDesign.of(context);
+    Widget portrait(
       Map<String, dynamic>? p,
       String name, {
       VoidCallback? onAdd,
     }) => Expanded(
-      child: Transform.rotate(
-        angle: name == 'You' ? -.025 : .025,
-        child: Container(
-          margin: const EdgeInsets.all(6),
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(4),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x33000000),
-                blurRadius: 10,
-                offset: Offset(1, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: p == null
-                    ? InkWell(
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: shared ? 0.72 : 0.92,
+              child: p == null
+                  ? Material(
+                      color: d.tint('blue'),
+                      child: InkWell(
                         onTap: onAdd,
-                        child: Container(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SpaceIcon(
-                                onAdd == null
-                                    ? Icons.hourglass_empty
-                                    : Icons.add_a_photo_outlined,
-                                color: theme.colorScheme.primary,
-                                size: 36,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                tt(
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SpaceIcon(
                                   onAdd == null
-                                      ? 'Waiting…'
-                                      : 'Add your selfie',
+                                      ? Icons.hourglass_empty
+                                      : Icons.add_a_photo_outlined,
+                                  color: d.link,
+                                  size: 29,
                                 ),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Color(0xFF3B3533),
+                                const SizedBox(height: 6),
+                                Flexible(
+                                  child: Text(
+                                    tt(
+                                      onAdd == null
+                                          ? 'Waiting…'
+                                          : 'Add your selfie',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(color: d.ink),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      )
-                    : SignedMemoryPhoto(
-                        path: p['object_path'].toString(),
-                        height: 400,
                       ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                tt(name),
-                style: const TextStyle(
-                  color: Color(0xFF3B3533),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (p != null && (p['caption'] ?? '').toString().isNotEmpty)
-                Text(
-                  tt(p['caption'].toString()),
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF3B3533),
-                    fontSize: 12,
-                  ),
-                ),
-            ],
+                    )
+                  : SignedMemoryPhoto(
+                      path: p['object_path'].toString(),
+                      height: 400,
+                    ),
+            ),
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            tt(name),
+            style: TextStyle(fontWeight: FontWeight.w700, color: d.ink),
+          ),
+          if (p != null && (p['caption'] ?? '').toString().isNotEmpty)
+            Text(
+              p['caption'].toString(),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: d.sub),
+            ),
+        ],
       ),
     );
     return Column(
@@ -398,13 +384,14 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            polaroid(
+            portrait(
               mine.firstOrNull,
               'You',
               onAdd: shared || memory?['created_by'] == me ? addMySelfie : null,
             ),
+            if (shared) const SizedBox(width: 8),
             if (shared)
-              polaroid(theirs.firstOrNull, people?.partnerName ?? 'Partner'),
+              portrait(theirs.firstOrNull, people?.partnerName ?? 'Partner'),
           ],
         ),
         if (shared &&
@@ -438,8 +425,11 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final m = memory;
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      pillar: selfie ? 'connect' : 'library',
+      appBar: folioBar(
+        context,
+        art: selfie ? 'selfie' : 'book',
         title: Text(tt(selfie ? 'Daily selfie' : 'Story')),
         actions: [
           if (m != null && editable && !selfie && widget.onEdit != null)
@@ -474,10 +464,13 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
                 children: [
-                  PhotoCaption(
-                    title: m['title'].toString(),
-                    detail: dateLabel(),
+                  Text(dateLabel(), style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 6),
+                  Text(
+                    m['title'].toString(),
+                    style: SpaceDesign.of(context).title(24),
                   ),
+                  const SizedBox(height: 6),
                   Text(
                     tt(
                       [

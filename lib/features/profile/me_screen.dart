@@ -1,7 +1,6 @@
 import 'package:onespace/theme/space_icon.dart';
 
 import '../../theme/appearance_settings_screen.dart';
-import '../../theme/space_look.dart';
 import '../spaces/my_space_screen.dart';
 import 'change_password_screen.dart';
 import 'account_surfaces.dart';
@@ -66,21 +65,13 @@ class _MeScreenState extends State<MeScreen> {
             if (mounted && page is AppearanceSettingsScreen) setState(() {});
           });
 
-  Widget _page(String title, Widget body) => Scaffold(
-    appBar: AppBar(title: Text(tt(title))),
-    body: SafeArea(child: body),
-  );
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final email = Supabase.instance.client.auth.currentUser?.email ?? '';
     Future<void> editProfile() async {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              _page(tr(context, 'profile'), const ProfileSettingsScreen()),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const ProfileSettingsScreen()),
       );
       if (mounted) await _load();
     }
@@ -125,7 +116,7 @@ class _MeScreenState extends State<MeScreen> {
               AccountShortcut(
                 icon: Icons.palette_outlined,
                 title: tr(context, 'themeSettings'),
-                subtitle: SpaceLook.current.label(OneSpacePhrases.arabic),
+                subtitle: AppearanceSettingsScreen.currentLabel,
                 onTap: () => _open(const AppearanceSettingsScreen()),
               ),
               AccountShortcut(

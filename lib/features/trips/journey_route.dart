@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_icon.dart';
@@ -32,7 +33,8 @@ class TripEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PlanPanel(
-    accent: Theme.of(context).colorScheme.primary,
+    color: SpaceDesign.of(context)
+        .tint(trip['travel_mode'] == 'flight' ? 'blue' : 'jade'),
     child: InkWell(
       onTap: onOpen,
       child: Padding(
@@ -77,7 +79,7 @@ class TripOverview extends StatelessWidget {
     final outcome = status == 'booked' || status == 'traveling'
         ? 'planning'
         : status;
-    final heading = journeyHeading(context, menu == null ? 33 : 23);
+    final heading = SpaceDesign.of(context).title(menu == null ? 27 : 21);
     Widget label(Widget icon, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -86,73 +88,50 @@ class TripOverview extends StatelessWidget {
         Flexible(child: Text(text)),
       ],
     );
+    final private =
+        trip['visibility'] == 'private' || trip['private_space_id'] != null;
+    final date = Text(
+      journeyDates(context, trip),
+      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+    );
+    final state = label(
+      StatusLook.mark(outcome) ??
+          SpaceIcon(
+            !hasRoute ? mode : Icons.confirmation_number_outlined,
+            size: 16,
+            color: colors.primary,
+          ),
+      stage,
+    );
+    final scope = label(
+      SpaceIcon(
+        private ? Icons.lock_outline_rounded : Icons.people_outline,
+        size: 15,
+        color: colors.onSurfaceVariant,
+      ),
+      tt(private ? 'Only me' : 'Shared'),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(
-              child: DefaultTextStyle(
-                style: theme.textTheme.labelLarge!.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    label(
-                      StatusLook.mark(outcome) ??
-                          SpaceIcon(
-                            !hasRoute
-                                ? mode
-                                : switch (status) {
-                                    'booked' =>
-                                      Icons.confirmation_number_outlined,
-                                    'traveling' => Icons.luggage_outlined,
-                                    _ => Icons.edit_note,
-                                  },
-                            size: 18,
-                            color: colors.primary,
-                          ),
-                      stage,
-                    ),
-                    if (trip['visibility'] == 'private')
-                      label(
-                        SpaceIcon(
-                          Icons.lock_outline_rounded,
-                          size: 16,
-                          color: colors.primary,
-                        ),
-                        tt('Only me'),
-                      ),
-                  ],
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title.isEmpty ? tt('Trip') : title,
+                  style: menu == null
+                      ? heading
+                      : StatusLook.title(context, outcome, heading),
                 ),
               ),
             ),
             ?menu,
           ],
         ),
-        if (menu == null) const SizedBox(height: 10),
-        Semantics(
-          header: true,
-          child: Text(
-            title.isEmpty ? tt('Trip') : title,
-            style: menu == null
-                ? heading
-                : StatusLook.title(context, outcome, heading),
-          ),
-        ),
-        const SizedBox(height: 7),
-        Text(
-          journeyDates(context, trip),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
         if (hasRoute) ...[
-          const SizedBox(height: 15),
+          const SizedBox(height: 9),
           JourneyRoute(
             origin: origin,
             destination: destination,
@@ -160,6 +139,20 @@ class TripOverview extends StatelessWidget {
             oneWay: trip['trip_type'] == 'one_way',
           ),
         ],
+        const SizedBox(height: 12),
+        date,
+        const SizedBox(height: 7),
+        DefaultTextStyle(
+          style: theme.textTheme.bodySmall!.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            runSpacing: 5,
+            children: [state, scope],
+          ),
+        ),
       ],
     );
   }

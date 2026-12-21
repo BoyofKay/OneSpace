@@ -1,5 +1,6 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/features/coordinate/plan_palette.dart';
+
+import '../mentions/inline_mention_field.dart';
 
 import '../plans/plan_surfaces.dart';
 import '../../core/form_kit.dart';
@@ -236,12 +237,13 @@ class _NewActivityScreenState extends State<NewActivityScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return EditorScaffold(
+      detailsInBody: true,
       illustration: Icons.explore_outlined,
       title: tt('Start activity'),
       isNew: true,
       isChanged: () => changed,
       isComplete: () => draft.canSave,
-      saveLabel: 'Next',
+      saveLabel: tt('Start activity'),
       listenTo: [title, details],
       saving: saving,
       onSave: _save,
@@ -270,11 +272,17 @@ class _NewActivityScreenState extends State<NewActivityScreen>
                 autofocus: true,
                 maxLength: 120,
                 textCapitalization: TextCapitalization.sentences,
-                style: theme.textTheme.headlineSmall,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   filled: false,
                   contentPadding: EdgeInsets.zero,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
+                  floatingLabelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -293,21 +301,17 @@ class _NewActivityScreenState extends State<NewActivityScreen>
               enabled: !saving,
               onChanged: (date) => setState(() => dueOn = date),
             ),
-            ChapterLabel(tt('What is it for?'), Icons.explore_outlined),
-            PlanPalette(
-              columns: 2,
-              children: [
+            ChoicePickerField<ActivityPurpose>(
+              label: OneSpacePhrases.arabic ? 'ابدأ بخطة' : 'Start with a plan',
+              selected: purpose,
+              options: {
                 for (final p in ActivityPurpose.values)
-                  if (p != ActivityPurpose.note)
-                    PaletteTile(
-                      icon: p.icon,
-                      label: tt(p.label),
-                      tone: p.index,
-                      selected: purpose == p,
-                      onTap: () =>
-                          setState(() => purpose = purpose == p ? null : p),
-                    ),
-              ],
+                  if (p != ActivityPurpose.note) p: tt(p.label),
+              },
+              icons: {for (final p in ActivityPurpose.values) p: p.icon},
+              enabled: !saving,
+              noneLabel: OneSpacePhrases.arabic ? 'دون قالب' : 'No template',
+              onSelected: (p) => setState(() => purpose = p),
             ),
             AnimatedSize(
               alignment: AlignmentDirectional.topStart,
@@ -353,18 +357,22 @@ class _NewActivityScreenState extends State<NewActivityScreen>
                     ),
             ),
             const SizedBox(height: 14),
-            TextField(
+            MentionInput(
+              spaceId: shared ? widget.scope.sharedSpaceId : null,
               controller: details,
-              minLines: 5,
-              maxLines: 14,
-              maxLength: 12000,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: tt('Details'),
-                alignLabelWithHint: true,
-                hintText: purpose?.outline == null || purpose!.outline.isEmpty
-                    ? null
-                    : tt(purpose!.outline),
+              child: TextField(
+                controller: details,
+                minLines: 3,
+                maxLines: 14,
+                maxLength: 12000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: tt('Details'),
+                  alignLabelWithHint: true,
+                  hintText: purpose?.outline == null || purpose!.outline.isEmpty
+                      ? null
+                      : tt(purpose!.outline),
+                ),
               ),
             ),
             if (error != null)
@@ -376,6 +384,7 @@ class _NewActivityScreenState extends State<NewActivityScreen>
                 ),
               ),
             const SizedBox(height: 12),
+            const EditorDetails(),
           ],
         ),
       ),

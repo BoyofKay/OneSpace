@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../plans/plan_surfaces.dart';
@@ -58,7 +59,8 @@ class PlansScreen extends StatefulWidget {
   State<PlansScreen> createState() => _PlansScreenState();
 }
 
-class _PlansScreenState extends State<PlansScreen> {
+class _PlansScreenState extends State<PlansScreen>
+    with PlanRecordView<PlansScreen> {
   final _client = Supabase.instance.client;
   String? _spaceId;
   bool _personalScopeReady = false;
@@ -84,8 +86,7 @@ class _PlansScreenState extends State<PlansScreen> {
   Map<String, String> _memberNames = const {};
   TaskFilter _filter = TaskFilter.open;
   bool _todayOnly = false;
-  // Only mount per-cycle realtime streams for an expanded checklist.
-  final Set<String> _expandedLists = <String>{};
+
   TaskScope _scope = TaskScope.all;
   String _query = '';
   Map<String, String> get _statusLabels => {
@@ -122,7 +123,11 @@ class _PlansScreenState extends State<PlansScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.focusTaskId != null) _expandedLists.add(widget.focusTaskId!);
+    if (widget.focusTaskId case final String id) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showRecord(id);
+      });
+    }
     _loadSpace();
   }
 
@@ -302,7 +307,7 @@ class _PlansScreenState extends State<PlansScreen> {
                 ]);
               }
               if (mounted) {
-                setState(() => _expandedLists.add(created['id'].toString()));
+                showRecord(created['id'].toString());
               }
             } else {
               var query = _client
@@ -377,6 +382,7 @@ class _PlansScreenState extends State<PlansScreen> {
   }
 
   bool _isVisible(SharedTask task) {
+    if (recordId != null) return task.id == recordId;
     final matchingStatus =
         _filter == TaskFilter.all || task.status.name == _filter.name;
     final matchingScope =
@@ -401,181 +407,202 @@ class _PlansScreenState extends State<PlansScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt('To-do lists')),
-        actions: [
-          RecordListTopActions(
-            historyKinds: const ['task'],
-            historyTitle: tt('To-do lists'),
-            showHistory: false,
-            onToggleHistory: () {},
-            allowRemoved: false,
-            groups: _filterGroups(),
-            onApply: (v) => setState(() {
-              _scope = TaskScope.values.byName(v['who']!);
-              _todayOnly = v['due'] == 'today';
-              if (_todayOnly &&
-                  (_filter == TaskFilter.completed ||
-                      _filter == TaskFilter.cancelled)) {
-                _filter = TaskFilter.open;
-              }
-            }),
-          ),
-        ],
-        bottom: filterShowingBar(
-          _filterGroups(),
-          removed: false,
-          onClear: () => setState(() {
-            _scope = TaskScope.all;
-            _todayOnly = false;
-          }),
-        ),
-      ),
-      floatingActionButton:
-          (_spaceId != null || _personalScopeReady) && _me.isNotEmpty
-          ? PlanAddAction(
-              label: tt('New list'),
-              onPressed: _busy ? null : () => _taskEditor(),
-            )
-          : null,
-      body: RefreshIndicator(
-        onRefresh: _loadSpace,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsetsDirectional.fromSTEB(
-            16,
-            4,
-            16,
-            100 + MediaQuery.paddingOf(context).bottom,
-          ),
-          children: [
-            PlanTabs(
-              options: _statusLabels,
-              value: _filter.name,
-              onChanged: (v) => setState(() {
-                _filter = TaskFilter.values.byName(v);
-                // A due date only matches open lists. Don't leave a hidden
-                // conflicting constraint when the status changes.
-                if (_filter == TaskFilter.completed ||
-                    _filter == TaskFilter.cancelled) {
-                  _todayOnly = false;
-                }
-              }),
-            ),
-            PlanSearch(
-              key: const ValueKey('plans-query'),
-              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              label: tt('Search lists'),
-            ),
-            const SizedBox(height: 14),
-            if (_error != null) ...[
-              Text(tt(_error!), style: const TextStyle(color: Colors.red)),
-              TextButton.icon(
-                onPressed: _loadSpace,
-                icon: const SpaceIcon(Icons.refresh),
-                label: Text(tr(context, 'retry')),
+    return SpacePaper(
+      'plan',
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: planBar(
+          context,
+          art: recordId == null ? 'tasks' : 'checklist',
+          title: tt(recordId == null ? 'To-do lists' : 'Checklist'),
+          actions: [
+            if (recordId == null)
+              RecordListTopActions(
+                historyKinds: const ['task'],
+                historyTitle: tt('To-do lists'),
+                showHistory: false,
+                onToggleHistory: () {},
+                allowRemoved: false,
+                groups: _filterGroups(),
+                onApply: (v) => setState(() {
+                  _scope = TaskScope.values.byName(v['who']!);
+                  _todayOnly = v['due'] == 'today';
+                  if (_todayOnly &&
+                      (_filter == TaskFilter.completed ||
+                          _filter == TaskFilter.cancelled)) {
+                    _filter = TaskFilter.open;
+                  }
+                }),
               ),
-            ],
-            if (_loadingSpace)
-              const Padding(
-                padding: EdgeInsets.all(40),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_me.isEmpty)
-              Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  tt(
-                    'Your session is unavailable. Sign in to open checklists.',
-                  ),
-                ),
-              )
-            else if (_spaceId == null && !_personalScopeReady)
-              _emptySpace()
-            else ...[
-              StreamBuilder<List<Map<String, dynamic>>>(
-                stream: _tasksStream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData && !_tasksFirstDataRecorded) {
-                    _tasksFirstDataRecorded = true;
-                    _firstTasksClock.stop();
-                    PerformanceTimings.instance.record(
-                      'Tasks first data',
-                      _firstTasksClock.elapsed,
-                    );
-                  }
-                  if (snapshot.hasError) {
-                    return Column(
-                      children: [
-                        Text(tt('Could not refresh your tasks.')),
-                        TextButton(
-                          onPressed: _loadSpace,
-                          child: Text(tt('Reconnect')),
-                        ),
-                      ],
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  final parsed = ChecklistListLoader.fromRows(snapshot.data!);
-                  final visible = <SharedTask>[];
-                  var viewFailures = parsed.skippedRows;
-                  for (final task in parsed.items) {
-                    try {
-                      if (_isVisible(task)) visible.add(task);
-                    } catch (_) {
-                      viewFailures++;
-                    }
-                  }
-                  final tiles = <Widget>[];
-                  for (final task in visible) {
-                    try {
-                      tiles.add(_taskTile(task));
-                    } catch (_) {
-                      viewFailures++;
-                      // Never allow a single old checklist to crash the screen.
-                    }
-                  }
-                  return Column(
-                    children: [
-                      if (viewFailures > 0)
-                        PlanPanel(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              children: [
-                                Text(
-                                  tt(
-                                    'Some older checklists could not be displayed. '
-                                    'Your saved data has not been deleted.',
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: _loadSpace,
-                                  icon: const SpaceIcon(Icons.refresh),
-                                  label: Text(tt('Retry checklists')),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      if (tiles.isEmpty && viewFailures == 0)
-                        PlanEmpty(Icons.checklist_rounded, _emptyMessage())
-                      else if (tiles.isNotEmpty)
-                        ...tiles,
-                    ],
-                  );
-                },
-              ),
-            ],
           ],
+          bottom: recordId != null
+              ? null
+              : filterShowingBar(
+                  _filterGroups(),
+                  removed: false,
+                  onClear: () => setState(() {
+                    _scope = TaskScope.all;
+                    _todayOnly = false;
+                  }),
+                ),
+        ),
+        floatingActionButton:
+            recordId == null &&
+                (_spaceId != null || _personalScopeReady) &&
+                _me.isNotEmpty
+            ? PlanAddAction(
+                label: tt('New list'),
+                onPressed: _busy ? null : () => _taskEditor(),
+              )
+            : null,
+        body: RefreshIndicator(
+          onRefresh: _loadSpace,
+          // Keep the single-subscription personal + couple stream mounted
+          // while switching between a checklist and its parent collection.
+          child: StreamBuilder<List<Map<String, dynamic>>>(
+            stream: _tasksStream,
+            key: ObjectKey(_tasksStream),
+            builder: (context, snapshot) => ListView(
+              key: ValueKey(recordId),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                16,
+                4,
+                16,
+                100 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                if (recordId == null)
+                  PlanTabs(
+                    options: _statusLabels,
+                    value: _filter.name,
+                    onChanged: (v) => setState(() {
+                      _filter = TaskFilter.values.byName(v);
+                      // A due date only matches open lists. Don't leave a hidden
+                      // conflicting constraint when the status changes.
+                      if (_filter == TaskFilter.completed ||
+                          _filter == TaskFilter.cancelled) {
+                        _todayOnly = false;
+                      }
+                    }),
+                  ),
+                if (recordId == null)
+                  PlanSearch(
+                    initialQuery: _query,
+                    key: const ValueKey('plans-query'),
+                    onChanged: (v) =>
+                        setState(() => _query = v.trim().toLowerCase()),
+                    label: tt('Search lists'),
+                  ),
+                const SizedBox(height: 14),
+                if (_error != null) ...[
+                  Text(tt(_error!), style: const TextStyle(color: Colors.red)),
+                  TextButton.icon(
+                    onPressed: _loadSpace,
+                    icon: const SpaceIcon(Icons.refresh),
+                    label: Text(tr(context, 'retry')),
+                  ),
+                ],
+                if (_loadingSpace)
+                  const Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_me.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      tt(
+                        'Your session is unavailable. Sign in to open checklists.',
+                      ),
+                    ),
+                  )
+                else if (_spaceId == null && !_personalScopeReady)
+                  _emptySpace()
+                else ...[
+                  _checklists(snapshot),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _checklists(AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
+    if (snapshot.hasData && !_tasksFirstDataRecorded) {
+      _tasksFirstDataRecorded = true;
+      _firstTasksClock.stop();
+      PerformanceTimings.instance.record(
+        'Tasks first data',
+        _firstTasksClock.elapsed,
+      );
+    }
+    if (snapshot.hasError) {
+      return Column(
+        children: [
+          Text(tt('Could not refresh your tasks.')),
+          TextButton(onPressed: _loadSpace, child: Text(tt('Reconnect'))),
+        ],
+      );
+    }
+    if (!snapshot.hasData) {
+      return const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final parsed = ChecklistListLoader.fromRows(snapshot.data!);
+    final visible = <SharedTask>[];
+    var viewFailures = parsed.skippedRows;
+    for (final task in parsed.items) {
+      try {
+        if (_isVisible(task)) visible.add(task);
+      } catch (_) {
+        viewFailures++;
+      }
+    }
+    final tiles = <Widget>[];
+    for (final task in visible) {
+      try {
+        tiles.add(_taskTile(task));
+      } catch (_) {
+        viewFailures++;
+        // Never allow a single old checklist to crash the screen.
+      }
+    }
+    return Column(
+      children: [
+        if (viewFailures > 0)
+          PlanPanel(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  Text(
+                    tt(
+                      'Some older checklists could not be displayed. '
+                      'Your saved data has not been deleted.',
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _loadSpace,
+                    icon: const SpaceIcon(Icons.refresh),
+                    label: Text(tt('Retry checklists')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (tiles.isEmpty && viewFailures == 0)
+          PlanEmpty(
+            Icons.checklist_rounded,
+            recordId != null ? tt('Not available') : _emptyMessage(),
+          )
+        else if (tiles.isNotEmpty)
+          ...tiles,
+      ],
     );
   }
 
@@ -659,7 +686,7 @@ class _PlansScreenState extends State<PlansScreen> {
     // R55: only what helps decide what to do next; no "Shared · Normal priority" noise.
     final due = DateTime.tryParse(task.targetDate ?? '');
     final details = <String>[
-      if (task.visibility == TaskVisibility.private) 'Only me',
+      if (task.visibility == TaskVisibility.private) 'Only me' else 'Shared',
       if (task.assignedTo != null)
         task.assignedTo == _me
             ? 'For me'
@@ -676,113 +703,115 @@ class _PlansScreenState extends State<PlansScreen> {
       if (cancelled) tr(context, 'cancelled'),
       if (!canEdit) tr(context, 'viewOnly'),
     ];
-    return PlanPanel(
-      accent: _expandedLists.contains(task.id)
-          ? Theme.of(context).colorScheme.primary
-          : task.priority == TaskPriority.high && !completed && !cancelled
-          ? Theme.of(context).colorScheme.error
-          : null,
-      child: Column(
-        children: [
-          ExpansionTile(
-            // Do not use PageStorageKey here: ExpansionTile persists a bool,
-            // while a nested EditableText scrollable expects a double offset.
-            // The in-memory _expandedLists already tracks expansion state.
-            key: ValueKey<String>('todo-' + task.id),
-            initiallyExpanded: _expandedLists.contains(task.id),
-            onExpansionChanged: (expanded) => setState(() {
-              if (expanded) {
-                _expandedLists.add(task.id);
-              } else {
-                _expandedLists.remove(task.id);
-              }
-            }),
-            leading: PlanSymbol(
-              color: task.priority == TaskPriority.high
-                  ? Theme.of(context).colorScheme.error
-                  : null,
-              child:
-                  StatusLook.mark(task.status.name) ??
-                  AnimatedRotation(
-                    turns: _expandedLists.contains(task.id) ? .5 : 0,
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 240),
-                    child: const SpaceIcon(Icons.keyboard_arrow_down_rounded),
-                  ),
-            ),
-            shape: const Border(),
-            collapsedShape: const Border(),
-            tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 10, 6, 10),
-            title: Text(
-              tt(task.title),
-              style: StatusLook.title(
-                context,
-                task.status.name,
-                Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            subtitle: details.isEmpty ? null : Text(tt(details.join(' · '))),
-            trailing: !canEdit
-                ? const SpaceIcon(Icons.lock_outline)
-                : ItemMenu(
-                    kind: 'task',
-                    recordId: task.id,
-                    title: task.title,
-                    statusActions: [
-                      if (!cancelled && !completed)
-                        ItemMenuAction(
-                          tt('Mark complete'),
-                          MenuIcons.complete,
-                          () => _changeStatus(task, TaskStatus.completed),
-                        ),
-                      if (!cancelled && !completed)
-                        ItemMenuAction(
-                          tt('Cancel list'),
-                          MenuIcons.cancel,
-                          () => _cancelTask(task),
-                        ),
-                      if (cancelled || completed)
-                        ItemMenuAction(
-                          tt('Reopen list'),
-                          MenuIcons.reopen,
-                          () => _changeStatus(task, TaskStatus.open),
-                        ),
-                    ],
-                    onOpen: () => _taskEditor(existing: task),
-                  ),
-            childrenPadding: const EdgeInsetsDirectional.fromSTEB(
-              15,
-              2,
-              15,
-              14,
-            ),
+    final selected = recordId == task.id;
+    final d = SpaceDesign.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PlanPanel(
+          color: selected
+              ? d.tint('jade')
+              : task.priority == TaskPriority.high && !completed && !cancelled
+              ? d.tint('amber')
+              : null,
+          child: Column(
             children: [
-              if (_expandedLists.contains(task.id)) const Divider(),
-              if (_expandedLists.contains(task.id))
-                TaskChecklistPanel(
-                  ownerId: task.assignedTo,
-                  key: ValueKey(task.id),
-                  taskId: task.id,
-                  listTitle: task.title,
-                  recurrence: task.recurrence,
-                  rule: task.rule,
-                  canManage: canEdit && !cancelled,
-                  canComplete:
-                      canEdit &&
-                      !cancelled &&
-                      (task.assignedTo == null || task.assignedTo == _me),
+              ListTile(
+                key: ValueKey('todo-${task.id}'),
+                onTap: selected ? null : () => showRecord(task.id),
+                leading:
+                    StatusLook.mark(task.status.name) ??
+                    const SpaceArt('checklist', width: 46),
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                  16,
+                  10,
+                  6,
+                  10,
+                ),
+                title: Text(
+                  tt(task.title),
+                  style: StatusLook.title(
+                    context,
+                    task.status.name,
+                    SpaceDesign.of(context).title(19),
+                  ),
+                ),
+                subtitle: details.isEmpty
+                    ? null
+                    : Text(tt(details.join(' · '))),
+                trailing: !canEdit
+                    ? const SpaceIcon(Icons.lock_outline)
+                    : ItemMenu(
+                        kind: 'task',
+                        recordId: task.id,
+                        title: task.title,
+                        statusActions: [
+                          if (!cancelled && !completed)
+                            ItemMenuAction(
+                              tt('Mark complete'),
+                              MenuIcons.complete,
+                              () => _changeStatus(task, TaskStatus.completed),
+                            ),
+                          if (!cancelled && !completed)
+                            ItemMenuAction(
+                              tt('Cancel list'),
+                              MenuIcons.cancel,
+                              () => _cancelTask(task),
+                            ),
+                          if (cancelled || completed)
+                            ItemMenuAction(
+                              tt('Reopen list'),
+                              MenuIcons.reopen,
+                              () => _changeStatus(task, TaskStatus.open),
+                            ),
+                        ],
+                        onOpen: () => _taskEditor(existing: task),
+                      ),
+              ),
+              if (canShare)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: PrivateShareButton(
+                    objectType: 'task',
+                    objectId: task.id,
+                  ),
                 ),
             ],
           ),
-          if (canShare)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: PrivateShareButton(objectType: 'task', objectId: task.id),
+        ),
+        if (selected) ...[
+          TaskChecklistPanel(
+            ownerId: task.assignedTo,
+            key: ValueKey(task.id),
+            taskId: task.id,
+            listTitle: task.title,
+            recurrence: task.recurrence,
+            rule: task.rule,
+            canManage: canEdit && !cancelled,
+            canComplete:
+                canEdit &&
+                !cancelled &&
+                (task.assignedTo == null || task.assignedTo == _me),
+          ),
+          if (canEdit)
+            TextButton.icon(
+              onPressed: _busy
+                  ? null
+                  : () => _changeStatus(
+                      task,
+                      completed || cancelled
+                          ? TaskStatus.open
+                          : TaskStatus.completed,
+                    ),
+              label: Text(
+                tt(completed || cancelled ? 'Reopen list' : 'Mark complete'),
+              ),
+              icon: SpaceIcon(
+                completed || cancelled ? Icons.undo : Icons.check_rounded,
+              ),
             ),
         ],
-      ),
+      ],
     );
   }
 }

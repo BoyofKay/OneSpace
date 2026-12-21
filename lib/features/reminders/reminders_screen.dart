@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../plans/plan_surfaces.dart';
@@ -68,7 +69,8 @@ class RemindersScreen extends StatefulWidget {
   State<RemindersScreen> createState() => _RemindersScreenState();
 }
 
-class _RemindersScreenState extends State<RemindersScreen> {
+class _RemindersScreenState extends State<RemindersScreen>
+    with PlanRecordView<RemindersScreen> {
   final db = Supabase.instance.client;
   String? space,
       error,
@@ -89,6 +91,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialReminderId case final String id) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showRecord(id);
+      });
+    }
     load();
   }
 
@@ -693,218 +700,253 @@ class _RemindersScreenState extends State<RemindersScreen> {
       key: ValueKey('reminder-${r['id']}'),
       color: alert == ReminderAlert.none
           ? null
-          : colors.errorContainer.withValues(alpha: .52),
+          : SpaceDesign.of(context).tint('rose'),
       accent: alert != ReminderAlert.none
           ? colors.error
           : r['urgent'] == true
           ? colors.tertiary
           : null,
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        tilePadding: const EdgeInsetsDirectional.fromSTEB(12, 9, 4, 9),
-        initiallyExpanded: r['id'] == widget.initialReminderId,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _timeBadge(shownTime, alert, r['urgent'] == true, done),
-            const SizedBox(height: 9),
-            Text(
-              tt(r['title']?.toString() ?? 'Reminder'),
-              style: StatusLook.title(
-                context,
-                allDone ? 'completed' : null,
-                Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-        subtitle: Text(
-          tt(
-            [
-              if (repeating) ReminderRepeat.describe(r['repeat_rule']),
-              if (!shared) 'Only me',
-              if (r['urgent'] == true) 'Urgent',
-              if (closed) 'Linked item closed',
-              if (r['reminder_intent'] == 'love_gesture') 'Choose when to send',
-              if (r['archived_at'] != null) 'Removed',
-            ].join(' · '),
-          ),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        trailing: ItemMenu(
-          kind: 'reminder',
-          recordId: r['id'].toString(),
-          title: r['title']?.toString(),
-          statusActions: [
-            if (own != null && r['archived_at'] == null && !closed) ...[
-              ItemMenuAction(
-                repeating ? 'Done for this time' : 'Done',
-                Icons.check,
-                () => respond(r, 'done'),
-              ),
-              ItemMenuAction(
-                tt('Follow-up'),
-                Icons.flag_outlined,
-                () => respond(r, 'follow_up'),
-              ),
-              ItemMenuAction(
-                tt('Snooze'),
-                Icons.snooze,
-                () => respond(r, 'snooze'),
-              ),
-              if (own['state'] == 'done' && !repeating)
-                ItemMenuAction(
-                  tt('Reopen'),
-                  Icons.undo,
-                  () => respond(r, 'reopen'),
-                ),
-            ],
-          ],
-          onOpen: r['created_by'] == me ? () => editor(existing: r) : null,
-          removed: r['archived_at'] != null,
-          onRemove:
-              (r['created_by'] == me ||
-                  (r['archived_at'] != null && r['visibility'] == 'shared'))
-              ? () => archive(r)
-              : null,
-        ),
-        childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 14),
+      child: Column(
         children: [
-          if (canRespond && own != null) ...[
-            const Divider(),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
+          ListTile(
+            onTap: recordId == null
+                ? () => showRecord(r['id'].toString())
+                : null,
+            leading: SpaceArt(
+              alert != ReminderAlert.none
+                  ? 'reminders'
+                  : done
+                  ? 'checklist'
+                  : 'timeline',
+              width: 42,
+            ),
+            contentPadding: const EdgeInsetsDirectional.fromSTEB(13, 8, 4, 8),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (own['state'] != 'done' || repeating)
-                  FilledButton.tonalIcon(
-                    icon: const SpaceIcon(Icons.check_rounded),
-                    onPressed: busy ? null : () => respond(r, 'done'),
-                    label: Text(tt(repeating ? 'Done for this time' : 'Done')),
-                  )
-                else
-                  TextButton.icon(
-                    icon: const SpaceIcon(Icons.undo_rounded),
-                    onPressed: busy ? null : () => respond(r, 'reopen'),
-                    label: Text(tt('Reopen')),
+                _timeBadge(shownTime, alert, r['urgent'] == true, done),
+                const SizedBox(height: 9),
+                Text(
+                  tt(r['title']?.toString() ?? 'Reminder'),
+                  style: StatusLook.title(
+                    context,
+                    allDone ? 'completed' : null,
+                    Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                OutlinedButton.icon(
-                  icon: const SpaceIcon(Icons.snooze_rounded),
-                  onPressed: busy ? null : () => respond(r, 'snooze'),
-                  label: Text(tt('Snooze')),
-                ),
-                TextButton.icon(
-                  icon: const SpaceIcon(Icons.flag_outlined),
-                  onPressed: busy ? null : () => respond(r, 'follow_up'),
-                  label: Text(tt('Follow-up')),
                 ),
               ],
             ),
-          ],
-          if (OneSpaceEnv.usesLegacyBackend || r['private_space_id'] == null)
-            LinkedItemsStrip(kind: LinkKind.reminder, id: r['id'].toString()),
-          if ((r['details'] ?? '').toString().isNotEmpty)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(tt(r['details'].toString())),
+            subtitle: Text(
+              tt(
+                [
+                  if (repeating) ReminderRepeat.describe(r['repeat_rule']),
+                  if (!shared) 'Only me' else 'Shared',
+                  if (r['urgent'] == true) 'Urgent',
+                  if (closed) 'Linked item closed',
+                  if (r['reminder_intent'] == 'love_gesture')
+                    'Choose when to send',
+                  if (r['archived_at'] != null) 'Removed',
+                ].join(' · '),
               ),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          for (final x in rows)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: SpaceIcon(
-                x['state'] == 'done'
-                    ? Icons.check_circle_outline
-                    : x['state'] == 'follow_up'
-                    ? Icons.flag_outlined
-                    : Icons.schedule_outlined,
-              ),
-              title: Text(
-                tt(
-                  person(x['recipient_id'].toString()) +
-                      ' · ' +
-                      status(x['state']?.toString() ?? 'pending'),
-                ),
-              ),
-              subtitle: Text(
-                tt(
-                  [
-                    if (x['snoozed_until'] != null)
-                      'Snoozed until ' + when(x['snoozed_until']),
-                    if (x['state'] == 'follow_up' && x['next_alert_at'] != null)
-                      'Follow-up ' + when(x['next_alert_at']),
-                    if (repeating && x['open_occurrence_at'] != null)
-                      'Waiting for an answer since ' +
-                          when(x['open_occurrence_at']),
-                    if ((x['outcome_note'] ?? '').toString().isNotEmpty)
-                      x['outcome_note'].toString(),
-                  ].join('\n'),
-                ),
-              ),
-            ),
-          if (r['source_kind'] != null ||
-              r['reminder_intent'] == 'love_gesture')
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => linked(r),
-                icon: const SpaceIcon(Icons.link),
-                label: Text(
-                  tt(
-                    r['reminder_intent'] == 'love_gesture'
-                        ? 'Open A little love'
-                        : 'Open related item',
+            trailing: ItemMenu(
+              kind: 'reminder',
+              recordId: r['id'].toString(),
+              title: r['title']?.toString(),
+              statusActions: [
+                if (own != null && r['archived_at'] == null && !closed) ...[
+                  ItemMenuAction(
+                    repeating ? 'Done for this time' : 'Done',
+                    Icons.check,
+                    () => respond(r, 'done'),
                   ),
-                ),
-              ),
-            ),
-          if (history.isNotEmpty)
-            ExpansionTile(
-              title: Text(tt('Outcome history · ') + history.length.toString()),
-              children: [
-                for (final event in history)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      tt(
-                        person(event['actor_id']) +
-                            ' · ' +
-                            ReminderRepeat.actionLabel(
-                              event['action']?.toString() ?? '',
-                            ) +
-                            (event['actor_id'] == null &&
-                                    event['recipient_id'] != null
-                                ? ' (for ' +
-                                      person(event['recipient_id'])
-                                          .toLowerCase() +
-                                      ')'
-                                : ''),
-                      ),
-                    ),
-                    subtitle: Text(
-                      tt(
-                        [
-                          when(event['recorded_at']),
-                          if ((event['note'] ?? '').toString().isNotEmpty)
-                            event['note'].toString(),
-                          if ((event['action'] == 'snooze' ||
-                                  event['action'] == 'deferred') &&
-                              event['next_alert_at'] != null)
-                            tt('Until') + ' ' + when(event['next_alert_at']),
-                          if (event['action'] == 'missed' &&
-                              event['next_alert_at'] != null)
-                            'Occurrence of ' + when(event['next_alert_at']),
-                        ].join(' · '),
-                      ),
-                    ),
+                  ItemMenuAction(
+                    tt('Follow-up'),
+                    Icons.flag_outlined,
+                    () => respond(r, 'follow_up'),
                   ),
+                  ItemMenuAction(
+                    tt('Snooze'),
+                    Icons.snooze,
+                    () => respond(r, 'snooze'),
+                  ),
+                  if (own['state'] == 'done' && !repeating)
+                    ItemMenuAction(
+                      tt('Reopen'),
+                      Icons.undo,
+                      () => respond(r, 'reopen'),
+                    ),
+                ],
               ],
+              onOpen: r['created_by'] == me ? () => editor(existing: r) : null,
+              removed: r['archived_at'] != null,
+              onRemove:
+                  (r['created_by'] == me ||
+                      (r['archived_at'] != null && r['visibility'] == 'shared'))
+                  ? () => archive(r)
+                  : null,
+            ),
+          ),
+          if (recordId != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (canRespond && own != null) ...[
+                    const Divider(),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (own['state'] != 'done' || repeating)
+                          FilledButton.tonalIcon(
+                            icon: const SpaceIcon(Icons.check_rounded),
+                            onPressed: busy ? null : () => respond(r, 'done'),
+                            label: Text(
+                              tt(repeating ? 'Done for this time' : 'Done'),
+                            ),
+                          )
+                        else
+                          TextButton.icon(
+                            icon: const SpaceIcon(Icons.undo_rounded),
+                            onPressed: busy ? null : () => respond(r, 'reopen'),
+                            label: Text(tt('Reopen')),
+                          ),
+                        OutlinedButton.icon(
+                          icon: const SpaceIcon(Icons.snooze_rounded),
+                          onPressed: busy ? null : () => respond(r, 'snooze'),
+                          label: Text(tt('Snooze')),
+                        ),
+                        TextButton.icon(
+                          icon: const SpaceIcon(Icons.flag_outlined),
+                          onPressed: busy
+                              ? null
+                              : () => respond(r, 'follow_up'),
+                          label: Text(tt('Follow-up')),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (OneSpaceEnv.usesLegacyBackend ||
+                      r['private_space_id'] == null)
+                    LinkedItemsStrip(
+                      kind: LinkKind.reminder,
+                      id: r['id'].toString(),
+                    ),
+                  if ((r['details'] ?? '').toString().isNotEmpty)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(tt(r['details'].toString())),
+                      ),
+                    ),
+                  for (final x in rows)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: SpaceIcon(
+                        x['state'] == 'done'
+                            ? Icons.check_circle_outline
+                            : x['state'] == 'follow_up'
+                            ? Icons.flag_outlined
+                            : Icons.schedule_outlined,
+                      ),
+                      title: Text(
+                        tt(
+                          person(x['recipient_id'].toString()) +
+                              ' · ' +
+                              status(x['state']?.toString() ?? 'pending'),
+                        ),
+                      ),
+                      subtitle: Text(
+                        tt(
+                          [
+                            if (x['snoozed_until'] != null)
+                              'Snoozed until ' + when(x['snoozed_until']),
+                            if (x['state'] == 'follow_up' &&
+                                x['next_alert_at'] != null)
+                              'Follow-up ' + when(x['next_alert_at']),
+                            if (repeating && x['open_occurrence_at'] != null)
+                              'Waiting for an answer since ' +
+                                  when(x['open_occurrence_at']),
+                            if ((x['outcome_note'] ?? '').toString().isNotEmpty)
+                              x['outcome_note'].toString(),
+                          ].join('\n'),
+                        ),
+                      ),
+                    ),
+                  if (r['source_kind'] != null ||
+                      r['reminder_intent'] == 'love_gesture')
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: () => linked(r),
+                        icon: const SpaceIcon(Icons.link),
+                        label: Text(
+                          tt(
+                            r['reminder_intent'] == 'love_gesture'
+                                ? 'Open A little love'
+                                : 'Open related item',
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (history.isNotEmpty)
+                    ExpansionTile(
+                      title: Text(
+                        tt('Outcome history · ') + history.length.toString(),
+                      ),
+                      children: [
+                        for (final event in history)
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              tt(
+                                person(event['actor_id']) +
+                                    ' · ' +
+                                    ReminderRepeat.actionLabel(
+                                      event['action']?.toString() ?? '',
+                                    ) +
+                                    (event['actor_id'] == null &&
+                                            event['recipient_id'] != null
+                                        ? ' (for ' +
+                                              person(event['recipient_id'])
+                                                  .toLowerCase() +
+                                              ')'
+                                        : ''),
+                              ),
+                            ),
+                            subtitle: Text(
+                              tt(
+                                [
+                                  when(event['recorded_at']),
+                                  if ((event['note'] ?? '')
+                                      .toString()
+                                      .isNotEmpty)
+                                    event['note'].toString(),
+                                  if ((event['action'] == 'snooze' ||
+                                          event['action'] == 'deferred') &&
+                                      event['next_alert_at'] != null)
+                                    tt('Until') +
+                                        ' ' +
+                                        when(event['next_alert_at']),
+                                  if (event['action'] == 'missed' &&
+                                      event['next_alert_at'] != null)
+                                    'Occurrence of ' +
+                                        when(event['next_alert_at']),
+                                ].join(' · '),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
             ),
         ],
       ),
@@ -915,101 +957,120 @@ class _RemindersScreenState extends State<RemindersScreen> {
   Widget build(BuildContext context) {
     final visible = reminders
         .where(
-          (r) =>
-              (showArchived
-                  ? r['archived_at'] != null
-                  : r['archived_at'] == null) &&
-              (showArchived || completed(r) == showCompleted) &&
-              (searchText.isEmpty ||
-                  (r['title'] ?? '').toString().toLowerCase().contains(
-                    searchText,
-                  ) ||
-                  (r['details'] ?? '').toString().toLowerCase().contains(
-                    searchText,
-                  )),
+          (r) => recordId != null
+              ? r['id'] == recordId
+              : (showArchived
+                        ? r['archived_at'] != null
+                        : r['archived_at'] == null) &&
+                    (showArchived || completed(r) == showCompleted) &&
+                    (searchText.isEmpty ||
+                        (r['title'] ?? '').toString().toLowerCase().contains(
+                          searchText,
+                        ) ||
+                        (r['details'] ?? '').toString().toLowerCase().contains(
+                          searchText,
+                        )),
         )
         .toList();
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tt('Reminders')),
-        actions: [
-          RecordListTopActions(
-            historyKinds: const ['reminder'],
-            historyTitle: tt('Reminders'),
-            showHistory: showArchived,
-            onToggleHistory: () => setState(() => showArchived = !showArchived),
-          ),
-        ],
-        bottom: filterShowingBar(
-          const [],
-          removed: showArchived,
-          onClear: () => setState(() {
-            showArchived = false;
-            showCompleted = false;
-          }),
-        ),
-      ),
-      floatingActionButton:
-          (space != null || !OneSpaceEnv.usesLegacyBackend) && !showArchived
-          ? PlanAddAction(
-              label: tt('Add reminder'),
-              onPressed: busy ? null : () => editor(),
-            )
-          : null,
-      body: RefreshIndicator(
-        onRefresh: load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsetsDirectional.fromSTEB(
-            16,
-            4,
-            16,
-            100 + MediaQuery.paddingOf(context).bottom,
-          ),
-          children: [
-            if (!showArchived)
-              PlanTabs(
-                options: const {'open': 'Open', 'done': 'Completed'},
-                value: showCompleted ? 'done' : 'open',
-                counts: {
-                  if (!loading)
-                    (showCompleted ? 'done' : 'open'): visible.length,
-                },
-                onChanged: (v) => setState(() => showCompleted = v == 'done'),
+    return SpacePaper(
+      'plan',
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: planBar(
+          context,
+          art: 'reminders',
+          title: tt(recordId == null ? 'Reminders' : 'Reminder'),
+          actions: [
+            if (recordId == null)
+              RecordListTopActions(
+                historyKinds: const ['reminder'],
+                historyTitle: tt('Reminders'),
+                showHistory: showArchived,
+                onToggleHistory: () =>
+                    setState(() => showArchived = !showArchived),
               ),
-            PlanSearch(
-              key: const ValueKey('reminders-query'),
-              onChanged: (v) =>
-                  setState(() => searchText = v.trim().toLowerCase()),
-              label: tt('Search reminders'),
-              hint: tt('Titles and details'),
-            ),
-            const SizedBox(height: 10),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  tt(error!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-            if (loading)
-              const Padding(
-                padding: EdgeInsets.all(40),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            if (!loading && space == null && OneSpaceEnv.usesLegacyBackend)
-              Text(tt('Connect a shared space first.')),
-            if (!loading &&
-                visible.isEmpty &&
-                (space != null || !OneSpaceEnv.usesLegacyBackend))
-              PlanEmpty(
-                Icons.notifications_none_rounded,
-                tt('No reminders in this view.'),
-              ),
-            for (final r in visible) tile(r),
           ],
+          bottom: recordId != null
+              ? null
+              : filterShowingBar(
+                  const [],
+                  removed: showArchived,
+                  onClear: () => setState(() {
+                    showArchived = false;
+                    showCompleted = false;
+                  }),
+                ),
+        ),
+        floatingActionButton:
+            recordId == null &&
+                (space != null || !OneSpaceEnv.usesLegacyBackend) &&
+                !showArchived
+            ? PlanAddAction(
+                label: tt('Add reminder'),
+                onPressed: busy ? null : () => editor(),
+              )
+            : null,
+        body: RefreshIndicator(
+          onRefresh: load,
+          child: ListView(
+            key: ValueKey(recordId),
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              16,
+              4,
+              16,
+              100 + MediaQuery.paddingOf(context).bottom,
+            ),
+            children: [
+              if (recordId == null && !showArchived)
+                PlanTabs(
+                  segmented: true,
+                  options: const {'open': 'Open', 'done': 'Completed'},
+                  value: showCompleted ? 'done' : 'open',
+                  counts: {
+                    if (!loading)
+                      (showCompleted ? 'done' : 'open'): visible.length,
+                  },
+                  onChanged: (v) => setState(() => showCompleted = v == 'done'),
+                ),
+              if (recordId == null)
+                PlanSearch(
+                  initialQuery: searchText,
+                  key: const ValueKey('reminders-query'),
+                  onChanged: (v) =>
+                      setState(() => searchText = v.trim().toLowerCase()),
+                  label: tt('Search reminders'),
+                  hint: tt('Titles and details'),
+                ),
+              const SizedBox(height: 10),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    tt(error!),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              if (loading)
+                const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              if (!loading && space == null && OneSpaceEnv.usesLegacyBackend)
+                Text(tt('Connect a shared space first.')),
+              if (!loading &&
+                  visible.isEmpty &&
+                  (space != null || !OneSpaceEnv.usesLegacyBackend))
+                PlanEmpty(
+                  Icons.notifications_none_rounded,
+                  tt('No reminders in this view.'),
+                ),
+              for (final r in visible) tile(r),
+            ],
+          ),
         ),
       ),
     );
@@ -1459,6 +1520,7 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
         ? null
         : sourceKind! + ':' + sourceId!;
     return EditorScaffold(
+      detailsInBody: true,
       illustration: Icons.alarm_rounded,
       title: editing ? tt('Edit reminder') : tt('Add reminder'),
       isNew: !editing,
@@ -1504,11 +1566,16 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
                 autofocus: !editing,
                 textCapitalization: TextCapitalization.sentences,
                 style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   filled: false,
                   contentPadding: EdgeInsets.zero,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
+                  floatingLabelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1639,6 +1706,7 @@ class _ReminderEditorScreenState extends State<ReminderEditorScreen>
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
+            const EditorDetails(),
           ],
         ),
       ),

@@ -1,3 +1,5 @@
+import '../remember/folio.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 
 import '../connect/paper_sky.dart';
@@ -9,7 +11,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_env.dart';
-import '../../core/editor_scaffold.dart' show EditorIllustration;
 import '../../core/item_menu.dart';
 import 'memory_photo_gallery.dart';
 import 'memory_photo_service.dart';
@@ -724,12 +725,13 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
-        PhotoCaption(
-          title: tt('Scrapbook studio'),
-          detail: tt(
+        Text(
+          tt(
             'Pick a design to start. You can name it and fill it right on the page.',
           ),
+          style: theme.textTheme.bodyMedium,
         ),
+        const SizedBox(height: 12),
         if (canShare)
           Wrap(
             spacing: 8,
@@ -994,9 +996,11 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
       if (didPop) return;
       if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
     },
-    child: Scaffold(
-      appBar: AppBar(
-        flexibleSpace: const EditorIllustration(Icons.auto_stories_outlined),
+    child: folioPage(
+      pillar: 'connect',
+      appBar: folioBar(
+        context,
+        art: 'scrapbook',
         title: Text(
           tt(
             id == null

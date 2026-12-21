@@ -38,7 +38,9 @@ import '../trips/trips_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../notifications/notifications_screen.dart';
-import 'today_talk_window.dart';
+
+import 'package:onespace/theme/space_design.dart';
+
 import 'love_nudge_rules.dart';
 import '../hubs/experience.dart';
 import '../share_in/items_to_sort_screen.dart';
@@ -111,9 +113,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   DateTime? lastLoveSent;
   DateTime? loveDismissedOn;
   Set<String> hiddenOnThisDay = const {};
-  List<StatedSchedule> schedulesMine = const [];
-  List<StatedSchedule> schedulesPartner = const [];
-  String? myZone;
   Map<String, dynamic>? activeTrip;
   DateTime? lastUpdated;
   bool offline = false;
@@ -497,6 +496,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   }
 
   Map<String, DateTime> _agendaTimes = const {};
+  Map<String, String> _agendaLocations = const {};
+  Map<TodayRef, TodayScope> _agendaScopes = const {};
   // The Today payload gives calendar dates only. Enrich visible entries when
   // available, leaving offline snapshots and all other sources date-only.
   Future<void> _loadAgendaTimes(int request) async {
@@ -512,7 +513,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     try {
       final rows = await client
           .from('space_events')
-          .select('id,starts_at')
+          .select('id,starts_at,location,visibility,created_by,space_id')
           .eq('space_id', id)
           .inFilter('id', ids)
           .timeout(const Duration(seconds: 8));
@@ -522,14 +523,29 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
           client.auth.currentUser?.id != user) {
         return;
       }
-      setState(
-        () => _agendaTimes = {
-          for (final row in rows)
-            if (DateTime.tryParse(row['starts_at'].toString())
-                case final DateTime t)
-              row['id'].toString(): t.toLocal(),
-        },
-      );
+      final scopes = <TodayRef, TodayScope>{};
+      final places = <String, String>{};
+      final times = <String, DateTime>{};
+      for (final row in rows) {
+        final eventId = row['id'].toString();
+        final time = DateTime.tryParse(row['starts_at'].toString());
+        if (time != null) times[eventId] = time.toLocal();
+        final scope = verifiedScope(
+          row,
+          account: user,
+          space: id,
+          paired: memberCount >= 2,
+        );
+        if (scope == null) continue;
+        scopes[(table: 'space_events', id: eventId)] = scope;
+        final place = row['location']?.toString().trim();
+        if (place != null && place.isNotEmpty) places[eventId] = place;
+      }
+      setState(() {
+        _agendaTimes = times;
+        _agendaLocations = places;
+        _agendaScopes = scopes;
+      });
     } catch (_) {
       /* Date-only agenda remains available. */
     }
@@ -539,6 +555,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     _scopeRequest++;
     _visibility = null;
     _agendaTimes = const {};
+    _agendaLocations = const {};
+    _agendaScopes = const {};
     if (data == null) {
       _scope = TodayScope.all;
       widget.onConnectionChanged?.call(null);
@@ -585,10 +603,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     final newest = awayItems.isEmpty
         ? null
         : DateTime.tryParse(awayItems.first['created_at']?.toString() ?? '');
-    final schedules = [
-      for (final raw in (data['schedules'] as List<dynamic>? ?? const []))
-        if (raw is Map) Map<String, dynamic>.from(raw),
-    ];
     if (spaceId != data['space_id']) _scope = TodayScope.all;
     setState(() {
       spaceId = data['space_id']?.toString();
@@ -623,18 +637,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       final badges = data['badges'] is Map ? data['badges'] as Map : const {};
       lettersBadge = (badges['letters'] as num?)?.toInt() ?? 0;
       itemsToSort = (badges['items_to_sort'] as num?)?.toInt() ?? 0;
-      schedulesMine = [
-        for (final x in schedules)
-          if (x['is_me'] == true) StatedSchedule.fromJson(x),
-      ];
-      schedulesPartner = [
-        for (final x in schedules)
-          if (x['is_me'] != true) StatedSchedule.fromJson(x),
-      ];
-      myZone = schedules
-          .where((x) => x['is_me'] == true)
-          .map((x) => x['time_zone']?.toString())
-          .firstOrNull;
       lastLoveSent = DateTime.tryParse(
         data['last_love_sent_at']?.toString() ?? '',
       )?.toLocal();
@@ -1105,15 +1107,23 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       return null;
     }
     final years = (memory['years_ago'] as num?)?.toInt() ?? 1;
-    return ListTile(
-      dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: const SpaceIcon(Icons.auto_awesome_outlined),
-      title: Text(tt(memory['title']?.toString() ?? 'A memory')),
-      subtitle: Text(
-        tt('On this day · $years year${years == 1 ? '' : 's'} ago'),
-      ),
-      onTap: () => _push(MemoriesScreen(initialMemoryId: id)),
+    final title = memory['title']?.toString() ?? tt('A memory');
+    final elapsed = todayCopy(
+      years == 1 ? '1 year ago' : '$years years ago',
+      years == 1
+          ? 'قبل عام'
+          : years == 2
+          ? 'قبل عامين'
+          : years < 11
+          ? 'قبل $years سنوات'
+          : 'قبل $years عامًا',
+    );
+    return TodayFeature(
+      art: 'memories',
+      tone: 'jade',
+      title: todayCopy('On this day', 'في مثل هذا اليوم'),
+      subtitle: '$title · $elapsed',
+      onOpen: () => _push(MemoriesScreen(initialMemoryId: id)),
       trailing: IconButton(
         tooltip: tt('Hide this memory from Today'),
         icon: const SpaceIcon(Icons.close, size: 18),
@@ -1154,56 +1164,34 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     return '${tt(part)}${OneSpacePhrases.arabic ? '، ' : ', '}$me';
   }
 
-  /// "Your space with your love" (an endearment) or "Your space with Kay".
-  String _spaceWith() {
-    final partnerName =
-        clockMembers
-            .where((m) => m['is_me'] != true)
-            .map((m) => FirstName.of(m['name']))
-            .firstOrNull ??
-        'your partner';
+  String _partnerName() {
     final label = partnerLabel?.trim();
-    if (label == null || label.isEmpty) return 'Your space with $partnerName';
-    if (!partnerLabelIsEndearment) return 'Your space with $label';
+    if (label == null || label.isEmpty) {
+      return FirstName.of(
+        clockMembers.where((m) => m['is_me'] != true).firstOrNull?['name'],
+        fallback: todayCopy('your partner', 'شريكك'),
+      );
+    }
+    if (!partnerLabelIsEndearment) return label;
     final bare = label.replaceFirst(
       RegExp(r'^(my|your)\s+', caseSensitive: false),
       '',
     );
-    return 'Your space with your $bare';
+    return todayCopy('your $bare', bare);
   }
 
-  // Shared cover and clocks use the existing membership and visibility checks.
-  Widget _hero() {
-    final until = _dayDistance(nextMeetOn);
-    final planned = !_together && until != null && until >= 0;
+  Widget _relationshipLine() {
+    final unset = relationshipMode == 'not_set';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TodayPhotograph(
-          heading: planned
-              ? todayCopy('Next time together', 'لقاؤنا القادم')
-              : _together
-              ? tt('Together under one roof')
-              : tt('How we live'),
-          value: planned
-              ? (until == 0
-                    ? tt('Today')
-                    : todayCopy(
-                        '$until ${until == 1 ? 'day' : 'days'}',
-                        until == 1
-                            ? 'يوم واحد'
-                            : until == 2
-                            ? 'يومان'
-                            : until <= 10
-                            ? '$until أيام'
-                            : '$until يومًا',
-                      ))
-              : relationshipMode == 'not_set'
-              ? tt('Tell OneSpace how you live')
-              : tt(_spaceWith()),
+        TodayConnection(
+          partner: _partnerName(),
+          unset: unset,
+          days: _together ? null : _dayDistance(nextMeetOn),
           onConfigure: _chooseHowWeLive,
         ),
-        if (!_together)
+        if (!_together && !unset)
           PartnerClockStrip(
             members: clockMembers,
             relationshipMode: relationshipMode,
@@ -1216,22 +1204,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final apart = !_together;
-    TalkWindow? window;
-    if (relationshipMode == 'apart_different_tz' &&
-        schedulesMine.isNotEmpty &&
-        schedulesPartner.isNotEmpty) {
-      window = nextTalkWindow(
-        schedulesMine.first,
-        schedulesPartner.first,
-        DateTime.now().toUtc(),
-      );
-    }
-    final missingSchedules =
-        relationshipMode == 'apart_different_tz' &&
-        (schedulesMine.isEmpty ||
-            !schedulesMine.first.hasAny ||
-            schedulesPartner.isEmpty ||
-            !schedulesPartner.first.hasAny);
     final trip = activeTrip;
     final tripEnd = DateTime.tryParse(trip?['end_on']?.toString() ?? '');
     final backIn = _dayDistance(tripEnd);
@@ -1239,8 +1211,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         ? milestoneCountdowns.firstOrNull
         : null;
     if (trip == null &&
-        window == null &&
-        !missingSchedules &&
         countdown == null &&
         (!apart || (lastMetOn == null && nextMeetOn == null))) {
       return const SizedBox.shrink();
@@ -1283,41 +1253,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       ),
                     ),
                   ],
-                ),
-              ),
-            if (window != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
-                child: Row(
-                  children: [
-                    SpaceIcon(
-                      Icons.phone_in_talk_outlined,
-                      size: 18,
-                      color: colors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        tt(
-                          talkWindowLabel(
-                            window,
-                            DateTime.now().toUtc(),
-                            myZone,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else if (missingSchedules)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: 8, end: 8),
-                child: Text(
-                  tt(
-                    'Add your work and sleep hours in Profile to see good times to talk.',
-                  ),
-                  style: theme.textTheme.bodySmall,
                 ),
               ),
             if (apart && (lastMetOn != null || nextMeetOn != null))
@@ -1659,8 +1594,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 36),
         children: [
-          if (spaceId == null)
-            PersonalMasthead(child: HomeHeading(tt('My OneSpace'))),
+          if (spaceId == null) HomeHeading(tt('My OneSpace')),
           // Pull-to-refresh already provides progress. Keep the header still
           // during background updates and surface the saved-copy warning only
           // when the network is unavailable.
@@ -1944,18 +1878,14 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 children: [
                   TodayMasthead(
                     compact: true,
-                    personal: personal || memberCount < 2,
                     date: DateTime.now(),
                     greeting: _greeting(),
                     scope: _scope,
                     onChanged: _selectScope,
                   ),
-                  if (memberCount < 2) ...[
-                    _invitePanel(),
-                    const SizedBox(height: 12),
-                  ],
+                  if (memberCount < 2) ...[_invitePanel()],
                   // How we live only makes sense with two people in the space.
-                  if (memberCount >= 2 && !personal) _hero(),
+                  if (memberCount >= 2 && !personal) _relationshipLine(),
                   if (!all && visibility.incomplete)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -1986,6 +1916,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       scoped: !all,
                       entries: scopedEvents,
                       times: _agendaTimes,
+                      locations: _agendaLocations,
+                      scopes: {..._agendaScopes, ...visibility.byRef},
                       onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
                       onOpenEvent: (id) =>
                           _push(CalendarScreen(initialEventId: id)),
@@ -2023,6 +1955,9 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     TodayAttentionSection(
                       key: ValueKey(_scope),
                       items: scopedFocus,
+                      taskTone: memberCount >= 2 && !_together
+                          ? 'jade'
+                          : 'blue',
                       scoped: !all,
                       onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
                       onOpenRequest: (id) =>
@@ -2036,19 +1971,27 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                       onOpenReminder: _openReminder,
                       onSnooze: _snoozeFocus,
                       leading: [
-                        if (!personal)
+                        if (all && itemsToSort > 0)
+                          TodayActionCard(
+                            art: 'inbox',
+                            tone: memberCount >= 2 && _together
+                                ? 'jade'
+                                : 'blue',
+                            title: tt('Items to sort'),
+                            detail: todayCopy(
+                              '$itemsToSort from other apps',
+                              '$itemsToSort من تطبيقات أخرى',
+                            ),
+                            onTap: () => _push(const ItemsToSortScreen()),
+                          ),
+                        if (!personal && memberCount >= 2)
                           if (_loveNudge() case final String text)
-                            ListTile(
-                              dense: true,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              leading: const SpaceIcon(
-                                Icons.volunteer_activism_outlined,
-                              ),
-                              title: Text(tt(text)),
-                              subtitle: Text(
-                                tt('Send a hug, a thought or a good-night'),
+                            TodayActionCard(
+                              art: 'gestures',
+                              tone: 'rose',
+                              title: tt(text),
+                              detail: tt(
+                                'Send a hug, a thought or a good-night',
                               ),
                               onTap: () => _push(const PartnerGesturesScreen()),
                               trailing: TextButton(
@@ -2065,20 +2008,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                                 child: Text(tt('Not today')),
                               ),
                             ),
-                        if (all && itemsToSort > 0)
-                          ListTile(
-                            dense: true,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                            ),
-                            leading: const SpaceIcon(Icons.inbox_outlined),
-                            title: Text(
-                              '${tt('Items to sort')} · ${MaterialLocalizations.of(context).formatDecimal(itemsToSort)}',
-                            ),
-                            subtitle: Text(tt('Saved from other apps')),
-                            trailing: const SpaceIcon(Icons.chevron_right),
-                            onTap: () => _push(const ItemsToSortScreen()),
-                          ),
                       ],
                     ),
                   if (!loadingScope && showMemory)
@@ -2095,126 +2024,75 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   }
 
   Widget _invitePanel() {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Card(
-      elevation: 0,
-      color: colors.primaryContainer.withValues(alpha: .48),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final design = SpaceDesign.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            InkWell(
-              onTap: () => setState(() => inviteCollapsed = !inviteCollapsed),
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
+            Flexible(
+              child: TextButton(
+                onPressed: working ? null : _openInvitation,
+                style: TextButton.styleFrom(
+                  foregroundColor: design.link,
+                  padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 6, 4),
+                  minimumSize: const Size(48, 40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     SpaceIcon(
-                      Icons.favorite_rounded,
-                      color: colors.onPrimaryContainer,
-                      size: 24,
+                      _hasActiveInvite
+                          ? Icons.send_outlined
+                          : Icons.person_add_alt_1,
+                      size: 20,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr(context, 'inviteTitle'),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: colors.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            _hasActiveInvite
-                                ? tr(context, 'invitePendingHint')
-                                : tr(context, 'invitePartnerDescription'),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onPrimaryContainer,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        tt(
+                          _hasActiveInvite
+                              ? 'Manage invitation'
+                              : 'Invite my partner',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    SpaceIcon(
-                      inviteCollapsed ? Icons.expand_more : Icons.expand_less,
-                      color: colors.onPrimaryContainer,
-                    ),
+                    const SizedBox(width: 10),
+                    const SpaceIcon(Icons.arrow_forward_rounded, size: 20),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: working ? null : _openInvitation,
+            if (_hasActiveInvite)
+              IconButton(
+                tooltip: tr(context, 'inviteTitle'),
+                onPressed: () =>
+                    setState(() => inviteCollapsed = !inviteCollapsed),
                 icon: SpaceIcon(
-                  _hasActiveInvite
-                      ? Icons.send_outlined
-                      : Icons.person_add_alt_1,
-                ),
-                label: Text(
-                  tt(
-                    _hasActiveInvite
-                        ? 'Manage invitation'
-                        : 'Invite my partner',
-                  ),
+                  inviteCollapsed ? Icons.expand_more : Icons.expand_less,
                 ),
               ),
-            ),
-            if (!inviteCollapsed) ...[
-              const SizedBox(height: 12),
-              Text(
-                '${tr(context, 'members')}: $memberCount / 2',
-                style: TextStyle(color: colors.onPrimaryContainer),
-              ),
-              for (final memberName in memberDisplayNames)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    children: [
-                      SpaceIcon(
-                        Icons.person_outline,
-                        size: 18,
-                        color: colors.onPrimaryContainer,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          tt(memberName),
-                          style: TextStyle(color: colors.onPrimaryContainer),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              if (_hasActiveInvite) ...[
-                const SizedBox(height: 8),
-                Text(
-                  '${tr(context, 'invitationExpires')}: '
-                  '${pendingInviteExpiry!.toLocal().toString().split('.').first}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              Center(
-                child: TextButton.icon(
-                  onPressed: working ? null : _load,
-                  icon: const SpaceIcon(Icons.refresh),
-                  label: Text(tr(context, 'refreshStatus')),
-                ),
-              ),
-            ],
           ],
         ),
-      ),
+        if (_hasActiveInvite && !inviteCollapsed) ...[
+          Text(tr(context, 'invitePendingHint')),
+          Text('${tr(context, 'members')}: $memberCount / 2'),
+          for (final member in memberDisplayNames) Text(member),
+          Text(
+            '${tr(context, 'invitationExpires')}: ${pendingInviteExpiry!.toLocal().toString().split('.').first}',
+          ),
+          TextButton.icon(
+            onPressed: working ? null : _load,
+            icon: const SpaceIcon(Icons.refresh),
+            label: Text(tr(context, 'refreshStatus')),
+          ),
+        ],
+      ],
     );
   }
 

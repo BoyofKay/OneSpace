@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 
@@ -56,6 +57,34 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   /// R66: "N days remaining" per Activity, from its countdown dates.
   Map<String, int> countdowns = const {};
 
+  // Fetch just the fields needed for progress. No media or private notes.
+  Map<String, ({int total, int done, int options})> _summaries = {};
+  Future<void> _loadProgress() async {
+    try {
+      final rows = await db
+          .from('activity_components')
+          .select('activity_id,kind,state:payload->>status')
+          .isFilter('archived_at', null)
+          .inFilter('kind', ['step', 'option'])
+          .limit(1000);
+      if (!mounted || rows.length >= 1000) return;
+      final map = <String, ({int total, int done, int options})>{};
+      for (final row in rows) {
+        final id = row['activity_id'].toString();
+        final old = map[id] ?? (total: 0, done: 0, options: 0);
+        final step = row['kind'] == 'step';
+        map[id] = (
+          total: old.total + (step ? 1 : 0),
+          done: old.done + (step && row['state'] == 'done' ? 1 : 0),
+          options: old.options + (step ? 0 : 1),
+        );
+      }
+      setState(() => _summaries = map);
+    } catch (_) {
+      /* Progress is supplemental. Opening the live activity always works. */
+    }
+  }
+
   Future<void> _loadCountdowns() async {
     try {
       final rows = await db
@@ -111,6 +140,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
                         .order('updated_at', ascending: false));
       });
       unawaited(_loadCountdowns());
+      unawaited(_loadProgress());
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -156,31 +186,33 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
     final body = item['body']?.toString() ?? '';
     final emphasis = priority == 'urgent' || priority == 'high';
     final archived = item['archived_at'] != null;
+    final progress = _summaries[item['id']];
+    final shared =
+        item['private_space_id'] == null && item['visibility'] == 'shared';
+    final d = SpaceDesign.of(context);
     return PlanEntry(
-      leading: PlanSymbol(
-        color: emphasis
-            ? Theme.of(context).colorScheme.error
-            : Theme.of(context).colorScheme.primary,
-        child:
-            (archived ? null : StatusLook.mark(item['stage']?.toString())) ??
-            SpaceIcon(
-              archived
-                  ? Icons.inventory_2_outlined
-                  : CoordinateActivityFilters.finished(item)
-                  ? Icons.check_circle_outline
-                  : Icons.hub_outlined,
-              color: emphasis
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(context).colorScheme.secondary,
-            ),
-      ),
+      color: emphasis
+          ? d.tint('rose')
+          : progress != null && progress.total > 0
+          ? d.tint('blue')
+          : null,
+      leading: archived
+          ? const SpaceArt('folder', width: 50)
+          : StatusLook.mark(stage) ??
+                SpaceArt(
+                  stage == 'comparing'
+                      ? 'compare'
+                      : stage == 'decided'
+                      ? 'checklist'
+                      : 'activities',
+                  width: 52,
+                ),
       title: Text(
         tt(item['title']?.toString() ?? ''),
         style: StatusLook.title(
           context,
           item['stage']?.toString(),
-          Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
+          SpaceDesign.of(context).title(19),
         ),
       ),
       subtitle: Column(
@@ -232,6 +264,51 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
             '${due == null ? '' : ' · ${tt('Due {}').replaceFirst('{}', due)}'}'
             '${item['updated_at'] == null ? '' : ' · ${updated(item['updated_at'])}'}',
             style: Theme.of(context).textTheme.labelMedium,
+          ),
+        ],
+      ),
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (progress != null && progress.total > 0)
+            Row(
+              children: [
+                Expanded(child: PlanProgress(progress.done / progress.total)),
+                const SizedBox(width: 9),
+                Text(
+                  [progress.done, progress.total].join(' / '),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 10,
+            runSpacing: 6,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SpaceIcon(
+                    shared ? Icons.people_outline : Icons.lock_outline,
+                    size: 15,
+                    color: d.sub,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      tt(shared ? 'Shared' : 'Only me'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+              if (progress != null && progress.options > 0)
+                Text(
+                  [tt('Options'), progress.options].join(' · '),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
           ),
         ],
       ),
@@ -336,67 +413,75 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(tt('Activities')),
-      actions: [
-        RecordListTopActions(
-          historyKinds: const ['activity'],
-          historyTitle: tt('Activities'),
-          showHistory: showArchived,
-          onToggleHistory: () => setState(() => showArchived = !showArchived),
-        ),
-      ],
-    ),
-    floatingActionButton:
-        contentScope?.canCreatePrivate == true && !showArchived
-        ? PlanAddAction(label: tt('Start activity'), onPressed: create)
-        : null,
-    body: RefreshIndicator(
-      onRefresh: load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsetsDirectional.fromSTEB(
-          16,
-          4,
-          16,
-          100 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          if (error != null) PlanNotice(message: tt(error!), onRetry: load),
-          if (loading)
-            const Padding(
-              padding: EdgeInsets.all(28),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (contentScope == null ||
-              (OneSpaceEnv.usesLegacyBackend && space == null))
-            if (error == null)
-              PlanNotice(
-                message: tt('Connect your shared space to start coordinating.'),
-                icon: Icons.people_outline_rounded,
-              )
-            else
-              const SizedBox.shrink()
-          else if (items != null)
-            StreamBuilder<List<Map<String, dynamic>>>(
-              stream: items,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return PlanNotice(
-                    message: tt(
-                      'Could not load Activities. Pull down to retry.',
-                    ),
-                    onRetry: load,
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return activityOverview(snapshot.data!);
-              },
-            ),
+  Widget build(BuildContext context) => SpacePaper(
+    'plan',
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: planBar(
+        context,
+        art: 'activities',
+        title: tt('Activities'),
+        actions: [
+          RecordListTopActions(
+            historyKinds: const ['activity'],
+            historyTitle: tt('Activities'),
+            showHistory: showArchived,
+            onToggleHistory: () => setState(() => showArchived = !showArchived),
+          ),
         ],
+      ),
+      floatingActionButton:
+          contentScope?.canCreatePrivate == true && !showArchived
+          ? PlanAddAction(label: tt('Start activity'), onPressed: create)
+          : null,
+      body: RefreshIndicator(
+        onRefresh: load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            16,
+            4,
+            16,
+            100 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            if (error != null) PlanNotice(message: tt(error!), onRetry: load),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.all(28),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (contentScope == null ||
+                (OneSpaceEnv.usesLegacyBackend && space == null))
+              if (error == null)
+                PlanNotice(
+                  message: tt(
+                    'Connect your shared space to start coordinating.',
+                  ),
+                  icon: Icons.people_outline_rounded,
+                )
+              else
+                const SizedBox.shrink()
+            else if (items != null)
+              StreamBuilder<List<Map<String, dynamic>>>(
+                stream: items,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return PlanNotice(
+                      message: tt(
+                        'Could not load Activities. Pull down to retry.',
+                      ),
+                      onRetry: load,
+                    );
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  return activityOverview(snapshot.data!);
+                },
+              ),
+          ],
+        ),
       ),
     ),
   );

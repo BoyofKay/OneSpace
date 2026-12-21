@@ -1,5 +1,7 @@
+import '../../core/editor_scaffold.dart';
+
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
 
 import '../remember/folio.dart';
 import '../notes/library_surfaces.dart';
@@ -40,7 +42,7 @@ Future<String?> askTimelineName(
         scrollable: true,
         title: Row(
           children: [
-            const FolioMark(FolioKind.time, size: 48),
+            const SpaceArt('timeline', width: 54),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -105,11 +107,7 @@ Future<bool> addCounterToTimeline(
       child: ListView(
         shrinkWrap: true,
         children: [
-          SceneHeader(
-            title: tt('Add to a timeline'),
-            icon: Icons.timeline,
-            mode: SceneMode.library,
-          ),
+          _TimelineSummary(title: tt('Add to a timeline')),
           for (final t in candidates)
             ListTile(
               leading: const SpaceIcon(Icons.timeline),
@@ -267,13 +265,9 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
   Widget build(BuildContext context) {
     final byId = {for (final c in widget.counters) _id(c): c};
     final list = timelines;
-    return Scaffold(
-      appBar: AppBar(title: Text(tt('Timelines'))),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _new,
-        icon: const SpaceIcon(Icons.add),
-        label: Text(tt('New timeline')),
-      ),
+    return folioPage(
+      appBar: folioBar(context, art: 'timeline', title: Text(tt('Timelines'))),
+      floatingActionButton: AddFab(onPressed: _new, label: tt('New timeline')),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -292,9 +286,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
                 ),
               ),
             if (list != null && list.isEmpty)
-              SceneHeader(
-                icon: Icons.timeline,
-                mode: SceneMode.library,
+              _TimelineSummary(
                 title: tt('New timeline'),
                 detail: tt(
                   'No timelines yet. Create one and add counters to see the time between them.',
@@ -311,6 +303,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
                     ]..sort((a, b) => _date(a).compareTo(_date(b)));
                     return FolioSheet(
                       kind: FolioKind.time,
+                      tone: t.shared ? 'blue' : 'jade',
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: ListTile(
                         leading: CircleAvatar(
@@ -599,8 +592,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
       children.add(point(line[i]));
     }
 
-    return Scaffold(
-      appBar: AppBar(
+    return folioPage(
+      appBar: folioBar(
+        context,
+        art: 'timeline',
         title: Text(title),
         actions: [
           IconButton(
@@ -615,18 +610,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AddFab(
         onPressed: busy ? null : _add,
-        icon: const SpaceIcon(Icons.add_link),
-        label: Text(tt('Connect a counter')),
+        label: tt('Connect a counter'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (line.length > 1)
-            SceneHeader(
-              icon: Icons.timeline,
-              mode: SceneMode.library,
+            _TimelineSummary(
               trailing: Text(
                 tt('{} counters').replaceFirst('{}', '${line.length}'),
               ),
@@ -639,9 +631,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   .replaceFirst('{}', (line.last['title'] ?? '').toString()),
             ),
           if (line.length < 2)
-            SceneHeader(
-              icon: Icons.timeline,
-              mode: SceneMode.library,
+            _TimelineSummary(
               title: tt('{} counters').replaceFirst('{}', '${line.length}'),
               detail: tt(
                 'Connect counters to see the time between each of them on one timeline.',
@@ -657,6 +647,40 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineSummary extends StatelessWidget {
+  const _TimelineSummary({required this.title, this.detail, this.trailing});
+  final String title;
+  final String? detail;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) {
+    final d = SpaceDesign.of(context);
+    return FolioSheet(
+      kind: FolioKind.time,
+      tone: 'jade',
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (trailing != null) trailing!,
+                Text(title, style: d.title(21)),
+                if (detail != null) ...[
+                  const SizedBox(height: 6),
+                  Text(detail!, style: TextStyle(fontSize: 14, color: d.sub)),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          const SpaceArt('timeline', width: 54),
         ],
       ),
     );

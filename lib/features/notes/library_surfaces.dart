@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -43,30 +44,126 @@ class LibraryFilter extends StatelessWidget {
   final ValueChanged<String> onChanged;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final d = SpaceDesign.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 4,
-        children: [
-          for (final option in options.entries)
-            ChoiceChip(
-              showCheckmark: false,
-              label: Text(tt(option.value)),
-              selected: value == option.key,
-              labelStyle: theme.textTheme.labelLarge?.copyWith(
-                color: value == option.key
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurface,
+      padding: const EdgeInsets.only(bottom: 14),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final option in options.entries)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 18),
+                child: Semantics(
+                  button: true,
+                  selected: option.key == value,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      onChanged(option.key);
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Stack(
+                        alignment: AlignmentDirectional.centerStart,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 2,
+                              vertical: 9,
+                            ),
+                            child: Text(
+                              tt(option.value),
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: option.key == value ? d.link : d.sub,
+                                fontWeight: option.key == value
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                          PositionedDirectional(
+                            bottom: 0,
+                            start: 2,
+                            child: AnimatedContainer(
+                              duration: folioMotion(context, 165),
+                              height: 3,
+                              width: option.key == value ? 23 : 0,
+                              decoration: BoxDecoration(
+                                color: d.link,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              shape: const StadiumBorder(),
-              side: BorderSide.none,
-              selectedColor: theme.colorScheme.primary,
-              backgroundColor: theme.colorScheme.surfaceContainerHigh,
-              onSelected: (_) => onChanged(option.key),
-            ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LibrarySearch extends StatelessWidget {
+  const LibrarySearch({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.onChanged,
+  });
+  final TextEditingController controller;
+  final String label;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = SpaceDesign.of(context);
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        style: TextStyle(fontSize: 15, color: d.ink),
+        decoration: InputDecoration(
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 11),
+          prefixIcon: const SpaceIcon(Icons.search, size: 19),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 43,
+            minHeight: 44,
+          ),
+          hintText: label,
+          hintStyle: TextStyle(color: d.sub, fontSize: 15),
+          filled: true,
+          fillColor: d.soft,
+          border: border,
+          enabledBorder: border,
+          focusedBorder: border.copyWith(
+            borderSide: BorderSide(color: d.link, width: 1.5),
+          ),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: tt('Clear search'),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged?.call('');
+                  },
+                  icon: const SpaceIcon(Icons.clear, size: 18),
+                ),
+        ),
       ),
     );
   }
@@ -83,9 +180,11 @@ class NotePaper extends StatelessWidget {
     required this.menu,
     this.share,
     this.updated,
+    this.shared = false,
   });
   final String title, body, scope;
   final bool pinned;
+  final bool shared;
   final DateTime? updated;
   final VoidCallback onTap;
   final Widget menu;
@@ -105,15 +204,11 @@ class NotePaper extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (pinned)
-                SpaceIcon(
-                  Icons.push_pin_rounded,
-                  size: 20,
-                  color: c.primary,
-                  semanticLabel: tt('Pinned'),
-                )
-              else
-                const FolioMark(FolioKind.page, size: 34),
+              SpaceIcon(
+                shared ? Icons.people_outline : Icons.lock_outline,
+                size: 16,
+                color: c.onSurfaceVariant,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -123,6 +218,25 @@ class NotePaper extends StatelessWidget {
                   ),
                 ),
               ),
+              if (pinned)
+                SpaceIcon(
+                  Icons.push_pin_rounded,
+                  size: 16,
+                  color: c.primary,
+                  semanticLabel: tt('Pinned'),
+                ),
+              if (updated != null)
+                Flexible(
+                  child: Text(
+                    MaterialLocalizations.of(context)
+                        .formatMediumDate(updated!.toLocal()),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.textTheme.labelSmall?.copyWith(
+                      color: c.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               menu,
             ],
           ),
@@ -139,7 +253,7 @@ class NotePaper extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               body.trim(),
-              maxLines: 5,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: t.textTheme.bodyMedium?.copyWith(
                 height: 1.45,
@@ -147,19 +261,76 @@ class NotePaper extends StatelessWidget {
               ),
             ),
           ],
-          if (updated != null) ...[
-            Divider(height: 24, color: c.outlineVariant),
-            Text(
-              MaterialLocalizations.of(context)
-                  .formatMediumDate(updated!.toLocal()),
-              style: t.textTheme.labelSmall?.copyWith(
-                color: c.onSurfaceVariant,
-              ),
-            ),
-          ],
           if (share != null)
             Align(alignment: AlignmentDirectional.centerEnd, child: share),
         ],
+      ),
+    );
+  }
+}
+
+/// A compact switch for mutually exclusive views.
+class LibrarySegment extends StatelessWidget {
+  const LibrarySegment({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+  final Map<String, String> options;
+  final String value;
+  final ValueChanged<String> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final d = SpaceDesign.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: d.well,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final item in options.entries)
+              Expanded(
+                child: Semantics(
+                  selected: value == item.key,
+                  button: true,
+                  child: Material(
+                    color: value == item.key ? d.base : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(11),
+                      onTap: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        if (value != item.key) onChanged(item.key);
+                      },
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 38),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 5,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          item.value,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: value == item.key ? d.link : d.sub,
+                            fontWeight: value == item.key
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

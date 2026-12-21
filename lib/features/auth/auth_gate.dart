@@ -11,12 +11,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/app_env.dart';
 import '../../core/auth_redirect.dart';
 import '../../core/current_space_cache.dart';
-import '../../theme/onespace_appearance.dart';
-import '../../theme/occasion_theme_resolver.dart';
 import '../../l10n/onespace_locale_controller.dart';
 import '../../core/preferred_currency.dart';
 import '../../l10n/onespace_strings.dart';
-import 'auth_language_switcher.dart';
+import 'access_page.dart';
+
+import 'package:onespace/theme/space_design.dart';
+
 import 'password_recovery_screen.dart';
 import 'remembered_accounts.dart';
 import 'device_unlock.dart';
@@ -27,7 +28,6 @@ import '../notifications/push_registration_gate.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import '../../core/phone_calendar_sync.dart';
-import '../support/support_screens.dart';
 import 'social_sign_in.dart';
 import 'terms.dart';
 import '../spaces/invitation_link_inbox.dart';
@@ -52,17 +52,11 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   DateTime _lastInteraction = DateTime.now();
   DateTime? _backgroundedAt;
   Timer? _idleTimer;
-  DateTime _momentDay = DateTime.now();
-  bool _automatic =
-      OneSpaceAppearance.instance.season == SeasonChoice.automatic;
-  String? _momentOwner;
-  Object? _momentRequest;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    OneSpaceAppearance.instance.addListener(_checkPersonalDay);
     final auth = Supabase.instance.client.auth;
     _locked = auth.currentSession != null;
     if (!_locked) _startIdleTimer();
@@ -76,7 +70,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
             _recovery = true;
             _locked = false;
           });
-          _forgetPersonalMoment();
           // Verified Supabase recovery callback: remove Profile and other
           // routes so that ResetPasswordScreen is immediately visible.
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -93,7 +86,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         } else if (state.event == AuthChangeEvent.signedOut) {
           // Never reuse an earlier account's partner identity or space ID.
           CurrentSpaceCache.instance.clear();
-          _forgetPersonalMoment();
           _idleTimer?.cancel();
           OneSpaceLocaleController.instance.selectLanguage(null);
           PreferredCurrency.reset();
@@ -108,7 +100,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           unawaited(_loadAccountLocale());
           if (!_locked) {
             _startIdleTimer();
-            unawaited(_refreshPersonalMoment());
             setState(() {});
           }
         }
@@ -179,74 +170,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     }
   }
 
-  void _forgetPersonalMoment() {
-    // Pending responses belong to the old day, account or unlocked session.
-    _momentRequest = null;
-    _momentOwner = null;
-    OneSpaceAppearance.instance.setPersonalSeason(null);
-  }
-
-  // Reuse the app's local clock. Day/night changes, preview colors and
-  // notifications from setPersonalSeason do not need a network request.
-  void _checkPersonalDay() {
-    final now = DateTime.now();
-    final automatic =
-        OneSpaceAppearance.instance.season == SeasonChoice.automatic;
-    if (DateUtils.isSameDay(now, _momentDay) && _automatic == automatic) return;
-    _momentDay = now;
-    _automatic = automatic;
-    // Yesterday's occasion must disappear even when offline at midnight.
-    _forgetPersonalMoment();
-    if (automatic) unawaited(_refreshPersonalMoment());
-  }
-
-  bool get _canReadMoments =>
-      mounted && _automatic && !_locked && !_coveredForBackground && !_recovery;
-
-  /// A private/specific annual celebration changes only THIS phone's theme.
-  /// Supabase RLS filters the user's allowed occasions before resolution.
-  Future<void> _refreshPersonalMoment() async {
-    if (!_canReadMoments) return;
-    final client = Supabase.instance.client;
-    final user = client.auth.currentUser?.id;
-    if (user == null) return;
-    if (_momentOwner != null && _momentOwner != user) _forgetPersonalMoment();
-    if (_momentRequest != null) return;
-    _momentOwner = user;
-    final request = _momentRequest = Object();
-    bool current() =>
-        identical(request, _momentRequest) &&
-        _canReadMoments &&
-        client.auth.currentUser?.id == user &&
-        DateUtils.isSameDay(_momentDay, DateTime.now());
-
-    try {
-      final space = await CurrentSpaceCache.instance.get();
-      if (!current()) return;
-      if (space == null) {
-        OneSpaceAppearance.instance.setPersonalSeason(null);
-        return;
-      }
-      final rows = await client
-          .from('occasion_plans')
-          .select('kind,occasion_on,annual,status,archived_at')
-          .eq('space_id', space)
-          .isFilter('archived_at', null)
-          .limit(300);
-      if (!current()) return;
-      OneSpaceAppearance.instance.setPersonalSeason(
-        OccasionThemeResolver.forDate(
-          List<Map<String, dynamic>>.from(rows),
-          _momentDay,
-        ),
-      );
-    } catch (_) {
-      // Theme/biometric unlock must never depend on the network.
-    } finally {
-      if (identical(request, _momentRequest)) _momentRequest = null;
-    }
-  }
-
   void _unlockCurrentAccount() {
     if (mounted && Supabase.instance.client.auth.currentSession != null) {
       setState(() {
@@ -254,7 +177,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
         // Keep the privacy shield until Android signals resumed.
       });
       if (!_coveredForBackground) _startIdleTimer();
-      unawaited(_refreshPersonalMoment());
     }
   }
 
@@ -267,7 +189,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       }
       // Never let an active session's UI remain exposed after inactivity.
       setState(() => _locked = true);
-      _forgetPersonalMoment();
     });
   }
 
@@ -302,10 +223,8 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       });
       if (!_locked) {
         _startIdleTimer();
-        unawaited(_refreshPersonalMoment());
         unawaited(PhoneCalendarSync.syncNow());
       } else {
-        _forgetPersonalMoment();
         unawaited(_dropSessionIfAccountGone());
       }
     }
@@ -314,7 +233,6 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   @override
   void dispose() {
     _idleTimer?.cancel();
-    OneSpaceAppearance.instance.removeListener(_checkPersonalDay);
     WidgetsBinding.instance.removeObserver(this);
     _subscription?.cancel();
     super.dispose();
@@ -639,468 +557,408 @@ class _SignInScreenState extends State<SignInScreen> {
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              shrinkWrap: true,
-              children: [
-                AuthLanguageSwitcher(disabled: loading),
-                const SizedBox(height: 12),
-                AccountCover(
-                  title: tt('OneSpace'),
-                  detail: tr(context, 'tagline'),
-                  brand: true,
-                  emblem: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      OneSpaceEnv.brandMark,
-                      width: 44,
-                      height: 44,
-                      excludeFromSemantics: true,
-                    ),
+    void switchMode() {
+      FocusManager.instance.primaryFocus?.unfocus();
+      setState(() {
+        registering = !registering;
+        awaitingConfirmation = false;
+        error = null;
+        info = null;
+      });
+    }
+
+    final knownEmail =
+        _rememberedFirstName != null &&
+        emailController.text.trim().toLowerCase() == _rememberedEmail;
+    final greeting = knownEmail
+        ? tt('Welcome back, $_rememberedFirstName')
+        : tr(context, 'welcome');
+    final colors = SpaceDesign.of(context);
+    return PopScope(
+      canPop: !registering,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && registering && !loading) switchMode();
+      },
+      child: AccessPage(
+        title: registering ? tr(context, 'createAccount') : greeting,
+        icon: registering ? Icons.person_outline : Icons.lock_outline_rounded,
+        language: true,
+        loading: loading,
+        cancel: registering ? switchMode : null,
+        action: FilledButton(
+          key: const Key('loginSubmit'),
+          onPressed: loading ? null : _submit,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            foregroundColor: Colors.white,
+            backgroundColor: SpaceDesign.blue,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  tr(
+                    context,
+                    loading
+                        ? 'pleaseWait'
+                        : registering
+                        ? 'register'
+                        : 'signIn',
                   ),
+                  textAlign: TextAlign.center,
                 ),
-                if (InvitationLinkInbox.instance.pendingCode != null) ...[
-                  const SizedBox(height: 16),
-                  AccountPanel(
-                    padding: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        children: [
-                          const AccountGlyph(Icons.mark_email_read_outlined),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              tt(
-                                registering
-                                    ? (OneSpaceEnv.usesLegacyBackend
-                                          ? 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to join automatically.'
-                                          : 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to accept or decline it.')
-                                    : (OneSpaceEnv.usesLegacyBackend
-                                          ? 'Your partner’s invitation is saved. Sign in with the invited email to join automatically.'
-                                          : 'Your partner’s invitation is saved for your next sign-in. Sign in with the invited email to accept or decline it.'),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                AccountPanel(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 19, 16, 7),
-                  child: transition(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          tt(
-                            registering
-                                ? tr(context, 'createAccount')
-                                : (_rememberedFirstName != null &&
-                                          emailController.text
-                                                  .trim()
-                                                  .toLowerCase() ==
-                                              _rememberedEmail
-                                      ? 'Welcome back, $_rememberedFirstName'
-                                      : tr(context, 'welcome')),
-                          ),
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                fontFamily: OneSpacePhrases.arabic
-                                    ? null
-                                    : 'Editorial',
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        if (widget.onSessionUnlocked != null)
-                          Padding(
-                            padding: EdgeInsets.only(top: 5, bottom: 12),
-                            child: Text(
-                              tt(
-                                'Session locked. Use your phone PIN, fingerprint or password.',
-                              ),
-                            ),
-                          ),
-                        const SizedBox(height: 18),
-                        AutofillGroup(
-                          child: Form(
-                            key: formKey,
-                            child: Column(
-                              children: [
-                                if (registering) ...[
-                                  TextFormField(
-                                    controller: nameController,
-                                    textInputAction: TextInputAction.next,
-                                    autofillHints: const [AutofillHints.name],
-                                    textCapitalization:
-                                        TextCapitalization.words,
-                                    maxLength: 80,
-                                    decoration: InputDecoration(
-                                      labelText: tr(context, 'yourName'),
-                                      prefixIcon: const SpaceIcon(
-                                        Icons.person_outline,
-                                        size: 20,
-                                      ),
-                                    ),
-                                    validator: (value) =>
-                                        value == null || value.trim().isEmpty
-                                        ? tr(context, 'nameRequired')
-                                        : null,
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
-                                TextFormField(
-                                  key: const Key('loginEmail'),
-                                  onChanged: (_) => setState(() {}),
-                                  controller: emailController,
-                                  textInputAction: TextInputAction.next,
-                                  autocorrect: false,
-                                  readOnly: widget.activeSessionEmail != null,
-                                  keyboardType: TextInputType.emailAddress,
-                                  autofillHints: const [
-                                    AutofillHints.username,
-                                    AutofillHints.email,
-                                  ],
-                                  decoration: InputDecoration(
-                                    labelText: tr(context, 'email'),
-                                    prefixIcon: const SpaceIcon(
-                                      Icons.alternate_email,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  validator: (value) =>
-                                      value == null ||
-                                          !value.trim().contains('@')
-                                      ? tr(context, 'emailRequired')
-                                      : null,
-                                ),
-                                const SizedBox(height: 12),
-                                LayoutBuilder(
-                                  builder: (context, box) {
-                                    final field = TextFormField(
-                                      key: const Key('loginPassword'),
-                                      controller: passwordController,
-                                      autocorrect: false,
-                                      enableSuggestions: false,
-                                      obscureText: hidePassword,
-                                      autofillHints: [
-                                        registering
-                                            ? AutofillHints.newPassword
-                                            : AutofillHints.password,
-                                      ],
-                                      decoration: InputDecoration(
-                                        labelText: tr(context, 'password'),
-                                        prefixIcon: const SpaceIcon(
-                                          Icons.lock_outline,
-                                          size: 20,
-                                        ),
-                                        errorMaxLines: 4,
-                                        suffixIcon: IconButton(
-                                          tooltip: hidePassword
-                                              ? (OneSpacePhrases.arabic
-                                                    ? 'إظهار كلمة المرور'
-                                                    : 'Show password')
-                                              : (OneSpacePhrases.arabic
-                                                    ? 'إخفاء كلمة المرور'
-                                                    : 'Hide password'),
-                                          icon: SpaceIcon(
-                                            hidePassword
-                                                ? Icons.visibility_outlined
-                                                : Icons.visibility_off_outlined,
-                                          ),
-                                          onPressed: () => setState(
-                                            () => hidePassword = !hidePassword,
-                                          ),
-                                        ),
-                                      ),
-                                      validator: (value) =>
-                                          value == null || value.isEmpty
-                                          ? tr(context, 'passwordRequired')
-                                          : registering && value.length < 8
-                                          ? tr(context, 'passwordTooShort')
-                                          : null,
-                                    );
-                                    if (registering) return field;
-                                    // Keep both password icons, the whole label and
-                                    // the biometric action on narrow phones.
-                                    if (box.maxWidth < 275 ||
-                                        MediaQuery.textScalerOf(context)
-                                                .scale(16) >
-                                            20) {
-                                      return Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          field,
-                                          const SizedBox(height: 10),
-                                          FilledButton.tonalIcon(
-                                            key: const Key('loginFingerprint'),
-                                            icon: const SpaceIcon(
-                                              Icons.fingerprint,
-                                              size: 26,
-                                            ),
-                                            label: Text(
-                                              tr(context, 'pinOrBiometric'),
-                                              textAlign: TextAlign.center,
-                                            ),
-                                            onPressed: loading
-                                                ? null
-                                                : _deviceUnlock,
-                                          ),
-                                        ],
-                                      );
-                                    }
-                                    return Row(
-                                      children: [
-                                        Expanded(child: field),
-                                        const SizedBox(width: 10),
-                                        SizedBox(
-                                          width: 56,
-                                          height: 56,
-                                          child: OutlinedButton(
-                                            key: const Key('loginFingerprint'),
-                                            style: OutlinedButton.styleFrom(
-                                              padding: EdgeInsets.zero,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(19),
-                                              ),
-                                              backgroundColor: Theme.of(context)
-                                                  .colorScheme
-                                                  .primaryContainer,
-                                              foregroundColor: Theme.of(context)
-                                                  .colorScheme
-                                                  .onPrimaryContainer,
-                                              side: BorderSide.none,
-                                            ),
-                                            onPressed: loading
-                                                ? null
-                                                : _deviceUnlock,
-                                            child: SpaceIcon(
-                                              Icons.fingerprint,
-                                              semanticLabel: tr(
-                                                context,
-                                                'pinOrBiometric',
-                                              ),
-                                              size: 30,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                                if (registering)
-                                  MergeSemantics(
-                                    child: InkWell(
-                                      onTap: loading
-                                          ? null
-                                          : () => setState(
-                                              () => rememberAtSignup =
-                                                  !rememberAtSignup,
-                                            ),
-                                      child: Row(
-                                        children: [
-                                          Checkbox(
-                                            value: rememberAtSignup,
-                                            onChanged: loading
-                                                ? null
-                                                : (value) => setState(
-                                                    () => rememberAtSignup =
-                                                        value ?? false,
-                                                  ),
-                                          ),
-                                          Expanded(
-                                            child: Text(
-                                              tr(context, 'rememberEmail'),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                if (registering)
-                                  TermsAgreement(
-                                    value: agreedTerms,
-                                    onChanged: loading
-                                        ? null
-                                        : (v) => setState(() {
-                                            agreedTerms = v;
-                                            error = null;
-                                          }),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (error != null) ...[
-                          const SizedBox(height: 10),
-                          AccountNotice(tt(error!), error: true),
-                        ],
-                        if (info != null) ...[
-                          const SizedBox(height: 10),
-                          AccountNotice(tt(info!)),
-                        ],
-                        const SizedBox(height: 18),
-                        FilledButton.icon(
-                          key: const Key('loginSubmit'),
-                          icon: loading
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : SpaceIcon(
-                                  registering
-                                      ? Icons.person_add_alt_1_rounded
-                                      : Icons.arrow_forward_rounded,
-                                ),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 54),
-                          ),
-                          onPressed: loading ? null : _submit,
-                          label: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              tt(
-                                loading
-                                    ? tr(context, 'pleaseWait')
-                                    : tr(
-                                        context,
-                                        registering ? 'register' : 'signIn',
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (widget.onSessionUnlocked == null)
-                          SocialSignInButtons(
-                            registering: registering,
-                            termsAccepted: agreedTerms,
-                            disabled: loading,
-                            onNeedTerms: () => setState(
-                              () => error = 'Please accept the terms of use to create an account.',
-                            ),
-                          ),
-                        if (!registering) ...[
-                          TextButton(
-                            onPressed: loading
-                                ? null
-                                : () {
-                                    FocusManager.instance.primaryFocus
-                                        ?.unfocus();
-                                    final email = emailController.text.trim();
-                                    Navigator.of(context).push<void>(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => ForgotPasswordScreen(
-                                          initialEmail: email,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                            child: Text(tr(context, 'forgotPassword')),
-                          ),
-                        ],
-                        if (widget.onSessionUnlocked != null)
-                          TextButton(
-                            key: const Key('lockedUseAnotherAccount'),
-                            onPressed: loading
-                                ? null
-                                : () async {
-                                    setState(() => loading = true);
-                                    await signOutThisPhone();
-                                    if (mounted) {
-                                      setState(() => loading = false);
-                                    }
-                                  },
-                            child: Text(tt('Sign out and use another account')),
-                          ),
-                        if (widget.onSessionUnlocked == null)
-                          OutlinedButton(
-                            key: const Key('authSwitch'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 12,
-                              ),
-                            ),
-                            onPressed: loading
-                                ? null
-                                : () => setState(() {
-                                    registering = !registering;
-                                    awaitingConfirmation = false;
-                                    error = null;
-                                    info = null;
-                                  }),
-                            child: Text(
-                              tr(
-                                context,
-                                registering
-                                    ? 'alreadyRegistered'
-                                    : 'needAccount',
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+              ),
+              const SizedBox(width: 10),
+              if (loading)
+                const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                SpaceIcon(
+                  registering
+                      ? Icons.check_rounded
+                      : Icons.arrow_forward_rounded,
+                  size: 18,
                 ),
-                // R74: help even when you cannot sign in.
-                const SizedBox(height: 12),
-                Wrap(
-                  alignment: WrapAlignment.center,
+            ],
+          ),
+        ),
+        children: [
+          if (InvitationLinkInbox.instance.pendingCode != null) ...[
+            const SizedBox(height: 16),
+            AccountPanel(
+              padding: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
                   children: [
-                    TextButton.icon(
-                      icon: const SpaceIcon(Icons.help_outline, size: 18),
-                      label: Text(tt('Help')),
-                      onPressed: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const FaqScreen(),
-                        ),
-                      ),
-                    ),
-                    TextButton.icon(
-                      icon: const SpaceIcon(Icons.mail_outline, size: 18),
-                      label: Text(tt('Contact us')),
-                      onPressed: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              const SupportFormScreen(kind: 'contact'),
-                        ),
-                      ),
-                    ),
-                    TextButton.icon(
-                      icon: const SpaceIcon(
-                        Icons.bug_report_outlined,
-                        size: 18,
-                      ),
-                      label: Text(tt('Report a problem')),
-                      onPressed: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              const SupportFormScreen(kind: 'issue'),
+                    const AccountGlyph(Icons.mark_email_read_outlined),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        tt(
+                          registering
+                              ? (OneSpaceEnv.usesLegacyBackend
+                                    ? 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to join automatically.'
+                                    : 'Your partner’s invitation is saved. Create your account, confirm your email, then sign in to accept or decline it.')
+                              : (OneSpaceEnv.usesLegacyBackend
+                                    ? 'Your partner’s invitation is saved. Sign in with the invited email to join automatically.'
+                                    : 'Your partner’s invitation is saved for your next sign-in. Sign in with the invited email to accept or decline it.'),
                         ),
                       ),
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+          transition(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.onSessionUnlocked != null)
+                  Padding(
+                    padding: EdgeInsets.only(top: 5, bottom: 12),
+                    child: Text(
+                      tt(
+                        'Session locked. Use your phone PIN, fingerprint or password.',
+                      ),
+                    ),
+                  ),
+                AutofillGroup(
+                  child: Form(
+                    key: formKey,
+                    child: Column(
+                      children: [
+                        if (registering) ...[
+                          TextFormField(
+                            controller: nameController,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.name],
+                            textCapitalization: TextCapitalization.words,
+                            maxLength: 80,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: colors.ink,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: tr(context, 'yourName'),
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                              filled: true,
+                              fillColor: colors.dark
+                                  ? colors.tint('blue')
+                                  : const Color(0xffe8effe),
+                              floatingLabelStyle: TextStyle(
+                                color: colors.link,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              counterText: '',
+                            ),
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                ? tr(context, 'nameRequired')
+                                : null,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        TextFormField(
+                          key: const Key('loginEmail'),
+                          onChanged: (_) => setState(() {}),
+                          controller: emailController,
+                          textInputAction: TextInputAction.next,
+                          autocorrect: false,
+                          readOnly: widget.activeSessionEmail != null,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [
+                            AutofillHints.username,
+                            AutofillHints.email,
+                          ],
+                          decoration: InputDecoration(
+                            labelText: tr(context, 'email'),
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            prefixIcon: const SpaceIcon(
+                              Icons.alternate_email,
+                              size: 20,
+                            ),
+                          ),
+                          validator: (value) =>
+                              value == null || !value.trim().contains('@')
+                              ? tr(context, 'emailRequired')
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                        LayoutBuilder(
+                          builder: (context, box) {
+                            final field = TextFormField(
+                              key: const Key('loginPassword'),
+                              controller: passwordController,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              obscureText: hidePassword,
+                              autofillHints: [
+                                registering
+                                    ? AutofillHints.newPassword
+                                    : AutofillHints.password,
+                              ],
+                              decoration: InputDecoration(
+                                labelText: tr(context, 'password'),
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.always,
+                                helperText: registering
+                                    ? tt('Use at least 8 characters.')
+                                    : null,
+                                helperMaxLines: 2,
+                                prefixIcon: const SpaceIcon(
+                                  Icons.lock_outline,
+                                  size: 20,
+                                ),
+                                errorMaxLines: 4,
+                                suffixIcon: IconButton(
+                                  tooltip: hidePassword
+                                      ? (OneSpacePhrases.arabic
+                                            ? 'إظهار كلمة المرور'
+                                            : 'Show password')
+                                      : (OneSpacePhrases.arabic
+                                            ? 'إخفاء كلمة المرور'
+                                            : 'Hide password'),
+                                  icon: SpaceIcon(
+                                    hidePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () => setState(
+                                    () => hidePassword = !hidePassword,
+                                  ),
+                                ),
+                              ),
+                              validator: (value) =>
+                                  value == null || value.isEmpty
+                                  ? tr(context, 'passwordRequired')
+                                  : registering && value.length < 8
+                                  ? tr(context, 'passwordTooShort')
+                                  : null,
+                            );
+                            if (registering) return field;
+                            // Keep both password icons, the whole label and
+                            // the biometric action on narrow phones.
+                            if (box.maxWidth < 275 ||
+                                MediaQuery.textScalerOf(context).scale(16) >
+                                    20) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  field,
+                                  const SizedBox(height: 10),
+                                  FilledButton.tonalIcon(
+                                    key: const Key('loginFingerprint'),
+                                    icon: const SpaceIcon(
+                                      Icons.fingerprint,
+                                      size: 26,
+                                    ),
+                                    label: Text(
+                                      tr(context, 'pinOrBiometric'),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    onPressed: loading ? null : _deviceUnlock,
+                                  ),
+                                ],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                Expanded(child: field),
+                                const SizedBox(width: 10),
+                                SizedBox(
+                                  width: 56,
+                                  height: 56,
+                                  child: OutlinedButton(
+                                    key: const Key('loginFingerprint'),
+                                    style: OutlinedButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(19),
+                                      ),
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .primaryContainer,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
+                                      side: BorderSide.none,
+                                    ),
+                                    onPressed: loading ? null : _deviceUnlock,
+                                    child: SpaceIcon(
+                                      Icons.fingerprint,
+                                      semanticLabel: tr(
+                                        context,
+                                        'pinOrBiometric',
+                                      ),
+                                      size: 30,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        if (registering)
+                          MergeSemantics(
+                            child: InkWell(
+                              onTap: loading
+                                  ? null
+                                  : () => setState(
+                                      () =>
+                                          rememberAtSignup = !rememberAtSignup,
+                                    ),
+                              child: Row(
+                                children: [
+                                  Checkbox(
+                                    value: rememberAtSignup,
+                                    onChanged: loading
+                                        ? null
+                                        : (value) => setState(
+                                            () => rememberAtSignup =
+                                                value ?? false,
+                                          ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      tr(context, 'rememberEmail'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (registering)
+                          TermsAgreement(
+                            value: agreedTerms,
+                            onChanged: loading
+                                ? null
+                                : (v) => setState(() {
+                                    agreedTerms = v;
+                                    error = null;
+                                  }),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  AccountNotice(tt(error!), error: true),
+                ],
+                if (info != null) ...[
+                  const SizedBox(height: 10),
+                  AccountNotice(tt(info!)),
+                ],
+                const SizedBox(height: 10),
+                if (widget.onSessionUnlocked == null)
+                  SocialSignInButtons(
+                    registering: registering,
+                    termsAccepted: agreedTerms,
+                    disabled: loading,
+                    onNeedTerms: () => setState(
+                      () => error = 'Please accept the terms of use to create an account.',
+                    ),
+                  ),
+                if (!registering) ...[
+                  AccessLink(
+                    icon: Icons.key_outlined,
+                    label: tr(context, 'forgotPassword'),
+                    onPressed: loading
+                        ? null
+                        : () {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            final email = emailController.text.trim();
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    ForgotPasswordScreen(initialEmail: email),
+                              ),
+                            );
+                          },
+                  ),
+                ],
+                if (widget.onSessionUnlocked != null)
+                  TextButton(
+                    key: const Key('lockedUseAnotherAccount'),
+                    onPressed: loading
+                        ? null
+                        : () async {
+                            setState(() => loading = true);
+                            await signOutThisPhone();
+                            if (mounted) {
+                              setState(() => loading = false);
+                            }
+                          },
+                    child: Text(tt('Sign out and use another account')),
+                  ),
+                if (widget.onSessionUnlocked == null)
+                  AccessLink(
+                    key: const Key('authSwitch'),
+                    icon: Icons.person_outline,
+                    label: registering
+                        ? tt('Back to sign in')
+                        : tr(context, 'needAccount'),
+                    center: !registering,
+                    onPressed: loading ? null : switchMode,
+                  ),
+                const AccessHelp(),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1131,88 +989,68 @@ class ConfirmEmailStep extends StatelessWidget {
   final VoidCallback onDifferentEmail;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(24),
-            children: [
-              AccountCover(
-                title: tt('Confirm your email address'),
-                illustrated: true,
-                emblem: const AccountGlyph(
-                  Icons.mark_email_read_outlined,
-                  inverted: true,
-                ),
+  Widget build(BuildContext context) => AccessPage(
+    title: tt('Confirm your email address'),
+    icon: Icons.mark_email_read_outlined,
+    loading: loading,
+    children: [
+      Text(tt('We sent a confirmation link to:'), textAlign: TextAlign.center),
+      const SizedBox(height: 6),
+      SelectableText(
+        email,
+        textDirection: TextDirection.ltr,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      const SizedBox(height: 16),
+      Text(
+        tt(
+          'Open that email and confirm your account. Then return here and sign in.',
+        ),
+        textAlign: TextAlign.center,
+      ),
+      if (pendingInvitation) ...[
+        const SizedBox(height: 16),
+        AccountPanel(
+          padding: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Text(
+              tt(
+                'Your partner’s invitation is safely kept on this phone. After email confirmation and sign-in, OneSpace will finish joining the invited space. Do not create a separate space.',
               ),
-              const SizedBox(height: 14),
-              Text(
-                tt('We sent a confirmation link to:'),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              SelectableText(
-                email,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                tt(
-                  'Open that email and confirm your account. Then return here and sign in.',
-                ),
-                textAlign: TextAlign.center,
-              ),
-              if (pendingInvitation) ...[
-                const SizedBox(height: 16),
-                AccountPanel(
-                  padding: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Text(
-                      tt(
-                        'Your partner’s invitation is safely kept on this phone. After email confirmation and sign-in, OneSpace will finish joining the invited space. Do not create a separate space.',
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              if (message != null) ...[
-                const SizedBox(height: 12),
-                Text(tt(message!), textAlign: TextAlign.center),
-              ],
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                AccountNotice(tt(error!), error: true),
-              ],
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                key: const Key('confirmationContinueToSignIn'),
-                onPressed: loading ? null : onSignIn,
-                icon: const SpaceIcon(Icons.login),
-                label: Text(tt('I confirmed my email — Sign in')),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                key: const Key('confirmationResend'),
-                onPressed: loading ? null : onResend,
-                icon: const SpaceIcon(Icons.refresh),
-                label: Text(tt('Resend confirmation email')),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: loading ? null : onDifferentEmail,
-                child: Text(tt('Use a different email address')),
-              ),
-              if (loading) const LinearProgressIndicator(),
-            ],
+            ),
           ),
         ),
+      ],
+      if (message != null) ...[
+        const SizedBox(height: 12),
+        Text(tt(message!), textAlign: TextAlign.center),
+      ],
+      if (error != null) ...[
+        const SizedBox(height: 12),
+        AccountNotice(tt(error!), error: true),
+      ],
+      const SizedBox(height: 24),
+      FilledButton.icon(
+        key: const Key('confirmationContinueToSignIn'),
+        onPressed: loading ? null : onSignIn,
+        icon: const SpaceIcon(Icons.login),
+        label: Text(tt('I confirmed my email — Sign in')),
       ),
-    ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        key: const Key('confirmationResend'),
+        onPressed: loading ? null : onResend,
+        icon: const SpaceIcon(Icons.refresh),
+        label: Text(tt('Resend confirmation email')),
+      ),
+      const SizedBox(height: 12),
+      TextButton(
+        onPressed: loading ? null : onDifferentEmail,
+        child: Text(tt('Use a different email address')),
+      ),
+      if (loading) const LinearProgressIndicator(),
+    ],
   );
 }

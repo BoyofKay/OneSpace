@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../profile/account_surfaces.dart';
@@ -144,11 +145,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, refresh) => AlertDialog(
             scrollable: true,
-            icon: SpaceIcon(
-              Icons.warning_amber_rounded,
-              color: Theme.of(dialogContext).colorScheme.error,
-              size: 34,
-            ),
+            icon: const Center(child: SpaceArt('lock', width: 68)),
             title: Text(tt('Delete your account?')),
             content: SingleChildScrollView(
               child: Column(
@@ -240,7 +237,20 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     final due = DateTime.tryParse(request?['purge_after']?.toString() ?? '')
         ?.toLocal();
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Your data and account'))),
+      appBar: AppBar(
+        title: Text(
+          tt('Your data and account'),
+          maxLines: 2,
+          style: SpaceDesign.of(context).title(21),
+        ),
+        toolbarHeight: 76,
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12),
+            child: SpaceArt('privacy', width: 56),
+          ),
+        ],
+      ),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -286,16 +296,15 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                 const SizedBox(height: 8),
                 const UsageSharingPanel(),
                 const SizedBox(height: 12),
-                AccountOrbit(
+                Material(
+                  color: SpaceDesign.of(context).tint('blue'),
+                  borderRadius: BorderRadius.circular(19),
                   child: Padding(
                     padding: const EdgeInsets.all(19),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const AccountGlyph(
-                          Icons.download_outlined,
-                          inverted: true,
-                        ),
+                        const SpaceArt('documents', width: 63),
                         AccountSectionTitle(tt('Download my data')),
                         Text(
                           tt(

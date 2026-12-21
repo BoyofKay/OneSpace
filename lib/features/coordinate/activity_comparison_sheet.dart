@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,7 +79,7 @@ class ActivityComparisonSheet extends StatelessWidget {
                 children: [
                   Text(
                     '${tt('Compare')} ${matrix.columns.length} ${tt('options')}',
-                    style: theme.textTheme.titleLarge,
+                    style: SpaceDesign.of(context).title(21),
                   ),
                   const SizedBox(height: 3),
                   Text(
@@ -101,7 +102,7 @@ class ActivityComparisonSheet extends StatelessWidget {
                     horizontalMargin: 12,
                     columnSpacing: 12,
                     headingRowColor: WidgetStatePropertyAll(
-                      theme.colorScheme.surfaceContainerHigh,
+                      SpaceDesign.of(context).tint('blue'),
                     ),
                     headingRowHeight:
                         MediaQuery.textScalerOf(context).scale(16) > 21

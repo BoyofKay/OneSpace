@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'space_look.dart';
+import 'space_design.dart';
 
 enum OneSpacePalette {
   porcelain,
@@ -460,6 +461,183 @@ class OneSpaceVisualTokens extends ThemeExtension<OneSpaceVisualTokens> {
 
 class OneSpaceTheme {
   const OneSpaceTheme._();
+
+  /// Production and QA share the same presentation code. Device mode is
+  /// resolved by MaterialApp so open editors also follow system changes.
+  static ThemeData app(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final d = SpaceDesign(dark);
+    final base = build(
+      palette: OneSpacePalette.skyBlue,
+      brightness: brightness,
+    );
+    final primaryWell = Color.alphaBlend(d.tint('blue'), d.paper);
+    final muted = dark ? const Color(0xffa2afbf) : const Color(0xff617590);
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: SpaceDesign.blue,
+          brightness: brightness,
+        ).copyWith(
+          primary: d.link,
+          onPrimary: dark ? d.paper : Colors.white,
+          secondary: d.green,
+          onSecondary: dark ? d.paper : Colors.white,
+          tertiary: d.pink,
+          onTertiary: dark ? d.paper : Colors.white,
+          primaryContainer: primaryWell,
+          onPrimaryContainer: d.ink,
+          secondaryContainer: Color.alphaBlend(d.tint('jade'), d.paper),
+          onSecondaryContainer: d.ink,
+          tertiaryContainer: Color.alphaBlend(d.tint('rose'), d.paper),
+          onTertiaryContainer: d.ink,
+          error: d.danger,
+          onError: dark ? d.paper : Colors.white,
+          surface: d.nav,
+          onSurface: d.ink,
+          onSurfaceVariant: d.sub,
+          surfaceContainerLowest: d.paper,
+          surfaceContainerLow: d.nav,
+          surfaceContainer: Color.alphaBlend(d.soft, d.paper),
+          surfaceContainerHigh: d.base,
+          surfaceContainerHighest: d.well,
+          surfaceTint: Colors.transparent,
+          outline: muted,
+          outlineVariant: d.line,
+        );
+    final text = base.textTheme
+        .apply(bodyColor: d.ink, displayColor: d.ink)
+        .copyWith(
+          headlineLarge: d.title(34),
+          headlineMedium: d.title(29),
+          headlineSmall: d.title(24),
+          titleLarge: d.title(22),
+          titleMedium: TextStyle(
+            fontFamily: 'Inter',
+            fontFamilyFallback: const ['OneSpaceArabic'],
+            color: d.ink,
+            fontSize: 16,
+            height: 1.34,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.32,
+          ),
+        );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    );
+    final emptyBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    );
+    return base.copyWith(
+      colorScheme: scheme,
+      canvasColor: d.paper,
+      cardColor: d.base,
+      textTheme: text,
+      extensions: [
+        OneSpaceVisualTokens(
+          canvas: d.paper,
+          panel: d.soft,
+          raisedPanel: d.base,
+          edge: d.line,
+          highlight: d.link,
+          seasonal: d.link,
+          motifColor: d.tint('blue'),
+          heroStart: primaryWell,
+          heroEnd: d.paper,
+        ),
+      ],
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: d.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: 0,
+        titleTextStyle: d.title(26),
+        toolbarHeight: 66,
+        surfaceTintColor: Colors.transparent,
+      ),
+      cardTheme: CardThemeData(
+        color: d.soft,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        shape: shape,
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: d.nav,
+        modalBackgroundColor: d.nav,
+        dragHandleColor: muted,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      dialogTheme: base.dialogTheme.copyWith(
+        backgroundColor: d.nav,
+        shape: shape,
+        titleTextStyle: d.title(22),
+        elevation: 0,
+      ),
+      popupMenuTheme: base.popupMenuTheme.copyWith(color: d.nav, elevation: 3),
+      dividerTheme: DividerThemeData(color: d.line, thickness: 1, space: 1),
+      listTileTheme: base.listTileTheme.copyWith(iconColor: d.link),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        fillColor: d.soft,
+        border: emptyBorder,
+        enabledBorder: emptyBorder,
+        hintStyle: TextStyle(color: d.sub),
+        labelStyle: TextStyle(color: d.sub),
+        floatingLabelStyle: TextStyle(
+          color: d.link,
+          fontWeight: FontWeight.w700,
+        ),
+        prefixIconColor: d.link,
+        suffixIconColor: d.sub,
+        focusedBorder: emptyBorder.copyWith(
+          borderSide: BorderSide(color: d.link, width: 1.5),
+        ),
+        errorBorder: emptyBorder.copyWith(
+          borderSide: BorderSide(color: d.danger),
+        ),
+        focusedErrorBorder: emptyBorder.copyWith(
+          borderSide: BorderSide(color: d.danger, width: 1.5),
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: d.soft,
+        selectedColor: primaryWell,
+        checkmarkColor: d.link,
+        labelStyle: TextStyle(fontWeight: FontWeight.w600, color: d.ink),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: SpaceDesign.blue,
+        foregroundColor: Colors.white,
+        shape: CircleBorder(),
+        elevation: 0,
+        highlightElevation: 0,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: SpaceDesign.blue,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontFamilyFallback: ['OneSpaceArabic'],
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Retain the legacy schema for reading saved choices and contrast audits.
+
   static ThemeData build({
     required OneSpacePalette palette,
     required Brightness brightness,
@@ -585,6 +763,7 @@ class OneSpaceTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       fontFamilyFallback: const ["OneSpaceArabic"],
       brightness: brightness,
       colorScheme: scheme,
@@ -779,7 +958,8 @@ class OneSpaceTheme {
           ),
         ),
       ),
-      textTheme: ThemeData(brightness: brightness).textTheme
+      textTheme: ThemeData(brightness: brightness, fontFamily: 'Inter')
+          .textTheme
           .apply(
             bodyColor: accentText,
             displayColor: accentText,

@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
@@ -70,6 +71,7 @@ class NoteFormatBar extends StatelessWidget {
     BuildContext context, {
     required bool highlight,
   }) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final options = highlight ? highlights : colours;
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -159,6 +161,7 @@ class NoteFormatBar extends StatelessWidget {
   }
 
   Future<void> _link(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final field = TextEditingController(
       text:
           controller
@@ -220,45 +223,16 @@ class NoteFormatBar extends StatelessWidget {
     VoidCallback? onTap, {
     bool on = false,
   }) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 4),
-      child: Material(
-        color: on ? colors.primaryContainer : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: SizedBox(
-            width:
-                66 *
-                (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1, 2),
-            height: 42 + MediaQuery.textScalerOf(context).scale(14),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SpaceIcon(
-                  icon,
-                  size: 22,
-                  color: onTap == null
-                      ? colors.outline
-                      : on
-                      ? colors.onPrimaryContainer
-                      : null,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  tt(label),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: on ? colors.onPrimaryContainer : null),
-                ),
-              ],
-            ),
-          ),
-        ),
+    final d = SpaceDesign.of(context);
+    return IconButton(
+      tooltip: tt(label),
+      style: IconButton.styleFrom(
+        backgroundColor: on ? d.tint('blue') : Colors.transparent,
+        foregroundColor: on ? d.link : d.ink,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
+      onPressed: onTap,
+      icon: SpaceIcon(icon, size: 20),
     );
   }
 
@@ -266,17 +240,14 @@ class NoteFormatBar extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
     builder: (context, _) {
-      final theme = Theme.of(context);
+      final d = SpaceDesign.of(context);
       final style = _style;
       return Container(
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerLow,
+          color: d.soft,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: theme.colorScheme.outlineVariant.withValues(alpha: .45),
-          ),
         ),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -289,24 +260,14 @@ class NoteFormatBar extends StatelessWidget {
                     ('heading', Icons.text_fields, 'Heading'),
                     ('normal', Icons.notes, 'Text'),
                   ])
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: ChoiceChip(
-                        selected: style == item.$1,
-                        avatar: SpaceIcon(item.$2, size: 18),
-                        showCheckmark: false,
-                        label: Text(tt(item.$3)),
-                        onSelected: (_) => _setStyle(item.$1),
-                      ),
+                    _button(
+                      context,
+                      item.$2,
+                      item.$3,
+                      () => _setStyle(item.$1),
+                      on: style == item.$1,
                     ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
+                  const SizedBox(height: 30, child: VerticalDivider()),
                   _button(
                     context,
                     Icons.format_bold,
@@ -401,15 +362,6 @@ class NoteFormatBar extends StatelessWidget {
                     controller.hasRedo ? controller.redo : null,
                   ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
-              child: Text(
-                tt(
-                  'Select words, then tap a style. Lists and headings apply to the whole line.',
-                ),
-                style: theme.textTheme.bodySmall,
               ),
             ),
           ],

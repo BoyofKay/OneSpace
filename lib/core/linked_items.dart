@@ -1,5 +1,6 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -369,17 +370,11 @@ Future<void> createFromThis(
                 child: Stack(
                   alignment: AlignmentDirectional.centerStart,
                   children: [
-                    const Positioned.fill(
-                      child: SceneArt(mode: SceneMode.plan),
-                    ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          SpaceIcon(
-                            kind.icon,
-                            color: Theme.of(ctx).colorScheme.primary,
-                          ),
+                          const SpaceArt('folder', width: 54),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(

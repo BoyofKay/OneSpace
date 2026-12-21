@@ -1,3 +1,6 @@
+import '../../core/editor_scaffold.dart';
+import '../../theme/space_design.dart';
+
 import 'package:onespace/theme/space_icon.dart';
 
 import 'account_surfaces.dart';
@@ -321,353 +324,359 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final title = !widget.settingsOnly
+        ? tt('My profile')
+        : tt(switch (widget.section) {
+            'labels' => 'Preferred names',
+            'schedule' => 'Schedule & days off',
+            'language' => 'Language and currency',
+            _ => 'Weather city',
+          });
+    final icon = !widget.settingsOnly
+        ? Icons.person_outline
+        : switch (widget.section) {
+            'labels' => Icons.favorite_outline_rounded,
+            'schedule' => Icons.bedtime_outlined,
+            'language' => Icons.translate_rounded,
+            _ => Icons.cloud_outlined,
+          };
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     if (!_loaded) {
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(tt('Unable to load your settings.')),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                icon: const SpaceIcon(Icons.refresh),
-                onPressed: () {
-                  setState(() {
-                    _loading = true;
-                    _error = null;
-                  });
-                  _load();
-                },
-                label: Text(tt('Retry')),
-              ),
-            ],
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(tt('Unable to load your settings.')),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  icon: const SpaceIcon(Icons.refresh),
+                  onPressed: () {
+                    setState(() {
+                      _loading = true;
+                      _error = null;
+                    });
+                    _load();
+                  },
+                  label: Text(tt('Retry')),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.all(20),
-      children: [
-        if (!widget.settingsOnly) ...[
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _name,
-            builder: (context, value, _) => AccountCover(
-              title: value.text.trim().isEmpty
-                  ? tt('My profile')
-                  : value.text.trim(),
-              detail: _client.auth.currentUser?.email ?? tt('Signed in'),
-              emblem: const AccountGlyph(Icons.person_outline, inverted: true),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _name,
-            maxLength: 80,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: tr(context, 'yourName'),
-              prefixIcon: const SpaceIcon(Icons.person_outline_rounded),
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        if (widget.settingsOnly) ...[
-          AccountCover(
-            emblem: AccountGlyph(switch (widget.section) {
-              'labels' => Icons.favorite_outline_rounded,
-              'schedule' => Icons.bedtime_outlined,
-              'language' => Icons.translate_rounded,
-              _ => Icons.cloud_outlined,
-            }, inverted: true),
-            title: tt(
-              widget.section == 'labels'
-                  ? 'Preferred names'
-                  : widget.section == 'schedule'
-                  ? 'Schedule & days off'
-                  : widget.section == 'language'
-                  ? 'Language and currency'
-                  : 'Weather city',
-            ),
-            detail: tt(
-              'These settings belong to your account. '
-              'Your partner can choose different preferences.',
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (widget.section == 'language') ...[
-            AccountSectionTitle(tr(context, 'language')),
-            Wrap(
-              spacing: 9,
-              runSpacing: 7,
-              children: [
-                for (final (code, label) in [
-                  ('en', tt('English')),
-                  ('ar', tt('العربية (Arabic)')),
-                ])
-                  ChoiceChip(
-                    side: BorderSide.none,
-                    backgroundColor: Colors.transparent,
-                    shape: const StadiumBorder(),
-                    selected: _language == code,
-                    label: Text(label),
-                    onSelected: (_) => setState(() => _language = code),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // R69: the currency every money field starts with.
-            // 26 Nov 2026: every world currency, searchable (was 15 regional choices).
-            ChoicePickerField<String>(
-              key: ValueKey('currency-$_currency'),
-              label: tt('Preferred currency'),
-              icon: Icons.payments_outlined,
-              options: PreferredCurrency.choices(OneSpacePhrases.lang),
-              selected: worldCurrencies.containsKey(_currency)
-                  ? _currency
-                  : null,
-              onSelected: (value) {
-                if (value != null) setState(() => _currency = value);
-              },
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4, left: 12),
-              child: Text(
-                tt('Budgets, prices and costs start with this currency.'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (widget.section == 'labels') ...[
-            TextField(
-              controller: _partnerLabel,
-              maxLength: 60,
-              decoration: InputDecoration(
-                labelText: tt('Preferred name for partner'),
-                prefixIcon: const SpaceIcon(Icons.favorite_border),
-              ),
-            ),
-            AccountSectionTitle(tt('Personal names for your partner')),
-            Text(
-              tt(
-                'OneSpace can vary these affectionate names when greeting you.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                for (final label in _partnerLabels)
-                  InputChip(
-                    side: BorderSide.none,
-                    backgroundColor: Theme.of(context).colorScheme.primary
-                        .withValues(alpha: .08),
-                    shape: const StadiumBorder(),
-                    label: Text(tt(label)),
-                    onDeleted: () =>
-                        setState(() => _partnerLabels.remove(label)),
-                  ),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _labelEntry,
-                    maxLength: 60,
-                    decoration: InputDecoration(
-                      hintText: tt('e.g. My sunshine'),
-                      counterText: '',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  icon: const SpaceIcon(Icons.add_rounded),
-                  tooltip: tt('Add a preferred name'),
-                  onPressed: () {
-                    final value = _labelEntry.text.trim();
-                    if (value.isEmpty || _partnerLabels.length >= 15) return;
-                    if (!_partnerLabels.any(
-                      (v) => v.toLowerCase() == value.toLowerCase(),
-                    )) {
-                      setState(() => _partnerLabels.add(value));
-                    }
-                    _labelEntry.clear();
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (widget.section == 'schedule') ...[
-            AccountSectionTitle(tt('Your daily schedule')),
-            Text(
-              tt('Working days'),
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            Wrap(
-              spacing: 7,
-              runSpacing: 4,
-              children: [
-                for (var i = 0; i < 7; i++)
-                  ChoiceChip(
-                    side: BorderSide.none,
-                    backgroundColor: Colors.transparent,
-                    shape: const StadiumBorder(),
-                    label: Text(
-                      tt(
-                        const [
-                          'Sun',
-                          'Mon',
-                          'Tue',
-                          'Wed',
-                          'Thu',
-                          'Fri',
-                          'Sat',
-                        ][i],
-                      ),
-                    ),
-                    selected: _workDays.contains(i == 0 ? 7 : i),
-                    onSelected: (value) => setState(() {
-                      final day = i == 0 ? 7 : i;
-                      if (value) {
-                        _workDays.add(day);
-                      } else {
-                        _workDays.remove(day);
-                      }
-                    }),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 9),
-            AccountPanel(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              child: Column(
-                children: [
-                  _timeRow(tt('Work starts'), 'start', _workStart),
-                  _timeRow(tt('Work ends'), 'end', _workEnd),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            AccountPanel(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              child: Column(
-                children: [
-                  _timeRow(tt('Bedtime'), 'bed', _bedTime),
-                  _timeRow(tt('Wake-up'), 'wake', _wakeTime),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (widget.section == 'weather') ...[
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const AccountGlyph(Icons.schedule_outlined),
-              title: Text(tt('Time zone — automatic from this phone')),
-              subtitle: Text(
-                tt(_timeZone ?? 'Using phone time; zone not synced yet'),
-              ),
-            ),
-            const SizedBox(height: 8),
-            AccountPanel(
-              padding: const EdgeInsets.all(5),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tt('Weather city'),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 5),
-                    Text(tt(_city == null ? 'No city selected yet' : _city!)),
-                    const SizedBox(height: 8),
-                    if (_shareCityWeather)
-                      Text(
-                        '${_temperature?.toStringAsFixed(0) ?? '—'}°C · '
-                        '${_weatherCode == null ? 'Weather unavailable' : SharedWeather.condition(_weatherCode!)}'
-                        '\nHigh ${_high?.toStringAsFixed(0) ?? '—'}° · '
-                        'Low ${_low?.toStringAsFixed(0) ?? '—'}° · '
-                        'Rain ${_rain?.toStringAsFixed(0) ?? '—'}%',
-                      ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: _weatherBusy ? null : _chooseWeatherCity,
-                          icon: const SpaceIcon(Icons.search),
-                          label: Text(
-                            tt(
-                              _city == null
-                                  ? tt('Choose a city')
-                                  : tt('Change city'),
-                            ),
-                          ),
-                        ),
-                        if (_shareCityWeather)
-                          OutlinedButton.icon(
-                            onPressed: _weatherBusy
-                                ? null
-                                : _stopWeatherSharing,
-                            icon: const SpaceIcon(
-                              Icons.visibility_off_outlined,
-                            ),
-                            label: Text(tt('Stop monitoring')),
-                          ),
-                      ],
-                    ),
-                    if (_weatherBusy) const LinearProgressIndicator(),
-                    const SizedBox(height: 8),
-                    Text(
-                      tt(
-                        'Your phone\'s GPS is not used. You choose the city '
-                        'to monitor and share with your partner.',
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ], // end weather fields
-        ], // end preferences-only fields
-        if (_error != null) ...[
-          const SizedBox(height: 14),
-          AccountNotice(tt(_error!), error: true),
-        ],
-        if (_status != null) ...[
-          const SizedBox(height: 14),
-          AccountNotice(tt(_status!), icon: Icons.check_circle_outline),
-        ],
+    final colors = SpaceDesign.of(context);
+    return EditorPage(
+      title: Text(title),
+      illustration: icon,
+      actions: [
         if (!widget.settingsOnly || widget.section != 'weather') ...[
-          const SizedBox(height: 22),
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
+            child: Text(tt('Cancel')),
+          ),
           FilledButton.icon(
-            style: FilledButton.styleFrom(shape: const StadiumBorder()),
             onPressed: _saving ? null : _save,
+            iconAlignment: IconAlignment.end,
             icon: _saving
                 ? const SizedBox.square(
                     dimension: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const SpaceIcon(Icons.check_rounded),
+                : const SpaceIcon(Icons.check_rounded, size: 18),
             label: Text(
               widget.settingsOnly ? tt('Save') : tr(context, 'saveProfile'),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
       ],
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!widget.settingsOnly) ...[
+            LeadField(
+              controller: _name,
+              maxLength: 80,
+              words: true,
+              label: tr(context, 'yourName'),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                SpaceIcon(Icons.alternate_email, size: 18, color: colors.link),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    _client.auth.currentUser?.email ?? tt('Signed in'),
+                    style: TextStyle(color: colors.sub),
+                    textDirection: TextDirection.ltr,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (widget.settingsOnly) ...[
+            if (widget.section == 'language') ...[
+              ChoiceRow<String>(
+                label: tr(context, 'language'),
+                options: {'en': tt('English'), 'ar': tt('العربية (Arabic)')},
+                selected: _language,
+                onSelected: (code) {
+                  if (code != null) setState(() => _language = code);
+                },
+              ),
+              // R69: the currency every money field starts with.
+              // 26 Nov 2026: every world currency, searchable (was 15 regional choices).
+              ChoicePickerField<String>(
+                key: ValueKey('currency-$_currency'),
+                label: tt('Preferred currency'),
+                icon: Icons.payments_outlined,
+                options: PreferredCurrency.choices(OneSpacePhrases.lang),
+                selected: worldCurrencies.containsKey(_currency)
+                    ? _currency
+                    : null,
+                onSelected: (value) {
+                  if (value != null) setState(() => _currency = value);
+                },
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4, left: 12),
+                child: Text(
+                  tt('Budgets, prices and costs start with this currency.'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (widget.section == 'labels') ...[
+              LeadField(
+                controller: _partnerLabel,
+                maxLength: 60,
+                words: true,
+                label: tt('Preferred name for partner'),
+              ),
+              AccountSectionTitle(tt('Personal names for your partner')),
+              Text(
+                tt(
+                  'OneSpace can vary these affectionate names when greeting you.',
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final label in _partnerLabels)
+                    InputChip(
+                      side: BorderSide.none,
+                      backgroundColor: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: .08),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      label: Text(tt(label)),
+                      onDeleted: () =>
+                          setState(() => _partnerLabels.remove(label)),
+                    ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _labelEntry,
+                      maxLength: 60,
+                      decoration: InputDecoration(
+                        hintText: tt('e.g. My sunshine'),
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    icon: const SpaceIcon(Icons.add_rounded),
+                    tooltip: tt('Add a preferred name'),
+                    onPressed: () {
+                      final value = _labelEntry.text.trim();
+                      if (value.isEmpty || _partnerLabels.length >= 15) return;
+                      if (!_partnerLabels.any(
+                        (v) => v.toLowerCase() == value.toLowerCase(),
+                      )) {
+                        setState(() => _partnerLabels.add(value));
+                      }
+                      _labelEntry.clear();
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (widget.section == 'schedule') ...[
+              AccountSectionTitle(tt('Your daily schedule')),
+              Text(
+                tt('Working days'),
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              Wrap(
+                spacing: 7,
+                runSpacing: 4,
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    ChoiceChip(
+                      side: BorderSide.none,
+                      backgroundColor: colors.soft,
+                      selectedColor: colors.tint('blue'),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      label: Text(
+                        tt(
+                          const [
+                            'Sun',
+                            'Mon',
+                            'Tue',
+                            'Wed',
+                            'Thu',
+                            'Fri',
+                            'Sat',
+                          ][i],
+                        ),
+                      ),
+                      selected: _workDays.contains(i == 0 ? 7 : i),
+                      onSelected: (value) => setState(() {
+                        final day = i == 0 ? 7 : i;
+                        if (value) {
+                          _workDays.add(day);
+                        } else {
+                          _workDays.remove(day);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              AccountPanel(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
+                child: Column(
+                  children: [
+                    _timeRow(tt('Work starts'), 'start', _workStart),
+                    _timeRow(tt('Work ends'), 'end', _workEnd),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              AccountPanel(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
+                child: Column(
+                  children: [
+                    _timeRow(tt('Bedtime'), 'bed', _bedTime),
+                    _timeRow(tt('Wake-up'), 'wake', _wakeTime),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+            ],
+            if (widget.section == 'weather') ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const AccountGlyph(Icons.schedule_outlined),
+                title: Text(tt('Time zone — automatic from this phone')),
+                subtitle: Text(
+                  tt(_timeZone ?? 'Using phone time; zone not synced yet'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              AccountPanel(
+                padding: const EdgeInsets.all(5),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tt('Weather city'),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(tt(_city == null ? 'No city selected yet' : _city!)),
+                      const SizedBox(height: 8),
+                      if (_shareCityWeather)
+                        Text(
+                          '${_temperature?.toStringAsFixed(0) ?? '—'}°C · '
+                          '${_weatherCode == null ? 'Weather unavailable' : SharedWeather.condition(_weatherCode!)}'
+                          '\nHigh ${_high?.toStringAsFixed(0) ?? '—'}° · '
+                          'Low ${_low?.toStringAsFixed(0) ?? '—'}° · '
+                          'Rain ${_rain?.toStringAsFixed(0) ?? '—'}%',
+                        ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _weatherBusy ? null : _chooseWeatherCity,
+                            icon: const SpaceIcon(Icons.search),
+                            label: Text(
+                              tt(
+                                _city == null
+                                    ? tt('Choose a city')
+                                    : tt('Change city'),
+                              ),
+                            ),
+                          ),
+                          if (_shareCityWeather)
+                            OutlinedButton.icon(
+                              onPressed: _weatherBusy
+                                  ? null
+                                  : _stopWeatherSharing,
+                              icon: const SpaceIcon(
+                                Icons.visibility_off_outlined,
+                              ),
+                              label: Text(tt('Stop monitoring')),
+                            ),
+                        ],
+                      ),
+                      if (_weatherBusy) const LinearProgressIndicator(),
+                      const SizedBox(height: 8),
+                      Text(
+                        tt(
+                          'Your phone\'s GPS is not used. You choose the city '
+                          'to monitor and share with your partner.',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ], // end weather fields
+          ], // end preferences-only fields
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            AccountNotice(tt(_error!), error: true),
+          ],
+          if (_status != null) ...[
+            const SizedBox(height: 14),
+            AccountNotice(tt(_status!), icon: Icons.check_circle_outline),
+          ],
+        ],
+      ),
     );
   }
 }

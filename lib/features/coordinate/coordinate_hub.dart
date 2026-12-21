@@ -1,8 +1,9 @@
-import 'package:onespace/theme/destination_mark.dart';
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
+import 'package:onespace/theme/motion.dart';
 import 'package:onespace/theme/calendar_landscape.dart';
-import 'package:onespace/features/coordinate/plan_palette.dart';
+
+import '../hubs/feature_tiles.dart';
 
 import 'dart:async';
 
@@ -26,14 +27,6 @@ String _copy(String en, String ar) => OneSpacePhrases.arabic ? ar : en;
 DateTime _move(DateTime day, int delta) =>
     DateTime(day.year, day.month, day.day + delta);
 DateTime _start(DateTime day) => _move(day, -(day.weekday % 7));
-TextStyle _display(BuildContext context, double size) => TextStyle(
-  fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-  fontSize: size,
-  fontWeight: FontWeight.w700,
-  letterSpacing: OneSpacePhrases.arabic ? 0 : -size * .035,
-  height: 1.16,
-  color: Theme.of(context).colorScheme.onSurface,
-);
 
 class CoordinateHub extends StatefulWidget {
   const CoordinateHub({
@@ -193,131 +186,47 @@ class CoordinateHubState extends State<CoordinateHub>
       return '$name${OneSpacePhrases.arabic ? '،' : ','} ${loc.formatDecimal(d.day)}';
     }
 
+    final design = SpaceDesign.of(context);
     final lead = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Stack(
           children: [
-            Positioned.fill(
-              bottom: 30,
-              child: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: CalendarLandscape(month: selected.month),
-                ),
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            Positioned.fill(child: CalendarLandscape(month: selected.month)),
+            Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          tt('Plan'),
-                          style: theme.textTheme.headlineLarge?.copyWith(
-                            fontSize: 42,
-                            fontFamily: OneSpacePhrases.arabic
-                                ? null
-                                : 'Editorial',
-                            fontWeight: FontWeight.w600,
-                            height: 1.08,
-                            letterSpacing: OneSpacePhrases.arabic ? 0 : -1.4,
-                          ),
-                        ),
-                      ),
-                    ),
-                    PopupMenuButton<_View>(
-                      tooltip: tt('Filter'),
-                      initialValue: _view,
-                      onSelected: (v) => setState(() => _view = v),
-                      itemBuilder: (_) => [
-                        for (final mode in _View.values)
-                          CheckedPopupMenuItem(
-                            value: mode,
-                            checked: _view == mode,
-                            child: Text(_label(mode)),
-                          ),
-                      ],
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      key: const Key('plan-choose-date'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: _chooseDate,
                       child: Container(
-                        height: 48,
-                        width: 48,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _view == _View.all
-                              ? colors.surface.withValues(alpha: .88)
-                              : colors.primaryContainer,
-                        ),
-                        child: SpaceIcon(
-                          Icons.tune_rounded,
-                          color: _view == _View.all
-                              ? colors.onSurface
-                              : colors.onPrimaryContainer,
-                          size: 23,
-                        ),
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: AlignmentDirectional.centerStart,
+                        child: HubHeading(loc.formatMonthYear(selected)),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 22),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        child: InkWell(
-                          key: const Key('plan-choose-date'),
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: _chooseDate,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    loc.formatMonthYear(selected),
-                                    style: _display(context, 23),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const SpaceIcon(
-                                  Icons.expand_more_rounded,
-                                  size: 18,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                for (final delta in [-7, 7])
+                  IconButton(
+                    tooltip: delta < 0 ? tt('Previous week') : tt('Next week'),
+                    onPressed:
+                        _move(selected, delta).year < 2001 ||
+                            _move(selected, delta).year > 2100
+                        ? null
+                        : () => _select(_move(selected, delta)),
+                    icon: SpaceIcon(
+                      delta < 0 ? Icons.chevron_left : Icons.chevron_right,
+                      color: design.sub,
                     ),
-                    for (final delta in [-7, 7])
-                      IconButton(
-                        tooltip: delta < 0
-                            ? tt('Previous week')
-                            : tt('Next week'),
-                        style: IconButton.styleFrom(
-                          backgroundColor: colors.surface.withValues(
-                            alpha: .88,
-                          ),
-                          foregroundColor: colors.onSurface,
-                        ),
-                        onPressed:
-                            _move(selected, delta).year < 2001 ||
-                                _move(selected, delta).year > 2100
-                            ? null
-                            : () => _select(_move(selected, delta)),
-                        icon: SpaceIcon(
-                          delta < 0 ? Icons.chevron_left : Icons.chevron_right,
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ],
         ),
-        const SizedBox(height: 10),
         Row(
           children: [
             for (var i = 0; i < 7; i++)
@@ -339,23 +248,28 @@ class CoordinateHubState extends State<CoordinateHub>
                       selected: chosen,
                       child: InkWell(
                         onTap: () => _select(d),
-                        borderRadius: BorderRadius.circular(23),
+                        borderRadius: BorderRadius.circular(22),
                         child: ExcludeSemantics(
                           child: Column(
                             children: [
                               Text(
                                 loc.narrowWeekdays[i],
-                                style: theme.textTheme.labelMedium,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: chosen
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                  color: chosen ? design.link : design.sub,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               AnimatedContainer(
-                                duration:
-                                    MediaQuery.disableAnimationsOf(context)
+                                duration: SpaceMotion.still(context)
                                     ? Duration.zero
-                                    : const Duration(milliseconds: 180),
+                                    : SpaceMotion.tap,
                                 alignment: Alignment.center,
-                                width: 38,
-                                height: 38,
+                                width: 35,
+                                height: 35,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: chosen ? colors.primary : null,
@@ -370,10 +284,10 @@ class CoordinateHubState extends State<CoordinateHub>
                                     child: Text(
                                       loc.formatDecimal(d.day),
                                       style: TextStyle(
-                                        fontSize: 17,
+                                        fontSize: 16.5,
                                         color: chosen
                                             ? colors.onPrimary
-                                            : colors.onSurface,
+                                            : design.ink,
                                         fontWeight: chosen
                                             ? FontWeight.w700
                                             : FontWeight.w400,
@@ -382,14 +296,14 @@ class CoordinateHubState extends State<CoordinateHub>
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 4),
                               Container(
-                                width: 4,
-                                height: 4,
+                                width: 5,
+                                height: 5,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: has
-                                      ? colors.primary
+                                      ? SpaceDesign.jade
                                       : Colors.transparent,
                                 ),
                               ),
@@ -403,26 +317,26 @@ class CoordinateHubState extends State<CoordinateHub>
               ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 11),
         Wrap(
-          alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 10,
+          spacing: 12,
           children: [
-            Semantics(
-              header: true,
-              child: AnimatedSwitcher(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                child: Text(
-                  heading(selected),
-                  key: ValueKey(selected),
-                  style: _display(context, 28),
-                ),
+            AnimatedSwitcher(
+              duration: SpaceMotion.still(context)
+                  ? Duration.zero
+                  : SpaceMotion.tap,
+              child: HubHeading(
+                selected == today ? tt('Today') : heading(selected),
+                key: ValueKey(selected),
               ),
             ),
-            if (selected != today)
+            if (selected == today)
+              Text(
+                loc.formatShortMonthDay(today),
+                style: TextStyle(color: design.sub, fontSize: 14),
+              )
+            else
               TextButton(
                 onPressed: () => _select(today),
                 child: Text(tt('Today')),
@@ -434,7 +348,7 @@ class CoordinateHubState extends State<CoordinateHub>
               ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (_failed)
           HomeAction(
             icon: Icons.refresh,
@@ -489,29 +403,25 @@ class CoordinateHubState extends State<CoordinateHub>
                 ],
               ),
             ),
-          if (rows.isNotEmpty)
-            SceneSurface(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(13, 10, 13, 5),
-                child: _PlanTimeline(items: rows, onOpen: _open),
+          if (rows.isNotEmpty) _PlanTimeline(items: rows, onOpen: _open),
+          if (later.isNotEmpty)
+            ExpansionTile(
+              tilePadding: const EdgeInsetsDirectional.only(start: 4),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title: Text(
+                selected == today ? tt('Tomorrow') : heading(next),
+                style: design.title(20),
               ),
-            ),
-          if (later.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Divider(),
-            const SizedBox(height: 14),
-            Text(
-              selected == today ? tt('Tomorrow') : heading(next),
-              style: _display(context, 27),
-            ),
-            const SizedBox(height: 12),
-            SceneSurface(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(13, 10, 13, 5),
-                child: _PlanTimeline(items: later, onOpen: _open),
+              leading: Text(
+                loc.formatDecimal(later.length),
+                style: TextStyle(
+                  color: design.link,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
+              children: [_PlanTimeline(items: later, onOpen: _open)],
             ),
-          ],
           if (overdue.isNotEmpty)
             ExpansionTile(
               tilePadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -567,44 +477,56 @@ class CoordinateHubState extends State<CoordinateHub>
         ],
       ],
     );
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 106),
-        children: [HomePanes(lead: lead, support: _tools(context))],
+    return SpacePaper(
+      'plan',
+      child: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 18, 22),
+          children: [
+            HubHeader(
+              tt('Plan'),
+              onOpen: widget.onOpen,
+              choices: [
+                for (final mode in _View.values)
+                  (
+                    title: _label(mode),
+                    selected: _view == mode,
+                    select: () => setState(() => _view = mode),
+                  ),
+              ],
+            ),
+            HomePanes(lead: lead, support: _tools()),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _tools(BuildContext context) {
-    final list = <(DestinationArt, String, Widget Function())>[
-      (
-        DestinationArt.calendar,
-        'Calendar',
-        () => CalendarScreen(initialDay: selected),
-      ),
-      (DestinationArt.lists, 'To-do lists', () => const PlansScreen()),
-      (DestinationArt.reminders, 'Reminders', () => const RemindersScreen()),
-      (DestinationArt.activities, 'Activities', () => const CoordinateScreen()),
-      (DestinationArt.trips, 'Trips', () => const TripsScreen()),
-      (DestinationArt.occasions, 'Occasions', () => const OccasionsScreen()),
+  Widget _tools() {
+    final list = <(String, String, String, Widget Function())>[
+      ('event', 'blue', 'Calendar', () => CalendarScreen(initialDay: selected)),
+      ('tasks', 'jade', 'To-do lists', () => const PlansScreen()),
+      ('reminders', 'amber', 'Reminders', () => const RemindersScreen()),
+      ('activities', 'blue', 'Activities', () => const CoordinateScreen()),
+      ('trips', 'jade', 'Trips', () => const TripsScreen()),
+      ('occasions', 'rose', 'Occasions', () => const OccasionsScreen()),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
-        Text(tt('Planning tools'), style: _display(context, 26)),
-        const SizedBox(height: 8),
-        PlanPalette(
-          children: [
-            for (final (index, tool) in list.indexed)
-              PaletteTile(
-                icon: tool.$1.symbol,
-                art: tool.$1,
-                label: tt(tool.$2),
-                tone: index,
-                onTap: () => widget.onOpen(tool.$3()),
+        HubHeading(tt('Planning tools')),
+        const SizedBox(height: 11),
+        HubTiles(
+          layout: HubLayout.plan,
+          items: [
+            for (final (art, tone, title, page) in list)
+              (
+                title: tt(title),
+                art: art,
+                tone: tone,
+                open: () => widget.onOpen(page()),
               ),
           ],
         ),
@@ -827,23 +749,26 @@ class _PlanTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final c = theme.colorScheme;
+    final design = SpaceDesign.of(context);
     final loc = MaterialLocalizations.of(context);
+    final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
     Widget entry(_Row item, bool first, bool last) {
       final t = item['_time'] as DateTime?;
-      final when = t == null
+      final time = t == null ? null : TimeOfDay.fromDateTime(t);
+      final when = time == null
           ? switch (item['type']) {
               'todo' => tt('To-do'),
               'activity' => tt('Activity'),
               'reminder' => tt('Reminder'),
               _ => tt('All day'),
             }
-          : loc.formatTimeOfDay(
-              TimeOfDay.fromDateTime(t),
-              alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
-                context,
-              ),
-            );
+          : loc.formatTimeOfDay(time, alwaysUse24HourFormat: use24);
+      final period = time == null || use24
+          ? ''
+          : time.period == DayPeriod.am
+          ? loc.anteMeridiemAbbreviation
+          : loc.postMeridiemAbbreviation;
+      final split = period.isNotEmpty && when.contains(period);
       final details = [
         item['location'],
         item['details'],
@@ -851,187 +776,213 @@ class _PlanTimeline extends StatelessWidget {
       ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' · ');
       final choices = item['_options'] as List<_Row>? ?? [];
       final people = item['_people'] as List<String>? ?? [];
-      final time = Text(
-        when,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w500,
-        ),
+      final private = item['visibility'] == 'private';
+      final shared = item['visibility'] == 'shared';
+      final scope = private
+          ? tt('Only me')
+          : people.isNotEmpty
+          ? people.join(' · ')
+          : tt('Shared');
+      final timeStyle = TextStyle(
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+        height: 1.22,
+        color: design.ink,
+      );
+      final detailStyle = TextStyle(
+        fontSize: 13.5,
+        height: 1.32,
+        color: design.sub,
       );
       return InkWell(
         onTap: () => onOpen(item),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final compact =
-                box.maxWidth < 300 ||
-                MediaQuery.textScalerOf(context).scale(16) > 22;
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (!compact)
-                  SizedBox(
-                    width: 75,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 9),
-                      child: time,
-                    ),
-                  ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      if (!first || !last)
-                        PositionedDirectional(
-                          start: 6,
-                          top: first ? 18 : 0,
-                          bottom: last ? null : 0,
-                          height: last ? 18 : null,
-                          child: Container(
-                            width: 1,
-                            color: c.primary.withValues(alpha: .28),
-                          ),
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final compact =
+                  box.maxWidth < 282 ||
+                  MediaQuery.textScalerOf(context).scale(16) > 22;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!compact)
+                    SizedBox(
+                      width: box.maxWidth < 320 ? 65 : 75,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 4,
+                          top: 6,
                         ),
-                      PositionedDirectional(
-                        start: 1,
-                        top: 13,
-                        child: Container(
-                          width: 11,
-                          height: 11,
-                          decoration: BoxDecoration(
-                            color: item['visibility'] == 'private'
-                                ? c.onSurfaceVariant
-                                : c.primary,
-                            shape: BoxShape.circle,
+                        child: Semantics(
+                          label: when,
+                          excludeSemantics: true,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                split
+                                    ? when.replaceFirst(period, '').trim()
+                                    : when,
+                                style: timeStyle,
+                              ),
+                              if (split) Text(period, style: detailStyle),
+                            ],
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          27,
-                          6,
-                          0,
-                          18,
+                    ),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        if (!first || !last)
+                          PositionedDirectional(
+                            start: 5.5,
+                            top: first ? 16 : 0,
+                            bottom: last ? null : 0,
+                            height: last ? 16 : null,
+                            child: Container(
+                              width: 1.5,
+                              color: design.ink.withValues(alpha: .2),
+                            ),
+                          ),
+                        PositionedDirectional(
+                          start: 1,
+                          top: 11,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: SpaceDesign.jade,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (compact) time,
-                            Wrap(
-                              spacing: 7,
-                              runSpacing: 4,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  item['title'].toString(),
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.3,
-                                  ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            26,
+                            5,
+                            20,
+                            8,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (compact) Text(when, style: timeStyle),
+                              Text(
+                                item['title'].toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: design.ink,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.24,
+                                  letterSpacing: OneSpacePhrases.arabic
+                                      ? 0
+                                      : -.35,
                                 ),
-                                if (item['visibility'] == 'private')
-                                  Tooltip(
-                                    message: tt('Only me'),
-                                    child: SpaceIcon(
-                                      Icons.lock_outline_rounded,
-                                      size: 17,
-                                      color: c.onSurfaceVariant,
-                                    ),
-                                  ),
-                                if (people.isNotEmpty)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
+                              ),
+                              if (private || shared || details.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      for (final name in people)
+                                      if (private || shared) ...[
                                         Tooltip(
-                                          message: name,
-                                          child: CircleAvatar(
-                                            radius: 12,
-                                            backgroundColor:
-                                                name == people.first
-                                                ? c.primaryContainer
-                                                : c.tertiaryContainer,
-                                            child: Text(
-                                              name
-                                                  .trim()
-                                                  .characters
-                                                  .first
-                                                  .toUpperCase(),
-                                              style: theme.textTheme.labelSmall,
-                                            ),
+                                          message: scope,
+                                          child: SpaceIcon(
+                                            private
+                                                ? Icons.lock_outline_rounded
+                                                : Icons.people_outline,
+                                            size: 15,
+                                            color: design.sub,
+                                            semanticLabel: scope,
                                           ),
                                         ),
+                                        const SizedBox(width: 5),
+                                      ],
+                                      Flexible(
+                                        child: Text(
+                                          details.isNotEmpty ? details : scope,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: detailStyle,
+                                        ),
+                                      ),
                                     ],
                                   ),
-                              ],
-                            ),
-                            if (details.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Text(
-                                  details,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: c.onSurfaceVariant,
-                                  ),
                                 ),
-                              ),
-                            if (choices.isNotEmpty) ...[
-                              const SizedBox(height: 11),
-                              Flex(
-                                direction: compact
-                                    ? Axis.vertical
-                                    : Axis.horizontal,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 10,
-                                children: [
-                                  for (final opt in choices.take(2))
-                                    Flexible(
-                                      flex: compact ? 0 : 1,
-                                      fit: FlexFit.tight,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          if (opt['_photo'] != null)
-                                            ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              child: ActivityImagePreview(
-                                                key: ValueKey(opt['_photo']),
-                                                objectPath: opt['_photo'],
-                                                label: opt['label'],
-                                                height: 86,
-                                              ),
-                                            )
-                                          else
-                                            const Divider(height: 1),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            opt['label'],
-                                            maxLines: 3,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.titleSmall,
-                                          ),
-                                        ],
+                              if (choices.isNotEmpty) ...[
+                                const SizedBox(height: 11),
+                                Flex(
+                                  direction: compact
+                                      ? Axis.vertical
+                                      : Axis.horizontal,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 10,
+                                  children: [
+                                    for (final opt in choices.take(2))
+                                      Flexible(
+                                        flex: compact ? 0 : 1,
+                                        fit: FlexFit.tight,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            if (opt['_photo'] != null)
+                                              ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                child: ActivityImagePreview(
+                                                  key: ValueKey(opt['_photo']),
+                                                  objectPath: opt['_photo'],
+                                                  label: opt['label'],
+                                                  height: 86,
+                                                ),
+                                              )
+                                            else
+                                              const Divider(height: 1),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              opt['label'],
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.titleSmall,
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                              if (choices.length > 2)
-                                Text(
-                                  '+ ${loc.formatDecimal(choices.length - 2)}',
-                                  style: theme.textTheme.labelSmall,
+                                  ],
                                 ),
+                                if (choices.length > 2)
+                                  Text(
+                                    '+ ${loc.formatDecimal(choices.length - 2)}',
+                                    style: theme.textTheme.labelSmall,
+                                  ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                        PositionedDirectional(
+                          top: 12,
+                          end: 0,
+                          child: SpaceIcon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: design.sub,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       );
     }

@@ -2,14 +2,13 @@ import 'package:onespace/theme/space_icon.dart';
 
 import 'remembered_accounts.dart';
 import '../profile/account_surfaces.dart';
-import '../../core/app_env.dart';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../l10n/onespace_strings.dart';
-import 'auth_language_switcher.dart';
+import 'access_page.dart';
 import 'device_unlock.dart';
 import '../../core/first_name.dart';
 
@@ -135,150 +134,111 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              const AuthLanguageSwitcher(),
-              const SizedBox(height: 12),
-              AccountCover(
-                title: tt('OneSpace'),
-                detail: tr(context, 'tagline'),
-                brand: true,
-                emblem: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    OneSpaceEnv.brandMark,
-                    width: 44,
-                    height: 44,
-                    excludeFromSemantics: true,
-                  ),
-                ),
+  Widget build(BuildContext context) => AccessPage(
+    title: _firstName == null || _firstName!.isEmpty
+        ? tr(context, 'welcome')
+        : tt('Welcome back, $_firstName'),
+    icon: Icons.lock_outline_rounded,
+    loading: _busy,
+    language: true,
+    action: FilledButton(
+      key: const Key('savedSessionSignIn'),
+      onPressed: _busy ? null : _unlockWithPassword,
+      child: Text(tr(context, 'savedSessionPasswordAction')),
+    ),
+    children: [
+      Text(
+        tr(context, 'savedSessionHelp'),
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      const SizedBox(height: 12),
+      AutofillGroup(
+        child: Column(
+          children: [
+            TextFormField(
+              initialValue: widget.email,
+              readOnly: true,
+              autofillHints: const [
+                AutofillHints.username,
+                AutofillHints.email,
+              ],
+              decoration: InputDecoration(
+                labelText: tr(context, 'email'),
+                prefixIcon: const SpaceIcon(Icons.alternate_email),
               ),
-              const SizedBox(height: 12),
-              Text(
-                tt(
-                  _firstName == null || _firstName!.isEmpty
-                      ? tr(context, 'welcome')
-                      : 'Welcome back, $_firstName',
-                ),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontFamily: OneSpacePhrases.arabic ? null : 'Editorial',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                tr(context, 'savedSessionHelp'),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              AccountPanel(
-                child: AutofillGroup(
-                  child: Column(
-                    children: [
-                      TextFormField(
-                        initialValue: widget.email,
-                        readOnly: true,
-                        autofillHints: const [
-                          AutofillHints.username,
-                          AutofillHints.email,
-                        ],
-                        decoration: InputDecoration(
-                          labelText: tr(context, 'email'),
-                          prefixIcon: const SpaceIcon(Icons.alternate_email),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _password,
+                    obscureText: _obscure,
+                    autofillHints: const [AutofillHints.password],
+                    decoration: InputDecoration(
+                      labelText: tr(context, 'password'),
+                      prefixIcon: const SpaceIcon(Icons.lock_outline, size: 20),
+                      suffixIcon: IconButton(
+                        tooltip: _obscure
+                            ? (OneSpacePhrases.arabic
+                                  ? 'إظهار كلمة المرور'
+                                  : 'Show password')
+                            : (OneSpacePhrases.arabic
+                                  ? 'إخفاء كلمة المرور'
+                                  : 'Hide password'),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                        icon: SpaceIcon(
+                          _obscure
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _password,
-                              obscureText: _obscure,
-                              autofillHints: const [AutofillHints.password],
-                              decoration: InputDecoration(
-                                labelText: tr(context, 'password'),
-                                prefixIcon: const SpaceIcon(
-                                  Icons.lock_outline,
-                                  size: 20,
-                                ),
-                                suffixIcon: IconButton(
-                                  tooltip: _obscure
-                                      ? (OneSpacePhrases.arabic
-                                            ? 'إظهار كلمة المرور'
-                                            : 'Show password')
-                                      : (OneSpacePhrases.arabic
-                                            ? 'إخفاء كلمة المرور'
-                                            : 'Hide password'),
-                                  onPressed: () =>
-                                      setState(() => _obscure = !_obscure),
-                                  icon: SpaceIcon(
-                                    _obscure
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                  ),
-                                ),
-                              ),
-                              onSubmitted: (_) => _unlockWithPassword(),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 56,
-                            height: 56,
-                            child: OutlinedButton(
-                              key: const Key('savedSessionFingerprint'),
-                              onPressed: _busy ? null : _unlockWithDevice,
-                              style: OutlinedButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                              ),
-                              child: SpaceIcon(
-                                Icons.fingerprint,
-                                size: 30,
-                                semanticLabel: tr(context, 'pinOrBiometric'),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
+                    onSubmitted: (_) => _unlockWithPassword(),
                   ),
                 ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 10),
-                AccountNotice(tt(_error!), error: true),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: OutlinedButton(
+                    key: const Key('savedSessionFingerprint'),
+                    onPressed: _busy ? null : _unlockWithDevice,
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
+                    child: SpaceIcon(
+                      Icons.fingerprint,
+                      size: 30,
+                      semanticLabel: tr(context, 'pinOrBiometric'),
+                    ),
+                  ),
+                ),
               ],
-              const SizedBox(height: 8),
-              Text(
-                tr(context, 'pinOrBiometric'),
-                textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                key: const Key('savedSessionSignIn'),
-                onPressed: _busy ? null : _unlockWithPassword,
-                child: Text(tr(context, 'savedSessionPasswordAction')),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                tr(context, 'phoneUnlockNotSetupHint'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    ),
+
+      if (_error != null) ...[
+        const SizedBox(height: 10),
+        AccountNotice(tt(_error!), error: true),
+      ],
+      const SizedBox(height: 8),
+      Text(
+        tr(context, 'pinOrBiometric'),
+        textAlign: TextAlign.end,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      const SizedBox(height: 12),
+      Text(
+        tr(context, 'phoneUnlockNotSetupHint'),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
   );
 }

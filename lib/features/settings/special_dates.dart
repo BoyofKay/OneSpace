@@ -1,6 +1,6 @@
 import 'package:onespace/theme/space_icon.dart';
 
-import '../../core/editor_scaffold.dart' show EditorHeading;
+import '../../core/editor_scaffold.dart' show EditorHeading, EditorScaffold;
 
 import '../profile/account_surfaces.dart';
 
@@ -152,8 +152,192 @@ Future<List<SpecialDate>> loadPersonBirthdays() async {
 /// places wait to be filled — your birthday, your partner's birthday, your
 /// anniversary — and you can add your own special dates. They show in the
 /// calendar every year and can start an occasion plan.
+enum SpecialDateAction { birthday, anniversary, custom }
+
+typedef _Draft = ({
+  String title,
+  int month,
+  int day,
+  int? year,
+  bool? share,
+  bool? shareYear,
+});
+
+/// All controls share one draft. Closing the page never changes a saved date
+/// or toggles birthday visibility behind the user's back.
+class _DateEditor extends StatefulWidget {
+  const _DateEditor({
+    required this.title,
+    required this.current,
+    this.custom = false,
+    this.share,
+    this.shareYear,
+    this.anniversary = false,
+  });
+  final String title;
+  final SpecialDate? current;
+  final bool custom, anniversary;
+  final bool? share, shareYear;
+  @override
+  State<_DateEditor> createState() => _DateEditorState();
+}
+
+class _DateEditorState extends State<_DateEditor> {
+  late final name = TextEditingController(text: widget.current?.title ?? '');
+  late final initial = widget.current == null
+      ? null
+      : DateTime(
+          widget.current!.year ?? 2000,
+          widget.current!.month,
+          widget.current!.day,
+        );
+  late DateTime? date = initial;
+  late bool year = widget.current == null || widget.current!.year != null;
+  late bool pickedYear = year;
+  Future<void> chooseDate({bool include = false}) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: date ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100, 12, 31),
+    );
+    if (!mounted || chosen == null) return;
+    setState(() {
+      date = chosen;
+      pickedYear = include;
+      year = include;
+    });
+  }
+
+  late bool share = widget.share ?? false;
+  late bool includeYear = widget.shareYear ?? false;
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = OneSpacePhrases.arabic;
+    final current = widget.current;
+    return EditorScaffold(
+      title: widget.title,
+      illustration: widget.anniversary
+          ? Icons.favorite_border
+          : Icons.auto_awesome_rounded,
+      isNew: current == null,
+      isChanged: () =>
+          date != initial ||
+          (widget.custom && name.text.trim() != (current?.title ?? '')) ||
+          year != (current == null || current.year != null) ||
+          share != (widget.share ?? false) ||
+          includeYear != (widget.shareYear ?? false),
+      isComplete: () =>
+          date != null && (!widget.custom || name.text.trim().isNotEmpty),
+      listenTo: [name],
+      onSave: () => Navigator.of(context).pop<_Draft>((
+        title: name.text.trim(),
+        month: date!.month,
+        day: date!.day,
+        year: year ? date!.year : null,
+        share: widget.share == null ? null : share,
+        shareYear: widget.share == null ? null : share && year && includeYear,
+      )),
+      saveLabel: widget.custom
+          ? (ar ? 'حفظ التاريخ' : 'Save date')
+          : widget.anniversary
+          ? (ar ? 'حفظ الذكرى' : 'Save anniversary')
+          : (ar ? 'حفظ الميلاد' : 'Save birthday'),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (widget.custom) ...[
+            LeadField(
+              controller: name,
+              label: ar ? 'بماذا نحتفل؟' : 'What are we celebrating?',
+              hint: ar ? 'اختر اسمًا لهذا اليوم' : 'Give this day a name',
+              maxLength: 120,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (year)
+            DateField(
+              label: tt('Date'),
+              value: date,
+              required: true,
+              first: DateTime(1900),
+              last: DateTime(2100, 12, 31),
+              onChanged: (v) => setState(() {
+                date = v;
+                pickedYear = true;
+              }),
+            )
+          else
+            ListTile(
+              leading: const SpaceIcon(Icons.event_outlined),
+              title: Text(tt('Date')),
+              subtitle: Text(
+                date == null
+                    ? tt('Choose')
+                    : MaterialLocalizations.of(context)
+                          .formatShortMonthDay(date!),
+              ),
+              trailing: const SpaceIcon(Icons.edit_calendar_outlined),
+              onTap: () => chooseDate(),
+            ),
+          SwitchListTile(
+            title: Text(tt('Keep the year')),
+            subtitle: Text(
+              year
+                  ? (ar
+                        ? 'يمكن للتطبيق حساب السنوات.'
+                        : 'OneSpace can count the years.')
+                  : (ar
+                        ? 'سيتم حفظ اليوم والشهر فقط.'
+                        : 'Only the day and month will be saved.'),
+            ),
+            value: year,
+            onChanged: (v) {
+              // The leap-year reference for a month/day is never a birth year.
+              if (v && !pickedYear && date != null) {
+                chooseDate(include: true);
+                return;
+              }
+              setState(() {
+                year = v;
+                if (!v) includeYear = false;
+              });
+            },
+          ),
+          if (widget.share != null) ...[
+            SwitchListTile(
+              key: const Key('qaShareBirthday'),
+              title: Text(tt('Show my birthday to my partner')),
+              value: share,
+              onChanged: (v) => setState(() {
+                share = v;
+                if (!v) includeYear = false;
+              }),
+            ),
+            if (share && year)
+              SwitchListTile(
+                key: const Key('qaShareBirthYear'),
+                title: Text(tt('Also show my birth year')),
+                value: includeYear,
+                onChanged: (v) => setState(() => includeYear = v),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class SpecialDatesScreen extends StatefulWidget {
-  const SpecialDatesScreen({super.key});
+  const SpecialDatesScreen({super.key, this.action});
+  final SpecialDateAction? action;
   @override
   State<SpecialDatesScreen> createState() => _SpecialDatesScreenState();
 }
@@ -170,7 +354,29 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
   @override
   void initState() {
     super.initState();
-    load();
+    load().then((_) async {
+      if (!mounted ||
+          error != null ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final action = widget.action;
+      final person = people;
+      if (action == null || person == null) return;
+      if (action == SpecialDateAction.birthday) {
+        if (OneSpaceEnv.usesLegacyBackend) {
+          await setSlot('birthday', 'Your birthday', person: person.me);
+        } else {
+          await setMyBirthday();
+        }
+      } else if (person.paired && space != null) {
+        if (action == SpecialDateAction.anniversary) {
+          await setSlot('anniversary', 'Our anniversary');
+        } else {
+          await editCustom();
+        }
+      }
+    });
   }
 
   Future<void> load() async {
@@ -242,52 +448,26 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
       .where((d) => d.kind == kind && (person == null || d.personId == person))
       .firstOrNull;
 
-  /// Asks for the date; the year is optional ("I know the year").
-  Future<(int, int, int?)?> askDate({
+  Future<_Draft?> askDate({
     SpecialDate? current,
     required String title,
-  }) async {
-    var knowYear = current == null || current.year != null;
-    final initial = DateTime(
-      current?.year ?? 1990,
-      current?.month ?? DateTime.now().month,
-      current?.day ?? DateTime.now().day,
-    );
-    final picked = await showDatePicker(
-      context: context,
-      helpText: tt(title),
-      initialDate: initial,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100),
-    );
-    if (picked == null || !mounted) return null;
-    if (current == null) {
-      final keep = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          scrollable: true,
-          icon: const SpaceIcon(Icons.calendar_month_outlined),
-          title: Text(tt('Keep the year?')),
-          content: Text(
-            tt(
-              'With the year, OneSpace can say "turns 40" or "5 years". Without it, only the day and month are kept.',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(tt('Day and month only')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(tt('Keep the year')),
-            ),
-          ],
+    bool custom = false,
+    bool birthday = false,
+    bool anniversary = false,
+  }) {
+    final canShare = birthday && people?.paired == true;
+    return Navigator.of(context).push<_Draft>(
+      MaterialPageRoute<_Draft>(
+        builder: (_) => _DateEditor(
+          current: current,
+          title: title,
+          custom: custom,
+          anniversary: anniversary,
+          share: canShare ? shareBirthday : null,
+          shareYear: canShare ? shareYear : null,
         ),
-      );
-      knowYear = keep ?? true;
-    }
-    return (picked.month, picked.day, knowYear ? picked.year : null);
+      ),
+    );
   }
 
   Future<void> run(Future<void> Function() work) async {
@@ -313,45 +493,37 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
     final me = db.auth.currentUser?.id;
     if (me == null) return;
     final current = find('birthday', me);
-    final picked = await askDate(current: current, title: 'Your birthday');
-    if (picked == null) return;
+    final picked = await askDate(
+      current: current,
+      title: 'Your birthday',
+      birthday: true,
+    );
+    if (picked == null || !mounted) return;
+    final partner = people?.partnerId;
     await run(() async {
+      // An open editor must never turn sharing back on for a new partner.
+      if (picked.share == true) {
+        final fresh = await CurrentSpaceCache.instance.get(refresh: true);
+        SpacePeople.reset();
+        final currentPeople = await SpacePeople.load();
+        if (fresh == null ||
+            fresh != space ||
+            partner == null ||
+            currentPeople?.me != me ||
+            currentPeople?.partnerId != partner) {
+          throw StateError('Space changed');
+        }
+      }
+      if (!mounted || db.auth.currentUser?.id != me) return;
       await db.from('account_birthdays').upsert({
         'user_id': me,
-        'month': picked.$1,
-        'day': picked.$2,
-        'year': picked.$3,
+        'month': picked.month,
+        'day': picked.day,
+        'year': picked.year,
+        'share_with_partner': ?picked.share,
+        'share_year': ?picked.shareYear,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
       });
-    });
-  }
-
-  Future<void> setBirthdaySharing({bool? share, bool? year}) async {
-    final me = db.auth.currentUser?.id;
-    if (me == null) return;
-    await run(() async {
-      final saved = await db
-          .from('account_birthdays')
-          .update({
-            if (share != null) 'share_with_partner': share,
-            if (share == false) 'share_year': false,
-            if (year != null) 'share_year': year,
-            'updated_at': DateTime.now().toUtc().toIso8601String(),
-          })
-          .eq('user_id', me)
-          .select('share_with_partner,share_year')
-          .maybeSingle();
-      // Show what the server really holds, so the switch never lies.
-      if (saved == null) {
-        throw StateError(
-          'Your birthday sharing could not be saved. Try again.',
-        );
-      }
-      if (mounted) {
-        setState(() {
-          shareBirthday = saved['share_with_partner'] == true;
-          shareYear = saved['share_year'] == true;
-        });
-      }
     });
   }
 
@@ -359,10 +531,18 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
     final s = space;
     if (s == null) return;
     final current = find(kind, person);
-    final picked = await askDate(current: current, title: title);
-    if (picked == null) return;
+    final picked = await askDate(
+      current: current,
+      title: title,
+      anniversary: kind == 'anniversary',
+    );
+    if (picked == null || !mounted) return;
     await run(() async {
-      final values = {'month': picked.$1, 'day': picked.$2, 'year': picked.$3};
+      final values = {
+        'month': picked.month,
+        'day': picked.day,
+        'year': picked.year,
+      };
       if (current != null) {
         await db
             .from('space_special_dates')
@@ -373,7 +553,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
           ...values,
           'space_id': s,
           'kind': kind,
-          if (person != null) 'person_id': person,
+          'person_id': ?person,
         });
       }
     });
@@ -400,47 +580,19 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
   Future<void> editCustom([SpecialDate? d]) async {
     final s = space;
     if (s == null) return;
-    final name = TextEditingController(text: d?.title ?? '');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        icon: const SpaceIcon(Icons.auto_awesome_rounded),
-        title: Text(tt(d == null ? 'Add your own special date' : 'Rename')),
-        content: TextField(
-          controller: name,
-          autofocus: true,
-          maxLength: 120,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: tt('What is it?'),
-            hintText: tt('First date, adoption day, moving-in day…'),
-            prefixIcon: const SpaceIcon(Icons.edit_outlined),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(tt('Cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(tt('Next')),
-          ),
-        ],
-      ),
+    final picked = await askDate(
+      current: d,
+      title: OneSpacePhrases.arabic ? 'تاريخ مميز' : 'Special date',
+      custom: true,
     );
-    final title = name.text.trim();
-    name.dispose();
-    if (ok != true || title.isEmpty || !mounted) return;
-    final picked = await askDate(current: d, title: title);
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
+    final title = picked.title;
     await run(() async {
       final values = {
         'title': title,
-        'month': picked.$1,
-        'day': picked.$2,
-        'year': picked.$3,
+        'month': picked.month,
+        'day': picked.day,
+        'year': picked.year,
       };
       if (d != null) {
         await db.from('space_special_dates').update(values).eq('id', d.id);
@@ -677,46 +829,24 @@ extension on _SpecialDatesScreenState {
       onTap: setMyBirthday,
       onRemove: mine == null ? null : () => remove(mine),
     ),
-    if (hasBirthday) ...[
-      // Sharing only means something while a partner is here.
-      AccountPanel(
-        child: Column(
-          children: [
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              key: const Key('qaShareBirthday'),
-              title: Text(tt('Show my birthday to my partner')),
-              value: p.paired && shareBirthday,
-              onChanged: busy || !p.paired
-                  ? null
-                  : (v) => setBirthdaySharing(share: v),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              key: const Key('qaShareBirthYear'),
-              title: Text(tt('Also show my birth year')),
-              subtitle: Text(
-                tt(
-                  'Without the year, your partner sees the day only, not your age.',
-                ),
-              ),
-              value: p.paired && shareYear,
-              onChanged: busy || !p.paired || !shareBirthday
-                  ? null
-                  : (v) => setBirthdaySharing(year: v),
-            ),
-            Text(
-              tt(
-                p.paired
-                    ? 'Both are off by default, and switch off again whenever a partner joins or your space changes.'
-                    : 'You can choose these once a partner joins your space.',
-              ),
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
+    if (hasBirthday)
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          p.paired && shareBirthday
+              ? shareYear && mine?.year != null
+                    ? (OneSpacePhrases.arabic
+                          ? 'يظهر تاريخ الميلاد بالكامل للشريك.'
+                          : 'Your partner can see your full birthday.')
+                    : (OneSpacePhrases.arabic
+                          ? 'يظهر اليوم والشهر فقط للشريك.'
+                          : 'Your partner can see the day and month.')
+              : (OneSpacePhrases.arabic
+                    ? 'أنت وحدك من يرى تاريخ ميلادك.'
+                    : 'Only you can see your birthday.'),
+          style: theme.textTheme.bodySmall,
         ),
       ),
-    ],
     if (p.partnerId != null)
       slot(
         icon: Icons.cake_outlined,

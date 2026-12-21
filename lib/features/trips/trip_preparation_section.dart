@@ -1,3 +1,4 @@
+import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'trip_journal.dart';
@@ -139,7 +140,7 @@ class _TripPreparationState extends State<TripPreparationSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Divider(height: 30),
-          Text(tt('Travel checklists'), style: journeyHeading(context, 24)),
+          Text(tt('Travel checklists'), style: journeyHeading(context, 21)),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 13),
             child: LinearProgressIndicator(
@@ -157,11 +158,9 @@ class _TripPreparationState extends State<TripPreparationSection> {
                   ? Theme.of(context).colorScheme.surfaceContainerLow
                   : null,
               child: ListTile(
-                leading: SpaceIcon(
-                  row['status'] == 'completed'
-                      ? Icons.task_alt
-                      : Icons.checklist_outlined,
-                ),
+                leading: row['status'] == 'completed'
+                    ? const SpaceIcon(Icons.task_alt)
+                    : const SpaceArt('checklist', width: 48),
                 title: Text(tt(row['title'].toString())),
                 subtitle: Text(tt('In To-do lists')),
                 trailing: const SpaceIcon(Icons.chevron_right),
