@@ -132,7 +132,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 ## 3. Current release targets
 
 - **Tagline:** Two of Us. One Space. (exact, D83)
-- **QA:** Android [`qa-0.1.501`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.501) from `9a18db7`, D183. Includes D181 and D182. Awaiting owner phone testing.
+- **QA:** Android [`qa-0.1.503`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.503) from `8ffc88f`, D184. Owner phone testing is open.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
 - **Store status (17 Dec 2026):** Android live on Google Play (D159), iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
@@ -252,7 +252,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D181 | 20 Dec 2026 | **Appearance and header artwork ⚠️ OVERRIDDEN by D184 (21 Dec 2026).**  **Phone feedback after QA 0.1.500.** One iteration for sign-in, Today, forms, Trips, Connect, Library, account navigation and appearance. Keep the updated icons, the 0.1.499 overflow menu and floating creation. Save one light and one dark theme. Use the local clock in Automatic. Every holiday gets both versions. Use seasonal photography including varied couples, and scenery for solo or unknown status. Personal illustrations chosen by each person are a later phase. | **Source-only hold ⚠️ OVERRIDDEN by D183 (20 Dec 2026). Supersedes D177 brightness behavior.** |
 | D182 | 20 Dec 2026 | **Paired theme previews ⚠️ OVERRIDDEN by D184 (21 Dec 2026).**  **Artwork and motion before QA.** Keep the D181 light and dark pair. Each half previews its colors independently of the saved schedule. Give each destination and editor recognizable art. Keep motion brief and respect reduced motion. The owner requested another design pass before release. | **Release hold ⚠️ OVERRIDDEN by D183 (20 Dec 2026). Device review pending.** |
 | D183 | 20 Dec 2026 | **One Android QA release for device testing.** Owner authorized the reviewed D181 and D182 app from PRs #150 and #151. Keep the package, backend and signing identity. This supersedes the source-only holds for QA. No production approval. | **Released as qa-0.1.501. Phone UAT open.** |
-| D184 | 21 Dec 2026 | **Native Android QA redesign.** Owner approved the Today states, feature cards, forms and Activities HTML previews for Solo, Living together and Living apart. Use a continuous patterned page with large illustrated cards and floating actions. No Today hero. Use a lightbulb and checkmark for Activities. Display choices are Light, Dark and Automatic. Automatic follows the phone. Remove the theme galleries, holiday selections and clock schedule from the interface. | Owner authorized one QA release for phone testing. No Production approval. |
+| D184 | 21 Dec 2026 | **Native Android QA redesign.** Owner approved the Today states, feature cards, forms and Activities HTML previews for Solo, Living together and Living apart. Use a continuous patterned page with large illustrated cards and floating actions. No Today hero. Use a lightbulb and checkmark for Activities. Display choices are Light, Dark and Automatic. Automatic follows the phone. Remove the theme galleries, holiday selections and clock schedule from the interface. | **Released as qa-0.1.503. Phone UAT open.** No Production approval. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -299,7 +299,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 21 Dec 2026)
 
-**D184 Android QA.** The four tabs, primary editors and shared UI now use local artwork, screen-specific patterns and a single blue accent in light and dark. Me → Appearance previews the selected mode before saving. Automatic now follows the phone. Previous saved palette choices are retained as legacy preferences. The ongoing checks cover smaller phones, RTL, text scaling, appearance, account state and individual feature routes.
+**D184 Android QA.** [OneSpace QA 0.1.503](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.503) from `8ffc88f` passed [run 50833276502](https://github.com/BoyofKay/OneSpace/actions/runs/50833276502). Install over QA 0.1.501. The four tabs, primary editors and shared UI now use local artwork, screen-specific patterns and a single blue accent in light and dark. Me → Appearance previews the selected mode before saving. Automatic now follows the phone. Previous saved palette choices are retained as legacy preferences. Open Today → ⋯ → Appearance to choose Light, Dark or Automatic. Library → Items to sort → + includes Android photo and PDF selection. Review the destination and sharing choice before saving.
 
 **Device testing.** Verify the upgrade in place, saved sessions, keyboard and Android back behavior, private and shared content, notifications, both accounts, media and camera permissions. Confirm visual details against the HTML with actual content. No database or environment change.
 
@@ -930,6 +930,14 @@ Every merged pull request in the three repositories, by day, plus QA app release
 - Replaced the runtime clock switch with the phone’s brightness. Kept existing preference data readable and changed the picker tests to cover the approved three choices, apply, cancel, large text and Arabic.
 - Changes are for Android QA evaluation. Hardware, real accounts and full visual parity need phone UAT. No store submission, production release or backend change.
 
+### 21 Dec 2026 — Android QA 0.1.503 (D184)
+
+- Merged PR #152 at `af64a8b`. Cancelled run 50831513345 (502) during tests so the saved-item detail view and direct picker could ship in the same release. No 502 APK was published. Merged PR #153 at `83ac2c0`, checked the merged tree and released from `8ffc88f`. The workflow verified the signing certificate, QA package, app label, artifact and prerelease asset.
+- Flutter 3.50.0. All 621 local tests passed, with no analysis errors or warnings. The QA workflow repeated analysis and testing. Supplemental local rendering covered three Today scenarios and separate layout checks across three widths, two languages and both brightness modes. These are fixture checks. Physical phone testing and full comparison with live data remain open. No database, production or store change.
+- The published SHA-256 is `51ea5f868faee43968602e227836855190790cbcaf99edc62542288f4941c4e2`. Downloaded the signed APK from the workflow artifact and checked the published digest, package, version, archive integrity and all 88 graphics and 10 bundled fonts against the release source.
+- Desktop rendering showed missing English glyphs on the outlined Send button in Letters. An isolated comparison with Inter as the primary font resolved it. Check this label on Android. The renderer comparison does not establish a phone defect or change the published APK.
+- D109 review proposal for approval before updating shared Help. Update the Today, tabs, living arrangement, themes and share-in answers in all supported languages. Use Today, Plan, Connect and Library. Open Me or Appearance from Today → ⋯. Use Me → My Space for living arrangements after pairing. Remove instructions for a photo header, the retired talking-time suggestion and theme galleries. Describe Automatic as following the phone. Explain Library → Items to sort → + for Android photos and PDFs. The public website and shared answers remain unchanged.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -937,7 +945,8 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
-| `iteration/2026-12-21-onespace-visuals` | 21 Dec 2026 | D184, Android QA redesign |
+| `iteration/2026-12-21-library-completion` | 21 Dec 2026 | Merged (PR #153, D184) |
+| `iteration/2026-12-21-onespace-visuals` | 21 Dec 2026 | Merged (PR #152, D184) |
 | `iteration/2026-12-20-art-and-motion` | 20 Dec 2026 | Merged (PR #151, D182) |
 | `iteration/2026-12-20-phone-feedback` | 20 Dec 2026 | Merged (PR #150, D181) |
 | `iteration/2026-12-20-onespace-consistency` | 20 Dec 2026 | Merged (PR #149, D180) |
