@@ -1,8 +1,9 @@
 # OneSpace QA — Native mobile redesign (21 Dec 2026, D184)
 Require-Firebase-Config: true
 
-The owner authorized one Android QA release of PR #152 to test on a phone. The merged source at af64a8b70571f980c741b91bae1a6fb22bfbaa0a matches the tested source tree. Flutter 3.50.0 resolved the committed dependencies and passed static analysis with no errors or warnings. All 617 local tests passed. The automatic iOS source check passed.
+The owner authorized an Android QA release for phone testing. Build from the merged D184 source at 83ac2c0bc9c0579f359cbae33d77c73fa67a67d0 (PRs #152 and #153). Build 502 was cancelled during testing before signing or publication. The new source includes saved-item details and file review. All 621 local Flutter tests passed. Flutter 3.50.0 resolved the committed dependencies. Static analysis returned no errors or warnings.
 
+- Test Library → Items to sort → + with both a photo and PDF. Check cancel, only me, shared visibility where paired, and review before saving.
 - Use the existing QA package, QA backend and QA signing identity. No Production release or database migration.
 - Install over QA 0.1.501. In Me → Appearance, Automatic follows phone brightness. Check Light, Dark, English, Arabic, keyboard dismissal, the central add button, in-page actions and reduced motion.
 - Review Today without a hero, activity decisions with the lightbulb, Connect letters and gestures, Library, trips and editor flows with live QA data. Check private and shared cases across Solo, Living together and Living apart. Real-device acceptance is pending.
