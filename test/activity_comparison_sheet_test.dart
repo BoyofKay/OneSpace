@@ -88,8 +88,35 @@ void main() {
           expect(find.text('USD 35').hitTestable(), findsOneWidget);
           expect(find.text('USD 40').hitTestable(), findsOneWidget);
         }
-        await tester.ensureVisible(find.text('Pottery'));
+        expect(find.text('Pottery').hitTestable(), findsOneWidget);
+        // Two ordinary options used to compress to the available width, so
+        // a sideways drag on a phone had no effect at all.
+        final criterion = find.text(tt('Price (observed)'));
+        final header = find.text('Pottery');
+        final start = tester.getCenter(header);
+        final pinned = tester.getCenter(criterion);
+        final amount = tester.getCenter(find.text('USD 35'));
+        final link = tester.getCenter(actions.first);
+        final swipe = Offset(arabic ? 260 : -260, 0);
+        await tester.drag(header, swipe);
         await tester.pumpAndSettle();
+        final shift = tester.getCenter(header).dx - start.dx;
+        expect(shift * swipe.dx.sign, greaterThan(40));
+        expect(tester.getCenter(criterion).dx, closeTo(pinned.dx, .01));
+        expect(
+          tester.getCenter(find.text('USD 35')).dx - amount.dx,
+          closeTo(shift, .01),
+        );
+        expect(
+          tester.getCenter(actions.first).dx - link.dx,
+          closeTo(shift, .01),
+        );
+        expect(find.text('Painting').hitTestable(), findsOneWidget);
+        await tester.drag(find.text('Painting'), -swipe);
+        await tester.pumpAndSettle();
+        expect(tester.getCenter(header).dx, closeTo(start.dx, .01));
+        expect(selected, isEmpty);
+        expect(source, isNull);
         await tester.tap(find.text('Pottery'));
         expect(source, 'https://example.org/Pottery');
         expect(selected, isEmpty);
@@ -99,6 +126,79 @@ void main() {
         await tester.pumpAndSettle();
         expect(selected, ['painting']);
         expect(find.byType(ActivityComparisonSheet), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final rtl in [false, true]) {
+    testWidgets(
+      'Wide comparison keeps criteria visible to the last option, RTL=$rtl',
+      (tester) async {
+        OneSpacePhrases.lang = rtl ? 'ar' : 'en';
+        addTearDown(() => OneSpacePhrases.lang = 'en');
+        await tester.binding.setSurfaceSize(const Size(900, 720));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final options = ActivityComparisonMatrix.build([
+          for (int i = 1; i <= 7; i++)
+            {
+              'kind': 'option',
+              'id': 'option-$i',
+              'label': 'Choice $i',
+              'payload': {
+                'value': 'Detail $i',
+                'url': 'https://example.org/$i',
+              },
+            },
+        ]);
+        String? source, selected;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (_) => Directionality(
+                      textDirection: rtl
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      child: ActivityComparisonSheet(
+                        matrix: options,
+                        onChoose: (id) => selected = id,
+                        onOpenSource: (url) => source = url,
+                      ),
+                    ),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        final label = find.text(tt('Details'));
+        final anchor = tester.getCenter(label).dx;
+        expect(
+          find.textContaining(tt('Prices are manually recorded, not live.')),
+          findsNothing,
+        );
+        expect(find.text('Choice 7').hitTestable(), findsNothing);
+        await tester.drag(find.text('Detail 1'), Offset(rtl ? 1500 : -1500, 0));
+        await tester.pumpAndSettle();
+        expect(tester.getCenter(label).dx, closeTo(anchor, .01));
+        expect(find.text('Choice 7').hitTestable(), findsOneWidget);
+        expect(find.text('Detail 7').hitTestable(), findsOneWidget);
+        await tester.tap(find.text(tt('Compare by')));
+        expect(source, isNull);
+        await tester.tap(find.text('Choice 7'));
+        expect(source, 'https://example.org/7');
+        await tester.tap(find.text(tt('Choose')).last);
+        await tester.pumpAndSettle();
+        expect(selected, 'option-7');
         expect(tester.takeException(), isNull);
       },
     );

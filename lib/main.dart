@@ -790,7 +790,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                     IconButton(
                       key: const Key('openMe'),
                       tooltip: tr(context, 'meTab'),
-                      icon: const SpaceIcon(Icons.account_circle_outlined),
+                      icon: const SpaceIcon(Icons.person_outline_rounded),
                       onPressed: openMe,
                     ),
                   ],

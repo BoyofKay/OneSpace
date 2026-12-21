@@ -17,8 +17,7 @@ class OneSpaceEnv {
   );
   static const isProduction = name == 'production';
 
-  /// In-app logo. 17 Dec 2026: the new OneSpace logo is on trial in the QA app
-  /// only; Production keeps the current mark until the owner approves it.
+  /// QA startup and exports use the unbadged mark from the Today header.
   static const brandMark = isProduction
       ? 'assets/branding/mark.png'
       : 'assets/branding/mark_new.png';

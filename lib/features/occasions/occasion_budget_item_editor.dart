@@ -1,5 +1,4 @@
 import 'package:onespace/theme/space_icon.dart';
-import 'package:onespace/theme/scene.dart';
 
 import '../plans/plan_surfaces.dart';
 import '../../core/preferred_currency.dart';
@@ -303,6 +302,9 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
               ),
               TextField(
                 controller: price,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -522,17 +524,24 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          SceneHeader(
-            mode: SceneMode.plan,
-            icon: Icons.shopping_bag_outlined,
-            title: tt(widget.item['title'].toString()),
-            detail: buying
-                ? tt('The cost moves from Reserved to Spent.')
-                : null,
+          Semantics(
+            header: true,
+            child: Text(
+              widget.item['title'].toString(),
+              style: theme.textTheme.titleLarge,
+            ),
           ),
+          if (buying)
+            Text(
+              tt('The cost moves from Reserved to Spent.'),
+              style: theme.textTheme.bodyMedium,
+            ),
           const SizedBox(height: 14),
           TextField(
             controller: paid,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: tt('Paid (each)'),
@@ -541,7 +550,10 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
               border: const OutlineInputBorder(),
             ),
           ),
-          PlanChapter(Icons.local_shipping_outlined, tt('Order and delivery')),
+          if (buying)
+            PlanChapter(Icons.local_shipping_outlined, tt('Order and delivery'))
+          else
+            const SizedBox(height: 14),
           ChoicePickerField<String>(
             label: tt('Order status'),
             icon: Icons.local_shipping_outlined,

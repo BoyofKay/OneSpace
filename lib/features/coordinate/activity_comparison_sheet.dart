@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
@@ -5,9 +7,9 @@ import 'package:onespace/theme/space_icon.dart';
 
 import 'activity_comparison_matrix.dart';
 
-/// Each choice keeps its title, evidence and action in one column. Narrow
-/// screens and larger font settings can scroll the table in both directions.
-class ActivityComparisonSheet extends StatelessWidget {
+/// One horizontal viewport keeps the title, evidence and Choose link for each
+/// option together. The criteria stay at the leading edge while swiping.
+class ActivityComparisonSheet extends StatefulWidget {
   const ActivityComparisonSheet({
     super.key,
     required this.matrix,
@@ -20,6 +22,20 @@ class ActivityComparisonSheet extends StatelessWidget {
   final void Function(String optionId) onChoose;
   final void Function(String url) onOpenSource;
   final bool shared;
+
+  @override
+  State<ActivityComparisonSheet> createState() =>
+      _ActivityComparisonSheetState();
+}
+
+class _ActivityComparisonSheetState extends State<ActivityComparisonSheet> {
+  final _horizontal = ScrollController();
+
+  @override
+  void dispose() {
+    _horizontal.dispose();
+    super.dispose();
+  }
 
   String _opinion(int? value) => switch (value) {
     1 => '👍',
@@ -49,7 +65,7 @@ class ActivityComparisonSheet extends StatelessWidget {
           ? Tooltip(
               message: tt('Open source'),
               child: InkWell(
-                onTap: () => onOpenSource(option.sourceUrl),
+                onTap: () => widget.onOpenSource(option.sourceUrl),
                 child: _cell(header),
               ),
             )
@@ -70,18 +86,15 @@ class ActivityComparisonSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final d = SpaceDesign.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final labelWidth = (scaler.scale(14) * 7).clamp(90.0, 145.0);
-    final minimumWidth = (scaler.scale(14) * 8).clamp(112.0, 212.0);
+    final matrix = widget.matrix;
     final count = matrix.columns.length;
     if (count == 0) {
       return Text(tt('Add two or more options before comparing.'));
     }
-    Widget label(String text) => _cell(
-      Text(
-        tt(text),
-        style: theme.textTheme.labelMedium?.copyWith(color: d.sub),
-      ),
-    );
+    final hasPrice = matrix.rows.any((row) => row.key == 'price');
+    final hint = OneSpacePhrases.arabic
+        ? 'اسحب أفقيًا لمقارنة الخيارات.'
+        : 'Swipe sideways to compare options.';
     return SafeArea(
       top: false,
       child: ConstrainedBox(
@@ -90,10 +103,84 @@ class ActivityComparisonSheet extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, bounds) {
-            final optionWidth = ((bounds.maxWidth - labelWidth) / count).clamp(
-              minimumWidth,
-              double.infinity,
+            final labelWidth = math.min(
+              scaler.scale(14) * 7.2,
+              bounds.maxWidth * .34,
             );
+            final available = bounds.maxWidth - labelWidth;
+            // Leave the next option in view. Even a two-option comparison can
+            // pan, and the last option always fits beside the pinned labels.
+            final minWidth = scaler.scale(14) * 13.5;
+            final optionWidth = count == 1
+                ? available
+                : math
+                      .max(minWidth, available / (count - .3))
+                      .clamp(0.0, available);
+            final headerColor = Color.alphaBlend(d.tint('blue'), d.nav);
+
+            TableRow row(
+              String? label,
+              List<Widget> values, {
+              bool header = false,
+            }) {
+              return TableRow(
+                decoration: header ? BoxDecoration(color: headerColor) : null,
+                children: [
+                  Stack(
+                    fit: StackFit.passthrough,
+                    children: [
+                      Row(
+                        children: [
+                          for (final value in values)
+                            SizedBox(width: optionWidth, child: value),
+                        ],
+                      ),
+                      for (int i = 1; i < count; i++)
+                        PositionedDirectional(
+                          start: i * optionWidth,
+                          top: 0,
+                          bottom: 0,
+                          width: 1,
+                          child: IgnorePointer(
+                            child: ColoredBox(color: d.line),
+                          ),
+                        ),
+                    ],
+                  ),
+                  AnimatedBuilder(
+                    animation: _horizontal,
+                    builder: (context, child) {
+                      final offset = _horizontal.hasClients
+                          ? _horizontal.offset
+                          : 0.0;
+                      return Transform.translate(
+                        offset: Offset(d.rtl ? -offset : offset, 0),
+                        child: child,
+                      );
+                    },
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: header ? headerColor : d.paper,
+                        border: BorderDirectional(
+                          end: BorderSide(color: d.line),
+                        ),
+                      ),
+                      child: label == null
+                          ? const SizedBox.shrink()
+                          : _cell(
+                              Text(
+                                tt(label),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: d.sub,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
+              );
+            }
+
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,62 +199,64 @@ class ActivityComparisonSheet extends StatelessWidget {
                           '${tt('Compare')} ${MaterialLocalizations.of(context).formatDecimal(count)} ${tt('options')}',
                           style: d.title(21),
                         ),
-                        if (labelWidth + minimumWidth * count >
-                                bounds.maxWidth ||
-                            matrix.rows.any((row) => row.key == 'price')) ...[
+                        if (count > 1 || hasPrice) ...[
                           const SizedBox(height: 4),
                           Text(
-                            tt(
-                              labelWidth + minimumWidth * count >
-                                      bounds.maxWidth
-                                  ? 'Swipe sideways to see every candidate. Prices are manually recorded, not live.'
-                                  : 'Prices are manually recorded, not live.',
-                            ),
+                            [
+                              if (count > 1) hint,
+                              if (hasPrice)
+                                tt('Prices are manually recorded, not live.'),
+                            ].join(' '),
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ],
                     ),
                   ),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Table(
-                      columnWidths: {0: FixedColumnWidth(labelWidth)},
-                      defaultColumnWidth: FixedColumnWidth(optionWidth),
-                      defaultVerticalAlignment:
-                          TableCellVerticalAlignment.middle,
-                      border: TableBorder(
-                        horizontalInside: BorderSide(color: d.line),
-                      ),
-                      children: [
-                        TableRow(
-                          decoration: BoxDecoration(color: d.tint('blue')),
-                          children: [
-                            label('Compare by'),
+                  Scrollbar(
+                    controller: _horizontal,
+                    thumbVisibility: count > 1,
+                    child: SingleChildScrollView(
+                      controller: _horizontal,
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Table(
+                        // Paint the leading label last so it masks the content
+                        // passing underneath. Each option row keeps its own RTL
+                        // direction and the original option order.
+                        textDirection: d.rtl
+                            ? TextDirection.ltr
+                            : TextDirection.rtl,
+                        columnWidths: {1: FixedColumnWidth(labelWidth)},
+                        defaultColumnWidth: FixedColumnWidth(
+                          optionWidth * count,
+                        ),
+                        defaultVerticalAlignment:
+                            TableCellVerticalAlignment.intrinsicHeight,
+                        border: TableBorder(
+                          horizontalInside: BorderSide(color: d.line),
+                        ),
+                        children: [
+                          row('Compare by', [
                             for (final option in matrix.columns)
                               _optionHeader(option),
-                          ],
-                        ),
-                        for (final row in matrix.rows)
-                          TableRow(
-                            children: [
-                              label(
-                                row.key == 'price'
-                                    ? 'Price (observed)'
-                                    : row.label,
-                              ),
-                              for (final option in matrix.columns)
-                                _cell(
-                                  Text(
-                                    matrix.value(row.key, option),
-                                    style: theme.textTheme.bodyMedium,
+                          ], header: true),
+                          for (final criterion in matrix.rows)
+                            row(
+                              criterion.key == 'price'
+                                  ? 'Price (observed)'
+                                  : criterion.label,
+                              [
+                                for (final option in matrix.columns)
+                                  _cell(
+                                    Text(
+                                      matrix.value(criterion.key, option),
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
-                        TableRow(
-                          children: [
-                            label('Opinions'),
+                              ],
+                            ),
+                          row('Opinions', [
                             for (final option in matrix.columns)
                               _cell(
                                 Column(
@@ -176,18 +265,15 @@ class ActivityComparisonSheet extends StatelessWidget {
                                     Text(
                                       '${tt('You')} ${_opinion(option.myOpinion)}',
                                     ),
-                                    if (shared)
+                                    if (widget.shared)
                                       Text(
                                         '${tt('Partner')} ${_opinion(option.partnerOpinion)}',
                                       ),
                                   ],
                                 ),
                               ),
-                          ],
-                        ),
-                        TableRow(
-                          children: [
-                            const SizedBox.shrink(),
+                          ]),
+                          row(null, [
                             for (final option in matrix.columns)
                               Align(
                                 alignment: AlignmentDirectional.centerStart,
@@ -202,7 +288,7 @@ class ActivityComparisonSheet extends StatelessWidget {
                                   ),
                                   onPressed: () {
                                     Navigator.of(context).pop();
-                                    onChoose(option.id);
+                                    widget.onChoose(option.id);
                                   },
                                   child: Text(
                                     tt('Choose'),
@@ -211,9 +297,9 @@ class ActivityComparisonSheet extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
-                      ],
+                          ]),
+                        ],
+                      ),
                     ),
                   ),
                 ],
