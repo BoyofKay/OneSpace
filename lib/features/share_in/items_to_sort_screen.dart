@@ -1,3 +1,10 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+
+import 'dart:typed_data';
+
+import 'saved_file_picker.dart';
+import 'share_intake_rules.dart';
+import 'shared_file_screen.dart';
 import '../../core/editor_scaffold.dart';
 import '../notes/library_surfaces.dart';
 
@@ -144,12 +151,305 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
     if (mounted) await _load();
   }
 
+  String _bucket(Map<String, dynamic> item) => OneSpaceEnv.usesLegacyBackend
+      ? 'onespace-share-in'
+      : (item['file_bucket_id']?.toString() ?? 'onespace-share-in');
+
+  Future<void> _previewFile(
+    Map<String, dynamic> item, {
+    Future<Uint8List>? preview,
+  }) async {
+    final isImage = item['file_mime']?.toString().startsWith('image/') == true;
+    final name = item['file_name']?.toString() ?? '';
+    final photo = isImage
+        ? preview ??
+              db.storage
+                  .from(_bucket(item))
+                  .download(item['file_path'].toString())
+        : null;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (page) => folioPage(
+          appBar: folioBar(
+            page,
+            title: Text(isImage ? tt('Photo') : 'PDF'),
+            subtitle: name,
+            art: isImage ? 'photo' : 'documents',
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              if (photo != null)
+                FutureBuilder<Uint8List>(
+                  future: photo,
+                  builder: (context, snap) {
+                    final bytes = snap.data;
+                    if (bytes != null) {
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.memory(
+                          bytes,
+                          cacheWidth: 1024,
+                          errorBuilder: (_, _, _) =>
+                              const SpaceArt('photo', width: 90),
+                        ),
+                      );
+                    }
+                    return Center(
+                      child: snap.hasError
+                          ? const SpaceArt('photo', width: 90)
+                          : const CircularProgressIndicator(),
+                    );
+                  },
+                )
+              else
+                const Center(child: SpaceArt('documents', width: 122)),
+              const SizedBox(height: 16),
+              Text(
+                item['title']?.toString() ?? name,
+                style: SpaceDesign.of(page).title(24),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                item['visibility'] == 'shared' ? tt('Shared') : tt('Only me'),
+              ),
+              if ((item['note']?.toString() ?? '').isNotEmpty)
+                SelectableText(item['note'].toString()),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                icon: const SpaceIcon(Icons.open_in_new_rounded),
+                label: Text(
+                  OneSpacePhrases.arabic ? 'فتح على الهاتف' : 'Open on phone',
+                ),
+                onPressed: () => _openFile(item),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _itemMenu(
+    BuildContext page,
+    Map<String, dynamic> item, {
+    bool details = false,
+  }) => PopupMenuButton<String>(
+    icon: const SpaceIcon(Icons.more_horiz),
+    tooltip: tt('More'),
+    onSelected: (choice) {
+      if (details && choice != 'log') Navigator.of(page).pop();
+      switch (choice) {
+        case 'share':
+          _update(item, {
+            'visibility': 'shared',
+          }, 'Now visible to both of you.');
+        case 'private':
+          _update(item, {'visibility': 'private'}, 'Now only you can see it.');
+        case 'remove':
+          _update(item, {
+            'archived_at': DateTime.now().toUtc().toIso8601String(),
+          }, 'Removed. Restore it from the filter panel.');
+        case 'restore':
+          _update(item, {'archived_at': null}, 'Restored.');
+        case 'sort':
+          _sort(item);
+        case 'log':
+          openChangeLog(
+            page,
+            kind: 'sort_item',
+            recordId: item['id'].toString(),
+            recordTitle: item['title']?.toString(),
+          );
+      }
+    },
+    itemBuilder: (_) => [
+      if (OneSpaceEnv.usesLegacyBackend &&
+          item['created_by'] == db.auth.currentUser?.id)
+        item['visibility'] == 'shared'
+            ? iconMenuItem('private', MenuIcons.private, 'Make it only mine')
+            : iconMenuItem('share', MenuIcons.share, 'Share with my partner'),
+      if (item['archived_at'] == null)
+        iconMenuItem('sort', Icons.drive_file_move_outlined, 'Sort'),
+      const PopupMenuDivider(),
+      if (item['archived_at'] == null)
+        iconMenuItem('remove', MenuIcons.remove, 'Remove')
+      else
+        iconMenuItem('restore', MenuIcons.restore, 'Restore'),
+      iconMenuItem('log', MenuIcons.changeLog, 'Change log'),
+    ],
+  );
+
+  Future<void> _details(Map<String, dynamic> item) async {
+    final link = item['link']?.toString() ?? '';
+    final note = item['note']?.toString() ?? '';
+    final removed = item['archived_at'] != null;
+    final isPhoto =
+        item['file_path'] != null &&
+        item['file_mime']?.toString().startsWith('image/') == true;
+    Future<Uint8List>? preview;
+    final confirmed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (page) => folioPage(
+          appBar: folioBar(
+            page,
+            title: Text(tt('Saved item')),
+            actions: [_itemMenu(page, item, details: true)],
+            subtitle: tt(_age(item['created_at'])),
+            art: 'inbox',
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(
+                item['visibility'] == 'shared' ? tt('Shared') : tt('Only me'),
+                style: TextStyle(color: SpaceDesign.of(page).sub),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                item['title']?.toString() ?? tt('Saved item'),
+                style: SpaceDesign.of(page).title(26),
+              ),
+              const SizedBox(height: 14),
+              if (item['file_path'] != null)
+                FolioSheet(
+                  kind: FolioKind.inbox,
+                  onTap: () => _previewFile(item, preview: preview),
+                  child: Column(
+                    children: [
+                      if (isPhoto)
+                        FutureBuilder<Uint8List>(
+                          future: preview ??= db.storage
+                              .from(_bucket(item))
+                              .download(item['file_path'].toString()),
+                          builder: (_, snapshot) {
+                            final bytes = snapshot.data;
+                            if (bytes == null) {
+                              return snapshot.hasError
+                                  ? const SizedBox.shrink()
+                                  : const LinearProgressIndicator();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.memory(
+                                  bytes,
+                                  fit: BoxFit.cover,
+                                  height: 196,
+                                  width: double.infinity,
+                                  cacheWidth: 1024,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      Row(
+                        children: [
+                          SpaceArt(
+                            item['file_mime'] == 'application/pdf'
+                                ? 'documents'
+                                : 'photo',
+                            width: 60,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              item['file_name']?.toString() ?? tt('Saved item'),
+                            ),
+                          ),
+                          const SpaceIcon(Icons.chevron_right),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              if (ShareIntakeRules.isWebLink(link))
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const SpaceIcon(Icons.link),
+                  title: Text(link),
+                  subtitle: Text(tt('Open link')),
+                  trailing: const SpaceIcon(Icons.open_in_new_rounded),
+                  onTap: () async {
+                    try {
+                      if (await launchUrl(
+                        Uri.parse(link.trim()),
+                        mode: LaunchMode.externalApplication,
+                      )) {
+                        return;
+                      }
+                    } catch (_) {
+                      /* The user may have no browser installed. */
+                    }
+                    if (page.mounted) {
+                      ScaffoldMessenger.of(page).showSnackBar(
+                        SnackBar(content: Text(tt('Could not open the link.'))),
+                      );
+                    }
+                  },
+                )
+              else if (link.isNotEmpty)
+                SelectableText(link),
+              if (note.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: SelectableText(note),
+                ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                icon: SpaceIcon(
+                  removed ? Icons.restore : Icons.drive_file_move_outlined,
+                ),
+                label: Text(removed ? tt('Restore') : tt('Sort item')),
+                onPressed: () => Navigator.of(page).pop(true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    if (removed) {
+      await _update(item, {'archived_at': null}, 'Restored.');
+    } else {
+      await _sort(item);
+    }
+  }
+
+  // Reuse Android's document picker, then use the same validated, private-by-
+  // default intake path as an incoming share. No files use the trip bucket.
+  Future<void> _pickFile() async {
+    try {
+      final value = await pickSavedFile();
+      if (!mounted || value == null) return;
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => SharedFileScreen(spaceId: spaceId ?? '', file: value),
+        ),
+      );
+      if (mounted && saved == true) await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              OneSpacePhrases.arabic
+                  ? 'اختر ملف PDF أو صورة JPEG أو PNG أو WebP بحجم لا يتجاوز ١٠ ميجابايت.'
+                  : 'Choose a PDF, JPEG, PNG or WebP up to 10 MB.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   /// R55: open an attached photo/PDF through a short-lived signed link.
   Future<void> _openFile(Map<String, dynamic> item) async {
     try {
-      final selectedBucket = OneSpaceEnv.usesLegacyBackend
-          ? 'onespace-share-in'
-          : (item['file_bucket_id']?.toString() ?? 'onespace-share-in');
+      final selectedBucket = _bucket(item);
       final url = await db.storage
           .from(selectedBucket)
           .createSignedUrl(item['file_path'].toString(), 300);
@@ -210,7 +510,6 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final me = db.auth.currentUser?.id;
     return folioPage(
       appBar: folioBar(
         context,
@@ -238,11 +537,31 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
           ),
         ],
       ),
-      floatingActionButton: AddFab(
-        heroTag: 'add-sort-item',
-        label: tt('Add item'),
-        onPressed: _add,
-      ),
+      floatingActionButton: loading || error != null
+          ? null
+          : !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? AddFabMenu(
+              label: tt('Save to OneSpace'),
+              options: [
+                AddFabOption(
+                  OneSpacePhrases.arabic ? 'رابط أو نص' : 'Link or text',
+                  Icons.link,
+                  _add,
+                  art: 'notes',
+                ),
+                AddFabOption(
+                  OneSpacePhrases.arabic ? 'صورة أو ملف PDF' : 'Photo or PDF',
+                  Icons.image_outlined,
+                  _pickFile,
+                  art: 'documents',
+                ),
+              ],
+            )
+          : AddFab(
+              heroTag: 'add-sort-item',
+              label: tt('Add item'),
+              onPressed: _add,
+            ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -299,198 +618,131 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   margin: const EdgeInsets.only(bottom: 12),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            SpaceArt(
-                              item['file_path'] != null
-                                  ? (item['file_mime'] == 'application/pdf'
-                                        ? 'documents'
-                                        : 'photo')
-                                  : (item['link']?.toString() ?? '').isNotEmpty
-                                  ? 'book'
-                                  : 'notes',
-                              width: 48,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                tt(item['title']?.toString() ?? 'Saved item'),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontFamily: OneSpacePhrases.arabic
-                                      ? null
-                                      : 'Editorial',
-                                  fontSize: 21,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _details(item),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        10,
+                        4,
+                        8,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              SpaceArt(
+                                item['file_path'] != null
+                                    ? (item['file_mime'] == 'application/pdf'
+                                          ? 'documents'
+                                          : 'photo')
+                                    : (item['link']?.toString() ?? '')
+                                          .isNotEmpty
+                                    ? 'book'
+                                    : 'notes',
+                                width: 48,
                               ),
-                            ),
-                            PopupMenuButton<String>(
-                              icon: const SpaceIcon(Icons.more_horiz),
-                              tooltip: tt('More'),
-                              onSelected: (choice) {
-                                switch (choice) {
-                                  case 'share':
-                                    _update(item, {
-                                      'visibility': 'shared',
-                                    }, 'Now visible to both of you.');
-                                  case 'private':
-                                    _update(item, {
-                                      'visibility': 'private',
-                                    }, 'Now only you can see it.');
-                                  case 'remove':
-                                    _update(
-                                      item,
-                                      {
-                                        'archived_at': DateTime.now()
-                                            .toUtc()
-                                            .toIso8601String(),
-                                      },
-                                      'Removed. Restore it from the filter panel.',
-                                    );
-                                  case 'restore':
-                                    _update(item, {
-                                      'archived_at': null,
-                                    }, 'Restored.');
-                                  case 'sort':
-                                    _sort(item);
-                                  case 'log':
-                                    openChangeLog(
-                                      context,
-                                      kind: 'sort_item',
-                                      recordId: item['id'].toString(),
-                                      recordTitle: item['title']?.toString(),
-                                    );
-                                }
-                              },
-                              itemBuilder: (_) => [
-                                if (OneSpaceEnv.usesLegacyBackend &&
-                                    item['created_by'] == me)
-                                  item['visibility'] == 'shared'
-                                      ? iconMenuItem(
-                                          'private',
-                                          MenuIcons.private,
-                                          'Make it only mine',
-                                        )
-                                      : iconMenuItem(
-                                          'share',
-                                          MenuIcons.share,
-                                          'Share with my partner',
-                                        ),
-                                if (item['archived_at'] == null)
-                                  iconMenuItem(
-                                    'sort',
-                                    Icons.drive_file_move_outlined,
-                                    'Sort',
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  tt(item['title']?.toString() ?? 'Saved item'),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontFamily: OneSpacePhrases.arabic
+                                        ? null
+                                        : 'Editorial',
+                                    fontSize: 21,
                                   ),
-                                const PopupMenuDivider(),
-                                if (item['archived_at'] == null)
-                                  iconMenuItem(
-                                    'remove',
-                                    MenuIcons.remove,
-                                    'Remove',
-                                  )
-                                else
-                                  iconMenuItem(
-                                    'restore',
-                                    MenuIcons.restore,
-                                    'Restore',
-                                  ),
-                                iconMenuItem(
-                                  'log',
-                                  MenuIcons.changeLog,
-                                  'Change log',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        if ((item['link']?.toString() ?? '').isNotEmpty)
-                          Text(
-                            tt(item['link'].toString()),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        if (item['file_path'] != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: ActionChip(
-                              avatar: SpaceIcon(
-                                item['file_mime'] == 'application/pdf'
-                                    ? Icons.picture_as_pdf_outlined
-                                    : Icons.image_outlined,
-                                size: 18,
                               ),
-                              label: Text(
-                                tt(
-                                  item['file_name']?.toString() ??
-                                      (item['file_mime'] == 'application/pdf'
-                                          ? 'PDF'
-                                          : 'Photo'),
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              onPressed: () => _openFile(item),
-                            ),
+                              _itemMenu(context, item),
+                            ],
                           ),
-                        if ((item['note']?.toString() ?? '').isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              tt(item['note'].toString()),
-                              maxLines: 3,
+                          if ((item['link']?.toString() ?? '').isNotEmpty)
+                            Text(
+                              tt(item['link'].toString()),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
                             ),
-                          ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            SpaceIcon(
-                              item['visibility'] == 'shared'
-                                  ? Icons.people_outline
-                                  : Icons.lock_outline,
-                              size: 16,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                tt(
-                                  [
-                                    item['visibility'] == 'shared'
-                                        ? 'Shared'
-                                        : 'Only me',
-                                    _age(item['created_at']),
-                                    if (ShareSuggestions.isStale(
-                                      DateTime.tryParse(
-                                            item['created_at']?.toString() ??
-                                                '',
-                                          ) ??
-                                          DateTime.now(),
-                                      DateTime.now(),
-                                    ))
-                                      'still want this?',
-                                  ].join(' · '),
+                          if (item['file_path'] != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: ActionChip(
+                                avatar: SpaceIcon(
+                                  item['file_mime'] == 'application/pdf'
+                                      ? Icons.picture_as_pdf_outlined
+                                      : Icons.image_outlined,
+                                  size: 18,
                                 ),
-                                style: theme.textTheme.bodySmall,
+                                label: Text(
+                                  tt(
+                                    item['file_name']?.toString() ??
+                                        (item['file_mime'] == 'application/pdf'
+                                            ? 'PDF'
+                                            : 'Photo'),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                onPressed: () => _previewFile(item),
                               ),
                             ),
-                            if (item['archived_at'] == null)
-                              TextButton(
-                                onPressed: () => _sort(item),
-                                child: Text(tt('Sort')),
+                          if ((item['note']?.toString() ?? '').isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                tt(item['note'].toString()),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                          ],
-                        ),
-                      ],
+                            ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              SpaceIcon(
+                                item['visibility'] == 'shared'
+                                    ? Icons.people_outline
+                                    : Icons.lock_outline,
+                                size: 16,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  tt(
+                                    [
+                                      item['visibility'] == 'shared'
+                                          ? 'Shared'
+                                          : 'Only me',
+                                      _age(item['created_at']),
+                                      if (ShareSuggestions.isStale(
+                                        DateTime.tryParse(
+                                              item['created_at']?.toString() ??
+                                                  '',
+                                            ) ??
+                                            DateTime.now(),
+                                        DateTime.now(),
+                                      ))
+                                        'still want this?',
+                                    ].join(' · '),
+                                  ),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                              if (item['archived_at'] == null)
+                                TextButton(
+                                  onPressed: () => _sort(item),
+                                  child: Text(tt('Sort')),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
