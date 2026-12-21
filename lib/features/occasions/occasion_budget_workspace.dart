@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/item_menu.dart';
 import '../coordinate/activity_detail_screen.dart';
 import 'occasion_budget_rules.dart';
+import 'occasion_cost.dart';
 import 'occasion_planning_insights.dart';
 import 'occasion_budget_item_editor.dart';
 import 'occasion_combination_planner.dart';
@@ -288,15 +289,6 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
     }
   }
 
-  String money(Map<String, dynamic> item) {
-    final price = (item['unit_price'] as num?)?.toDouble();
-    final paid = (item['actual_unit_price'] as num?)?.toDouble();
-    final q = (item['quantity'] as num?)?.toInt() ?? 1;
-    final each = item['status'] == 'purchased' ? (paid ?? price) : price;
-    if (each == null) return '';
-    return '${item['currency']} ${each.toStringAsFixed(each % 1 == 0 ? 0 : 2)}${q > 1 ? ' × $q' : ''}';
-  }
-
   Widget itemCard(Map<String, dynamic> item) {
     final theme = Theme.of(context), colors = theme.colorScheme;
     final status = (item['status'] ?? 'wish').toString();
@@ -345,11 +337,14 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                               : null,
                         ),
                       ),
+                      OccasionGiftCost(
+                        item,
+                        currency: widget.plan['currency']?.toString() ?? 'USD',
+                      ),
                       Text(
                         tt(
                           [
                             budgetStages[status] ?? 'Wishlist',
-                            if (money(item).isNotEmpty) money(item),
                             if ((item['merchant'] ?? '').toString().isNotEmpty)
                               item['merchant'].toString(),
                             if (item['preference_score'] != null)
@@ -537,9 +532,7 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
         final closed =
             widget.plan['archived_at'] != null ||
             {'celebrated', 'cancelled'}.contains(widget.plan['status']);
-        String currency(double? value) => value == null
-            ? tt('Not set')
-            : '${budget.currency} ${value.toStringAsFixed(value % 1 == 0 ? 0 : 2)}';
+        String currency(double value) => occasionMoney(budget.currency, value);
         return FutureBuilder<List<Map<String, dynamic>>>(
           future: _lists,
           builder: (context, saved) {
@@ -630,21 +623,32 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          budget.budget == null
-                              ? tt('Not set')
-                              : ar
-                              ? 'المتبقي ${currency(budget.available)} من ${currency(budget.budget)}'
-                              : '${currency(budget.available)} left of ${currency(budget.budget)}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: budget.overBudget ? d.danger : d.ink,
+                        if (budget.budget == null)
+                          Text(tt('Not set'))
+                        else ...[
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 20,
+                            runSpacing: 6,
+                            children: [
+                              OccasionAmount(
+                                currency(budget.budget!),
+                                label: ar ? 'المخصص' : 'Allocated',
+                              ),
+                              OccasionAmount(
+                                currency(budget.available!.abs()),
+                                label: budget.overBudget
+                                    ? (ar ? 'فوق الميزانية' : 'Over budget')
+                                    : (ar ? 'المتبقي' : 'Remaining'),
+                                color: budget.overBudget ? d.danger : d.green,
+                              ),
+                            ],
                           ),
-                        ),
-                        if (budget.budget != null)
                           PlanProgress(
                             budget.progress,
                             color: budget.overBudget ? d.danger : d.green,
                           ),
+                        ],
                       ],
                     ),
                     childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
@@ -652,7 +656,7 @@ class _OccasionBudgetWorkspaceState extends State<OccasionBudgetWorkspace> {
                       PlanFields(
                         children: [
                           _BudgetStat(
-                            label: tt('Wishlist (not deducted)'),
+                            label: tt('Wishlist'),
                             amount: currency(budget.wishlist),
                             icon: Icons.favorite_outline,
                           ),
@@ -927,11 +931,7 @@ class _BudgetStat extends StatelessWidget {
             ),
           ],
         ),
-        Text(
-          tt(amount),
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        OccasionAmount(amount),
       ],
     ),
   );

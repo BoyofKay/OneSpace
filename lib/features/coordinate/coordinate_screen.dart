@@ -18,6 +18,7 @@ import '../../core/app_env.dart';
 import '../../core/record_list_top_actions.dart';
 import '../../core/status_look.dart';
 import 'activity_detail_screen.dart';
+import 'activity_card_art.dart';
 import 'new_activity_screen.dart';
 import 'coordinate_activity_filters.dart';
 
@@ -57,29 +58,46 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   /// R66: "N days remaining" per Activity, from its countdown dates.
   Map<String, int> countdowns = const {};
 
-  // Fetch just the fields needed for progress. No media or private notes.
+  // Reuse the progress query for old template labels. No extra requests.
   Map<String, ({int total, int done, int options})> _summaries = {};
+  Map<String, ActivityPurpose> _legacyPurposes = const {};
+
   Future<void> _loadProgress() async {
     try {
       final rows = await db
           .from('activity_components')
-          .select('activity_id,kind,state:payload->>status')
+          .select(
+            'activity_id,kind,state:payload->>status,label,parent_component_id',
+          )
           .isFilter('archived_at', null)
           .inFilter('kind', ['step', 'option'])
           .limit(1000);
       if (!mounted || rows.length >= 1000) return;
       final map = <String, ({int total, int done, int options})>{};
+      final starterLabels = <String, Set<String>>{};
       for (final row in rows) {
         final id = row['activity_id'].toString();
         final old = map[id] ?? (total: 0, done: 0, options: 0);
         final step = row['kind'] == 'step';
+        if (step &&
+            row['parent_component_id'] == null &&
+            row['label'] is String) {
+          (starterLabels[id] ??= {}).add(row['label'] as String);
+        }
         map[id] = (
           total: old.total + (step ? 1 : 0),
           done: old.done + (step && row['state'] == 'done' ? 1 : 0),
           options: old.options + (step ? 0 : 1),
         );
       }
-      setState(() => _summaries = map);
+      final legacyPurposes = <String, ActivityPurpose>{
+        for (final entry in starterLabels.entries)
+          entry.key: ?ActivityPurpose.fromLegacySteps(entry.value),
+      };
+      setState(() {
+        _summaries = map;
+        _legacyPurposes = legacyPurposes;
+      });
     } catch (_) {
       /* Progress is supplemental. Opening the live activity always works. */
     }
@@ -196,17 +214,13 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
           : progress != null && progress.total > 0
           ? d.tint('blue')
           : null,
-      leading: archived
-          ? const SpaceArt('folder', width: 50)
-          : StatusLook.mark(stage) ??
-                SpaceArt(
-                  stage == 'comparing'
-                      ? 'compare'
-                      : stage == 'decided'
-                      ? 'decision'
-                      : 'activities',
-                  width: 52,
-                ),
+      leading: ActivityCardArt(
+        purpose:
+            ActivityPurpose.fromKey(item['template_key']) ??
+            _legacyPurposes[item['id']],
+        stage: stage,
+        archived: archived,
+      ),
       title: Text(
         tt(item['title']?.toString() ?? ''),
         style: StatusLook.title(

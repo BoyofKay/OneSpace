@@ -32,16 +32,19 @@ class ScrapbookStudioScreen extends StatefulWidget {
     super.key,
     required this.spaceId,
     this.memoryId,
+    this.createdFromTemplate = false,
   });
   final String spaceId;
   final String? memoryId;
+  final bool createdFromTemplate;
   @override
   State<ScrapbookStudioScreen> createState() => _ScrapbookStudioScreenState();
 }
 
 class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
   final db = Supabase.instance.client;
-  String? id, error, selectedPageId;
+  String? get id => widget.memoryId;
+  String? error, selectedPageId;
   Map<String, dynamic>? memory;
   List<Map<String, dynamic>> pages = [], photoRows = [], invites = [];
 
@@ -52,7 +55,8 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
   StreamSubscription<List<Map<String, dynamic>>>? pageChanges,
       photoChanges,
       inviteChanges;
-  bool busy = false, loading = true, shared = true, justCreated = false;
+  bool busy = false, loading = true, shared = true;
+  late bool justCreated = widget.createdFromTemplate;
 
   /// QA: an unpaired account can only make a personal scrapbook.
   bool get canShare =>
@@ -78,7 +82,6 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
   @override
   void initState() {
     super.initState();
-    id = widget.memoryId;
     if (!canShare) shared = false;
     if (id != null) {
       _load();
@@ -234,10 +237,19 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         },
       );
       if (!mounted) return;
-      id = key.toString();
-      justCreated = true;
-      selectedPageId = null;
-      await _load();
+      // Leave the gallery (including its category, scroll offset and sharing
+      // choice) on the stack. A book opened directly still has just one route.
+      unawaited(
+        Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ScrapbookStudioScreen(
+              spaceId: widget.spaceId,
+              memoryId: key.toString(),
+              createdFromTemplate: true,
+            ),
+          ),
+        ),
+      );
     } on PostgrestException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
@@ -783,7 +795,21 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
 
   Widget _studio() {
     final myId = id;
-    if (myId == null || memory == null) return _welcome();
+    if (myId == null) return _welcome();
+    if (memory == null) {
+      // A failed read must retry the existing book, never create a second one.
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Text(tt(error ?? 'Could not open this scrapbook.')),
+              TextButton(onPressed: _load, child: Text(tt('Retry'))),
+            ],
+          ),
+        ),
+      );
+    }
     if (pages.isEmpty) {
       return Center(child: Text(tt('This scrapbook has no pages yet.')));
     }
@@ -904,9 +930,9 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !dirty,
+    canPop: !dirty && !busy,
     onPopInvokedWithResult: (didPop, _) async {
-      if (didPop) return;
+      if (didPop || busy) return;
       if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
     },
     child: folioPage(
@@ -916,7 +942,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         art: 'scrapbook',
         title: Text(_bookTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          if (id != null && !canEdit)
+          if (memory != null && !canEdit)
             IconButton(
               tooltip: tt('View'),
               onPressed: busy ? null : _view,

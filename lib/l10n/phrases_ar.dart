@@ -2536,7 +2536,6 @@ const Map<String, String> arPhrases = {
   'Wishing you a gentle and beautiful morning.':
       'أتمنى لك صباحًا لطيفًا وجميلًا.',
   'Wishlist': 'قائمة الأمنيات',
-  'Wishlist (not deducted)': 'قائمة الأمنيات (غير مخصومة)',
   'Wishlist and Considering are free to explore. Reserved counts against the budget; Purchased uses what you paid.': 'قائمة الأمنيات و«قيد التفكير» مفتوحة للاستكشاف. «المحجوز» يُحسب من الميزانية؛ و«المشترى» يستخدم ما دفعته.',
   'Words worth keeping': 'كلمات تستحق الاحتفاظ',
   'Work': 'العمل',

@@ -21,7 +21,7 @@ class SpaceWordmark extends StatelessWidget {
           ExcludeSemantics(
             child: CustomPaint(
               size: Size.square(size * 1.45),
-              painter: _OneSpaceMark(d.link),
+              painter: OneSpaceMarkPainter(d.link),
             ),
           ),
           SizedBox(width: size * .29),
@@ -44,9 +44,9 @@ class SpaceWordmark extends StatelessWidget {
   }
 }
 
-class _OneSpaceMark extends CustomPainter {
-  const _OneSpaceMark(this.blue);
-  final Color blue;
+class OneSpaceMarkPainter extends CustomPainter {
+  const OneSpaceMarkPainter(this.blue, {this.accent = SpaceDesign.orange});
+  final Color blue, accent;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -72,10 +72,11 @@ class _OneSpaceMark extends CustomPainter {
       Path()
         ..moveTo(34, 6.7)
         ..quadraticBezierTo(38.5, 9, 41.2, 13.8),
-      line..color = SpaceDesign.orange,
+      line..color = accent,
     );
   }
 
   @override
-  bool shouldRepaint(_OneSpaceMark oldDelegate) => blue != oldDelegate.blue;
+  bool shouldRepaint(OneSpaceMarkPainter oldDelegate) =>
+      blue != oldDelegate.blue || accent != oldDelegate.accent;
 }

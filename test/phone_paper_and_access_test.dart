@@ -1,4 +1,5 @@
 import 'package:onespace/theme/space_wordmark.dart';
+import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/profile/account_surfaces.dart';
 import 'package:onespace/features/notifications/notification_art.dart';
 import 'package:onespace/theme/scene.dart';
@@ -32,7 +33,14 @@ void main() {
                 child: Scaffold(
                   appBar: AppBar(
                     title: const SpaceWordmark(),
-                    actions: const [SizedBox(width: 144)],
+                    actions: [
+                      for (final icon in const [
+                        Icons.notifications_none_outlined,
+                        Icons.search_rounded,
+                        Icons.person_outline_rounded,
+                      ])
+                        IconButton(onPressed: () {}, icon: SpaceIcon(icon)),
+                    ],
                   ),
                   body: ListView(
                     children: [
@@ -54,6 +62,20 @@ void main() {
             ),
           ),
         );
+        final toolbar = find.byType(AppBar);
+        final headerIcons = find.descendant(
+          of: toolbar,
+          matching: find.byType(SpaceIcon),
+        );
+        expect(headerIcons, findsNWidgets(3));
+        for (final icon in headerIcons.evaluate()) {
+          final painted = find.descendant(
+            of: find.byWidget(icon.widget),
+            matching: find.byType(CustomPaint),
+          );
+          expect(painted, findsOneWidget);
+          expect(tester.getSize(painted), const Size.square(24));
+        }
         expect(find.text('OneSpace'), findsNWidgets(2));
         expect(find.byType(NotificationArt), findsNWidgets(2));
         expect(find.byType(SpaceArt), findsNothing);

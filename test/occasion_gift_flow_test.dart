@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/features/occasions/occasion_budget_item_editor.dart';
 import 'package:onespace/features/occasions/occasion_budget_rules.dart';
 import 'package:onespace/features/occasions/occasion_budget_workspace.dart';
+import 'package:onespace/features/occasions/occasion_cost.dart';
 import 'package:onespace/l10n/phrases.dart';
+import 'package:onespace/theme/space_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -230,7 +232,12 @@ void main() {
       saved = false;
       await open(tester);
       expect(fetchedOlderPurchase, isTrue);
-      expect(find.text('USD 60 left of USD 100'), findsOneWidget);
+      expect(find.text('Allocated'), findsOneWidget);
+      expect(find.text('Remaining'), findsOneWidget);
+      for (final value in ['USD 100', 'USD 60', 'USD 40']) {
+        final amount = tester.widget<Text>(find.text(value));
+        expect(amount.style?.fontWeight, FontWeight.w700);
+      }
       expect(find.text('First purchase'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(minutes: 1));
@@ -246,6 +253,14 @@ void main() {
     await open(tester);
     expect(find.text('Planning intelligence'), findsNothing);
     expect(find.text('Add a gift option'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('USD 20')).style?.fontWeight,
+      FontWeight.w700,
+    );
+    expect(
+      tester.widget<Text>(find.text('USD 50')).style?.fontWeight,
+      FontWeight.w700,
+    );
     await tap(tester, 'Compare and save gift lists');
     await tester.tap(find.text('Mug').last);
     await tester.pumpAndSettle();
@@ -267,6 +282,10 @@ void main() {
       'p_proposal_id': 'list-a',
     });
     expect(find.text('To buy'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('USD 20')).style?.fontWeight,
+      FontWeight.w700,
+    );
     expect(find.text('Mug'), findsOneWidget);
     expect(find.text('Cake'), findsNothing);
     expect(find.text('Mark as purchased'), findsOneWidget);
@@ -287,9 +306,87 @@ void main() {
       expect(find.text(tt('Use this list')), findsOneWidget);
       await tap(tester, tt('Occasion budget'));
       expect(find.text(tt('Reserved')), findsOneWidget);
+      expect(find.text('المخصص'), findsOneWidget);
+      expect(find.text('المتبقي'), findsOneWidget);
+      expect(find.text('قائمة الأمنيات'), findsOneWidget);
+      expect(find.textContaining('غير مخصومة'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(minutes: 1));
     },
   );
+
+  testWidgets(
+    'Gift prices show the line total and discounted unit cost in RTL',
+    (tester) async {
+      OneSpacePhrases.lang = 'ar';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Column(
+                children: [
+                  OccasionGiftCost({
+                    ...gift('Cake', 'purchased', 30),
+                    'quantity': 2,
+                    'actual_unit_price': 21.25,
+                    'currency': 'SAR',
+                  }, currency: 'USD'),
+                  OccasionGiftCost({
+                    ...gift('Mug', 'wish', 15),
+                    'quantity': 3,
+                    'actual_unit_price': 4,
+                  }, currency: 'USD'),
+                  OccasionGiftCost({
+                    ...gift('Plant', 'wish', 5),
+                    'unit_price': null,
+                  }, currency: 'USD'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final value in ['USD 45', 'SAR 42.50']) {
+        final amount = tester.widget<Text>(find.text(value));
+        expect(amount.style?.fontWeight, FontWeight.w700);
+        expect(amount.textDirection, TextDirection.ltr);
+      }
+      expect(find.text('2 × SAR 21.25'), findsOneWidget);
+      expect(find.text('3 × USD 15'), findsOneWidget);
+      expect(find.text('السعر غير محدد'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final status in ['planned', 'purchased']) {
+    testWidgets('One illustration and one order heading for $status gifts', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OccasionPurchaseEditor(
+            plan: plan,
+            item: gift('Camera', status, 35),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Order and delivery'), findsOneWidget);
+      expect(find.text('Camera'), findsOneWidget);
+      expect(find.text('Paid (each)'), findsOneWidget);
+      expect(
+        find.text('The cost moves from Reserved to Spent.'),
+        status == 'planned' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        tester
+            .widgetList<SpaceArt>(find.byType(SpaceArt))
+            .where((art) => art.name == 'budget'),
+        hasLength(1),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

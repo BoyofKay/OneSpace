@@ -12,71 +12,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../calendar/calendar_rules.dart';
 import 'activity_detail_screen.dart';
+import 'activity_purpose.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
-/// Purpose starters for a new Activity (spec 2.1). Each fills the details with
-/// a short, editable outline so the Activity starts with the right shape.
-enum ActivityPurpose {
-  buy('Buy something', Icons.shopping_bag_outlined, 'What we need and why.', [
-    'Agree on a budget',
-    'Compare at least two options',
-    'Choose where to buy',
-  ]),
-  findService(
-    'Find a service or provider',
-    Icons.manage_search_outlined,
-    'What we are looking for, and when.',
-    [
-      'List places or people to contact',
-      'Ask about times and prices',
-      'Pick a start date',
-    ],
-  ),
-  planEvent(
-    'Plan an event',
-    Icons.celebration_outlined,
-    'What we are celebrating and why.',
-    [
-      'Set the date and place',
-      'Make the guest list',
-      'Send invitations',
-      'Prepare what we need',
-    ],
-  ),
-  decide(
-    'Decide something',
-    Icons.balance_outlined,
-    'The question we need to answer.',
-    [
-      'Write down the options',
-      'Each of us says what matters most',
-      'Agree on a decision date',
-    ],
-  ),
-  note('Just a note', Icons.notes_outlined, '', []);
+export 'activity_purpose.dart' show ActivityPurpose;
 
-  const ActivityPurpose(this.label, this.icon, this.outline, this.steps);
-  final String label;
-  final IconData icon;
-  final String outline;
-
-  /// R55: sections pre-added to the new Activity as open steps, so it starts
-  /// with the right shape (each can be edited, ticked or removed).
-  final List<String> steps;
-
-  List<Map<String, dynamic>> sectionsFor(String activityId) => [
-    for (final step in steps)
-      {
-        'activity_id': activityId,
-        'kind': 'step',
-        'label': tt(step),
-        'payload': {'value': '', 'status': 'open'},
-      },
-  ];
-}
-
-/// Pure rules for the new-Activity draft, kept testable.
+/// Draft data and insertion rules for a new Activity.
 class NewActivityDraft {
   const NewActivityDraft({
     required this.title,
@@ -84,8 +26,10 @@ class NewActivityDraft {
     this.shared = true,
     this.dueOn,
     this.forUserId,
+    this.purpose,
   });
   final String title, details;
+  final ActivityPurpose? purpose;
   final bool shared;
   final DateTime? dueOn;
 
@@ -108,11 +52,34 @@ class NewActivityDraft {
   /// The older toInsert helper remains for legacy-production compatibility.
   Map<String, dynamic> toScopedInsert(AccountContentScope scope) => {
     ...scope.fieldsForNew(shared: shared),
+    'template_key': ?purpose?.templateKey,
     'title': title.trim(),
     'body': details.trim(),
     if (dueOn != null) 'due_on': CalendarRules.sqlDate(dueOn!),
     if (shared && forUserId != null) 'for_user_id': forUserId,
   };
+
+  /// Migration 0347 may not have reached an older backend yet. Retry only
+  /// a rejected column lookup, never an ambiguous write or transport error.
+  Future<Map<String, dynamic>> create(
+    AccountContentScope scope,
+    SupabaseClient db,
+  ) async {
+    final row = toScopedInsert(scope);
+    Future<Map<String, dynamic>> insert() =>
+        db.from('activities').insert(row).select('id').single();
+    try {
+      return await insert();
+    } on PostgrestException catch (e) {
+      if (!row.containsKey('template_key') ||
+          !const {'PGRST204', '42703'}.contains(e.code) ||
+          !e.message.contains('template_key')) {
+        rethrow;
+      }
+      row.remove('template_key');
+      return insert();
+    }
+  }
 
   /// Switching purpose replaces the outline only while the details still hold
   /// an untouched outline (or nothing), never text the person typed.
@@ -186,6 +153,7 @@ class _NewActivityScreenState extends State<NewActivityScreen>
     shared: shared,
     dueOn: dueOn,
     forUserId: shared ? forUserId : null,
+    purpose: purpose,
   );
 
   Future<void> _save() async {
@@ -196,13 +164,10 @@ class _NewActivityScreenState extends State<NewActivityScreen>
     });
     try {
       final db = Supabase.instance.client;
-      final created = await db
-          .from('activities')
-          .insert(draft.toScopedInsert(widget.scope))
-          .select('id')
-          .single();
+      final pending = draft;
+      final created = await pending.create(widget.scope, db);
       final sections =
-          purpose?.sectionsFor(created['id'].toString()) ?? const [];
+          pending.purpose?.sectionsFor(created['id'].toString()) ?? const [];
       if (sections.isNotEmpty) {
         try {
           await db.from('activity_components').insert(sections);

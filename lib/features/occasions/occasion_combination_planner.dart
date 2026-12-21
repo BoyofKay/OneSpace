@@ -1,6 +1,7 @@
 import 'package:onespace/theme/space_icon.dart';
 
 import 'occasion_budget_rules.dart';
+import 'occasion_cost.dart';
 import 'occasion_rules.dart';
 
 import '../../core/editor_scaffold.dart' show EditorHeading;
@@ -37,9 +38,6 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
     super.dispose();
   }
 
-  double cost(Map<String, dynamic> i) =>
-      ((i['unit_price'] as num?)?.toDouble() ?? 0) *
-      ((i['quantity'] as num?)?.toDouble() ?? 1);
   Future<void> save() async {
     if (saving || selected.isEmpty) return;
     if (selected.length > 100) {
@@ -82,6 +80,16 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
   Widget build(BuildContext context) {
     final currency = widget.plan['currency']?.toString() ?? 'USD';
     final ar = OneSpacePhrases.arabic;
+    String details(Map<String, dynamic> item) => [
+      if ((item['merchant'] ?? '').toString().isNotEmpty)
+        item['merchant'].toString(),
+      if (item['estimated_delivery'] != null)
+        '${ar ? 'الوصول' : 'Arrives'} ${item['estimated_delivery']}',
+      if (item['preference_score'] != null)
+        '${ar ? 'تقييمي' : 'My score'} ${item['preference_score']}/5',
+      if (item['product_rating'] != null)
+        '${ar ? 'تقييم المتجر' : 'Shop'} ${item['product_rating']}/5',
+    ].join(' · ');
     final original = DateTime.tryParse(
       widget.plan['occasion_on']?.toString() ?? '',
     );
@@ -156,21 +164,13 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
                         }
                       }),
                 title: Text(tt(item['title']?.toString() ?? 'Option')),
-                subtitle: Text(
-                  tt(
-                    [
-                      if ((item['merchant'] ?? '').toString().isNotEmpty)
-                        item['merchant'].toString(),
-                      if (item['unit_price'] != null)
-                        '${item['currency'] ?? currency} ${cost(item).toStringAsFixed(2)}',
-                      if (item['estimated_delivery'] != null)
-                        '${ar ? 'الوصول' : 'Arrives'} ${item['estimated_delivery']}',
-                      if (item['preference_score'] != null)
-                        '${ar ? 'تقييمي' : 'My score'} ${item['preference_score']}/5',
-                      if (item['product_rating'] != null)
-                        '${ar ? 'تقييم المتجر' : 'Shop'} ${item['product_rating']}/5',
-                    ].join(' · '),
-                  ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    OccasionGiftCost(item, currency: currency),
+                    if (details(item) case final info when info.isNotEmpty)
+                      Text(info),
+                  ],
                 ),
               ),
             ),

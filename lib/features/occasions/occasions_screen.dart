@@ -1034,6 +1034,9 @@ class _OccasionEditorState extends State<OccasionEditor>
             children: [
               TextField(
                 controller: budget,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
