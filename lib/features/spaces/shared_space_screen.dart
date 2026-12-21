@@ -129,42 +129,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   bool loading = true;
   bool membershipResolved = false;
   int _requestVersion = 0;
-  TodayScope _scope = TodayScope.all;
-  TodayVisibility? _visibility;
-  int _scopeRequest = 0;
-
-  void _selectScope(TodayScope value) {
-    if (_scope == value) return;
-    setState(() => _scope = value);
-    if (_scope != TodayScope.all && _visibility == null) {
-      unawaited(_loadVisibility());
-    }
-  }
-
-  Future<void> _loadVisibility() async {
-    final user = client.auth.currentUser?.id;
-    final space = spaceId;
-    if (user == null || space == null) return;
-    final request = ++_scopeRequest;
-    final result = await TodayVisibility.resolve(
-      client,
-      account: user,
-      space: space,
-      paired: memberCount >= 2,
-      refs: [
-        for (final item in focusItems) attentionRef(item),
-        for (final event in nearEvents) calendarRef(event),
-        if (onThisDay?['id'] case final String id) (table: 'memories', id: id),
-      ],
-    );
-    if (!mounted ||
-        request != _scopeRequest ||
-        spaceId != space ||
-        client.auth.currentUser?.id != user) {
-      return;
-    }
-    setState(() => _visibility = result);
-  }
 
   DateTime? _lastDeviceContextSync;
   bool _syncingDeviceContext = false;
@@ -552,13 +516,10 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   }
 
   void _apply(Map<String, dynamic>? data, {required DateTime? seenBefore}) {
-    _scopeRequest++;
-    _visibility = null;
     _agendaTimes = const {};
     _agendaLocations = const {};
     _agendaScopes = const {};
     if (data == null) {
-      _scope = TodayScope.all;
       widget.onConnectionChanged?.call(null);
       setState(() {
         spaceId = null;
@@ -603,7 +564,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     final newest = awayItems.isEmpty
         ? null
         : DateTime.tryParse(awayItems.first['created_at']?.toString() ?? '');
-    if (spaceId != data['space_id']) _scope = TodayScope.all;
     setState(() {
       spaceId = data['space_id']?.toString();
       spaceName = data['space_name']?.toString();
@@ -652,7 +612,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       membershipResolved = true;
       loading = false;
     });
-    if (_scope != TodayScope.all) unawaited(_loadVisibility());
     unawaited(_checkPendingInvite());
   }
 
@@ -1207,9 +1166,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     final trip = activeTrip;
     final tripEnd = DateTime.tryParse(trip?['end_on']?.toString() ?? '');
     final backIn = _dayDistance(tripEnd);
-    final countdown = _scope == TodayScope.all
-        ? milestoneCountdowns.firstOrNull
-        : null;
+    final countdown = milestoneCountdowns.firstOrNull;
     if (trip == null &&
         countdown == null &&
         (!apart || (lastMetOn == null && nextMeetOn == null))) {
@@ -1574,20 +1531,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final all = _scope == TodayScope.all;
-    final personal = _scope == TodayScope.mine;
-    final loadingScope = !all && _visibility == null;
-    final visibility = _visibility ?? const TodayVisibility({});
-    final scopedFocus = focusItems
-        .where((i) => visibility.includes(_scope, attentionRef(i)))
-        .toList();
-    final scopedEvents = nearEvents
-        .where((i) => visibility.includes(_scope, calendarRef(i)))
-        .toList();
-    final memoryId = onThisDay?['id']?.toString();
-    final showMemory =
-        memoryId != null &&
-        visibility.includes(_scope, (table: 'memories', id: memoryId));
+    final showMemory = onThisDay?['id'] != null;
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
@@ -1876,64 +1820,29 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               lead: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TodayMasthead(
-                    compact: true,
-                    date: DateTime.now(),
-                    greeting: _greeting(),
-                    scope: _scope,
-                    onChanged: _selectScope,
-                  ),
+                  TodayMasthead(date: DateTime.now(), greeting: _greeting()),
                   if (memberCount < 2) ...[_invitePanel()],
                   // How we live only makes sense with two people in the space.
-                  if (memberCount >= 2 && !personal) _relationshipLine(),
-                  if (!all && visibility.incomplete)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: TextButton.icon(
-                        onPressed: _loadVisibility,
-                        icon: const SpaceIcon(Icons.refresh),
-                        label: Text(
-                          todayCopy(
-                            'Some items are only shown in All. Retry the visibility check.',
-                            'بعض العناصر تظهر في «الكل» فقط. أعد التحقق من الخصوصية.',
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (loadingScope)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    )
-                  else
-                    TodayCalendarSection(
-                      key: ValueKey(_scope),
-                      scoped: !all,
-                      entries: scopedEvents,
-                      times: _agendaTimes,
-                      locations: _agendaLocations,
-                      scopes: {..._agendaScopes, ...visibility.byRef},
-                      onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
-                      onOpenEvent: (id) =>
-                          _push(CalendarScreen(initialEventId: id)),
-                      onOpen: widget.onOpenCalendar ?? () {},
-                      onOpenPlans: widget.onOpenPlans,
-                      onOpenActivity: _openFocusActivity,
-                      onOpenExperience: (id) => _push(
-                        SharedExperiencesScreen(initialExperienceId: id),
-                      ),
-                      onOpenTrip: (id) => _push(TripsScreen(initialTripId: id)),
-                      onOpenOccasion: (id) =>
-                          _push(OccasionsScreen(initialPlanId: id)),
-                      onOpenReminder: _openReminder,
-                    ),
-                  if (!personal &&
-                      memberCount >= 2 &&
+                  if (memberCount >= 2) _relationshipLine(),
+                  TodayCalendarSection(
+                    entries: nearEvents,
+                    times: _agendaTimes,
+                    locations: _agendaLocations,
+                    scopes: _agendaScopes,
+                    onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
+                    onOpenEvent: (id) =>
+                        _push(CalendarScreen(initialEventId: id)),
+                    onOpen: widget.onOpenCalendar ?? () {},
+                    onOpenPlans: widget.onOpenPlans,
+                    onOpenActivity: _openFocusActivity,
+                    onOpenExperience: (id) =>
+                        _push(SharedExperiencesScreen(initialExperienceId: id)),
+                    onOpenTrip: (id) => _push(TripsScreen(initialTripId: id)),
+                    onOpenOccasion: (id) =>
+                        _push(OccasionsScreen(initialPlanId: id)),
+                    onOpenReminder: _openReminder,
+                  ),
+                  if (memberCount >= 2 &&
                       lettersBadge > 0 &&
                       widget.onOpenLetters != null)
                     TodayLetter(
@@ -1951,69 +1860,60 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               support: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (!loadingScope)
-                    TodayAttentionSection(
-                      key: ValueKey(_scope),
-                      items: scopedFocus,
-                      taskTone: memberCount >= 2 && !_together
-                          ? 'jade'
-                          : 'blue',
-                      scoped: !all,
-                      onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
-                      onOpenRequest: (id) =>
-                          _push(CheckinsScreen(initialRequestId: id)),
-                      loading: focusLoading,
-                      error: focusError,
-                      onRetry: () => unawaited(_load()),
-                      onOpen: _openAttentionActivity,
-                      onOpenPlans: widget.onOpenPlans,
-                      onOpenCheckins: widget.onOpenCheckins,
-                      onOpenReminder: _openReminder,
-                      onSnooze: _snoozeFocus,
-                      leading: [
-                        if (all && itemsToSort > 0)
-                          TodayActionCard(
-                            art: 'inbox',
-                            tone: memberCount >= 2 && _together
-                                ? 'jade'
-                                : 'blue',
-                            title: tt('Items to sort'),
-                            detail: todayCopy(
-                              '$itemsToSort from other apps',
-                              '$itemsToSort من تطبيقات أخرى',
-                            ),
-                            onTap: () => _push(const ItemsToSortScreen()),
+                  TodayAttentionSection(
+                    items: focusItems,
+                    taskTone: memberCount >= 2 && !_together ? 'jade' : 'blue',
+                    onOpenTask: (id) => _push(PlansScreen(focusTaskId: id)),
+                    onOpenRequest: (id) =>
+                        _push(CheckinsScreen(initialRequestId: id)),
+                    loading: focusLoading,
+                    error: focusError,
+                    onRetry: () => unawaited(_load()),
+                    onOpen: _openAttentionActivity,
+                    onOpenPlans: widget.onOpenPlans,
+                    onOpenCheckins: widget.onOpenCheckins,
+                    onOpenReminder: _openReminder,
+                    onSnooze: _snoozeFocus,
+                    leading: [
+                      if (itemsToSort > 0)
+                        TodayActionCard(
+                          art: 'inbox',
+                          tone: memberCount >= 2 && _together ? 'jade' : 'blue',
+                          title: tt('Items to sort'),
+                          detail: todayCopy(
+                            '$itemsToSort from other apps',
+                            '$itemsToSort من تطبيقات أخرى',
                           ),
-                        if (!personal && memberCount >= 2)
-                          if (_loveNudge() case final String text)
-                            TodayActionCard(
-                              art: 'gestures',
-                              tone: 'rose',
-                              title: tt(text),
-                              detail: tt(
-                                'Send a hug, a thought or a good-night',
-                              ),
-                              onTap: () => _push(const PartnerGesturesScreen()),
-                              trailing: TextButton(
-                                onPressed: () async {
-                                  final now = DateTime.now();
-                                  setState(() => loveDismissedOn = now);
-                                  try {
-                                    await SharedPreferencesAsync().setString(
-                                      _loveDismissKey,
-                                      now.toIso8601String(),
-                                    );
-                                  } catch (_) {}
-                                },
-                                child: Text(tt('Not today')),
-                              ),
+                          onTap: () => _push(const ItemsToSortScreen()),
+                        ),
+                      if (memberCount >= 2)
+                        if (_loveNudge() case final String text)
+                          TodayActionCard(
+                            art: 'gestures',
+                            tone: 'rose',
+                            title: tt(text),
+                            detail: tt('Send a hug, a thought or a good-night'),
+                            onTap: () => _push(const PartnerGesturesScreen()),
+                            trailing: TextButton(
+                              onPressed: () async {
+                                final now = DateTime.now();
+                                setState(() => loveDismissedOn = now);
+                                try {
+                                  await SharedPreferencesAsync().setString(
+                                    _loveDismissKey,
+                                    now.toIso8601String(),
+                                  );
+                                } catch (_) {}
+                              },
+                              child: Text(tt('Not today')),
                             ),
-                      ],
-                    ),
-                  if (!loadingScope && showMemory)
+                          ),
+                    ],
+                  ),
+                  if (showMemory)
                     if (_onThisDayTile() case final Widget tile) tile,
-                  if (memberCount >= 2 && !personal) _relationshipDetails(),
-                  if (all) _sinceAwaySection(),
+                  if (memberCount >= 2) _relationshipDetails(),
+                  _sinceAwaySection(),
                 ],
               ),
             ),

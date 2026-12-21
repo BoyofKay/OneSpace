@@ -23,7 +23,6 @@ class TodayAttentionSection extends StatefulWidget {
     this.onOpenCheckins,
     this.onOpenTask,
     this.onOpenRequest,
-    this.scoped = false,
     this.taskTone = 'blue',
     this.onOpenReminder,
     this.loading = false,
@@ -40,7 +39,6 @@ class TodayAttentionSection extends StatefulWidget {
   final VoidCallback? onOpenPlans;
   final VoidCallback? onOpenCheckins;
   final ValueChanged<String>? onOpenTask, onOpenRequest;
-  final bool scoped;
   final String taskTone;
   final void Function(String reminderId)? onOpenReminder;
   final bool loading;
@@ -88,11 +86,7 @@ class _TodayAttentionSectionState extends State<TodayAttentionSection> {
             widget.leading.isEmpty &&
             !widget.loading &&
             widget.error == null)
-          TodayEmptyHint(
-            widget.scoped
-                ? todayCopy('No matching actions.', 'لا توجد إجراءات مطابقة.')
-                : tt('Nothing is waiting on you right now.'),
-          ),
+          TodayEmptyHint(tt('Nothing is waiting on you right now.')),
         if (items.isNotEmpty || widget.leading.isNotEmpty)
           _TodayGrid(
             children: [
@@ -173,7 +167,6 @@ class TodayCalendarSection extends StatefulWidget {
     this.onOpenActivity,
     this.onOpenTask,
     this.onOpenEvent,
-    this.scoped = false,
     this.onOpenExperience,
     this.onOpenTrip,
     this.onOpenOccasion,
@@ -191,7 +184,6 @@ class TodayCalendarSection extends StatefulWidget {
   final VoidCallback onOpen;
   final void Function(String id)? onOpenActivity;
   final ValueChanged<String>? onOpenTask, onOpenEvent;
-  final bool scoped;
   final void Function(String id)? onOpenExperience;
   final void Function(String id)? onOpenTrip;
   final void Function(String id)? onOpenOccasion;
