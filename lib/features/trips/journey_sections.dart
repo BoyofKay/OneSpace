@@ -1,13 +1,6 @@
 import '../calendar/calendar_rules.dart';
 
-enum JourneySection {
-  itinerary,
-  documents,
-  plans,
-  bookings,
-  places,
-  conversation,
-}
+enum JourneySection { itinerary, documents, plans, bookings, places }
 
 /// Same date-only contract as the trip card. Local midnight, not elapsed
 /// 24-hour periods, determines whether a flight is today.
@@ -45,12 +38,11 @@ enum JourneyPhase {
     ];
     const bookings = JourneySection.bookings;
     const places = JourneySection.places;
-    const chat = JourneySection.conversation;
     return switch (this) {
-      preparing || past => const [...main, bookings, places, chat],
-      departure || sameDay => const [bookings, ...main, places, chat],
-      away => const [places, ...main, bookings, chat],
-      returning => const [...main, places, bookings, chat],
+      preparing || past => const [...main, bookings, places],
+      departure || sameDay => const [bookings, ...main, places],
+      away => const [places, ...main, bookings],
+      returning => const [...main, places, bookings],
     };
   }
 
@@ -91,3 +83,10 @@ List<Map<String, dynamic>> journeyDocuments({
   }
   return [...current, ...remaining, ...removed];
 }
+
+/// A booking is an explicit reservation or has a confirmation number.
+/// A plan, route or research URL alone is not evidence of a reservation.
+bool journeyHasReservation(Map<String, dynamic> entry) =>
+    entry['archived_at'] == null &&
+    (entry['kind'] == 'booking' ||
+        (entry['booking_reference']?.toString().trim().isNotEmpty ?? false));

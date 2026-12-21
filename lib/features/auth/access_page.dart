@@ -1,151 +1,116 @@
+import 'package:onespace/theme/space_wordmark.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:onespace/core/editor_scaffold.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
-import 'package:onespace/theme/space_icon.dart';
 
 import '../support/support_screens.dart';
 import 'auth_language_switcher.dart';
 
-/// A compact, scrollable sign-in or recovery step. Only real routes get
-/// a back affordance. A saved session can never be dismissed to its contents.
+/// One scrollable access flow. Center short forms in the space available to
+/// them. On small screens or with the keyboard open every action scrolls with
+/// its field, including the recovery links.
 class AccessPage extends StatelessWidget {
   const AccessPage({
     super.key,
     required this.title,
-    required this.icon,
     required this.children,
     this.action,
+    this.secondary = const [],
     this.cancel,
     this.language = false,
     this.loading = false,
+    this.support = false,
   });
   final String title;
-  final IconData icon;
   final List<Widget> children;
   final Widget? action;
+  final List<Widget> secondary;
   final VoidCallback? cancel;
   final bool language;
   final bool loading;
+  final bool support;
 
   @override
   Widget build(BuildContext context) {
     final colors = SpaceDesign.of(context);
-    return SpacePaper(
-      'today',
+    return ColoredBox(
+      color: colors.paper,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 510),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (language)
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      'OneSpace',
-                                      style: TextStyle(
-                                        color: colors.ink,
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -.6,
-                                      ),
-                                    ),
-                                  ),
-                                  AuthLanguageSwitcher(disabled: loading),
-                                ],
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Row(
-                                children: [
-                                  if (cancel != null)
-                                    IconButton(
-                                      tooltip: MaterialLocalizations.of(context)
-                                          .backButtonTooltip,
-                                      icon: const SpaceIcon(
-                                        Icons.arrow_back_rounded,
-                                        size: 20,
-                                      ),
-                                      onPressed: loading ? null : cancel,
-                                    ),
-                                  Expanded(
-                                    child: EditorHeading(
-                                      title: title,
-                                      icon: icon,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ...children,
-                          ],
-                        ),
-                      ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final compact = box.maxHeight < 660;
+              final inset = box.maxWidth >= 380 ? 26.0 : 18.0;
+              return SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: box.maxHeight,
+                      maxWidth: 484,
                     ),
-                  ),
-                ),
-              ),
-              if (action != null)
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight:
-                        (MediaQuery.sizeOf(context).height -
-                            MediaQuery.viewInsetsOf(context).bottom) *
-                        .45,
-                  ),
-                  child: ColoredBox(
-                    color: colors.nav,
-                    child: SingleChildScrollView(
-                      primary: false,
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 510),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
-                            child: Row(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(inset, 12, inset, 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (language || cancel != null)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                if (cancel != null) ...[
-                                  Expanded(
-                                    child: TextButton(
-                                      onPressed: loading ? null : cancel,
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: colors.sub,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 4,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        tt('Cancel'),
-                                        textAlign: TextAlign.center,
-                                      ),
+                                if (cancel != null)
+                                  BackButton(
+                                    onPressed: loading ? () {} : cancel,
+                                  )
+                                else
+                                  const SizedBox.shrink(),
+                                if (language)
+                                  Flexible(
+                                    child: AuthLanguageSwitcher(
+                                      disabled: loading,
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                ],
-                                Expanded(flex: 2, child: action!),
                               ],
                             ),
+                          SizedBox(height: compact ? 14 : 34),
+                          const Center(child: SpaceWordmark(size: 22)),
+                          const SizedBox(height: 8),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              textAlign: TextAlign.center,
+                              style: colors.title(box.maxWidth < 365 ? 29 : 33),
+                            ),
                           ),
-                        ),
+                          SizedBox(height: compact ? 22 : 30),
+                          ...children,
+                          if (action != null) ...[
+                            const SizedBox(height: 12),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 52),
+                              child: action!,
+                            ),
+                          ],
+                          if (secondary.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            ...secondary,
+                          ],
+                          if (support) ...[
+                            SizedBox(height: compact ? 14 : 32),
+                            const AccessHelp(),
+                          ],
+                        ],
                       ),
                     ),
                   ),
                 ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -157,94 +122,70 @@ class AccessLink extends StatelessWidget {
   const AccessLink({
     super.key,
     required this.label,
-    required this.icon,
     required this.onPressed,
-    this.center = false,
+    this.alignEnd = false,
   });
   final String label;
-  final IconData icon;
   final VoidCallback? onPressed;
-  final bool center;
+  final bool alignEnd;
 
   @override
   Widget build(BuildContext context) {
     final d = SpaceDesign.of(context);
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-        minimumSize: const Size(42, 46),
-        foregroundColor: d.link,
-        textStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          height: 1.32,
-        ),
-      ),
-      child: Row(
-        children: [
-          SpaceIcon(icon, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              label,
-              textAlign: center ? TextAlign.center : TextAlign.start,
-            ),
+    return Align(
+      alignment: alignEnd ? AlignmentDirectional.centerEnd : Alignment.center,
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+          minimumSize: const Size(44, 46),
+          foregroundColor: d.link,
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontFamilyFallback: ['OneSpaceArabic'],
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            height: 1.45,
           ),
-          SpaceIcon(Icons.chevron_right_rounded, size: 18, color: d.sub),
-        ],
+        ),
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
 }
 
+/// The help destinations stay reachable without opening a second menu.
 class AccessHelp extends StatelessWidget {
   const AccessHelp({super.key});
   @override
-  Widget build(BuildContext context) => AccessLink(
-    label: tt('Help'),
-    icon: Icons.chat_bubble_outline,
-    onPressed: () async {
-      FocusManager.instance.primaryFocus?.unfocus();
-      final destination = await showModalBottomSheet<Widget>(
-        context: context,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (sheet) => SafeArea(
-          top: false,
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-            children: [
-              AccessLink(
-                icon: Icons.help_outline,
-                label: tt('Help'),
-                onPressed: () => Navigator.pop(sheet, const FaqScreen()),
-              ),
-              AccessLink(
-                icon: Icons.mail_outline,
-                label: tt('Contact us'),
-                onPressed: () => Navigator.pop(
-                  sheet,
-                  const SupportFormScreen(kind: 'contact'),
-                ),
-              ),
-              AccessLink(
-                icon: Icons.bug_report_outlined,
-                label: tt('Report a problem'),
-                onPressed: () => Navigator.pop(
-                  sheet,
-                  const SupportFormScreen(kind: 'issue'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      if (destination != null && context.mounted) {
-        await Navigator.of(context)
+  Widget build(BuildContext context) {
+    Widget link(String label, Widget destination) => TextButton(
+      onPressed: () {
+        FocusManager.instance.primaryFocus?.unfocus();
+        Navigator.of(context)
             .push<void>(MaterialPageRoute<void>(builder: (_) => destination));
-      }
-    },
-  );
+      },
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+        minimumSize: const Size(44, 44),
+        foregroundColor: SpaceDesign.of(context).sub,
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontFamilyFallback: ['OneSpaceArabic'],
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      child: Text(tt(label), textAlign: TextAlign.center),
+    );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 6,
+      children: [
+        link('Help', const FaqScreen()),
+        link('Contact us', const SupportFormScreen(kind: 'contact')),
+        link('Report a problem', const SupportFormScreen(kind: 'issue')),
+      ],
+    );
+  }
 }

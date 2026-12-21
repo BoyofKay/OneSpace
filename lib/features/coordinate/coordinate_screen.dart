@@ -203,7 +203,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
                   stage == 'comparing'
                       ? 'compare'
                       : stage == 'decided'
-                      ? 'checklist'
+                      ? 'decision'
                       : 'activities',
                   width: 52,
                 ),

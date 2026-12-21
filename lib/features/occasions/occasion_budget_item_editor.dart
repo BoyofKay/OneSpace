@@ -13,14 +13,50 @@ import 'occasion_budget_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
-/// R68: an idea is only Wishlist or Considering; Reserve, Mark as purchased
-/// and Exclude live in the gift's ⋮ menu.
+/// Ideas can be reserved individually or through a saved gift list.
 const occasionItemStages = {'wish': 'Wishlist', 'shortlisted': 'Considering'};
 
 String _day(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 typedef GiftIdeaDraft = ({String owner, String title, String notes});
+
+/// Keep an editor opened on one phone from undoing a newer reservation,
+/// purchase, or removal on the other. The DB bumps updated_at on every write.
+Future<bool> updateGiftIfCurrent({
+  required Map<String, dynamic> original,
+  required String planId,
+  required Map<String, dynamic> changes,
+}) async {
+  final revision = original['updated_at'];
+  if (revision == null || original['plan_id'] != planId) return false;
+  final request = Supabase.instance.client
+      .from('occasion_budget_items')
+      .update(changes)
+      .eq('id', original['id'])
+      .eq('plan_id', planId)
+      .eq('updated_at', revision)
+      .eq('status', original['status']);
+  final archived = original['archived_at'];
+  final rows =
+      await (archived == null
+              ? request.isFilter('archived_at', null)
+              : request.eq('archived_at', archived))
+          .select('id');
+  return rows.length == 1;
+}
+
+void showGiftConflict(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        OneSpacePhrases.arabic
+            ? 'تغيّرت الهدية أو أُزيلت. لم تُحفظ تعديلاتك. ارجع وافتح الهدية مجددًا.'
+            : 'This gift changed or was removed. Your changes were not saved. Go back and reopen the gift.',
+      ),
+    ),
+  );
+}
 
 /// A gift option: what it is, what it costs and where to get it.
 class OccasionBudgetItemEditor extends StatefulWidget {
@@ -154,11 +190,15 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
           'plan_id': widget.plan['id'],
         });
       } else {
-        await db
-            .from('occasion_budget_items')
-            .update(values)
-            .eq('id', widget.existing!['id'])
-            .eq('plan_id', widget.plan['id']);
+        final saved = await updateGiftIfCurrent(
+          original: widget.existing!,
+          planId: widget.plan['id'].toString(),
+          changes: values,
+        );
+        if (!saved) {
+          if (mounted) showGiftConflict(context);
+          return;
+        }
       }
       if (mounted) Navigator.of(context).pop(true);
     } on PostgrestException catch (e) {
@@ -242,9 +282,9 @@ class _OccasionBudgetItemEditorState extends State<OccasionBudgetItemEditor>
               child: Text(
                 tt(
                   status == 'planned'
-                      ? 'Reserved · use ⋮ › Mark as purchased when you order it.'
+                      ? 'Reserved'
                       : status == 'purchased'
-                      ? 'Purchased · order details are in ⋮ › Order and delivery.'
+                      ? 'Purchased'
                       : 'Excluded',
                 ),
                 style: theme.textTheme.bodySmall,
@@ -381,7 +421,6 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
     arrival,
     orderStatus,
   ].join('|');
-  final db = Supabase.instance.client;
   late final TextEditingController paid, orderNumber, trackingUrl, returnReason;
   DateTime? arrival;
   late String orderStatus;
@@ -436,19 +475,23 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
       error = null;
     });
     try {
-      await db
-          .from('occasion_budget_items')
-          .update({
-            'status': 'purchased',
-            'actual_unit_price': actual,
-            'order_status': orderStatus,
-            'order_number': orderNumber.text.trim(),
-            'tracking_url': trackingUrl.text.trim(),
-            'estimated_delivery': arrival == null ? null : _day(arrival!),
-            'return_reason': returnReason.text.trim(),
-          })
-          .eq('id', widget.item['id'])
-          .eq('plan_id', widget.plan['id']);
+      final saved = await updateGiftIfCurrent(
+        original: widget.item,
+        planId: widget.plan['id'].toString(),
+        changes: {
+          'status': 'purchased',
+          'actual_unit_price': actual,
+          'order_status': orderStatus,
+          'order_number': orderNumber.text.trim(),
+          'tracking_url': trackingUrl.text.trim(),
+          'estimated_delivery': arrival == null ? null : _day(arrival!),
+          'return_reason': returnReason.text.trim(),
+        },
+      );
+      if (!saved) {
+        if (mounted) showGiftConflict(context);
+        return;
+      }
       if (mounted) Navigator.of(context).pop(true);
     } on PostgrestException catch (e) {
       if (mounted) setState(() => error = e.message);

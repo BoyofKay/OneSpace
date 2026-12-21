@@ -295,106 +295,65 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                   ),
                 const SizedBox(height: 8),
                 const UsageSharingPanel(),
-                const SizedBox(height: 12),
-                Material(
-                  color: SpaceDesign.of(context).tint('blue'),
-                  borderRadius: BorderRadius.circular(19),
-                  child: Padding(
-                    padding: const EdgeInsets.all(19),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SpaceArt('documents', width: 63),
-                        AccountSectionTitle(tt('Download my data')),
-                        Text(
-                          tt(
-                            'This exports available account information as an unencrypted '
-                            'JSON file in your phone Downloads. Photos, documents and other '
-                            'attachments are NOT included. This is an optional manual export unrelated to account or relationship '
-                            'deletion. Store this JSON file privately.',
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        FilledButton.tonalIcon(
-                          onPressed: exporting ? null : _export,
-                          icon: exporting
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const SpaceIcon(Icons.download_outlined),
-                          label: Text(
-                            tt(exporting ? tt('Preparing…') : tt('Download')),
-                          ),
-                        ),
-                      ],
+                const SizedBox(height: 14),
+                _AccountDataSection(
+                  icon: Icons.download_outlined,
+                  title: tt('Download my data'),
+                  description: tt(
+                    'This exports available account information as an unencrypted '
+                    'JSON file in your phone Downloads. Photos, documents and other '
+                    'attachments are NOT included. This is an optional manual export unrelated to account or relationship '
+                    'deletion. Store this JSON file privately.',
+                  ),
+                  action: FilledButton.tonalIcon(
+                    onPressed: exporting ? null : _export,
+                    icon: exporting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const SpaceIcon(Icons.download_outlined),
+                    label: Text(
+                      tt(exporting ? tt('Preparing…') : tt('Download')),
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
-                if (!pending)
-                  AccountPanel(
-                    padding: const EdgeInsets.all(4),
+                if (!pending) ...[
+                  const SizedBox(height: 14),
+                  _AccountDataSection(
+                    icon: Icons.person_remove_outlined,
                     warning: true,
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              SpaceIcon(
-                                Icons.person_remove_outlined,
-                                color: theme.colorScheme.error,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  tt('Delete my account'),
-                                  style: theme.textTheme.titleLarge,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            tt(
-                              'After you request deletion, you will have 7 days '
-                              'to cancel. During that period, nothing is deleted. '
-                              'At the deadline, your account and all your private '
-                              'records will be permanently deleted. Your current '
-                              'relationship’s shared records and attachments will '
-                              'also be permanently deleted. Your partner will keep '
-                              'only their own private content and become unpaired. '
-                              'Deleted content cannot be restored.',
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.error,
-                            ),
-                            onPressed:
-                                AccountDataRules.qaDeletionControlsApproved &&
-                                    !busy
-                                ? _requestDeletion
-                                : null,
-                            icon: const SpaceIcon(Icons.person_remove_outlined),
-                            label: Text(
-                              tt(
-                                AccountDataRules.qaDeletionControlsApproved
-                                    ? 'Delete my account'
-                                    : 'Account deletion temporarily unavailable',
-                              ),
-                            ),
-                          ),
-                        ],
+                    title: tt('Delete my account'),
+                    description: tt(
+                      'After you request deletion, you will have 7 days '
+                      'to cancel. During that period, nothing is deleted. '
+                      'At the deadline, your account and all your private '
+                      'records will be permanently deleted. Your current '
+                      'relationship’s shared records and attachments will '
+                      'also be permanently deleted. Your partner will keep '
+                      'only their own private content and become unpaired. '
+                      'Deleted content cannot be restored.',
+                    ),
+                    action: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                      ),
+                      onPressed:
+                          AccountDataRules.qaDeletionControlsApproved && !busy
+                          ? _requestDeletion
+                          : null,
+                      icon: const SpaceIcon(Icons.person_remove_outlined),
+                      label: Text(
+                        tt(
+                          AccountDataRules.qaDeletionControlsApproved
+                              ? 'Delete my account'
+                              : 'Account deletion temporarily unavailable',
+                        ),
                       ),
                     ),
                   ),
+                ],
                 if (message != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -411,25 +370,94 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
   }
 }
 
+/// Shared text measure and visual hierarchy for all three data controls.
+/// The description always has the full card width, including on small phones.
+class _AccountDataSection extends StatelessWidget {
+  const _AccountDataSection({
+    required this.icon,
+    required this.title,
+    required this.description,
+    this.warning = false,
+    this.action,
+    this.toggle,
+    this.onToggle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final bool warning;
+  final Widget? action;
+  final Widget? toggle;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final design = SpaceDesign.of(context);
+    final text = Theme.of(context).textTheme;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            AccountGlyph(icon, tone: warning ? design.danger : design.link),
+            if (toggle != null) ...[const Spacer(), toggle!],
+          ],
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          header: onToggle == null,
+          child: Text(title, style: design.title(21)),
+        ),
+        const SizedBox(height: 8),
+        Text(description, style: text.bodyMedium?.copyWith(height: 1.45)),
+        if (action != null) ...[const SizedBox(height: 12), action!],
+      ],
+    );
+    return AccountPanel(
+      warning: warning,
+      padding: const EdgeInsets.all(18),
+      child: onToggle == null
+          ? content
+          : MergeSemantics(
+              child: InkWell(
+                onTap: onToggle,
+                canRequestFocus: false,
+                excludeFromSemantics: true,
+                borderRadius: BorderRadius.circular(12),
+                child: content,
+              ),
+            ),
+    );
+  }
+}
+
 /// Device-wide consent retains the existing preference and queue semantics.
 class UsageSharingPanel extends StatelessWidget {
   const UsageSharingPanel({super.key});
 
   @override
-  Widget build(BuildContext context) => AccountPanel(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: ValueListenableBuilder<bool>(
-      valueListenable: UsageEvents.instance.enabled,
-      builder: (context, on, _) => SwitchListTile(
-        secondary: const AccountGlyph(Icons.insights_outlined),
-        title: Text(tt('Share usage statistics')),
-        subtitle: Text(
-          tt(
-            'Which tabs you open, how long the app is open and notification taps. Never your content.',
-          ),
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: UsageEvents.instance.enabled,
+    builder: (context, on, _) => _AccountDataSection(
+      icon: Icons.insights_outlined,
+      title: tt('Share usage statistics'),
+      description: tt(
+        'Which tabs you open, how long the app is open and notification taps. Never your content.',
+      ),
+      onToggle: () => UsageEvents.instance.setEnabled(!on),
+      // Keep the full switch touch target while reducing its visual weight.
+      toggle: Transform.scale(
+        scale: .82,
+        alignment: AlignmentDirectional.centerEnd.resolve(
+          Directionality.of(context),
         ),
-        value: on,
-        onChanged: (v) => UsageEvents.instance.setEnabled(v),
+        transformHitTests: false,
+        child: Switch(
+          value: on,
+          onChanged: UsageEvents.instance.setEnabled,
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+        ),
       ),
     ),
   );

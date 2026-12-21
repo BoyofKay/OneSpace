@@ -94,6 +94,42 @@ class PlaceRules {
   }
 }
 
+/// A labelled action needs room for its text, including accessible type sizes.
+/// Keep the same floating position as Add while allowing the label to wrap.
+class PlanTripAction extends StatelessWidget {
+  const PlanTripAction({
+    super.key,
+    required this.count,
+    required this.onPressed,
+  });
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: (bounds.maxWidth - 40).clamp(0.0, 440.0),
+      ),
+      child: FilledButton.icon(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(56, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          shape: const StadiumBorder(),
+          backgroundColor: SpaceDesign.blue,
+          foregroundColor: Colors.white,
+        ),
+        icon: const SpaceIcon(Icons.luggage_outlined),
+        label: Text(
+          tt('Plan a trip ({})').replaceFirst('{}', '$count'),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ),
+  );
+}
+
 class PlacesScreen extends StatefulWidget {
   const PlacesScreen({super.key, this.initialId});
   final String? initialId;
@@ -257,13 +293,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
         ),
       ),
       floatingActionButton: picking.isNotEmpty
-          ? FloatingActionButton.extended(
-              onPressed: _planTrip,
-              icon: const SpaceIcon(Icons.luggage_outlined),
-              label: Text(
-                tt('Plan a trip ({})').replaceFirst('{}', '${picking.length}'),
-              ),
-            )
+          ? PlanTripAction(count: picking.length, onPressed: _planTrip)
           : space == null && !personalReady
           ? null
           : AddFab(

@@ -2,7 +2,6 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/space_design.dart';
 
 import 'invite_partner_screen.dart';
-import '../settings/special_dates.dart';
 
 import '../profile/account_surfaces.dart';
 import '../hubs/section_hubs.dart' show RelationshipSettings;
@@ -382,22 +381,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                                   if (mounted) await _load();
                                 },
                         ),
-                      ListTile(
-                        leading: const SpaceArt('occasions', width: 47),
-                        title: Text(
-                          OneSpacePhrases.arabic ? 'عيد ميلادي' : 'My birthday',
-                        ),
-                        trailing: const SpaceIcon(Icons.chevron_right),
-                        onTap: _busy
-                            ? null
-                            : () => Navigator.of(context).push<void>(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const SpecialDatesScreen(
-                                    action: SpecialDateAction.birthday,
-                                  ),
-                                ),
-                              ),
-                      ),
                     ],
                     if (_legacyPending != null) ...[
                       const SizedBox(height: 12),

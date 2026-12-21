@@ -30,9 +30,11 @@ class TripItemEditor extends StatefulWidget {
     super.key,
     required this.tripId,
     this.existing,
+    this.fromBookings = false,
     this.trip,
   });
   final String tripId;
+  final bool fromBookings;
   final Map<String, dynamic>? existing;
 
   /// R67: the trip, to start a new flight from its airports and dates.
@@ -99,7 +101,10 @@ class _TripItemEditorState extends State<TripItemEditor>
     localTime = parseLocalTime(e['local_time']);
     endTime = parseLocalTime(e['end_time']);
     final t = widget.trip ?? const {};
-    if (widget.existing == null && (t['travel_mode'] ?? 'flight') != 'flight') {
+    if (widget.existing == null && widget.fromBookings) {
+      kind = 'booking';
+    } else if (widget.existing == null &&
+        (t['travel_mode'] ?? 'flight') != 'flight') {
       kind = 'transport';
     }
     if (widget.existing == null && kind == 'flight') {
@@ -399,9 +404,15 @@ class _TripItemEditorState extends State<TripItemEditor>
     final isNote = kind == 'note';
     return EditorScaffold(
       illustration: Icons.route_outlined,
-      title: widget.existing == null
-          ? tt('Add to the itinerary')
-          : tt('Edit itinerary entry'),
+      title: switch ((widget.fromBookings, widget.existing == null)) {
+        (true, true) when kind == 'booking' => journeyCopy(
+          'Add reservation',
+          'إضافة حجز',
+        ),
+        (true, false) => journeyCopy('Edit reservation', 'تعديل الحجز'),
+        (_, true) => tt('Add to the itinerary'),
+        (_, false) => tt('Edit itinerary entry'),
+      },
       isNew: widget.existing == null,
       isChanged: () => changed,
       isComplete: () => title.text.trim().isNotEmpty,

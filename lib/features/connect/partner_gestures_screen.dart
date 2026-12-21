@@ -9,7 +9,6 @@ import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -20,6 +19,7 @@ import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
 import 'gesture_experience.dart';
 import 'gesture_pool_rules.dart';
+import 'gesture_message_sheet.dart';
 import 'love_prompt_rules.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -28,8 +28,16 @@ import 'package:onespace/core/space_members_cache.dart';
 /// Intentionally sent gestures. Messages are explicitly identified as presets;
 /// there is no automated impersonation or push-notification claim here.
 class PartnerGesturesScreen extends StatefulWidget {
-  const PartnerGesturesScreen({super.key, this.manageOnly = false, this.type});
+  const PartnerGesturesScreen({
+    super.key,
+    this.manageOnly = false,
+    this.type,
+    this.initialKind,
+  });
   final String? type;
+
+  /// A voice command can request a preview. It cannot send a preset.
+  final String? initialKind;
   final bool manageOnly;
   @override
   State<PartnerGesturesScreen> createState() => _PartnerGesturesScreenState();
@@ -267,7 +275,8 @@ const _options = [
 class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
   final db = Supabase.instance.client;
   String? spaceId, recipientId, recipientName, sendToLabel;
-  String? busyKind, error;
+  String? error;
+  bool previewing = false;
   String? lastSent, lastSentAt;
   bool loading = true;
   List<Map<String, dynamic>> custom = [];
@@ -288,7 +297,18 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load().then((_) {
+      if (!mounted ||
+          widget.manageOnly ||
+          widget.initialKind == null ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final requested = sendable
+          .where((o) => o.id == widget.initialKind)
+          .firstOrNull;
+      if (requested != null) _preview(requested);
+    });
   }
 
   /// D149 (owner: "why can't we save the gestures on the phone?"): the screen
@@ -348,7 +368,11 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
       final me = db.auth.currentUser?.id;
       if (space == null || me == null) {
         if (mounted) {
-          setState(() => loading = false);
+          setState(() {
+            loading = false;
+            spaceId = null;
+            recipientId = null;
+          });
         }
         return;
       }
@@ -382,7 +406,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
         soft(
           db
               .from('partner_gestures')
-              .select('created_at')
+              .select('created_at,message')
               .eq('space_id', space)
               .eq('sender_id', me)
               .order('created_at', ascending: false)
@@ -407,10 +431,11 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
       final names = CurrentSpaceCache.instance.memberNamesFor(space);
       final templates = List<Map<String, dynamic>>.from(got[2] as List);
       final updated = List<Map<String, dynamic>>.from(got[3] as List);
-      String? latest;
+      String? latest, latestText;
       final recent = got[4] as List?;
       if (recent != null && recent.isNotEmpty) {
         latest = (recent.first as Map)['created_at']?.toString();
+        latestText = (recent.first as Map)['message']?.toString();
       }
       String? label;
       final mine = got[5] as Map<String, dynamic>?;
@@ -423,25 +448,26 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
             const <String>[];
         final plain = mine?['partner_label']?.toString().trim() ?? '';
         // "your love" for an endearment, the name itself for a plain label.
-        label = pet.isNotEmpty
-            ? 'your ' +
-                  pet.first.replaceFirst(
-                    RegExp(r'^(my|your)\s+', caseSensitive: false),
-                    '',
-                  )
-            : plain.isNotEmpty
-            ? plain
-            : null;
+        if (pet.isNotEmpty) {
+          final name = pet.first.replaceFirst(
+            RegExp(r'^(my|your)\s+', caseSensitive: false),
+            '',
+          );
+          label = connectText('your $name', pet.first);
+        } else if (plain.isNotEmpty) {
+          label = plain;
+        }
       } catch (_) {}
       if (!mounted) return;
       setState(() {
         sendToLabel = label;
         lastSentAt = latest;
+        lastSent = latestText;
         spaceId = space;
         recipientId = other;
         recipientName = other == null
             ? null
-            : (names?[other] ?? 'your partner');
+            : (names?[other] ?? tt('Your partner'));
         custom = templates;
         overrides = updated;
         together = livingTogether;
@@ -482,6 +508,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
     overrides: overrides,
     custom: custom,
     together: together,
+    localizePreset: tt,
   );
   List<_GestureOption> get sendable => together
       ? _options
@@ -492,8 +519,10 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
     final old = overrides
         .where((o) => o['kind'] == option.id && o['message_index'] == index)
         .firstOrNull;
+    final original = option.messages[index];
+    final localized = tt(original);
     final message = TextEditingController(
-      text: old?['message']?.toString() ?? option.messages[index],
+      text: GesturePoolRules.preset(original, old?['message']?.toString(), tt),
     );
     var disabled = old?['disabled'] == true;
     try {
@@ -503,7 +532,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => EditorPage(
               illustration: Icons.favorite_border_rounded,
-              title: Text(tt('Edit ') + option.title),
+              title: Text(tt('Edit ') + tt(option.title)),
               content: WritingSheet(
                 tint: _tint(option.id),
                 children: [
@@ -556,7 +585,10 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
         'owner_id': me,
         'kind': option.id,
         'message_index': index,
-        'message': message.text.trim(),
+        // A visibility change must preserve the original distance filter.
+        'message': message.text.trim() == localized
+            ? original
+            : message.text.trim(),
         'disabled': disabled,
       }, onConflict: 'owner_id,kind,message_index');
       await _load();
@@ -577,7 +609,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
       if (query.isEmpty) return true;
       return [
         tt(option.title),
-        ...pool(option).map((x) => tt(x)),
+        ...pool(option),
       ].any((x) => x.toLowerCase().contains(query));
     });
     return Column(
@@ -594,8 +626,8 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
           const SizedBox(height: 14),
           Text(
             connectText(
-              'Each gesture sends one of your active messages at random.',
-              'تُرسل رسالة عشوائية من رسائلك النشطة مع كل لفتة.',
+              'Choose a gesture to preview a message. Shuffle to see another before you send.',
+              'اختر لفتة لمعاينة الرسالة. يمكنك تبديل الرسالة قبل إرسالها.',
             ),
             style: TextStyle(fontSize: 13, color: d.sub),
           ),
@@ -603,7 +635,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
           for (final option in options)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: SpaceArt(gestureArtwork(option.id), width: 44),
+              leading: GestureKindSymbol(kind: option.id, size: 44),
               title: Text(
                 tt(option.title),
                 style: const TextStyle(
@@ -611,9 +643,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              subtitle: Text(
-                tt(pool(option).length.toString() + ' active messages'),
-              ),
+              subtitle: Text(tt('${pool(option).length} active messages')),
               trailing: const SpaceIcon(Icons.chevron_right, size: 18),
               onTap: () => _library(option.id),
             ),
@@ -625,16 +655,17 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
               ListTile(
                 dense: true,
                 title: Text(
-                  tt(
+                  GesturePoolRules.preset(
+                    option.messages[index],
                     overrides
-                            .where(
-                              (o) =>
-                                  o['kind'] == option.id &&
-                                  o['message_index'] == index,
-                            )
-                            .firstOrNull?['message']
-                            ?.toString() ??
-                        option.messages[index],
+                        .where(
+                          (o) =>
+                              o['kind'] == option.id &&
+                              o['message_index'] == index,
+                        )
+                        .firstOrNull?['message']
+                        ?.toString(),
+                    tt,
                   ),
                 ),
                 subtitle: Text(
@@ -658,7 +689,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
             for (final item in custom.where((row) => row['kind'] == option.id))
               ListTile(
                 dense: true,
-                title: Text(tt(item['message']?.toString() ?? '')),
+                title: Text(item['message']?.toString() ?? ''),
                 subtitle: Text(tt('My message')),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -766,125 +797,69 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
     }
   }
 
-  Future<void> _chooseGesture() async {
-    if (busyKind != null || recipientId == null) return;
-    final choices = sendable;
-    var kind = together ? 'thinking' : 'miss_you';
-    final chosen = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (route) => StatefulBuilder(
-          builder: (ctx, update) => EditorScaffold(
-            title: tt('A little love'),
-            illustration: Icons.favorite_border_rounded,
-            saveLabel: tt('Send'),
-            isNew: true,
-            isChanged: () => false,
-            isComplete: () => true,
-            onSave: () => Navigator.pop(route, kind),
-            body: ListView(
-              padding: const EdgeInsets.all(18),
-              children: [
-                ChoicePickerField<String>(
-                  label: connectText('Gesture', 'اللفتة'),
-                  icon: Icons.favorite_border,
-                  options: {
-                    for (final choice in choices) choice.id: choice.title,
-                  },
-                  selected: kind,
-                  onSelected: (v) {
-                    if (v != null) update(() => kind = v);
-                  },
-                ),
-                const SizedBox(height: 15),
-                ConnectCover(
-                  title:
-                      tt('Send to ') +
-                      (sendToLabel ?? recipientName ?? tt('Your partner')),
-                  icon: Icons.shuffle,
-                  accent: rose,
-                  caption: connectText(
-                    'One of your active messages will be chosen at random.',
-                    'سيتم اختيار رسالة عشوائية من رسائلك النشطة.',
-                  ),
-                ),
-                ListTile(
-                  leading: const SpaceArt('love', width: 46),
-                  title: Text(tt('Create my own gesture')),
-                  trailing: const SpaceIcon(Icons.chevron_right),
-                  onTap: () => _createCustom(),
-                ),
-                ListTile(
-                  leading: SpaceArt(gestureArtwork(kind), width: 46),
-                  title: Text(connectText('Edit messages', 'تعديل الرسائل')),
-                  trailing: const SpaceIcon(Icons.chevron_right),
-                  onTap: () => _library(kind),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || chosen == null) return;
-    final option = sendable.where((o) => o.id == chosen).firstOrNull;
-    if (option != null) await _send(option);
-  }
-
-  Future<void> _send(_GestureOption option) async {
-    if (busyKind != null || spaceId == null || recipientId == null) {
+  Future<void> _preview(_GestureOption option) async {
+    final space = spaceId;
+    final recipient = recipientId;
+    final sender = db.auth.currentUser?.id;
+    if (previewing || space == null || recipient == null || sender == null) {
       return;
     }
+    final label = sendToLabel ?? recipientName ?? tt('Your partner');
     final messages = pool(option);
-    if (messages.isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(tt('No active messages in this gesture type.')),
-          ),
-        );
-      }
-      return;
-    }
-    final random = Random();
-    var i = random.nextInt(messages.length);
-    if (messages.length > 1 && messages[i] == lastSent) {
-      i = (i + 1) % messages.length;
-    }
-    final message = messages[i];
-    setState(() {
-      busyKind = option.id;
-      error = null;
-    });
+    previewing = true;
+    GesturePreviewResult? result;
     try {
-      await db.from('partner_gestures').insert({
-        'space_id': spaceId,
-        'recipient_id': recipientId,
-        'kind': option.id,
-        'message': message,
-      });
-      if (mounted) {
-        setState(() {
-          lastSent = message;
-          lastSentAt = DateTime.now().toUtc().toIso8601String();
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(tt('Sent to ') + (recipientName ?? 'your partner')),
-          ),
-        );
-      }
-    } on PostgrestException catch (e) {
-      if (mounted) {
-        setState(() => error = e.message);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => error = 'Could not send this gesture. Please retry.');
-      }
+      result = await showModalBottomSheet<GesturePreviewResult>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        enableDrag: false,
+        backgroundColor: SpaceDesign.of(context).nav,
+        builder: (_) => GestureMessageSheet(
+          title: tt(option.title),
+          kind: option.id,
+          recipient: label,
+          messages: messages,
+          previous: lastSent,
+          onSend: (selected) async {
+            // A saved copy may be replaced by the live account while the sheet
+            // is open. Never send to another partner or substitute other text.
+            if (!mounted ||
+                sender != db.auth.currentUser?.id ||
+                spaceId != space ||
+                recipientId != recipient ||
+                !sendable.contains(option) ||
+                !pool(option).contains(selected)) {
+              throw StateError('Gesture preview is out of date');
+            }
+            await db.from('partner_gestures').insert({
+              'space_id': space,
+              'recipient_id': recipient,
+              'kind': option.id,
+              'message': selected,
+            });
+            if (!mounted ||
+                recipientId != recipient ||
+                sender != db.auth.currentUser?.id) {
+              return;
+            }
+            setState(() {
+              lastSent = selected;
+              lastSentAt = DateTime.now().toUtc().toIso8601String();
+            });
+            _saveCopy(sender);
+          },
+        ),
+      );
     } finally {
-      if (mounted) {
-        setState(() => busyKind = null);
-      }
+      previewing = false;
+    }
+    if (!mounted) return;
+    if (result == GesturePreviewResult.manage) {
+      await _library(option.id);
+    } else if (result == GesturePreviewResult.sent) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(tt('Sent to ') + label)));
     }
   }
 
@@ -912,11 +887,8 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
               : widget.manageOnly
               ? connectText('Gesture messages', 'رسائل اللفتات')
               : tt('A little love'),
-          type != null
-              ? gestureArtwork(type.id)
-              : widget.manageOnly
-              ? 'gestures'
-              : 'love',
+          widget.manageOnly ? 'gestures' : 'love',
+          illustration: type == null ? null : GestureKindSymbol(kind: type.id),
           sub: widget.manageOnly
               ? tt('My gesture library')
               : recipientId != null
@@ -925,24 +897,6 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
         ),
         floatingActionButton: recipientId == null
             ? null
-            : !widget.manageOnly
-            ? AddFabMenu(
-                label: tt('A little love'),
-                options: [
-                  AddFabOption(
-                    connectText('Choose a gesture', 'اختر لفتة حب'),
-                    Icons.favorite_border,
-                    _chooseGesture,
-                    art: 'gestures',
-                  ),
-                  AddFabOption(
-                    tt('Create my own gesture'),
-                    Icons.edit_outlined,
-                    () => _createCustom(),
-                    art: 'love',
-                  ),
-                ],
-              )
             : AddFab(
                 label: 'Create my own gesture',
                 onPressed: () => _createCustom(),
@@ -999,13 +953,11 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
                             ConnectTile(
                               title: tt(option.title),
                               accent: _tint(option.id),
-                              busy: busyKind == option.id,
-                              onTap: busyKind == null
-                                  ? () => _send(option)
-                                  : null,
-                              symbol: SpaceArt(
-                                gestureArtwork(option.id),
-                                width: 63,
+                              navigate: true,
+                              onTap: () => _preview(option),
+                              symbol: GestureKindSymbol(
+                                kind: option.id,
+                                size: 63,
                               ),
                             ),
                         ],
@@ -1120,14 +1072,3 @@ class _GestureEditorPageState extends State<GestureEditorPage>
     ),
   );
 }
-
-/// R61: a message for [kind] (used when a gesture is sent by voice).
-String? gestureMessageFor(String kind) {
-  final o = _options.where((x) => x.id == kind).firstOrNull;
-  if (o == null || o.messages.isEmpty) return null;
-  return o.messages[Random().nextInt(o.messages.length)];
-}
-
-/// R61: the gesture's title ("Send a hug").
-String? gestureTitleFor(String kind) =>
-    _options.where((x) => x.id == kind).firstOrNull?.title;

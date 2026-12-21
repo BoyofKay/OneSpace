@@ -12,7 +12,6 @@ import '../profile/account_surfaces.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../profile/profile_settings_screen.dart';
-import '../connect/partner_gestures_screen.dart';
 import '../../core/current_space_cache.dart';
 import 'personal_days_off_screen.dart';
 import '../../l10n/onespace_strings.dart';
@@ -138,15 +137,10 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         tags: tt('Manage the names used for your partner'),
       ),
       item(
-        Icons.volunteer_activism_outlined,
-        tt('My love gestures'),
-        () => push(const PartnerGesturesScreen(manageOnly: true)),
-        tags: tt('Manage my gesture types and messages'),
-      ),
-      item(
         Icons.cake_outlined,
         tt('Birthdays, anniversary & special dates'),
         () => push(const SpecialDatesScreen()),
+        tags: tt('My birthday'),
       ),
     ]);
     group(tt('Daily schedule'), [

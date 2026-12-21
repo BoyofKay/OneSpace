@@ -15,6 +15,7 @@ PreferredSizeWidget connectBar(
   String title,
   String art, {
   String? sub,
+  Widget? illustration,
   List<Widget> actions = const [],
   PreferredSizeWidget? bottom,
 }) {
@@ -61,7 +62,11 @@ PreferredSizeWidget connectBar(
       if (!large || actions.isEmpty)
         Padding(
           padding: EdgeInsetsDirectional.only(end: actions.isEmpty ? 16 : 1),
-          child: SpaceArt(art, width: wide && !large ? 76 : 52),
+          child: SizedBox(
+            width: wide && !large ? 76 : 52,
+            height: wide && !large ? 62 : 42,
+            child: illustration ?? SpaceArt(art),
+          ),
         ),
       ...actions,
     ],
@@ -395,7 +400,7 @@ class FeelingScale extends StatelessWidget {
     SpaceDesign.blue,
     SpaceDesign.orange,
     SpaceDesign.jade,
-    SpaceDesign.rose,
+    SpaceDesign.jade,
   ];
   @override
   Widget build(BuildContext context) => Column(
@@ -465,7 +470,8 @@ class MoodFaces extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(13),
                               color: selected == i + 1
-                                  ? SpaceDesign.of(context).tint('rose')
+                                  ? SpaceDesign.of(context)
+                                        .tint(i == 4 ? 'jade' : 'rose')
                                   : Colors.transparent,
                             ),
                             child: AnimatedScale(

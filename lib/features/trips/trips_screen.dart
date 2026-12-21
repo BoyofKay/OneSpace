@@ -5,6 +5,7 @@ import 'package:onespace/features/coordinate/plan_palette.dart';
 
 import 'trip_journal.dart';
 import 'journey_sections.dart';
+import '../coordinate/conversation_scroll.dart';
 import '../coordinate/conversation_surfaces.dart';
 import 'journey_route.dart';
 import '../plans/plan_surfaces.dart';
@@ -905,7 +906,8 @@ class _TripDetailState extends State<TripDetail> {
   JourneySection? _selected;
   Timer? _midnight;
   late final AppLifecycleListener _lifecycle;
-  final _scroll = ScrollController();
+  final _scroll = InlineThreadScroll();
+  final _composerFocus = FocusNode();
   int _messageLimit = 250;
   bool _attaching = false;
 
@@ -945,7 +947,9 @@ class _TripDetailState extends State<TripDetail> {
   @override
   void initState() {
     super.initState();
-    if (widget.focusConversation) _selected = JourneySection.conversation;
+    _composerFocus.addListener(() {
+      if (_composerFocus.hasFocus) _scroll.showLatest();
+    });
     _watchDay();
     _lifecycle = AppLifecycleListener(onResume: _newDay);
     _changes = db
@@ -1019,6 +1023,7 @@ class _TripDetailState extends State<TripDetail> {
     if (channel != null) unawaited(db.removeChannel(channel));
     _midnight?.cancel();
     _lifecycle.dispose();
+    _composerFocus.dispose();
     _scroll.dispose();
     message.dispose();
     super.dispose();
@@ -1086,10 +1091,12 @@ class _TripDetailState extends State<TripDetail> {
                 );
         });
       final firstOpen = trip == null;
-      final followChat =
-          _selected == JourneySection.conversation &&
-          (firstOpen ||
-              (_scroll.hasClients && _scroll.position.extentAfter < 60));
+      final followChat = firstOpen
+          ? widget.focusConversation
+          : _scroll.readingLatest &&
+                results[1] != null &&
+                (results[1] as List).firstOrNull?['id'] !=
+                    messages.lastOrNull?['id'];
       setState(() {
         previews.clear();
         trip = t;
@@ -1102,7 +1109,7 @@ class _TripDetailState extends State<TripDetail> {
         loading = false;
         error = failures == 0 ? null : 'Some trip sections could not refresh. Existing information is kept; pull down to retry.';
       });
-      if (followChat) _latestMessage();
+      if (followChat) _scroll.showLatest();
     } on PostgrestException catch (e) {
       if (mounted && request == _request && db.auth.currentUser?.id == user) {
         setState(() {
@@ -1154,8 +1161,12 @@ class _TripDetailState extends State<TripDetail> {
   Future<void> editItem([Map<String, dynamic>? item]) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) =>
-            TripItemEditor(tripId: widget.tripId, existing: item, trip: trip),
+        builder: (_) => TripItemEditor(
+          tripId: widget.tripId,
+          existing: item,
+          trip: trip,
+          fromBookings: _selected == JourneySection.bookings,
+        ),
       ),
     );
     if (saved == true && mounted) await load();
@@ -1235,19 +1246,8 @@ class _TripDetailState extends State<TripDetail> {
       });
       if (!mounted) return;
       if (message.text.trim() == body) message.clear();
-      setState(() => _selected = JourneySection.conversation);
     });
-    if (mounted && error == null) _latestMessage();
-  }
-
-  void _latestMessage() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          _selected == JourneySection.conversation &&
-          _scroll.hasClients) {
-        _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      }
-    });
+    if (mounted && error == null) _scroll.showLatest();
   }
 
   Future<void> retract(Map<String, dynamic> item) async {
@@ -1499,7 +1499,7 @@ class _TripDetailState extends State<TripDetail> {
   Widget build(BuildContext context) {
     final t = trip;
     final active = items.where((i) => i['archived_at'] == null).toList();
-    final shown = items
+    final stops = items
         .where((i) => showRemoved || i['archived_at'] == null)
         .toList();
     final amounts = TripRules.sumByCurrency(active);
@@ -1524,21 +1524,7 @@ class _TripDetailState extends State<TripDetail> {
         () => TripPreparationSection.addChecklist(context, widget.tripId),
       _ => null,
     };
-    final stops = section == JourneySection.bookings
-        ? shown
-              .where(
-                (e) =>
-                    const {
-                      'flight',
-                      'stay',
-                      'transport',
-                      'booking',
-                    }.contains(e['kind']) ||
-                    journeyValue(e['booking_reference']).isNotEmpty ||
-                    journeyValue(e['source_url']).isNotEmpty,
-              )
-              .toList()
-        : shown;
+    final reservations = active.where(journeyHasReservation).toList();
     final places = <String>{
       for (final e in active) ...[
         place(e['location']).trim(),
@@ -1567,22 +1553,20 @@ class _TripDetailState extends State<TripDetail> {
                 addLabel: switch (section) {
                   JourneySection.documents => 'Attach',
                   JourneySection.plans => 'Checklist',
+                  JourneySection.bookings => 'Reservation',
                   _ => 'Add',
                 },
-                composer: section != JourneySection.conversation
-                    ? null
-                    : ConversationComposer(
-                        spaceId: spaceId,
-                        controller: message,
-                        maxLength: 3000,
-                        onSend: busy ? null : postMessage,
-                        hint: personal
-                            ? tt('Add my note')
-                            : tt('Message your partner…'),
-                        sendLabel: personal
-                            ? tt('Add my note')
-                            : tt('Send message'),
-                      ),
+                composer: ConversationComposer(
+                  spaceId: spaceId,
+                  controller: message,
+                  focusNode: _composerFocus,
+                  maxLength: 3000,
+                  onSend: busy ? null : postMessage,
+                  hint: personal
+                      ? tt('Add my note')
+                      : tt('Message your partner…'),
+                  sendLabel: personal ? tt('Add my note') : tt('Send message'),
+                ),
                 content: RefreshIndicator(
                   onRefresh: load,
                   child: ListView(
@@ -1662,15 +1646,11 @@ class _TripDetailState extends State<TripDetail> {
                       ...<Widget>[
                         JourneyTabs(
                           phase: phase,
-                          personal: personal,
                           selected: section,
                           itineraryCount: active.length,
                           onChanged: (tab) {
                             FocusScope.of(context).unfocus();
                             setState(() => _selected = tab);
-                            if (tab == JourneySection.conversation) {
-                              _latestMessage();
-                            }
                           },
                         ),
                         if (section == JourneySection.itinerary) ...[
@@ -1731,31 +1711,44 @@ class _TripDetailState extends State<TripDetail> {
                                 ),
                               ),
                             ),
-                        ] else if (section == JourneySection.itinerary ||
-                            section == JourneySection.bookings) ...[
-                          if (section == JourneySection.bookings &&
-                              stops.isEmpty &&
-                              !isFlight)
+                        ] else if (section == JourneySection.bookings) ...[
+                          const SizedBox(height: 16),
+                          if (reservations.isEmpty)
                             Text(
                               journeyCopy(
-                                'Add a stay or reservation to your itinerary.',
-                                'أضف إقامة أو حجزًا إلى خط السير.',
+                                'Reservations and confirmation numbers will appear here.',
+                                'ستظهر هنا الحجوزات وأرقام التأكيد.',
                               ),
                             ),
-                          if (section == JourneySection.itinerary) ...[
-                            if (shown.isEmpty)
-                              Card(
-                                elevation: 0,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(18),
-                                  child: Text(
-                                    tt(
-                                      'Add a flight, stay, activity or reservation to build the journey.',
-                                    ),
+                          for (final reservation in reservations)
+                            JourneyReservation(
+                              key: ValueKey(reservation['id']),
+                              entry: reservation,
+                              onOpen: () => editItem(reservation),
+                              onCopy: () => Clipboard.setData(
+                                ClipboardData(
+                                  text: journeyValue(
+                                    reservation['booking_reference'],
                                   ),
                                 ),
                               ),
-                          ],
+                              onLink: () => openLink(
+                                journeyValue(reservation['source_url']),
+                              ),
+                            ),
+                        ] else if (section == JourneySection.itinerary) ...[
+                          if (stops.isEmpty)
+                            Card(
+                              elevation: 0,
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Text(
+                                  tt(
+                                    'Add a flight, stay, activity or reservation to build the journey.',
+                                  ),
+                                ),
+                              ),
+                            ),
                           for (int i = 0; i < stops.length; i++) ...[
                             if (!sameDay(i, i - 1))
                               JourneyDay(
@@ -1864,41 +1857,40 @@ class _TripDetailState extends State<TripDetail> {
                             TripPreparationSection(tripId: widget.tripId),
                           ],
                         ],
-                        if (section == JourneySection.conversation) ...[
-                          if (messages.isEmpty)
-                            Text(
-                              tt(
-                                personal
-                                    ? 'Keep personal notes about this trip.'
-                                    : 'Share ideas or updates for this trip.',
+                        JourneyThreadHeading(personal: personal),
+                        if (messages.isEmpty)
+                          Text(
+                            tt(
+                              personal
+                                  ? 'Keep personal notes about this trip.'
+                                  : 'Share ideas or updates for this trip.',
+                            ),
+                          ),
+                        if (messages.length == _messageLimit)
+                          TextButton(
+                            onPressed: () {
+                              _messageLimit += 250;
+                              load();
+                            },
+                            child: Text(
+                              journeyCopy(
+                                'Earlier messages',
+                                'الرسائل السابقة',
                               ),
                             ),
-                          if (messages.length == _messageLimit)
-                            TextButton(
-                              onPressed: () {
-                                _messageLimit += 250;
-                                load();
-                              },
-                              child: Text(
-                                journeyCopy(
-                                  'Earlier messages',
-                                  'الرسائل السابقة',
-                                ),
-                              ),
-                            ),
-                          for (final m in messages)
-                            ConversationBubble(
-                              key: ValueKey(m['id']),
-                              author: m['created_by']?.toString(),
-                              me: me,
-                              memberNames: names,
-                              body: m['body']?.toString() ?? '',
-                              createdAt: m['created_at'],
-                              onRetract: !busy && m['created_by'] == me
-                                  ? () => retract(m)
-                                  : null,
-                            ),
-                        ],
+                          ),
+                        for (final m in messages)
+                          ConversationBubble(
+                            key: ValueKey(m['id']),
+                            author: m['created_by']?.toString(),
+                            me: me,
+                            memberNames: names,
+                            body: m['body']?.toString() ?? '',
+                            createdAt: m['created_at'],
+                            onRetract: !busy && m['created_by'] == me
+                                ? () => retract(m)
+                                : null,
+                          ),
                         if (error != null)
                           Text(
                             tt(error!),
@@ -1907,7 +1899,13 @@ class _TripDetailState extends State<TripDetail> {
                             ),
                           ),
 
-                        SizedBox(height: add == null ? 16 : 96),
+                        SizedBox(
+                          height:
+                              add == null ||
+                                  MediaQuery.viewInsetsOf(context).bottom > 0
+                              ? 16
+                              : 96,
+                        ),
                       ].map(
                         (w) => Center(
                           child: ConstrainedBox(

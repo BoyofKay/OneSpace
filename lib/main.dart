@@ -1,8 +1,7 @@
 import 'package:onespace/theme/space_design.dart';
 
 import 'core/editor_scaffold.dart' show EditorFocusPolicy;
-import 'features/share_in/items_to_sort_screen.dart';
-import 'theme/appearance_settings_screen.dart';
+import 'theme/space_wordmark.dart';
 
 import 'package:onespace/theme/space_icon.dart';
 
@@ -391,10 +390,13 @@ class _OneSpaceAppState extends State<OneSpaceApp> {
             themeMode: appearance.mode,
             builder: (context, child) {
               OneSpacePhrases.follow(context);
-              return SpacePaper(
-                'today',
-                child: EditorFocusPolicy(
-                  child: child ?? const SizedBox.shrink(),
+              return PaperPreference(
+                illustrated: appearance.illustrated,
+                child: SpacePaper(
+                  'today',
+                  child: EditorFocusPolicy(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               );
             },
@@ -653,7 +655,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         : const SizedBox.shrink(),
   );
 
-  /// The Today title and overflow menu open Me. Keep the same destination on return.
+  /// The account button on Today opens Me. Keep the same destination on return.
   void openMe() {
     _exitPolicy.reset();
     UsageEvents.instance.log('tab/me');
@@ -775,26 +777,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                 titleSpacing: overlay ? 0 : 18,
                 title: overlay
                     ? Text(tr(context, 'meTab'))
-                    : Tooltip(
-                        message: tr(context, 'meTab'),
-                        child: InkWell(
-                          key: const Key('openMe'),
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: openMe,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 5,
-                            ),
-                            child: Text(
-                              tt('Today'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: design.title(30),
-                            ),
-                          ),
-                        ),
-                      ),
+                    : const SpaceWordmark(),
                 actions: [
                   if (!overlay) ...[
                     const NotificationBell(),
@@ -804,40 +787,11 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                       icon: const SpaceIcon(Icons.search_rounded),
                       onPressed: () => open(const GlobalSearchScreen()),
                     ),
-                    PopupMenuButton<String>(
-                      icon: const SpaceIcon(Icons.more_horiz_rounded),
-                      onSelected: (v) {
-                        if (v == 'voice') {
-                          VoiceAssistant.start(
-                            context,
-                            goToday: () => navigate(HomeDestination.today),
-                          );
-                        }
-                        if (v == 'sort') open(const ItemsToSortScreen());
-                        if (v == 'me') openMe();
-                        if (v == 'appearance') {
-                          open(const AppearanceSettingsScreen());
-                        }
-                      },
-                      itemBuilder: (ctx) => [
-                        PopupMenuItem(
-                          value: 'me',
-                          child: Text(tr(context, 'meTab')),
-                        ),
-                        PopupMenuItem(
-                          value: 'appearance',
-                          child: Text(tr(context, 'themeSettings')),
-                        ),
-                        PopupMenuItem(
-                          value: 'sort',
-                          child: Text(tt('Items to sort')),
-                        ),
-                        if (Voice.enabled)
-                          PopupMenuItem(
-                            value: 'voice',
-                            child: Text(tt('Voice command')),
-                          ),
-                      ],
+                    IconButton(
+                      key: const Key('openMe'),
+                      tooltip: tr(context, 'meTab'),
+                      icon: const SpaceIcon(Icons.account_circle_outlined),
+                      onPressed: openMe,
                     ),
                   ],
                 ],

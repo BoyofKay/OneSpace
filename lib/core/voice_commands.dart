@@ -7,7 +7,7 @@ import 'voice_commands_ar.dart';
 /// Creating things opens the item's own page pre-filled (nothing is saved
 /// until Save). Quick, reversible actions happen right away and are confirmed
 /// out loud: adding to or checking off a list, marking a reminder done or
-/// snoozing it, recording how you feel, sending a gesture.
+/// snoozing it, recording how you feel. Gestures always open a preview.
 enum VoiceAction {
   reminder,
   note,
@@ -171,7 +171,7 @@ class VoiceCommandRules {
   /// Spoken gesture → gesture kind (A little love).
   static const gestures = <String, String>{
     'hug': 'hug',
-    'kiss': 'thinking',
+    'kiss': 'kiss',
     'heart': 'thinking',
     'love': 'thinking',
     'thinking of you': 'thinking',
@@ -309,7 +309,11 @@ class VoiceCommandRules {
       return c(VoiceAction.love);
     }
     if (t.startsWith('send ')) {
-      var rest = t.substring(5).replaceFirst(RegExp(r' to \w+$'), '').trim();
+      final rest = t
+          .substring(5)
+          .replaceFirst(RegExp(r' to (my )?\w+$'), '')
+          .replaceFirst(RegExp(r'^my partner '), '')
+          .trim();
       final tries = <String>[rest, rest.replaceFirst(RegExp(r'^\S+ '), '')];
       for (final x in tries) {
         final phrase = x.replaceFirst(RegExp(r'^(a|an|her|him) '), '');

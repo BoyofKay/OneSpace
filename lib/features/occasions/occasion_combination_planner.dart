@@ -1,5 +1,8 @@
 import 'package:onespace/theme/space_icon.dart';
 
+import 'occasion_budget_rules.dart';
+import 'occasion_rules.dart';
+
 import '../../core/editor_scaffold.dart' show EditorHeading;
 
 import '../plans/plan_surfaces.dart';
@@ -39,6 +42,14 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
       ((i['quantity'] as num?)?.toDouble() ?? 1);
   Future<void> save() async {
     if (saving || selected.isEmpty) return;
+    if (selected.length > 100) {
+      setState(
+        () => error = OneSpacePhrases.arabic
+            ? 'اختر ١٠٠ هدية على الأكثر.'
+            : 'Choose up to 100 gifts.',
+      );
+      return;
+    }
     if (name.text.trim().isEmpty) {
       setState(() => error = 'Name this proposed combination.');
       return;
@@ -70,18 +81,33 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
   @override
   Widget build(BuildContext context) {
     final currency = widget.plan['currency']?.toString() ?? 'USD';
-    final occasion = DateTime.tryParse(
+    final ar = OneSpacePhrases.arabic;
+    final original = DateTime.tryParse(
       widget.plan['occasion_on']?.toString() ?? '',
     );
+    final occasion = original == null
+        ? null
+        : OccasionRules.nextDate(
+            original: original,
+            annual: widget.plan['annual'] == true,
+            today: DateTime.now(),
+          );
     final valid = widget.items
-        .where((i) => i['archived_at'] == null && i['status'] != 'cancelled')
+        .where(
+          (i) =>
+              i['archived_at'] == null &&
+              i['plan_id'] == widget.plan['id'] &&
+              OccasionGiftSelection.isOption(i),
+        )
         .toList();
-    final chosen = valid
-        .where((i) => selected.contains(i['id'].toString()))
-        .toList();
-    final comparable = chosen.where((i) => i['currency'] == currency).toList();
-    final total = comparable.fold<double>(0, (n, i) => n + cost(i));
-    final budget = (widget.plan['budget'] as num?)?.toDouble();
+    final estimate = OccasionGiftSelection(
+      plan: widget.plan,
+      items: widget.items,
+      ids: selected,
+    );
+    final chosen = estimate.chosen;
+    final total = estimate.total;
+    final budget = estimate.after.budget;
     final late =
         occasion != null &&
         chosen.any((i) {
@@ -90,8 +116,8 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
           );
           return arrival != null && arrival.isAfter(occasion);
         });
-    final foreign = chosen.length - comparable.length;
-    final unpriced = comparable.where((i) => i['unit_price'] == null).length;
+    final foreign = estimate.foreign;
+    final unpriced = estimate.unpriced;
     return SafeArea(
       child: ListView(
         padding: EdgeInsetsDirectional.fromSTEB(
@@ -120,13 +146,15 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
                   borderRadius: BorderRadius.circular(7),
                 ),
                 value: selected.contains(item['id'].toString()),
-                onChanged: (v) => setState(() {
-                  if (v == true) {
-                    selected.add(item['id'].toString());
-                  } else {
-                    selected.remove(item['id'].toString());
-                  }
-                }),
+                onChanged: saving
+                    ? null
+                    : (v) => setState(() {
+                        if (v == true) {
+                          selected.add(item['id'].toString());
+                        } else {
+                          selected.remove(item['id'].toString());
+                        }
+                      }),
                 title: Text(tt(item['title']?.toString() ?? 'Option')),
                 subtitle: Text(
                   tt(
@@ -134,15 +162,13 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
                       if ((item['merchant'] ?? '').toString().isNotEmpty)
                         item['merchant'].toString(),
                       if (item['unit_price'] != null)
-                        (item['currency'] ?? currency).toString() +
-                            ' ' +
-                            cost(item).toStringAsFixed(2),
+                        '${item['currency'] ?? currency} ${cost(item).toStringAsFixed(2)}',
                       if (item['estimated_delivery'] != null)
-                        'Arrives ' + item['estimated_delivery'].toString(),
+                        '${ar ? 'الوصول' : 'Arrives'} ${item['estimated_delivery']}',
                       if (item['preference_score'] != null)
-                        'My score ' +
-                            item['preference_score'].toString() +
-                            '/5',
+                        '${ar ? 'تقييمي' : 'My score'} ${item['preference_score']}/5',
+                      if (item['product_rating'] != null)
+                        '${ar ? 'تقييم المتجر' : 'Shop'} ${item['product_rating']}/5',
                     ].join(' · '),
                   ),
                 ),
@@ -154,40 +180,38 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           Text(
-            tt('Estimated total: ') + currency + ' ' + total.toStringAsFixed(2),
+            '${tt('Estimated total: ')}$currency ${total.toStringAsFixed(2)}',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           if (budget != null && budget > 0)
             PlanProgress(
-              total / budget,
-              color: total > budget
+              estimate.after.progress,
+              color: estimate.after.overBudget
                   ? Theme.of(context).colorScheme.error
                   : null,
             ),
           if (budget != null)
             Text(
-              tt('Budget less selection: ') +
-                  currency +
-                  ' ' +
-                  (budget - total).toStringAsFixed(2),
+              ar
+                  ? 'المتبقي بعد الحجوزات والمشتريات وهذه القائمة $currency ${estimate.after.available!.toStringAsFixed(2)}'
+                  : 'Left after purchases, reservations and this list $currency ${estimate.after.available!.toStringAsFixed(2)}',
               style: TextStyle(
-                color: total > budget
+                color: estimate.after.overBudget
                     ? Theme.of(context).colorScheme.error
                     : null,
               ),
             ),
           if (foreign > 0)
             Text(
-              tt(
-                foreign.toString() + ' items use other currencies and are excluded. No exchange rate is assumed.',
-              ),
+              ar
+                  ? 'عناصر بعملات أخرى لا يشملها الإجمالي · $foreign'
+                  : 'Excluded from total due to currency · $foreign',
             ),
           if (unpriced > 0)
             Text(
-              tt(
-                unpriced.toString() +
-                    ' items have no price; total is incomplete.',
-              ),
+              ar
+                  ? 'عناصر دون سعر · $unpriced'
+                  : 'Items without a price · $unpriced',
             ),
           if (late)
             Text(
@@ -223,9 +247,9 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           FilledButton.icon(
-            onPressed: saving || selected.isEmpty ? null : save,
+            onPressed: saving || !estimate.available ? null : save,
             icon: const SpaceIcon(Icons.bookmark_add_outlined),
-            label: Text(tt(saving ? tt('Saving…') : tt('Save proposed list'))),
+            label: Text(tt(saving ? 'Saving…' : 'Save proposed list')),
           ),
         ],
       ),

@@ -18,6 +18,7 @@ import '../../core/scoped_stream.dart';
 import '../../core/performance_timings.dart';
 import 'task_editor_sheet.dart';
 import 'task_checklist_panel.dart';
+import 'checklist_art.dart';
 import 'checklist_list_loader.dart';
 import '../sharing/object_permissions.dart';
 import '../sharing/private_share_button.dart';
@@ -413,7 +414,7 @@ class _PlansScreenState extends State<PlansScreen>
         backgroundColor: Colors.transparent,
         appBar: planBar(
           context,
-          art: recordId == null ? 'tasks' : 'checklist',
+          art: 'tasks',
           title: tt(recordId == null ? 'To-do lists' : 'Checklist'),
           actions: [
             if (recordId == null)
@@ -721,7 +722,10 @@ class _PlansScreenState extends State<PlansScreen>
                 onTap: selected ? null : () => showRecord(task.id),
                 leading:
                     StatusLook.mark(task.status.name) ??
-                    const SpaceArt('checklist', width: 46),
+                    SpaceArt(
+                      ChecklistArt.forList(task.title, tripId: task.tripId),
+                      width: 46,
+                    ),
                 contentPadding: const EdgeInsetsDirectional.fromSTEB(
                   16,
                   10,

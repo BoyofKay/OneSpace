@@ -4,7 +4,6 @@ import 'package:onespace/theme/space_icon.dart';
 
 import '../connect/paper_sky.dart';
 
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -149,7 +148,11 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
         final box =
             key?.currentContext?.findRenderObject() as RenderRepaintBoundary?;
         if (box == null) continue;
-        final image = await box.toImage(pixelRatio: 2.5);
+        // Long stories and accessibility type can make a page taller than
+        // the screen. Capture the whole page within the renderer's limits.
+        final image = await box.toImage(
+          pixelRatio: (4096 / box.size.longestSide).clamp(.01, 2.5),
+        );
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         image.dispose();
         if (data != null) shots.add(data.buffer.asUint8List());
@@ -190,7 +193,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
         context,
         art: 'book',
         title: Text(
-          tt((memory?['title'] ?? 'Scrapbook').toString()),
+          memory?['title']?.toString() ?? tt('Scrapbook'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -231,17 +234,20 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                         () => GlobalKey(),
                       );
                       return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 460),
-                            child: AlbumMat(
-                              child: RepaintBoundary(
-                                key: key,
-                                child: ScrapbookPageCanvas(
-                                  page: pages[i],
-                                  photos: pics,
-                                  signedUrls: signed,
+                        child: SingleChildScrollView(
+                          key: PageStorageKey('page-${pages[i]['id']}'),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 460),
+                              child: AlbumMat(
+                                child: RepaintBoundary(
+                                  key: key,
+                                  child: ScrapbookPageCanvas(
+                                    page: pages[i],
+                                    photos: pics,
+                                    signedUrls: signed,
+                                  ),
                                 ),
                               ),
                             ),

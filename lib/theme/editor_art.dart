@@ -11,6 +11,8 @@ class EditorArt extends StatelessWidget {
   final IconData symbol;
 
   static String drawing(IconData symbol) => switch (symbol) {
+    Icons.compare_arrows_rounded => 'compare',
+    Icons.fact_check_outlined => 'decision',
     Icons.explore_outlined || Icons.lightbulb_outline => 'activities',
     Icons.hourglass_bottom_outlined => 'counters',
     Icons.alarm_rounded || Icons.notifications_active_outlined => 'reminders',

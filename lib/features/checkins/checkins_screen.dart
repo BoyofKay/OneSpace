@@ -917,35 +917,6 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
                         ),
                       ),
                     if (!_isJournal) ...[
-                      if (_viewRequest == null)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const SpaceArt('feelings', width: 53),
-                          title: Text(
-                            tt('Feelings journal'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          subtitle: Text(
-                            connectText(
-                              'Your entries and shared feelings',
-                              'مشاعرك والمشاعر المشتركة',
-                            ),
-                          ),
-                          trailing: const SpaceIcon(
-                            Icons.chevron_right,
-                            size: 18,
-                          ),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  const CheckinsScreen(journal: true),
-                            ),
-                          ),
-                        ),
                       _requestHistory(),
                     ] else ...[
                       if (_space != null) ...[

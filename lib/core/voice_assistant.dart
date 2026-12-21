@@ -284,7 +284,7 @@ class VoiceAssistant {
         case VoiceAction.feeling:
           return await _feeling(db, s, c, ar);
         case VoiceAction.gesture:
-          return await _gesture(db, s, c, ar);
+          return await _gesture(c, ar);
 
         // ---- reading and questions ----
         case VoiceAction.readToday:
@@ -676,29 +676,16 @@ class VoiceAssistant {
     );
   }
 
-  static Future<VoiceReply> _gesture(
-    SupabaseClient db,
-    String s,
-    VoiceCommand c,
-    bool ar,
-  ) async {
+  static Future<VoiceReply> _gesture(VoiceCommand c, bool ar) async {
     final people = await SpacePeople.load();
-    final partner = people?.partnerId;
-    if (partner == null) {
+    if (people?.partnerId == null) {
       return VoiceReply(
         ar ? 'لا يوجد شريك متصل بعد.' : 'Your partner isn’t connected yet.',
       );
     }
-    final message = gestureMessageFor(c.target) ?? 'Thinking of you.';
-    await db.from('partner_gestures').insert({
-      'space_id': s,
-      'recipient_id': partner,
-      'kind': c.target,
-      'message': message,
-    });
-    final name = people?.partnerName ?? (ar ? 'شريكك' : 'your partner');
     return VoiceReply(
-      ar ? 'أرسلت ${c.title} إلى $name.' : 'Sent ${c.title} to $name.',
+      ar ? 'راجع الرسالة قبل إرسالها.' : 'Preview your message before sending.',
+      open: PartnerGesturesScreen(initialKind: c.target),
     );
   }
 

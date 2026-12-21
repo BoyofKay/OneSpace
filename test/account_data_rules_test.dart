@@ -1,7 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:onespace/core/usage_events.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onespace/features/settings/account_data_screen.dart';
 
 void main() {
+  testWidgets(
+    'Compact usage switch and its label update the same preference once per tap',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final usage = UsageEvents.instance;
+      final before = usage.enabled.value;
+      usage.enabled.value = false;
+      addTearDown(() => usage.enabled.value = before);
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: UsageSharingPanel())),
+      );
+      final prefs = await SharedPreferences.getInstance();
+      final toggle = find.byType(Switch);
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(prefs.getBool('onespace.usage_events.enabled'), isTrue);
+      expect(tester.widget<Switch>(toggle).value, isTrue);
+      await tester.tap(find.text('Share usage statistics'));
+      await tester.pumpAndSettle();
+      expect(prefs.getBool('onespace.usage_events.enabled'), isFalse);
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+    },
+  );
+
   test('account deletion request is offered in QA only', () {
     expect(
       AccountDataRules.qaDeletionControlsApproved,

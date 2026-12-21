@@ -937,7 +937,9 @@ class MoodPicker extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
                           decoration: BoxDecoration(
-                            color: value == m ? colors.tint('rose') : null,
+                            color: value == m
+                                ? colors.tint(m == 5 ? 'jade' : 'rose')
+                                : null,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Column(
@@ -949,7 +951,9 @@ class MoodPicker extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: value == m ? colors.pink : colors.sub,
+                                  color: value == m
+                                      ? (m == 5 ? colors.green : colors.pink)
+                                      : colors.sub,
                                   fontWeight: value == m
                                       ? FontWeight.w700
                                       : FontWeight.w500,

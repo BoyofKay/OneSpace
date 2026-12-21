@@ -1039,10 +1039,6 @@ class AboutPrivacyScreen extends StatelessWidget {
             title: 'OneSpace',
             brand: true,
             detail: "${tr(context, 'tagline')} · ${AppInfo.version}",
-            emblem: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(OneSpaceEnv.brandMark, width: 52, height: 52),
-            ),
           ),
           const SizedBox(height: 16),
           for (final (title, body) in items)

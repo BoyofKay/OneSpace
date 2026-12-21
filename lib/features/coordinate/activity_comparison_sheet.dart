@@ -1,25 +1,25 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'activity_comparison_matrix.dart';
 
-import 'package:onespace/l10n/phrases.dart';
-
-/// Structured comparison of the same questions across different candidates.
-/// The first column holds criteria, and each option is a horizontally
-/// scrollable column. Absent information is explicitly marked as unknown.
+/// Each choice keeps its title, evidence and action in one column. Narrow
+/// screens and larger font settings can scroll the table in both directions.
 class ActivityComparisonSheet extends StatelessWidget {
   const ActivityComparisonSheet({
     super.key,
     required this.matrix,
     required this.onChoose,
     required this.onOpenSource,
+    this.shared = true,
   });
 
   final ActivityComparisonMatrix matrix;
   final void Function(String optionId) onChoose;
   final void Function(String url) onOpenSource;
+  final bool shared;
 
   String _opinion(int? value) => switch (value) {
     1 => '👍',
@@ -27,158 +27,199 @@ class ActivityComparisonSheet extends StatelessWidget {
     _ => '—',
   };
 
-  Widget _optionHeader(BuildContext context, ActivityComparisonColumn option) {
-    return SizedBox(
-      width: 180,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tt(option.title),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+  Widget _optionHeader(ActivityComparisonColumn option) {
+    final hasSource = option.sourceUrl.isNotEmpty;
+    final header = Row(
+      children: [
+        Expanded(
+          child: Text(
+            option.title,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FilledButton.tonal(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onChoose(option.id);
-                },
-                child: Text(tt('Choose')),
-              ),
-              if (option.sourceUrl.isNotEmpty)
-                IconButton(
-                  tooltip: tt('Open source'),
-                  icon: const SpaceIcon(Icons.open_in_new, size: 18),
-                  onPressed: () => onOpenSource(option.sourceUrl),
-                ),
-            ],
-          ),
+        ),
+        if (hasSource) ...[
+          const SizedBox(width: 4),
+          const SpaceIcon(Icons.open_in_new, size: 16),
         ],
-      ),
+      ],
+    );
+    return Semantics(
+      header: true,
+      child: hasSource
+          ? Tooltip(
+              message: tt('Open source'),
+              child: InkWell(
+                onTap: () => onOpenSource(option.sourceUrl),
+                child: _cell(header),
+              ),
+            )
+          : _cell(header),
     );
   }
+
+  Widget _cell(Widget child) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 48),
+    child: Padding(
+      padding: const EdgeInsets.all(10),
+      child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final d = SpaceDesign.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final labelWidth = (scaler.scale(14) * 7).clamp(90.0, 145.0);
+    final minimumWidth = (scaler.scale(14) * 8).clamp(112.0, 212.0);
+    final count = matrix.columns.length;
+    if (count == 0) {
+      return Text(tt('Add two or more options before comparing.'));
+    }
+    Widget label(String text) => _cell(
+      Text(
+        tt(text),
+        style: theme.textTheme.labelMedium?.copyWith(color: d.sub),
+      ),
+    );
     return SafeArea(
-      child: FractionallySizedBox(
-        heightFactor: 0.84,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 14, 8),
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .84,
+        ),
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final optionWidth = ((bounds.maxWidth - labelWidth) / count).clamp(
+              minimumWidth,
+              double.infinity,
+            );
+            return SingleChildScrollView(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    '${tt('Compare')} ${matrix.columns.length} ${tt('options')}',
-                    style: SpaceDesign.of(context).title(21),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    tt(
-                      'Swipe sideways to see every candidate. '
-                      'Prices are manually recorded, not live.',
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      14,
+                      4,
+                      14,
+                      12,
                     ),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: DataTable(
-                    horizontalMargin: 12,
-                    columnSpacing: 12,
-                    headingRowColor: WidgetStatePropertyAll(
-                      SpaceDesign.of(context).tint('blue'),
-                    ),
-                    headingRowHeight:
-                        MediaQuery.textScalerOf(context).scale(16) > 21
-                        ? 205
-                        : 118,
-                    dataRowMinHeight: 48,
-                    dataRowMaxHeight: double.infinity,
-                    columns: [
-                      DataColumn(
-                        label: SizedBox(
-                          width: 98,
-                          child: Text(
-                            tt('Compare by'),
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${tt('Compare')} ${MaterialLocalizations.of(context).formatDecimal(count)} ${tt('options')}',
+                          style: d.title(21),
                         ),
-                      ),
-                      for (final option in matrix.columns)
-                        DataColumn(label: _optionHeader(context, option)),
-                    ],
-                    rows: [
-                      DataRow(
-                        cells: [
-                          DataCell(Text(tt('Opinions'))),
-                          for (final option in matrix.columns)
-                            DataCell(
-                              SizedBox(
-                                width: 180,
-                                child: Text(
-                                  tt(
-                                    'You ${_opinion(option.myOpinion)}  '
-                                    'Partner ${_opinion(option.partnerOpinion)}',
-                                  ),
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                              ),
+                        if (labelWidth + minimumWidth * count >
+                                bounds.maxWidth ||
+                            matrix.rows.any((row) => row.key == 'price')) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            tt(
+                              labelWidth + minimumWidth * count >
+                                      bounds.maxWidth
+                                  ? 'Swipe sideways to see every candidate. Prices are manually recorded, not live.'
+                                  : 'Prices are manually recorded, not live.',
                             ),
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ],
+                      ],
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Table(
+                      columnWidths: {0: FixedColumnWidth(labelWidth)},
+                      defaultColumnWidth: FixedColumnWidth(optionWidth),
+                      defaultVerticalAlignment:
+                          TableCellVerticalAlignment.middle,
+                      border: TableBorder(
+                        horizontalInside: BorderSide(color: d.line),
                       ),
-                      for (final row in matrix.rows)
-                        DataRow(
-                          cells: [
-                            DataCell(
-                              SizedBox(
-                                width: 98,
-                                child: Text(
-                                  tt(
-                                    row.key == 'price'
-                                        ? 'Price (observed)'
-                                        : row.label,
+                      children: [
+                        TableRow(
+                          decoration: BoxDecoration(color: d.tint('blue')),
+                          children: [
+                            label('Compare by'),
+                            for (final option in matrix.columns)
+                              _optionHeader(option),
+                          ],
+                        ),
+                        for (final row in matrix.rows)
+                          TableRow(
+                            children: [
+                              label(
+                                row.key == 'price'
+                                    ? 'Price (observed)'
+                                    : row.label,
+                              ),
+                              for (final option in matrix.columns)
+                                _cell(
+                                  Text(
+                                    matrix.value(row.key, option),
+                                    style: theme.textTheme.bodyMedium,
                                   ),
-                                  style: theme.textTheme.labelMedium,
-                                  softWrap: true,
+                                ),
+                            ],
+                          ),
+                        TableRow(
+                          children: [
+                            label('Opinions'),
+                            for (final option in matrix.columns)
+                              _cell(
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${tt('You')} ${_opinion(option.myOpinion)}',
+                                    ),
+                                    if (shared)
+                                      Text(
+                                        '${tt('Partner')} ${_opinion(option.partnerOpinion)}',
+                                      ),
+                                  ],
                                 ),
                               ),
-                            ),
+                          ],
+                        ),
+                        TableRow(
+                          children: [
+                            const SizedBox.shrink(),
                             for (final option in matrix.columns)
-                              DataCell(
-                                SizedBox(
-                                  width: 180,
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: d.link,
+                                    minimumSize: const Size(48, 48),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                    onChoose(option.id);
+                                  },
                                   child: Text(
-                                    tt(matrix.value(row.key, option)),
-                                    maxLines: 6,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodyMedium,
+                                    tt('Choose'),
+                                    semanticsLabel:
+                                        '${tt('Choose')} ${option.title}',
                                   ),
                                 ),
                               ),
                           ],
                         ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

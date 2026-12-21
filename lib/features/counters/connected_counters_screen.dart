@@ -11,17 +11,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
+import 'counter_art.dart';
 import 'counter_chains.dart';
 import 'counter_timelines.dart';
 import 'smart_duration.dart';
 
 /// 26 Nov 2026 (D100): named timelines. A counter can be on several timelines.
 /// [counters] are the saved counter rows the person can see.
-
-String _emoji(Map<String, dynamic> r) {
-  final e = (r['emoji'] ?? '').toString();
-  return e.isEmpty ? '📌' : e;
-}
 
 DateTime _date(Map<String, dynamic> r) =>
     DateTime.parse(r['on_date'].toString());
@@ -463,7 +459,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ),
             for (final c in options)
               ListTile(
-                leading: Text(_emoji(c), style: const TextStyle(fontSize: 22)),
+                leading: CounterArt.fromRow(c, width: 36),
                 title: Text((c['title'] ?? '').toString()),
                 subtitle: Text(
                   MaterialLocalizations.of(ctx).formatMediumDate(_date(c)),
@@ -508,7 +504,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
       kind: FolioKind.time,
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
-        leading: Text(_emoji(c), style: const TextStyle(fontSize: 26)),
+        leading: CounterArt.fromRow(c, width: 40),
         title: Text(
           (c['title'] ?? '').toString(),
           style: const TextStyle(

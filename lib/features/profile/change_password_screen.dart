@@ -142,7 +142,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
     return AccessPage(
       title: tt('Change password'),
-      icon: Icons.shield_outlined,
       cancel: () => Navigator.of(context).pop(),
       loading: _busy,
       action: FilledButton(
@@ -193,7 +192,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
         const SizedBox(height: 10),
         AccessLink(
-          icon: Icons.mark_email_read_outlined,
           label: tt('Send a reset email'),
           onPressed: _busy ? null : _reset,
         ),

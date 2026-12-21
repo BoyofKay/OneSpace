@@ -37,6 +37,7 @@ class SharedTask {
     required this.visibility,
     this.assignedTo,
     this.privateSpaceId,
+    this.tripId,
     this.targetDate,
     this.recurrence = 'none',
     this.rule = const {},
@@ -48,6 +49,7 @@ class SharedTask {
   final TaskVisibility visibility;
   final String createdBy;
   final String? privateSpaceId;
+  final String? tripId;
   final String? assignedTo;
   final String? targetDate;
   final String recurrence;
@@ -82,6 +84,7 @@ class SharedTask {
       ),
       createdBy: (row['created_by'] ?? '').toString(),
       privateSpaceId: row['private_space_id']?.toString(),
+      tripId: row['trip_id']?.toString(),
       assignedTo: row['assigned_to']?.toString(),
       targetDate: row['target_date']?.toString(),
       recurrence: (row['recurrence'] ?? 'none').toString(),

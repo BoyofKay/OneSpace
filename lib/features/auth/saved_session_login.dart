@@ -138,7 +138,6 @@ class _SavedSessionLoginState extends State<SavedSessionLogin> {
     title: _firstName == null || _firstName!.isEmpty
         ? tr(context, 'welcome')
         : tt('Welcome back, $_firstName'),
-    icon: Icons.lock_outline_rounded,
     loading: _busy,
     language: true,
     action: FilledButton(

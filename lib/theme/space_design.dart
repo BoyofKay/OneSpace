@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'activity_choice_art.dart';
+import 'experience_art.dart';
+
 /// Screen-independent tokens from the approved OneSpace phone layouts.
 @immutable
 class SpaceDesign {
@@ -81,6 +84,10 @@ class SpaceArt extends StatelessWidget {
     'notes',
     'places',
     'contacts',
+    'illustrated-today',
+    'illustrated-plan',
+    'illustrated-connect',
+    'illustrated-library',
     'paper-today',
     'paper-connect',
     'paper-library',
@@ -93,23 +100,132 @@ class SpaceArt extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    height: height ?? width * 104 / 128,
-    child: Image.asset(
-      path(name, SpaceDesign.of(context).dark),
-      fit: BoxFit.contain,
-      gaplessPlayback: true,
-      excludeFromSemantics: label == null,
-      semanticLabel: label,
-      filterQuality: FilterQuality.medium,
-    ),
-  );
+  Widget build(BuildContext context) {
+    if (name == 'compare' || name == 'decision') {
+      return ActivityChoiceArt(
+        decision: name == 'decision',
+        width: width,
+        height: height,
+        label: label,
+      );
+    }
+    return SizedBox(
+      width: width,
+      height: height ?? width * 104 / 128,
+      child: switch (name) {
+        'tv' || 'game' || 'other' || 'great' => Semantics(
+          image: label != null,
+          label: label,
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: name == 'great'
+                ? const CustomPaint(size: Size(128, 104), painter: _GreatFace())
+                : ExperienceArt(name),
+          ),
+        ),
+        _ => Image.asset(
+          path(name, SpaceDesign.of(context).dark),
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          excludeFromSemantics: label == null,
+          semanticLabel: label,
+          filterQuality: FilterQuality.medium,
+        ),
+      },
+    );
+  }
+}
+
+/// The same smile on the mood chooser, response and journal. The outline and
+/// white teeth keep the expression readable without relying on hue.
+class _GreatFace extends CustomPainter {
+  const _GreatFace();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()..color = const Color(0xff111932);
+    canvas.drawCircle(
+      const Offset(64, 52),
+      46,
+      Paint()..color = const Color(0xff22cd8f),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(25, 75)
+        ..quadraticBezierTo(73, 109, 108, 63)
+        ..cubicTo(102, 97, 51, 116, 25, 75),
+      Paint()..color = const Color(0x19005c46),
+    );
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 5;
+    canvas.drawPath(
+      Path()
+        ..moveTo(32, 37)
+        ..quadraticBezierTo(37, 22, 54, 19),
+      line..color = const Color(0x88ffffff),
+    );
+    for (final x in [44.0, 84.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 9, 47)
+          ..quadraticBezierTo(x, 30, x + 9, 47),
+        line..color = ink.color,
+      );
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(47, 58)
+        ..lineTo(81, 58)
+        ..quadraticBezierTo(86, 58, 84, 64)
+        ..cubicTo(76, 88, 52, 88, 44, 64)
+        ..quadraticBezierTo(42, 58, 47, 58),
+      ink,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(52, 63)
+        ..lineTo(76, 63)
+        ..lineTo(72, 68)
+        ..lineTo(56, 68)
+        ..close(),
+      Paint()..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GreatFace oldDelegate) => false;
+}
+
+/// Carries the single saved choice through the navigator and its overlays.
+class PaperPreference extends InheritedWidget {
+  const PaperPreference({
+    super.key,
+    required this.illustrated,
+    required super.child,
+  });
+  final bool illustrated;
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<PaperPreference>()
+          ?.illustrated ??
+      true;
+  @override
+  bool updateShouldNotify(PaperPreference oldWidget) =>
+      illustrated != oldWidget.illustrated;
 }
 
 /// One continuous sheet per surface. Keep the drawing still when the IME opens.
 class SpacePaper extends StatelessWidget {
-  const SpacePaper(this.pillar, {super.key, required this.child});
+  const SpacePaper(
+    this.pillar, {
+    super.key,
+    this.illustrated,
+    this.preview = false,
+    required this.child,
+  });
+  final bool? illustrated;
+  final bool preview;
   final String pillar;
   final Widget child;
 
@@ -123,6 +239,19 @@ class SpacePaper extends StatelessWidget {
       'library' => 'library',
       _ => 'today',
     };
+    final drawing = illustrated ?? PaperPreference.of(context);
+    final picture = Image.asset(
+      SpaceArt.path("${drawing ? 'illustrated' : 'paper'}-$key", d.dark),
+      fit: drawing && !preview ? BoxFit.fitWidth : BoxFit.cover,
+      matchTextDirection: drawing,
+      opacity: drawing && !d.dark ? const AlwaysStoppedAnimation(.76) : null,
+      alignment: Alignment.topCenter,
+      width: double.infinity,
+      height: double.infinity,
+      excludeFromSemantics: true,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
+    );
     return ColoredBox(
       color: d.paper,
       child: Stack(
@@ -131,20 +260,15 @@ class SpacePaper extends StatelessWidget {
           if (show)
             Positioned.fill(
               child: ClipRect(
-                child: OverflowBox(
-                  alignment: Alignment.topCenter,
-                  minHeight: MediaQuery.sizeOf(context).height,
-                  maxHeight: MediaQuery.sizeOf(context).height,
-                  child: RepaintBoundary(
-                    child: Image.asset(
-                      SpaceArt.path('paper-$key', d.dark),
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                      excludeFromSemantics: true,
-                      gaplessPlayback: true,
-                    ),
-                  ),
+                child: RepaintBoundary(
+                  child: preview
+                      ? picture
+                      : OverflowBox(
+                          alignment: Alignment.topCenter,
+                          minHeight: MediaQuery.sizeOf(context).height,
+                          maxHeight: MediaQuery.sizeOf(context).height,
+                          child: picture,
+                        ),
                 ),
               ),
             ),

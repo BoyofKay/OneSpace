@@ -716,7 +716,7 @@ class _RemindersScreenState extends State<RemindersScreen>
               alert != ReminderAlert.none
                   ? 'reminders'
                   : done
-                  ? 'checklist'
+                  ? 'tasks'
                   : 'timeline',
               width: 42,
             ),
