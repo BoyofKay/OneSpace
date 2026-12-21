@@ -467,20 +467,20 @@ class _SelfieStudioScreenState extends State<SelfieStudioScreen> {
                   aspectRatio: 1,
                   child: _bytes == null
                       ? Center(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const SpaceArt('selfie', width: 86),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    tt('Tap to take today’s selfie'),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const SpaceArt('selfie', width: 86),
+                                const SizedBox(height: 8),
+                                Text(
+                                  tt('Tap to take today’s selfie'),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
+                          ),
                         )
                       : Image.memory(_bytes!, fit: BoxFit.cover),
                 ),
