@@ -256,12 +256,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D185 | 21 Dec 2026 | **Today filter review OVERRIDDEN by D186 (21 Dec 2026).** **Phone feedback on QA 503.** Restore per-tab illustrations with an independent pattern option, use a new in-app OneSpace mark, move Me to a direct Today account button and stack time above city. Keep the D172 read filters pending owner review. Return conversations and activity decisions to their parent details. Compare gift options, save alternative combinations and choose one before preparation. Preview and shuffle manual gestures before explicit Send. Keep the feelings journal separate from check-ins. Template choices set the photo layout and allow personal titles and captions. | **Released in qa-0.1.504 with D186.** No Production approval. |
 | D186 | 21 Dec 2026 | **One Today feed and Android QA release.** Owner requested removal of My space, All and Together on Today for everyone. Use the full authorized feed for Solo, Living together and Living apart. Preserve record privacy labels, membership checks and sharing choices. Include D185 in the next QA APK. | **Released as qa-0.1.504.** Phone testing open. |
 | D187 | 21 Dec 2026 | **Phone review after QA 504.** The owner requested sideways Activity comparisons and separate icons for the four starters. In Occasions, show one order illustration, shorten Wishlist and emphasize amounts. Back from a new scrapbook returns to the template gallery. Match the account button to Search and Notifications. Adopt the blue 1 and amber arc from the D185 wordmark for the QA launcher and startup, retaining the amber QA badge only on launcher assets. | **Released as qa-0.1.505.** Production and store icons unchanged. |
-| D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **Active for copy. Publication pending.** |
+| D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **⚠️ OVERRIDDEN by D189 (22 Dec 2026)** for copy. Availability checks and publication status retained. |
+| D189 | 22 Dec 2026 | **Store identity and copy.** The owner requested a fresh reading of actual code. Use the product’s solo and shared behavior and the links between planning, connection and memories as the basis for both languages. Editorial proposals in §5 remain unpublished. | **Draft only** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D188 store text | 21 Dec | D189 | 22 Dec | Replaced the listing fields in both languages after code review. Store release and pricing decisions are unchanged. |
 | D158 copy and archived prelaunch listing | 15 Dec and earlier | D188 | 21 Dec | English and Arabic store text in §5 replaces earlier proposals. |
 | D159 Android availability | 16 Dec | D188 | 21 Dec | The store link exists. Verify public availability after a production rollout. |
 | D174 QA launcher artwork | 19 Dec | D187 | 21 Dec | Use the D185 circular mark instead of the plum loop. Keep the QA badge and separate Production assets. |
@@ -307,79 +309,113 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ---
 
-## 5. Current state and open items (updated 21 Dec 2026)
+## 5. Current state and open items (updated 22 Dec 2026)
 
-### D188 · Store copy for the current product · 21 Dec 2026
+### D189 · Store copy verified against the app · 22 Dec 2026
 
-**Google Play.** Saved English (United States) and Arabic text in the default listing as draft changes. Category Lifestyle. Applied Calendar, Lifestyle, Notebook and Productivity from the console tag list. Use natural search terms in the name and descriptions. Play has no separate keyword or Apple-style promotional text field. Production access has been granted. The Android production track was inactive on 21 Dec. Confirm a signed-out public install before promoting that link. No release or review submission in this iteration.
+**Google Play.** Replaced the English (United States) and Arabic names and descriptions on 22 Dec. Both are saved as draft changes. Category Lifestyle. Applied Calendar, Lifestyle, Notebook and Productivity from the console tag list. Use natural search terms in the name and descriptions. Play has no separate keyword or Apple-style promotional text field. Production access has been granted. The Android production track was inactive on 21 Dec. Confirm a signed-out public install before promoting that link. No release or review submission in this iteration.
 
-**App Store.** Copy prepared for the publishing provider. Use Lifestyle as primary and consider Productivity as secondary. Review the tags Apple derives from the US listing for relevance. Check privacy answers and the age rating against the shipped app, SDKs and applicable terms before submission. The current listing is [OneSpace: Couple's Space](https://apps.apple.com/app/id6848156579). No Apple listing edit has been made.
+**App Store.** Revised copy prepared for the publishing provider. Use Lifestyle as primary and consider Productivity as secondary. Review the tags Apple derives from the US listing for relevance. Check privacy answers and the age rating against the shipped app, SDKs and applicable terms before submission. The current listing is [OneSpace: Couple's Space](https://apps.apple.com/app/id6848156579). No Apple listing edit has been made.
 
 **Shared destinations.** [Marketing](https://onespace.live/) · [Support](https://onespace.live/support/) · [Privacy](https://onespace.live/privacy/) · [Account deletion](https://onespace.live/delete-account/). Use the Arabic equivalents under `/ar/` for Arabic. Support email `support@onespace.live`.
 
 **English (US)**
 
-- App name for both stores — OneSpace: Couples Planner
-- Play short description — Plan on your own or share a calendar, lists and memories with your partner
-- Apple subtitle — Shared calendar & memories
-- Apple promotional text — Planning a visit? Find a time to call across time zones, compare flights together and keep the surprise in a private note.
-- Apple keywords (93 UTF-8 bytes) — `relationship,long distance,anniversary,reminder,tasks,notes,trips,love,letters,checklist,solo`
+- App name for both stores — OneSpace: A Home for Couples
+- Play short description — Plan your day, make decisions together and stay close, at home or miles apart
+- Apple subtitle — Your own space. One to share.
+- Apple promotional text — You take a selfie in one city. Your partner adds theirs from another. Open your selfie calendar and there you are, side by side on a day you spent apart.
+- Apple keywords (100 UTF-8 bytes) — `long distance,shared calendar,relationship,countdown,love letters,journal,scrapbook,anniversary,trip`
 
 Full description for both stores
 
 ```text
-Share the dinner reservation. Keep the surprise to yourself.
+Your partner’s job interview is on your shared calendar. The reminder to send “You’ve got this” five minutes before it starts is just for you.
 
-OneSpace helps you organize everyday life on your own or with your partner. Start with a private note, a reminder or a plan for the weekend. Invite your partner whenever you’re ready. You choose what to share and what stays “Only me.”
+OneSpace is a private home for everyday life. Use it on your own, or invite your partner. Each of you keeps a space of your own, and you share one just for the two of you.
 
-Plan the week together
-Add events to a shared calendar, check off groceries as you shop and set reminders for one or both of you. Keep birthdays, anniversaries and gift ideas in one place.
+A day of your own
+Plan your week, keep notes and checklists, write about how you feel and save places you want to visit. Once you’re connected, Today shows your personal plans alongside the ones you share. What you mark “Only me” stays yours.
 
-Make time across time zones
-See both local clocks and find a good time to call. When a visit is coming up, compare flights, save travel details and work through a packing list together.
+Two people, two opinions
+A camera or concert tickets for Dad’s birthday? Compare photos, prices and links. Talk it through in comments or voice notes. Save what you chose and why, then add the gift to the birthday budget. You can open the original conversation right from the gift.
 
-Decide together
-Compare options, prices and links. Leave a comment, see what your partner thinks and keep the final decision with the conversation.
+For movie night, see which films you both want to watch. Pick one, put the date on your calendar and compare your ratings afterward. You can agree on the film and disagree about the ending.
 
-Keep the moments that matter
-Share a daily check-in, write a letter to open on a special day or turn your favorite photos into a scrapbook.
+The things you do for each other
+Share a grocery list, divide up the errands and see what’s left to do. Planning a surprise for your partner? Keep the occasion private, set a reminder to start preparing and write a letter that stays sealed until the day you choose.
 
-Each of you can use OneSpace in English or Arabic. For adults aged 18 and over.
+On a hard day, send a check-in. Your partner can answer in their own time, without a string of reminders. You can reply with a hug.
+
+Across time zones and under one roof
+See both local times and count down to your next visit. Start a trip from the places on your shared bucket list, compare flights and keep the packing list and your conversation with the trip.
+
+When you switch from living apart to living together, OneSpace offers to save the day the distance ended as a shared memory.
+
+Both sides of the story
+Add your selfies side by side, even from different cities. Make a scrapbook together, with photos and words from both of you on the same page. A year later, Today can bring a memory from that date back to you.
+
+Each of you can choose English or Arabic. For adults 18 and over.
 
 Two of Us. One Space.
 ```
 
 **Arabic**
 
-- App name for both stores — OneSpace: تنظيم حياة الأزواج
-- Play short description — نظّم يومك بمفردك أو شارك التقويم والقوائم والذكريات مع شريكك
-- Apple subtitle — تقويم مشترك وذكريات
-- Apple promotional text — اقترب موعد اللقاء؟ اختارا وقتًا مناسبًا للمكالمة رغم فرق التوقيت، وقارنا رحلات الطيران، واحتفظ بفكرة الهدية في ملاحظة خاصة.
-- Apple keywords (98 UTF-8 bytes) — `مواعيد,مهام,تذكير,رحلات,قوائم,ملاحظات,رسائل,هدايا,سفر`
+- App name for both stores — OneSpace: بيتكما الرقمي
+- Play short description — مساحتك الخاصة لتنظيم يومك، ومساحة تجمعك بشريكك مهما كانت المسافة بينكما
+- Apple subtitle — مساحة لك وأخرى تجمعكما
+- Apple promotional text — تلتقط صورتك في مدينة، ويضيف شريكك صورته من مدينة أخرى. وحين تفتحان تقويم الصور، تجدان نفسيكما جنبًا إلى جنب في يوم قضيتماه بعيدًا عن بعضكما.
+- Apple keywords (94 UTF-8 bytes) — `أزواج,علاقة,تقويم مشترك,ذكريات,رسائل حب,يوميات,مهام`
 
 Full description for both stores
 
 ```text
-شارك موعد العشاء مع شريكك، واحتفظ بالمفاجأة لنفسك.
+يظهر موعد مقابلة عمل شريكك في تقويمكما المشترك. أمّا التذكير بأن ترسل له «بالتوفيق، أنا معك» قبلها بخمس دقائق، فلا يراه سواك.
 
-يساعدك OneSpace على تنظيم يومك بمفردك أو مع شريكك. ابدأ بملاحظة خاصة أو تذكير أو خطة لعطلة نهاية الأسبوع، وادعُ شريكك متى شئت. أنت من يختار ما تشاركه وما يبقى خاصًا بك ضمن «أنا فقط».
+في OneSpace مساحة لك وحدك تنظّم فيها يومك وتحفظ ذكرياتك. يمكنك استخدامها بمفردك، وإذا دعوت شريكك، يحتفظ كل منكما بمساحته الخاصة وتجمعكما مساحة مشتركة لكما وحدكما.
 
-خطّطا لأسبوعكما معًا
-أضيفا المواعيد إلى تقويم مشترك، وحدّثا قائمة المشتريات أثناء التسوّق، واضبطا التذكيرات لأحدكما أو لكليكما. اجمعا أعياد الميلاد والمناسبات وأفكار الهدايا في مكان واحد.
+يومك كما تحبّه
+رتّب مواعيدك، ودوّن ملاحظاتك ومهامك، واكتب عن شعورك، واحفظ الأماكن التي تتمنى زيارتها. وبعد انضمام شريكك، تجمع صفحة «اليوم» خططك الشخصية وما اتفقتما عليه معًا. وكل ما تختار له «أنا فقط» يبقى لك وحدك.
 
-ابقيا على تواصل رغم فرق التوقيت
-اطّلعا على الوقت المحلي لكل منكما واختارا موعدًا مناسبًا للمكالمة. وعندما يقترب موعد اللقاء، قارنا رحلات الطيران واحفظا تفاصيل السفر وراجعا قائمة الأمتعة معًا.
+قرار واحد ورأيان
+كاميرا أم تذكرتان لحفل في عيد ميلاد والدك؟ قارنا الصور والأسعار والروابط، وتبادلا الآراء في التعليقات والرسائل الصوتية. احفظا ما اخترتماه وسبب اختياركما، ثم أضيفا الهدية إلى ميزانية المناسبة. ومن تفاصيل الهدية يمكنكما العودة إلى النقاش الذي حسم القرار.
 
-اتّخذا القرار معًا
-قارنا الخيارات والأسعار والروابط، وتبادلا الآراء، واحتفظا بالقرار النهائي مع المحادثة للرجوع إليه لاحقًا.
+ولسهرة الفيلم، اكتشفا الأفلام التي يرغب كلاكما في مشاهدتها. اختارا فيلمًا وحدّدا موعدًا في التقويم، ثم قارنا تقييميكما بعد المشاهدة. قد تتفقان على الفيلم وتختلفان على نهايته.
 
-احفظا لحظاتكما المفضلة
-شارك شريكك شعورك اليوم، أو اكتب له رسالة يفتحها في يوم مميز، أو اجمع صوركما المفضلة في ألبوم ذكريات.
+اهتمام يظهر في التفاصيل
+تشاركا قائمة المشتريات، ووزّعا المهام بينكما، وتابعا ما تبقّى منها. وإذا كنت تحضّر مفاجأة لشريكك، فاحتفظ بخطّتك في مساحتك الخاصة. اضبط تذكيرًا لتبدأ التحضير في الوقت المناسب، واكتب رسالة تظلّ مغلقة حتى اليوم الذي تختاره.
 
-يمكن لكل منكما اختيار العربية أو الإنجليزية بشكل مستقل. التطبيق مخصّص لمن بلغوا 18 عامًا فأكثر.
+وفي يوم صعب، اسأل شريكك عن حاله. يمكنه الرد حين يكون مستعدًا، من دون تذكيرات متكررة. وأحيانًا يكفي أن ترسل له عناقًا.
+
+من انتظار اللقاء إلى العيش معًا
+اعرف الوقت عند كل منكما وكم يومًا بقي على لقائكما القادم. اختارا من قائمة أمنياتكما أماكن لزيارتها وابدآ التخطيط للرحلة. قارنا رحلات الطيران واحتفظا بقائمة الأمتعة ومحادثتكما مع تفاصيل السفر.
+
+وعندما تنتقلان للعيش تحت سقف واحد، يقترح عليكما OneSpace أن تحفظا يوم انتهاء البُعد كذكرى مشتركة.
+
+ذكرى واحدة يرويها كل منكما
+ضعا صورتيكما جنبًا إلى جنب حتى لو كنتما في مدينتين مختلفتين. اصنعا ألبومًا يضيف فيه كل منكما صوره وكلماته إلى الصفحة نفسها. وفي الذكرى السنوية لذلك اليوم، قد تعود تلك اللحظة لتظهر في صفحة «اليوم».
+
+يختار كل منكما العربية أو الإنجليزية حسب رغبته. التطبيق مخصّص لمن بلغوا 18 عامًا فأكثر.
 ```
 
-**Scope.** Focus on solo planning, a shared calendar, time apart, private surprises and memories. Use the unbadged numeral artwork and Today, Plan, Connect and Library in promotional captures when matching builds reach each store. D163 free access remains in effect pending a pricing decision. Subscription options, acquisition tests, campaign attribution and performance experiments were discussed. No approval to change billing, public claims or product behavior follows from this entry.
+**What the app does.** A person can use OneSpace independently. Each partner retains a private space and can contribute to a shared one. The product links everyday responsibilities, decisions, affection and memories while leaving room for each person’s perspective. The store copy follows real actions through the app.
+
+**Verification for future edits.** Follow the active UI into the underlying code on the target release. Check whether each action is available to solo users, paired users or both. Check visibility, feature gates, the destination of links and the resulting data. Recheck each claim against both platform builds. Earlier copy and Help text can lag implementation.
+
+| Workflow | Source paths under `lib/` |
+|---|---|
+| Private and shared ownership, Today, two clocks, move-in memory | `core/account_content_scope.dart`, `features/spaces/my_space_screen.dart`, `features/spaces/shared_space_screen.dart` |
+| Calendar entry and separate personal reminder | `features/calendar/calendar_screen.dart`, `features/reminders/reminders_screen.dart` |
+| Choice, reason, gift budget and return to discussion | `features/coordinate/activity_detail_screen.dart`, `features/occasions/occasion_option_linker.dart`, `features/occasions/occasion_budget_workspace.dart` |
+| Mutual interests, plan a date, separate ratings | `features/connect/shared_experiences_screen.dart`, `core/linked_items.dart` |
+| Check-in, acknowledgment and sealed letter | `features/checkins/checkins_screen.dart`, `features/checkins/checkin_acknowledgement_rules.dart`, `features/connect/couple_letters_screen.dart` |
+| Bucket-list places to trip, flight options and preparation | `features/places/places_screen.dart`, `features/trips/trips_screen.dart`, `features/trips/trip_flight_options_section.dart` |
+| Two photos in one memory and jointly edited pages | `features/memories/selfie_studio_screen.dart`, `features/memories/selfie_calendar_screen.dart`, `features/memories/scrapbook_studio_screen.dart` |
+
+Code snapshots for this revision — [Android](https://github.com/BoyofKay/OneSpace/tree/274c05836319d8392141dbcb2ac3fc2fc497875e/lib), [iOS](https://github.com/BoyofKay/OneSpace/tree/6cec4e70e9f3fa13a09425cd07d213f01402b5aa/lib), [current app](https://github.com/BoyofKay/OneSpace/tree/d74e2121f66da83500ff0beefaacf6ff57cb7eeb/lib). These are code checks. Confirm the actual versions and screenshots at publication.
+
+**Scope.** Use the unbadged numeral artwork and Today, Plan, Connect and Library in promotional captures when matching builds reach each store. D163 free access remains in effect pending a pricing decision. Subscription options, acquisition tests, campaign attribution and performance experiments were discussed. No approval to change billing, public claims or product behavior follows from this entry.
 
 **Website review.** [Website PR #58](https://github.com/BoyofKay/onespace-app/pull/58) stages localized structured data, intrinsic image sizes, clean discovery links and campaign redirects. Reconcile the generator with #56 and #57 and recheck the final public URLs before publication. The current store buttons use `cta/store_android_play` and `cta/store_iphone_appstore` with page suffixes. Count each separately from the retired Founder form and deduplicate legacy outbound events.
 
@@ -1069,6 +1105,10 @@ Every merged pull request in the three repositories, by day, plus QA app release
 
 Saved default Play listing text in English and Arabic as draft changes and applied four discovery tags. Prepared the Apple provider copy. Checked field lengths and Arabic keyword bytes. Inspected the QA 505 package, tested caching and page loads in an isolated Flutter fixture, reviewed marketing reporting, crawled all five public languages and staged website fixes in draft PR #58. Physical-device profiling and all publication decisions remain open. No binary, database, pricing, paid campaign or public site release.
 
+### 22 Dec 2026 — Store copy grounded in product behavior (D189)
+
+Checked Android and iOS source against the current app, including both personal and shared paths. Replaced the D188 draft fields in §5. Verified the title, short description and full description in both Play locales before saving the draft. Verified the Apple provider file against the corresponding fields and keyword byte limits in both languages. No app build, store submission or production change.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1076,6 +1116,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-store-copy` | 22 Dec 2026 | Revised store copy from actual app behavior (D189) |
 | `iteration/2026-12-21-store-metadata` | 21 Dec 2026 | English and Arabic store metadata (D188) |
 | `iteration/2026-12-21-qa-phone-polish` | 21 Dec 2026 | Comparison, Activity art, Occasions, Scrapbooks and QA icon (D187) |
 | `iteration/2026-12-21-today-unified` | 21 Dec 2026 | Unified Today (D186) |
