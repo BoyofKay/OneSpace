@@ -266,13 +266,16 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D193 | 22 Dec 2026 | **Customer rollout wording and dashboard placement ⚠️ OVERRIDDEN by D194 (22 Dec 2026). Customer wording, versions and campaigns.** Present the agreed subscription model in the app and on the website. Restore the approved localized badges and align section bookmarks. Show Android and iOS versions in Command Center, allow custom notifications and generate tracked links. The owner authorized the version and announcement database changes in both environments after QA. | **Approved.** No change to real billing or store releases. |
 | D194 | 22 Dec 2026 | **Founder enrollment and navigation.** The owner authorized independent controls on QA and Production. Keep the 500-person cap and both timers off at deployment. An explicit start in Command Center closes new offers one calendar month later or when places run out, whichever comes first. Preserve promised places and full Founder years. Keep the rollout rule internal. Move version monitoring to the end of Mobile App and announcements to the end of Communications. | Approved for both environments. No authorization to start the window, charge customers or publish a store release. |
 | D195 | 22 Dec 2026 | **Public website identity and four tabs.** ⚠️ Homepage tab and background previews only OVERRIDDEN by D196 (22 Dec 2026). Align the five-language website with QA 0.1.506. Use the unbadged blue numeral 1 inside the open circle with its amber arc, the app artwork and the four visible tabs. Retire the guided Demo and preserve existing campaign links. | Website and Command Center only. D191 wording and D193 store badges remain in force. No app or store release. |
-| D196 | 22 Dec 2026 | **Public homepage.** ⚠️ Opening copy only OVERRIDDEN by D197 (22 Dec 2026). Show how OneSpace helps people organize their lives, plan ahead or decide with a partner, stay connected and save memories, notes and places. Give Plan, Connect and Library their own sections. Keep the D191 tagline and the D193 store badges with their Get the app bookmark. | Homepage only in English, Arabic, Spanish, French and German. The Features menu still has four tabs. |
+| D196 | 22 Dec 2026 | **Public homepage.** ⚠️ Opening copy only OVERRIDDEN by D197 (22 Dec 2026). ⚠️ Video placeholder only OVERRIDDEN by D198 (22 Dec 2026). Show how OneSpace helps people organize their lives, plan ahead or decide with a partner, stay connected and save memories, notes and places. Give Plan, Connect and Library their own sections. Keep the D191 tagline and the D193 store badges with their Get the app bookmark. | Homepage only in English, Arabic, Spanish, French and German. The Features menu still has four tabs. |
 | D197 | 22 Dec 2026 | **Homepage invitation.** Lead with “Create your own space.” Follow with an optional invitation to a partner. Explain personal and shared spaces with an example of planning dinner while keeping a gift a surprise. | Homepage opening in all five languages. D191 remains the master tagline. |
+| D198 | 22 Dec 2026 | **Orbit homepage and media.** Carry the blue Orbit design through the whole homepage. Remove all three floating hero cards for the trip, letter and café. Preserve the rich navigation, solo and shared examples, and store links. The owner approved using the supplied screenshots for the website and promotional video. Keep the originals private, exclude personal account screens and show only JRI wherever the owner appears. Omit real names and email addresses. | Homepage only, in all five languages. |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D197 separate hero label only | 22 Dec | D198 | 22 Dec | The Orbit hero opens directly with “Create your own space.” Keep the tagline in the header, footer and metadata. |
+| D196 video placeholder only | 22 Dec | D198 | 22 Dec | Replace the placeholder with the 19-second film and five subtitle tracks. |
 | D196 homepage heading and introduction only | 22 Dec | D197 | 22 Dec | Lead with creating a personal space. Keep the D191 tagline and the rest of the D196 homepage. |
 | D69 and A123–A124 homepage sequence, D195 homepage previews only | 16–18 Nov and 22 Dec | D196 | 22 Dec | Use the shorter homepage sequence below. Keep the public identity, Features navigation and separate information pages. |
 | D50 and A122 public logo only | 15 and 18 Nov | D195 | 22 Dec | Use the D187 numeral mark on the public site and Share Kit. Existing mobile launcher and store release rules remain in force. |
@@ -332,9 +335,15 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 22 Dec 2026)
 
+### D198 · Orbit homepage and media · 22 Dec 2026
+
+The public homepage opens with Orbit holding a star beside the D197 invitation. The three-phone preview moves to “What is OneSpace?” and uses the real app interface. English captures of Library, scrapbook templates, Connect and Trips appear with translated supporting copy in all five languages. Plan, Connect and Library have distinct illustrations of Orbit. The solo and couples sections use stills from the film. A waving Orbit closes the page beside the store badges at `#get-the-app`.
+
+The 19-second film combines app screens, icons and generated lifestyle stills with instrumental music. The hero and inline player share one on-demand video with English, Arabic, Spanish, French and German subtitles. The original uploads and personal account views stay private. JRI is the only permitted label for the owner.
+
 ### D197 · Homepage invitation · 22 Dec 2026
 
-**Hero.** “Create your own space.” is the English main heading. The introduction invites people to use OneSpace independently and explains how they can invite a partner. The hero label, header, footer and organization metadata keep the D191 tagline, “كل ما تحتاجه. في مكان واحد.” in Arabic and “All You Need. OneSpace.” in English, Spanish, French and German.
+**Hero.** “Create your own space.” is the English main heading. The introduction invites people to use OneSpace independently and explains how they can invite a partner. ⚠️ Separate hero label only OVERRIDDEN by D198 (22 Dec 2026). The hero label, header, footer and organization metadata keep the D191 tagline, “كل ما تحتاجه. في مكان واحد.” in Arabic and “All You Need. OneSpace.” in English, Spanish, French and German.
 
 **What is OneSpace?** “Share the dinner plans. Keep the gift a surprise.” illustrates how a personal space stays private when a partner joins a separate shared space. The rest of the homepage, including the store badges and their bookmark, follows D196.
 
@@ -342,7 +351,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **Opening.** ⚠️ Heading and introduction only OVERRIDDEN by D197 (22 Dec 2026). Keep “All You Need. OneSpace.” and “كل ما تحتاجه. في مكان واحد.” Replace the introductory label and description. Remove the linked initials, three checkmarks and early duplicate invitation for people without a partner.
 
-**Page order.** Introduce OneSpace and explain what makes it different. Reserve a place for the promotional video until the owner supplies it. Follow with Plan, Connect and Library, then examples for couples, a single section about using OneSpace independently, and a comparison with keeping information across chats, streaming services and documents. The Get the app links target `#get-the-app` at the store badges. Old homepage `#plans` bookmarks lead to the localized subscription FAQ.
+**Page order.** Introduce OneSpace and explain what makes it different. ⚠️ Video placeholder only OVERRIDDEN by D198 (22 Dec 2026). Reserve a place for the promotional video until the owner supplies it. Follow with Plan, Connect and Library, then examples for couples, a single section about using OneSpace independently, and a comparison with keeping information across chats, streaming services and documents. The Get the app links target `#get-the-app` at the store badges. Old homepage `#plans` bookmarks lead to the localized subscription FAQ.
 
 **Removed from the homepage.** Retire See it move, Sound familiar, How we live, the four-tab preview, the background chooser, Smart details, Our promise, the guide section and the subscription panel. Why OneSpace, Tutorials and Guides remain separate editorial decisions. Subscription terms, access rules and the apps are unchanged.
 
@@ -352,7 +361,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **Campaigns.** The public Demo is retired. Old How it works links lead to the localized Features page with the campaign query intact. Command Center 1.9.1 removes Demo from new campaigns and rejects new saves to that destination. Historical reports and original links remain available. Reusing an old campaign selects Features.
 
-**Media pending from the owner.** The replacement list covers 32 views and eight clips in each of English and Arabic. Use fictional solo and linked accounts. Keep the original portrait files and derive crops, posters and Share Kit images from them. English media also serves the French, Spanish and German pages. Existing demo captures remain earlier examples until replaced.
+**Media pending from the owner.** See D198 for the homepage selection from the 42 screenshots received. The replacement list covers 32 views and eight clips in each of English and Arabic. Use fictional solo and linked accounts. Keep the original portrait files and derive crops, posters and Share Kit images from them. English media also serves the French, Spanish and German pages. Existing demo captures remain earlier examples until replaced.
 
 **Editorial review only.** The recommendations for Why OneSpace, Tutorials and Guides are to lead with independent use and optional sharing, consolidate repeated instructions, and connect practical examples to the relevant app steps. A broader rewrite remains open.
 
@@ -1246,6 +1255,13 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - [Website #65](https://github.com/BoyofKay/onespace-app/pull/65) updates the hero and “What is OneSpace?” introduction in all five languages. A late font swap could hide the download heading after following the Arabic FAQ link. The bookmark now checks the final layout after loading and yields to manual navigation. All six site checks, 28 layout cases, 50 store jumps and 12 repeated Arabic FAQ visits passed locally, including a separate regression test for the 56-pixel shift.
 - The mobile repository records this wording change only. Account, invitation and sharing rules remain unchanged.
 
+### 22 Dec 2026 — Orbit homepage and media (D198)
+
+- Website PR #66 merged as `3a7740f7` on main. GitHub Pages run 51111775891 published the five localized homepages with Orbit, updated screenshots and the film. The three floating cards were removed across all languages.
+- All six site checks and the website quality workflow passed. All 30 Chromium cases passed across five languages and six viewport sizes from 320 to 1920 pixels wide. Checks included menus, both Get the app links, store badge visibility, film playback and all five subtitle tracks.
+- All five live homepages and 34 assets matched the tested files byte for byte, including the film, subtitles and store badges.
+- The mobile repository records the decision only. No app or store release.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1253,6 +1269,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-homepage-media` | 22 Dec 2026 | D198 homepage media |
 | `iteration/2026-12-22-homepage-invitation` | 22 Dec 2026 | D197 homepage invitation |
 | `iteration/2026-12-22-homepage-story` | 22 Dec 2026 | D196 public homepage |
 | `iteration/2026-12-22-four-tabs-public-identity` | 22 Dec 2026 | D195 public website identity and four tabs |
@@ -1482,6 +1499,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-homepage-media` | 22 Dec 2026 | D198 homepage media |
 | `iteration/2026-12-22-homepage-invitation` | 22 Dec 2026 | D197 homepage invitation |
 | `iteration/2026-12-22-homepage-story` | 22 Dec 2026 | D196 public homepage |
 | `iteration/2026-12-22-four-tabs-public-identity` | 22 Dec 2026 | D195 public website identity and four tabs |
