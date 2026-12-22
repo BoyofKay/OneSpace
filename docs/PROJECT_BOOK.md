@@ -138,7 +138,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 - **Production Android package · 22 Dec 2026 (D203).** Version 1.1.0, code 15, `live.onespace.app`. [Play run 15](https://github.com/BoyofKay/OneSpace/actions/runs/51140968619) built `OneSpace-1.1.0-15.aab` from `95349a5`. The owner uploads it manually. Use `assets/branding/play_store_512.png` on main for the separate listing icon. Build 14 was cancelled before upload.
 - **Production iOS package · 22 Dec 2026 (D203).** `onespace-ios-source-1.1.0-b2.zip` from `95349a5` for team `83YH99T3ND` (D156). The provider must confirm availability of 1.1.0 (2), supply the separate Production Firebase plist, then build, sign and verify the IPA before uploading it to the existing record. No signing or upload in this iteration.
 - **Previous Android bundle.** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
-- **Store status (22 Dec 2026).** Play Console shows production access granted, with build 13 on the closed Alpha track. The public details link returns 404 to visitors without access. iPhone live on the App Store (D161).
+- **Store status (23 Dec 2026, D205).** [OneSpace on Google Play](https://play.google.com/store/apps/details?id=live.onespace.app) is live. Play Console shows a 100% production rollout. iPhone live on the App Store (D161).
 - **First iOS handoff (historical, D156).** Provider package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. The app subsequently went live on 17 Dec (D161). Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
 
 ---
@@ -260,7 +260,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D185 | 21 Dec 2026 | **Today filter review OVERRIDDEN by D186 (21 Dec 2026).** **Phone feedback on QA 503.** Restore per-tab illustrations with an independent pattern option, use a new in-app OneSpace mark, move Me to a direct Today account button and stack time above city. Keep the D172 read filters pending owner review. Return conversations and activity decisions to their parent details. Compare gift options, save alternative combinations and choose one before preparation. Preview and shuffle manual gestures before explicit Send. Keep the feelings journal separate from check-ins. Template choices set the photo layout and allow personal titles and captions. | **Released in qa-0.1.504 with D186.** No Production approval. |
 | D186 | 21 Dec 2026 | **One Today feed and Android QA release.** Owner requested removal of My space, All and Together on Today for everyone. Use the full authorized feed for Solo, Living together and Living apart. Preserve record privacy labels, membership checks and sharing choices. Include D185 in the next QA APK. | **Released as qa-0.1.504.** Phone testing open. |
 | D187 | 21 Dec 2026 | **Phone review after QA 504.** The owner requested sideways Activity comparisons and separate icons for the four starters. In Occasions, show one order illustration, shorten Wishlist and emphasize amounts. Back from a new scrapbook returns to the template gallery. Match the account button to Search and Notifications. Adopt the blue 1 and amber arc from the D185 wordmark for the QA launcher and startup, retaining the amber QA badge only on launcher assets. | **Released as qa-0.1.505.** Production and store icons unchanged at that time. ⚠️ OVERRIDDEN by D203 (22 Dec 2026) for Production artwork. |
-| D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **⚠️ OVERRIDDEN by D189 (22 Dec 2026)** for copy. Availability checks and publication status retained. |
+| D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **⚠️ OVERRIDDEN by D189 (22 Dec 2026)** for copy. **⚠️ OVERRIDDEN by D205 (23 Dec 2026)** for Play availability. |
 | D189 | 22 Dec 2026 | **Store identity and copy.** The owner requested a fresh reading of actual code. Use the product’s solo and shared behavior and the links between planning, connection and memories as the basis for both languages. Editorial proposals in §5 remain unpublished. | **⚠️ OVERRIDDEN by D190 (22 Dec 2026)** for positioning and listing fields. |
 | D190 | 22 Dec 2026 | **Personal organization with optional sharing.** The owner rejected a couples-only identity and single-feature promotion. Lead with the full value of independent use. See §5 for proposed English and Arabic store copy. | **⚠️ OVERRIDDEN by D191 (22 Dec 2026)** only for the updated store fields. Independent use and optional sharing remain current. |
 | D191 | 22 Dec 2026 | **OneSpace master tagline.** Owner selected **All You Need. OneSpace.** Use **كل ما تحتاجه. في مكان واحد.** in Arabic. Keep both full stops. Use the same identity for independent and shared use in the app, website, active documentation and store materials. | **Approved wording** |
@@ -277,6 +277,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D202 | 22 Dec 2026 | **Interactive comparison.** Publish the approved Why OneSpace experience in all five languages with animated app elements, working examples and the comparison restored. | Show what the app does for an individual and how two people can take part. Keep the homepage intact. |
 | D203 | 22 Dec 2026 | **Production packages and icons.** The owner requested a Play bundle and iOS provider package based on the latest QA release, with updated app icons. Use the blue 1 and amber arc on white for both production launchers. Keep the QA badge only on QA launchers. | Packaging only. Store publication, billing and database rollout remain separate. |
 | D204 | 22 Dec 2026 | **Branded email.** The owner requested the current logo and D191 taglines in account email and approved the same correction in partner invitations and Founder messages. | Keep project-specific content, security settings, action links and senders unchanged. Version the logo URL when the image changes. |
+| D205 | 23 Dec 2026 | **Google Play publication and website badges.** The owner reported publication and asked to point the Android badges to the published listing. | Keep the existing direct link for `live.onespace.app`. All 10 live badges already use the URL from Play Console. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -302,6 +303,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D189 store text | 22 Dec | D190 | 22 Dec | Reframed both listings around personal use. Sharing with a partner is optional. |
 | D188 store text | 21 Dec | D189 | 22 Dec | Replaced the listing fields in both languages after code review. Store release and pricing decisions are unchanged. |
 | D158 copy and archived prelaunch listing | 15 Dec and earlier | D188 | 21 Dec | English and Arabic store text in §5 replaces earlier proposals. |
+| D188 Android availability and D204 pending review | 21–22 Dec | D205 | 23 Dec | Play Console confirms a 100% production rollout. |
 | D159 Android availability | 16 Dec | D188 | 21 Dec | The store link exists. Verify public availability after a production rollout. |
 | D174 QA launcher artwork | 19 Dec | D187 | 21 Dec | Use the D185 circular mark instead of the plum loop. Keep the QA badge and separate Production assets. |
 | D172 Today filter and D185 hold | 19–21 Dec | D186 | 21 Dec | Remove both the phone menu and wide filter buttons. The per-item privacy marks remain. |
@@ -346,13 +348,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ---
 
-## 5. Current state and open items (updated 22 Dec 2026)
+## 5. Current state and open items (updated 23 Dec 2026)
+
+### D205 · Google Play and website badges · 23 Dec 2026
+
+The [Android badge](https://onespace.live/#get-the-app) opens [OneSpace: Life Organizer](https://play.google.com/store/apps/details?id=live.onespace.app). The listing is live in production. Use this same direct URL across languages. The earlier 404 and closed testing status described the period before publication.
 
 ### D204 · Branded email · 22 Dec 2026
 
 Supabase Auth stores each project's account email templates. Partner invitations and Founder messages have separate senders in Supabase Edge Functions. Resend delivers the messages. The current 512 px blue and amber mark uses `https://onespace.live/assets/icon-512.png?v=a3cb8ce8`. The query parameter distinguishes this artwork from earlier images in email caches. A source change still requires a separate update to the hosted templates and functions.
 
-The owner reported submitting OneSpace to Google Play for review. Public availability is unconfirmed.
+The owner reported submitting OneSpace to Google Play for review. ⚠️ Pending status OVERRIDDEN by D205 (23 Dec 2026).
 
 ### D203 · Production packages · 22 Dec 2026
 
@@ -466,7 +472,7 @@ The app localizes the tagline at startup, sign-in, appearance previews, account 
 
 **Rollout.** These are source and listing changes. A production binary, submission to review and deployment of authentication templates or backend functions remain separate release steps.
 
-**Google Play.** Replaced the English (United States) and Arabic names and descriptions on 22 Dec. Both are saved as draft changes. Category Lifestyle. Applied Calendar, Lifestyle, Notebook and Productivity from the console tag list. Use natural search terms in the name and descriptions. Play has no separate keyword or Apple-style promotional text field. Production access has been granted. The Android production track was inactive on 21 Dec. Confirm a signed-out public install before promoting that link. No release or review submission in this iteration.
+**Google Play.** Replaced the English (United States) and Arabic names and descriptions on 22 Dec. Both were saved as draft changes on 22 Dec. Category Lifestyle. Applied Calendar, Lifestyle, Notebook and Productivity from the console tag list. Use natural search terms in the name and descriptions. Play has no separate keyword or Apple-style promotional text field. Production access has been granted. The Android production track was inactive on 21 Dec. The verification request from that iteration is superseded by D205. No release or review submission in this iteration.
 
 **App Store.** Revised copy prepared for the publishing provider. Use Lifestyle as primary and consider Productivity as secondary. Review the tags Apple derives from the US listing for relevance. Check privacy answers and the age rating against the shipped app, SDKs and applicable terms before submission. [Existing App Store record](https://apps.apple.com/app/id6848156579). No Apple listing edit has been made.
 
@@ -613,7 +619,7 @@ Code snapshots for this revision — [Android](https://github.com/BoyofKay/OneSp
 
 - **Workflows and storage (D170, 19 Dec 2026):** 9 workflows left in the app repository (§1); build files kept 7 days; OneSpace stored files ≈ 0.2 MB after deleting Play 1.0.0-12/13 and QA 0.1.495. **Resolved for QA:** run 497 successfully stored and published `qa-0.1.497` on 19 Dec, superseding unissued run 496 (D168/D171); no further run 496 retry required. Cause confirmed 19 Dec: the storage limit is shared by all the owner's private repositories, and Hatly held 796 MB (its last stored file 14 Dec; its later builds passed because they store no file). 9 old Hatly files deleted (588 MB, owner approved) and Hatly's Play bundles now kept 7 days (Hatly PR #143); all repositories together now store ≈ 204 MB. The website privacy text (version 1.4) goes live when website branch `iteration/2026-12-19-workflow-cleanup` is merged; the app's privacy text ships with the next app build. No QA database backup any more (QA is test data; Production relies on Supabase's daily backups, 7 days, database only — photos and files are in no backup, open item D142-b).
 
-- **Store links (D159, D161, D188).** The website links to both stores. Play public installation is pending verification after rollout. Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
+- **Store links (D159, D161, D188, D205).** The website links to both stores. The published Google Play listing and website links were verified on 23 Dec 2026. Website: Google Play link live (PR #54); App Store link, Founder removal, free wording and Android invitation links in website PR #55, merged with the owner's approval and published 17 Dec 2026 (quality check, Pages deploy and IndexNow succeeded; live `assetlinks.json` lists both Android apps).
 - **Next Production app build must carry (owner decides when):** (1) Android invitation links for Production (D164, app `iteration/2026-12-17-store-launch`); (2) the in-app FAQ with the store and free wording (D161–D163); (3) the reworded terms (D166, app `iteration/2026-12-17-store-badges-terms`). Until then the app's FAQ still says "closed testing" and "TestFlight".
 - **New icon and logo on trial in QA (D168):** QA APK `qa-0.1.496` (run 496) built and checked but was not published — Actions storage was full (D169); superseded by successfully published `qa-0.1.497` (D171), so no re-run of 496 is needed; owner checks the icon on the home screen (round and square launchers, themed icons) and the logo inside the app, then decides on Production.
 - **Owner decisions (17 Dec 2026):** terms reworded, no re-acceptance (D166); official badges on the website (D165, website PR #56 — merge on owner approval); Founder Outreach kept for now, owner handles it later (D167); real store ratings on the website later (hidden until real ratings exist); next app release not now (D167).
@@ -1349,6 +1355,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Updated only branding in each deployed copy of `onespace-send-invitation`, `founder-join`, `founder-confirm` and `founder-admin`. Retained each environment's existing handlers and JWT requirements. All eight deployments matched the tested source on readback. QA versions in that order are 9, 11, 9 and 15. Production versions are 5, 15, 14 and 15.
 - Checked 68 example renders and all eight generated Auth templates. Inbox appearance and delivery remain untested. The change did not require an app release, database migration or SMTP change.
 
+### 23 Dec 2026 — Google Play badge verification (D205)
+- Confirmed the latest production rollout at 100% in Play Console. Its View on Play URL matches the Android badge on the homepage and comparison page in English, Arabic, Spanish, French and German.
+- Clicked the English homepage badge and verified the app name and install option. Checked the Android invitation link in website source `13887ea9`. No website change, app build or store action was needed.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1356,6 +1366,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-play-badge` | 23 Dec 2026 | D205 Google Play badge verification |
 | `iteration/2026-12-22-email-branding` | 22 Dec 2026 | D204 branded email |
 | `iteration/2026-12-22-production-icons` | 22 Dec 2026 | D203 production icons and release record |
 | `release/2026-12-22-qa506-production-icons` | 22 Dec 2026 | D203 fixed build source based on QA 506, kept for reproducibility |
