@@ -271,12 +271,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D198 | 22 Dec 2026 | **Orbit homepage and media.** Carry the blue Orbit design through the whole homepage. Remove all three floating hero cards for the trip, letter and café. Preserve the rich navigation, solo and shared examples, and store links. The owner approved using the supplied screenshots for the website and promotional video. Keep the originals private, exclude personal account screens and show only JRI wherever the owner appears. Omit real names and email addresses. | Homepage only, in all five languages. |
 | D199 | 22 Dec 2026 | **Homepage benefits.** ⚠️ Supporting paragraphs only OVERRIDDEN by D200 (22 Dec 2026). Explain how OneSpace helps people stay organized and connected, alone or with a partner. Show six concrete features in place of the weekend story. Give long conversations, lost details and too many apps their own lines before OneSpace. Remove the availability instruction under the badges. | All five homepage languages. Keep the D197 opening, D198 Orbit design, media, badges and jump links. |
 | D200 | 22 Dec 2026 | **Homepage introduction.** Restore the two earlier “What is OneSpace?” paragraphs. Keep “Stay organized. Stay connected.” and all other approved homepage content and styling. | All five languages. ⚠️ Review hold only OVERRIDDEN by D201 (22 Dec 2026). Present a private Why OneSpace proposal for review before making any change to that page. |
-| D201 | 22 Dec 2026 | **Why OneSpace.** The owner approved Orbit and Pip and the interactive page in English, Arabic, Spanish, French and German. Keep the existing URLs and working examples. Use approved screenshots where they explain a choice. | The D200 review is complete. Keep the homepage intact and give Why OneSpace its own introduction and interactive examples. |
+| D201 | 22 Dec 2026 | ⚠️ Page layout and example set only OVERRIDDEN by D202 (22 Dec 2026). **Why OneSpace.** The owner approved Orbit and Pip and the interactive page in English, Arabic, Spanish, French and German. Keep the existing URLs and working examples. Use approved screenshots where they explain a choice. | The D200 review is complete. Keep the homepage intact and give Why OneSpace its own introduction and interactive examples. |
+| D202 | 22 Dec 2026 | **Interactive comparison.** Publish the approved Why OneSpace experience in all five languages with animated app elements, working examples and the comparison restored. | Show what the app does for an individual and how two people can take part. Keep the homepage intact. |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D201 page layout and example set only | 22 Dec | D202 | 22 Dec | The owner approved a comparison with interactive examples and app components embedded directly in the page. |
 | D200 Why OneSpace review hold only | 22 Dec | D201 | 22 Dec | The owner approved publishing the reviewed concept across the five languages. |
 | D199 introduction body only | 22 Dec | D200 | 22 Dec | Restore the definition and the invitation and privacy explanation below the retained heading. |
 | D197 dinner and gift example only | 22 Dec | D199 | 22 Dec | Lead the introduction with organization and connection. Keep “Create your own space.” in the hero. |
@@ -340,6 +342,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 22 Dec 2026)
+
+### D202 · Interactive comparison · 22 Dec 2026
+
+“Why does one plan take five apps?” opens the Why OneSpace page at `/compare/` and its Arabic, Spanish, French and German counterparts. A visitor can build a Lisbon trip, try a gift budget, match two movie picks, time a reminder across time zones and make a scrapbook preview. The 13-row comparison can show everything or focus on solo use, partners together or partners living apart. Five more examples open inside the comparison. The examples are local simulations. They do not write to an account or contact a partner.
+
+Use `content/why.html.in`, `content/why_copy.json`, `why_interactive.py` and `assets/why.*` in the website repository. The interface, controls and feedback are localized, including right-to-left Arabic. The original app captures are English. Keep personal information off the site. The new screen recording contains sign-in details and was excluded from the website.
+
+⚠️ Page layout and example set below OVERRIDDEN by D202 (22 Dec 2026).
 
 ### D201 · Why OneSpace · 22 Dec 2026
 
@@ -1304,6 +1314,12 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - All six static checks, 30 interactive browser cases, 10 bookmark and delayed-font checks and 28 navigation and store checks passed. Corrected a letter illustration that covered a button and a German heading that could land under the sticky header.
 - The other generated HTML pages changed only to reference the refreshed Arabic translation file. No mobile code, backend, account data or store changes.
 
+### 22 Dec 2026 — Interactive comparison (D202)
+
+- [Website #70](https://github.com/BoyofKay/onespace-app/pull/70) merged as `13887ea9c`. [Pages run 51144010046](https://github.com/BoyofKay/onespace-app/actions/runs/51144010046) published the updated Why OneSpace pages. All 42 public files checked matched the tested build byte for byte, including five clean URLs, five aliases, all five unchanged homepages and the page assets.
+- All six site checks passed. Chromium passed 15 interactive runs across five languages and three widths (320, 390 and 1440 px), plus 10 motion, old-link and jump-target checks. Corrected the map layout, narrow French heading, sticky-header offset and button movement at the pointer edge.
+- The homepage, app code, backend and stores are unchanged.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1311,6 +1327,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-interactive-comparison` | 22 Dec 2026 | D202 Interactive comparison |
 | `iteration/2026-12-22-why-onespace` | 22 Dec 2026 | D201 Why OneSpace |
 | `iteration/2026-12-22-homepage-introduction` | 22 Dec 2026 | D200 homepage introduction |
 | `iteration/2026-12-22-homepage-benefits` | 22 Dec 2026 | D199 homepage benefits |
@@ -1544,6 +1561,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-interactive-comparison` | 22 Dec 2026 | D202 Interactive comparison |
 | `iteration/2026-12-22-why-onespace` | 22 Dec 2026 | D201 Why OneSpace |
 | `iteration/2026-12-22-homepage-introduction` | 22 Dec 2026 | D200 homepage introduction |
 | `iteration/2026-12-22-homepage-benefits` | 22 Dec 2026 | D199 homepage benefits |
