@@ -1,3 +1,5 @@
+import '../../core/onespace_brand.dart';
+
 /// OneSpace invitation codes are 64 hexadecimal characters.
 ///
 /// The matcher also accepts a pasted email, SMS, link or WhatsApp message.
@@ -49,28 +51,54 @@ String? invitationCodeFromUri(Uri uri, {bool qa = false}) {
 
 /// Resending never creates another code or extends the original expiry.
 /// For security, invitations should be shared only with the intended partner.
-String invitationMessage(String code, {bool qa = false, bool email = false}) {
+String invitationMessage(
+  String code, {
+  bool qa = false,
+  bool email = false,
+  bool arabic = false,
+}) {
   final link = invitationWebLink(code, qa: qa);
+  if (arabic) {
+    if (email) {
+      return 'أودّ أن تكون لنا مساحة مشتركة على OneSpace.\n\n'
+          'اضغط على الرابط للانضمام إليّ\n$link\n\n'
+          'إذا لم يفتح الرابط التطبيق، اختر «فتح في OneSpace» من الصفحة '
+          'أو أدخل رمز الدعوة يدويًا\n$code\n\n'
+          'ستجد معلومات توفر التطبيق على Google Play وApp Store في صفحة الدعوة.\n\n'
+          '${OneSpaceBrand.taglineAr}\nhttps://onespace.live/ar/';
+    }
+    return 'انضم إليّ على OneSpace! 💙\n\n'
+        'افتح دعوتك\n$link\n\n'
+        'إذا لم يكن التطبيق مثبّتًا، اتبع التعليمات في صفحة الدعوة.\n'
+        'رمز الدعوة لإدخاله يدويًا عند الحاجة\n$code\n\n'
+        '${OneSpaceBrand.taglineAr}';
+  }
   if (email) {
     return 'I would love for us to have a space of our own on OneSpace.\n\n'
         'Tap the link below to join me:\n$link\n\n'
         'If the link doesn’t open OneSpace, choose Open in OneSpace on that page, '
         'or enter this code manually:\n$code\n\n'
         'Google Play and App Store availability is shown on the invitation page.\n\n'
-        'OneSpace\nTwo of Us. One Space.\nhttps://onespace.live';
+        '${OneSpaceBrand.tagline}\nhttps://onespace.live';
   }
   return 'Join me on OneSpace! 💙\n\n'
       'Open your invitation:\n$link\n\n'
       'If the app is not installed, use the instructions on that page.\n'
       'Manual invitation code (if needed):\n$code\n\n'
-      'OneSpace · Two of Us. One Space.';
+      '${OneSpaceBrand.tagline}';
 }
 
 /// RFC 6068 mailto is NOT HTML form encoding. Gmail may show `+` literally.
 /// Encode query components with %20 and %0A, not Uri.queryParameters.
-Uri invitationEmailDraftUri(String code, {bool qa = false}) {
-  const subject = 'A little space for us — OneSpace invitation';
-  final message = invitationMessage(code, qa: qa, email: true);
+Uri invitationEmailDraftUri(
+  String code, {
+  bool qa = false,
+  bool arabic = false,
+}) {
+  final subject = arabic
+      ? 'دعوة إلى مساحة مشتركة على OneSpace'
+      : 'A little space for us — OneSpace invitation';
+  final message = invitationMessage(code, qa: qa, email: true, arabic: arabic);
   return Uri(
     scheme: 'mailto',
     query:

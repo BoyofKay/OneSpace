@@ -1,6 +1,8 @@
 // R62: Arabic phrases, keyed by the exact English text shown in the app.
 // tt('English') looks up here; anything missing stays English.
 
+import '../core/onespace_brand.dart';
+
 const Map<String, String> arPhrases = {
   'No matching settings': 'لا توجد إعدادات مطابقة',
   'Search settings': 'البحث في الإعدادات',
@@ -2347,7 +2349,7 @@ const Map<String, String> arPhrases = {
   'Turn into trip': 'تحويل إلى رحلة',
   'Turn your plan into reminders at the right time. Nothing is scheduled automatically.':
       'حوّل خطتك إلى تذكيرات في الوقت المناسب. لا شيء يُجدول تلقائيًا.',
-  'Two of Us. One Space.': 'Two of Us. One Space.',
+  OneSpaceBrand.tagline: OneSpaceBrand.taglineAr,
   'Type': 'النوع',
   'Type DELETE to confirm *': 'اكتب DELETE للتأكيد *',
   'Type at least two characters to search.': 'اكتب حرفين على الأقل للبحث.',

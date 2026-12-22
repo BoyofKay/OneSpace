@@ -9,7 +9,8 @@ subject listed in README.md. Do not hand-edit the generated .html files.
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TAGLINE = "Two of Us. One Space."  # must equal OneSpaceBrand.tagline
+TAGLINE = "All You Need. OneSpace."  # OneSpaceBrand.tagline
+TAGLINE_AR = "كل ما تحتاجه. في مكان واحد."  # OneSpaceBrand.taglineAr
 LOGO = "https://onespace.live/assets/icon-512.png"
 SUPPORT = "support@onespace.live"
 SITE = "https://onespace.live"
@@ -57,7 +58,7 @@ def shell(title: str, heading: str, intro: str, action: str, footnote: str) -> s
 <p style="font-size:13px;line-height:1.7;margin:24px 0 0;color:#5c6e83">{footnote}</p>
 </td></tr>
 <tr><td style="padding:18px 30px 26px;border-top:1px solid #e1e8ef"><strong style="font-size:17px;color:#14213d">OneSpace</strong><br>
-<span style="font-size:12px;line-height:1.7;color:#566a82">{TAGLINE}</span><br>
+<span lang="ar" dir="rtl" style="font-size:12px;line-height:1.7;color:#566a82">{TAGLINE_AR}</span><br>
 <a href="{SITE}" style="font-size:12px;color:#234d82;text-decoration:none">onespace.live</a><br>
 <a href="mailto:{SUPPORT}" style="font-size:12px;color:#566a82;text-decoration:none">{SUPPORT}</a>
 </td></tr></table></body></html>

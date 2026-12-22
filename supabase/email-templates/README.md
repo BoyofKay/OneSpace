@@ -7,10 +7,10 @@ One brand for every email a user receives from the app.
 | Sender (From) | `OneSpace <support@onespace.live>` for every app email: Supabase Auth SMTP in QA **and** Production, and the partner invitation |
 | Reply-To | `support@onespace.live` (a real Zoho mailbox, so replies are read) |
 | Logo | `https://onespace.live/assets/icon-512.png` |
-| Tagline | `Two of Us. One Space.` (same as `OneSpaceBrand.tagline`) |
+| Tagline | `All You Need. OneSpace.` in English and `كل ما تحتاجه. في مكان واحد.` in Arabic, matching `OneSpaceBrand.tagline` and `OneSpaceBrand.taglineAr` |
 | Colours | Navy `#14213D` text, button and links `#234D82`, page `#F3F6FA` |
 | Footer | OneSpace · tagline · onespace.live · support@onespace.live |
-| Language | English only for app emails (for now) |
+| Language | The auth message body is in English. Use the English line in the header and the Arabic line in a right-to-left footer. |
 
 Website Founder emails (`OneSpace Founders <founders@onespace.live>`) and internal website-form mail (`OneSpace Website <website@onespace.live>`) live in the `onespace-app` repo and are not covered here.
 

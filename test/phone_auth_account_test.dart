@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onespace/core/onespace_brand.dart';
 import 'package:onespace/core/usage_events.dart';
 import 'package:onespace/features/auth/auth_gate.dart';
 import 'package:onespace/features/auth/password_recovery_screen.dart';
@@ -114,6 +115,14 @@ void main() {
       'Small sign-in and sign-up stay readable with a lock and one consent sentence (ar: $ar)',
       (tester) async {
         await phone(tester, const SignInScreen(), arabic: ar);
+        final tagline = find.text(
+          ar ? OneSpaceBrand.taglineAr : OneSpaceBrand.tagline,
+        );
+        expect(tagline, findsOneWidget);
+        expect(
+          Directionality.of(tester.element(tagline)),
+          ar ? TextDirection.rtl : TextDirection.ltr,
+        );
         final lock = find.descendant(
           of: find.byKey(const Key('loginPassword')),
           matching: find.byIcon(Icons.lock_outline),
@@ -129,6 +138,7 @@ void main() {
         expect(prompt.textAlign, TextAlign.center);
         expect(prompt.data!.split('\n'), hasLength(2));
         await tap(tester, find.byKey(const Key('authSwitch')));
+        expect(tagline, findsOneWidget);
         expect(lock, findsOneWidget);
         final remember = find.text(ar ? 'تذكّرني' : 'Remember me');
         expect(remember, findsOneWidget);

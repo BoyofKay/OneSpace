@@ -75,9 +75,7 @@ class AccountCover extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               detail!,
-              // The brand tagline stays in English in both locales.
-              textDirection: brand ? TextDirection.ltr : null,
-              textAlign: brand && rtl ? TextAlign.right : TextAlign.start,
+              textAlign: TextAlign.start,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: c.onSurface,
                 height: 1.42,

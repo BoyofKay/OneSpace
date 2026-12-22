@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:onespace/core/app_env.dart';
+import 'package:onespace/core/onespace_brand.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 /// R70: memories, daily selfies and scrapbooks as a PDF, saved and shared or
@@ -18,7 +19,7 @@ class MemoryExport {
   static pw.ThemeData? _theme;
 
   static const site = 'https://onespace.live';
-  static const tagline = 'Two of Us. One Space.';
+  static String get tagline => tt(OneSpaceBrand.tagline);
   static const _brand = PdfColor.fromInt(0xFFB4536B);
   static pw.MemoryImage? _logo;
   static Future<pw.MemoryImage?> _mark() async {
@@ -53,7 +54,7 @@ class MemoryExport {
                 fontWeight: pw.FontWeight.bold,
               ),
             ),
-            pw.Text(
+            _localizedText(
               tagline,
               style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
             ),
@@ -95,17 +96,20 @@ class MemoryExport {
   );
 
   /// The email text that goes with a shared memory.
+  static String _message(String name) => OneSpacePhrases.arabic
+      ? 'تمت مشاركة «$name» معك عبر OneSpace. ستجد ملف PDF مرفقًا.'
+      : '“$name” was shared with you from OneSpace. The PDF is attached.';
+
   static String emailText(String name) =>
-      '"$name" was shared with you from OneSpace.\n\n'
-      'OneSpace: $tagline\nThe app for couples to plan, remember and stay close.\n$site';
+      '${_message(name)}\n\n$tagline\n$site';
   static String emailHtml(String name) =>
-      '<div style="font-family:Arial,sans-serif;color:#3B2F33">'
+      '<div lang="${OneSpacePhrases.lang}" dir="${OneSpacePhrases.arabic ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;color:#3B2F33">'
       '<table role="presentation" style="border-bottom:2px solid #B4536B;padding-bottom:8px;margin-bottom:14px"><tr>'
       '<td><img src="$site/assets/icon-512.png" width="40" height="40" alt="OneSpace" style="border-radius:8px"></td>'
-      '<td style="padding-left:10px"><div style="font-size:20px;font-weight:bold;color:#B4536B">OneSpace</div>'
+      '<td style="padding:0 10px"><div style="font-size:20px;font-weight:bold;color:#B4536B">OneSpace</div>'
       '<div style="font-size:12px;color:#666">$tagline</div></td></tr></table>'
-      '<p>&ldquo;${_html(name)}&rdquo; was shared with you from OneSpace. The PDF is attached.</p>'
-      '<p style="font-size:13px;color:#666">The app for couples to plan, remember and stay close.<br>'
+      '<p>${_html(_message(name))}</p>'
+      '<p style="font-size:13px;color:#666">'
       '<a href="$site" style="color:#B4536B">onespace.live</a></p></div>';
   static String _html(String s) => s
       .replaceAll('&', '&amp;')
@@ -129,8 +133,28 @@ class MemoryExport {
   }
 
   static bool isArabic(String s) => RegExp(r'[؀-ۿ]').hasMatch(s);
-  static pw.TextDirection _dir(String s) =>
-      isArabic(s) ? pw.TextDirection.rtl : pw.TextDirection.ltr;
+
+  // The PDF package breaks fallback glyphs into separate spans before
+  // shaping. Keep Arabic letters together by making Naskh the primary font.
+  static pw.Text _localizedText(
+    String text, {
+    required pw.TextStyle style,
+    pw.TextAlign? textAlign,
+  }) {
+    final rtl = isArabic(text);
+    final fonts = _theme!.defaultTextStyle;
+    return pw.Text(
+      text,
+      textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+      textAlign: textAlign,
+      style: rtl
+          ? style.copyWith(
+              fontNormal: fonts.fontFallback.first,
+              fontFallback: [fonts.font!],
+            )
+          : style,
+    );
+  }
 
   /// Downloads photos from their (signed) addresses; skips any that fail.
   static Future<List<Uint8List>> download(List<String> urls) async {
@@ -176,18 +200,16 @@ class MemoryExport {
             ctx.pageNumber == 1 ? _brandHeader(logo) : pw.SizedBox(),
         footer: (ctx) => _brandFooter(ctx, footer),
         build: (ctx) => [
-          pw.Text(
+          _localizedText(
             title,
-            textDirection: _dir(title),
             style: pw.TextStyle(
               fontSize: 26,
               color: const PdfColor.fromInt(0xFF3B2F33),
             ),
           ),
           pw.SizedBox(height: 4),
-          pw.Text(
+          _localizedText(
             dateLabel,
-            textDirection: _dir(dateLabel),
             style: const pw.TextStyle(fontSize: 11, color: accent),
           ),
           pw.Container(
@@ -233,9 +255,8 @@ class MemoryExport {
                         if (i < captions.length && captions[i].isNotEmpty)
                           pw.Padding(
                             padding: const pw.EdgeInsets.only(top: 4),
-                            child: pw.Text(
+                            child: _localizedText(
                               captions[i],
-                              textDirection: _dir(captions[i]),
                               style: const pw.TextStyle(fontSize: 9),
                             ),
                           ),
@@ -249,9 +270,8 @@ class MemoryExport {
             if (para.trim().isNotEmpty)
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 8),
-                child: pw.Text(
+                child: _localizedText(
                   para.trim(),
-                  textDirection: _dir(para),
                   textAlign: isArabic(para)
                       ? pw.TextAlign.right
                       : pw.TextAlign.left,
@@ -292,9 +312,8 @@ class MemoryExport {
             ctx.pageNumber == 1 ? _brandHeader(logo) : pw.SizedBox(),
         footer: (ctx) => _brandFooter(ctx, footer),
         build: (ctx) => [
-          pw.Text(
+          _localizedText(
             title,
-            textDirection: _dir(title),
             style: pw.TextStyle(
               fontSize: 26,
               color: const PdfColor.fromInt(0xFF3B2F33),

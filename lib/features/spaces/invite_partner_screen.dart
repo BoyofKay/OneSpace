@@ -306,7 +306,11 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
   Future<void> _share(String via) async {
     final code = _token;
     if (code == null) return;
-    final message = invitationMessage(code, qa: !OneSpaceEnv.usesLegacyBackend);
+    final message = invitationMessage(
+      code,
+      qa: !OneSpaceEnv.usesLegacyBackend,
+      arabic: OneSpacePhrases.arabic,
+    );
     final uri = via == 'sms'
         ? Uri.parse('sms:?body=${Uri.encodeComponent(message)}')
         : Uri.parse('https://wa.me/?text=${Uri.encodeComponent(message)}');

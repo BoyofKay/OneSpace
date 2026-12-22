@@ -19,7 +19,7 @@ Applies to all coding agents (ChatGPT, Codex, Claude and others). Owner-approved
 ## OneSpace mobile
 - Normal visibility: private. Follow the project book (`docs/PROJECT_BOOK.md`: section 1 system, section 2 SDLC; the earlier release documents are in its archive); verify current workflow definitions rather than relying on older examples. Do not touch release markers during development. One completed iteration, one intended preview build; production builds and store submissions require the authorized release gate.
 - Maintain separate QA (onespace.qa) and Production (live.onespace.app) apps/backends; QA first, never share data or signing credentials. Preserve private/shared-space boundaries and existing approved deletion rules. Never deploy a database migration to Production solely to test it.
-- Tagline: Two of Us. One Space. iOS builds require the supported macOS workflow; do not substitute Android or change app identifiers.
+- The exact English tagline is `All You Need. OneSpace.` and the Arabic tagline is `كل ما تحتاجه. في مكان واحد.` (D191). iOS builds require the supported macOS workflow; do not substitute Android or change app identifiers.
 
 ## Project book and development process (owner decision, 26 Nov 2026)
 - The single project document is `docs/PROJECT_BOOK.md` in the private repository `BoyofKay/OneSpace` (attach that repository if you work elsewhere). Read its sections 0-5 before acting.

@@ -84,6 +84,21 @@ void main() {
       uri.queryParameters['body'],
       contains(invitationWebLink(code, qa: true).toString()),
     );
-    expect(uri.queryParameters['body'], contains('Two of Us. One Space.'));
+    expect(uri.queryParameters['body'], contains('All You Need. OneSpace.'));
+    expect(invitationMessage(code), endsWith('All You Need. OneSpace.'));
+  });
+
+  test('Arabic messages and email drafts keep the link, code and tagline', () {
+    const code =
+        'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
+    final email = invitationEmailDraftUri(code, arabic: true);
+    for (final text in [
+      invitationMessage(code, arabic: true),
+      email.queryParameters['body']!,
+    ]) {
+      expect(text, contains('كل ما تحتاجه. في مكان واحد.'));
+      expect(text, contains(invitationWebLink(code).toString()));
+      expect(normalizedInvitationCode(text), code);
+    }
   });
 }

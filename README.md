@@ -1,26 +1,30 @@
 # OneSpace
 
-**Two of Us. One Space.** A private Flutter app for couples — living together or apart — that keeps the shared life in one place.
+**All You Need. OneSpace.**
+
+<div lang="ar" dir="rtl"><strong>كل ما تحتاجه. في مكان واحد.</strong></div>
+
+OneSpace is a personal organizer for plans, decisions and memories. Use it independently or create a separate shared space with a partner while retaining your private space.
+
+يجمع OneSpace خططك وقراراتك وذكرياتك في مساحتك الخاصة. استخدمه بمفردك أو أنشئ مساحة مشتركة مع شريكك مع احتفاظ كل منكما بمساحته الخاصة.
 
 - Website: **https://onespace.live** (English, Arabic, Spanish, French, and German). Website source: public repo [BoyofKay/onespace-app](https://github.com/BoyofKay/onespace-app).
 - Canonical launch policy pages: **https://onespace.live/privacy/** · **https://onespace.live/terms/** · **https://onespace.live/delete-account/**. Support: **https://onespace.live/support/**; FAQs: **https://onespace.live/faq/**. Old `.html` addresses redirect to these clean paths.
-- Latest Android preview: **0.1.444** (R80, 17 Nov 2026) on [GitHub Releases](../../releases). iPhone: waiting for the Apple Developer account (TestFlight; see the project book).
+- [QA releases](../../releases) and [current release targets](docs/PROJECT_BOOK.md#3-current-release-targets).
 
 **Continuing this project (any assistant): read [docs/PROJECT_BOOK.md](docs/PROJECT_BOOK.md) first.** It is the single document for how we work, the system, every decision (with overrides) and the history; all earlier documents are archived inside it.
 
-## What the app does (as built at R80)
+## App overview
 
-Five tabs, fixed (D50): **Today · Remember · Coordinate · Connect · Me**
-
-| Tab | What is in it |
+| Area | What you can do |
 |---|---|
-| **Today** | The couple's dashboard: hero with how you live (together/apart), two clocks and weather when apart, next good time to talk, last/next time together; Since you were away; Needs your attention; next 7 days; shortcuts; Quick add. Opens instantly from a saved copy, one server call. |
-| **Remember** | Shared calendar (month/week/day, special dates, public holidays, one-way export to the phone calendar) · To-do lists and checklists · Reminders (me / partner / both, repeat, quiet hours) · Notes (rich text, links, backlinks) · Our places (been there / bucket list, OpenStreetMap) · Counters (only on user request; add from events, special dates, occasions, trips, flights and itinerary; yearly counts and linked dates) · Contact cards (import / save to phone) · Occasions & gifts (budget, gift ideas, preparation timeline). |
-| **Coordinate** | Activities (options with prices/specs, both partners' reactions, conversation with @mentions, voice notes and photos, decision record, change log) · Trips (flight options compared, stays, itinerary, packing, private travel documents). |
-| **Connect** | Letters (sealed until a date) · A little love (manual gestures and private self-reminders — automatic gestures are retired, D1) · Daily check-ins · Shared experiences (movies, shows, music, books, games; mutual picks, both ratings) · Memories (stories, daily selfie together, scrapbook studio with 20+ designs, PDF). |
-| **Me** | Profile and partner, settings (relationship, theme, schedule, holidays, weather), language and currency, help & support (FAQ, contact, report a problem with screenshot), download my data, delete my account. |
+| **Today** | Review the day’s appointments, reminders and updates. Personal and shared items have distinct visibility labels. |
+| **Plan** | Manage a calendar, lists, reminders and occasions. Compare options, record decisions and organize trips. |
+| **Connect** | Keep a personal journal or create scrapbooks. With a partner, share check-ins, letters, gestures and experiences. |
+| **Library** | Revisit memories, notes, places, contact cards, counters and saved items. |
+| **Me** | Open account settings from the profile icon to manage language, display, privacy and sharing. |
 
-Across the app: Shared vs Only me on every item, "Create from this" with linked items both ways, share-in from any app (shops, streaming, Google Flights, Maps, text with dates, photos/PDF) with an "Items to sort" tray, push notifications that say who did what (in the recipient's language), English and Arabic (RTL) per person, nine themes, biometric app lock. Voice commands exist in code but are hidden (D55).
+Each person chooses English or Arabic independently. Keep brand strings in `OneSpaceBrand` and use the active locale in visible copy, invitations and exports.
 
 ## Architecture
 

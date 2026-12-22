@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 import 'core/app_env.dart';
+import 'core/onespace_brand.dart';
 import 'core/android_startup_gate.dart';
 import 'core/ios_build_configuration.dart';
 import 'features/spaces/invitation_link_inbox.dart';
@@ -324,7 +325,13 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text('Two of Us. One Space.'),
+                    Text(
+                      tt(OneSpaceBrand.tagline),
+                      textAlign: TextAlign.center,
+                      textDirection: OneSpacePhrases.arabic
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                    ),
                     const SizedBox(height: 25),
                     if (_busy) ...[
                       const CircularProgressIndicator(),

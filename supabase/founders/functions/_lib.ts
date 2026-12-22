@@ -113,7 +113,7 @@ function shell(lang: string, preheader: string, title: string, body: string, but
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:22px;overflow:hidden;border:1px solid #E7E8EF">
 <tr><td style="background:linear-gradient(135deg,#FFF1EC,#EAF6F7);padding:22px 28px;text-align:${rtl ? 'right' : 'left'}">
 <img src="${SITE}/assets/icon-512.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:10px"> <span style="font-size:20px;font-weight:700;vertical-align:middle;color:#14213D">&nbsp;OneSpace</span>
-<div style="font-size:12px;letter-spacing:.06em;color:#1F6E78;font-weight:700;margin-top:6px">${rtl ? 'نحن الاثنان. مساحة واحدة.' : 'TWO OF US. ONE SPACE.'}</div></td></tr>
+<div style="font-size:12px;color:#1F6E78;font-weight:700;margin-top:6px">${rtl ? 'كل ما تحتاجه. في مكان واحد.' : 'All You Need. OneSpace.'}</div></td></tr>
 <tr><td style="padding:26px 28px 8px;text-align:${rtl ? 'right' : 'left'}">
 <h1 style="font-size:24px;line-height:1.3;margin:0 0 14px;color:#14213D">${title}</h1>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:16px;line-height:1.65;color:#3B4055">${body}${btn}</table>

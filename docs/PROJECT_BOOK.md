@@ -1,6 +1,8 @@
 # OneSpace — Project Book
 
-**Two of Us. One Space.**
+**All You Need. OneSpace.**
+
+<div lang="ar" dir="rtl"><strong>كل ما تحتاجه. في مكان واحد.</strong></div>
 
 This is the **one** document for the whole OneSpace project: how we work, what exists, every decision (with what replaced what), the history, and — at the end — every earlier document kept word for word. It replaces the separate `.md` files that used to live in `docs/`, `validation/` and `release/` of the three repositories (merged here on 26 Nov 2026).
 
@@ -131,7 +133,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 
 ## 3. Current release targets
 
-- **Tagline:** Two of Us. One Space. (exact, D83)
+- **Tagline (D191)** — English `All You Need. OneSpace.` · العربية `كل ما تحتاجه. في مكان واحد.`
 - **QA:** Android [`qa-0.1.505`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.505) from `173cb06`, D187. Owner phone testing is open.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
 - **Store status (21 Dec 2026).** Google Play production track inactive, closed testing listed (D188). iPhone live on the App Store (D161).
@@ -150,7 +152,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | ADR-2026-11-20 | 20 Nov 2026 | **Personal storage belongs to each account; shared storage belongs to the current couple.** No automated archiving, export, restore or "My Archives" on leaving, removal, shared-space deletion or account deletion. When a relationship ends, the pair's shared content is permanently erased after an explicit warning; each person keeps their private records and is unpaired. Account deletion has a 7-day cancelable grace period. Full text: archive, `docs/ADR_2026-11-20_PERSONAL_SHARED_OWNERSHIP_AND_DELETION.md`. | **Active** |
 | D81 | 22 Nov 2026 | **Founding 500 = the first 500 people** (not couples) who confirm their email, on their own or as a couple; website and app share one list matched by email. **No Founder number is ever shown or emailed**; the app shows a "Founder Member" badge. (QA 0318, Production 22 Nov.) | **Active** |
 | D82 | 21–22 Nov 2026 | **Sign-in is email and password.** Google/Apple sign-in buttons only appear if a provider is switched on in Supabase Auth, so they must stay switched off (not re-verified on 26 Nov 2026). | **Active** |
-| D83 | 20 Nov 2026 | **Tagline is exactly "Two of Us. One Space."** An earlier slogan was abandoned; tests block it in the app, emails and documents. | **Active** |
+| D83 | 20 Nov 2026 | **Tagline is exactly "Two of Us. One Space."** An earlier slogan was abandoned; tests block it in the app, emails and documents. | **⚠️ OVERRIDDEN by D191 (22 Dec 2026)** |
 | D84 | 22 Nov 2026 | **Founder eligibility is decided by the server only** (0319): a sign-up cannot make itself a Founder by sending `founder=true`; offers are reserved in server-only metadata and counted so the last places cannot be over-claimed. | **Active** |
 | D85 | 26 Nov 2026 | **AI engineering and build-cost policy** (`AGENTS.md` in all three repositories) adopted: owner = Product Owner; assistants own engineering; approvals needed for production, destructive changes, visibility, credentials and spending; temporary-public procedure for paid builds. | **Active** |
 | D86 | 26 Nov 2026 | **Branch rule** (§2): `main` only; one working branch per iteration, merged back at the end; no branch-from-branch; old branches kept and labelled, not deleted. | **Active** |
@@ -258,12 +260,15 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D187 | 21 Dec 2026 | **Phone review after QA 504.** The owner requested sideways Activity comparisons and separate icons for the four starters. In Occasions, show one order illustration, shorten Wishlist and emphasize amounts. Back from a new scrapbook returns to the template gallery. Match the account button to Search and Notifications. Adopt the blue 1 and amber arc from the D185 wordmark for the QA launcher and startup, retaining the amber QA badge only on launcher assets. | **Released as qa-0.1.505.** Production and store icons unchanged. |
 | D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **⚠️ OVERRIDDEN by D189 (22 Dec 2026)** for copy. Availability checks and publication status retained. |
 | D189 | 22 Dec 2026 | **Store identity and copy.** The owner requested a fresh reading of actual code. Use the product’s solo and shared behavior and the links between planning, connection and memories as the basis for both languages. Editorial proposals in §5 remain unpublished. | **⚠️ OVERRIDDEN by D190 (22 Dec 2026)** for positioning and listing fields. |
-| D190 | 22 Dec 2026 | **Personal organization with optional sharing.** The owner rejected a couples-only identity and single-feature promotion. Lead with the full value of independent use. See §5 for proposed English and Arabic store copy. | **Draft only** |
+| D190 | 22 Dec 2026 | **Personal organization with optional sharing.** The owner rejected a couples-only identity and single-feature promotion. Lead with the full value of independent use. See §5 for proposed English and Arabic store copy. | **⚠️ OVERRIDDEN by D191 (22 Dec 2026)** only for the updated store fields. Independent use and optional sharing remain current. |
+| D191 | 22 Dec 2026 | **OneSpace master tagline.** Owner selected **All You Need. OneSpace.** Use **كل ما تحتاجه. في مكان واحد.** in Arabic. Keep both full stops. Use the same identity for independent and shared use in the app, website, active documentation and store materials. | **Approved wording** |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D83 master tagline | 20 Nov | D191 | 22 Dec | One bilingual brand for people using OneSpace independently or with a partner. |
+| D190 store fields | 22 Dec | D191 | 22 Dec | Revised Play short descriptions, Apple subtitles and full descriptions in both languages. |
 | D189 store text | 22 Dec | D190 | 22 Dec | Reframed both listings around personal use. Sharing with a partner is optional. |
 | D188 store text | 21 Dec | D189 | 22 Dec | Replaced the listing fields in both languages after code review. Store release and pricing decisions are unchanged. |
 | D158 copy and archived prelaunch listing | 15 Dec and earlier | D188 | 21 Dec | English and Arabic store text in §5 replaces earlier proposals. |
@@ -313,7 +318,15 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 22 Dec 2026)
 
-### D190 · Personal organization and optional sharing · 22 Dec 2026
+### D191 · All You Need. OneSpace. · 22 Dec 2026
+
+**English** — All You Need. OneSpace.
+
+**العربية** — كل ما تحتاجه. في مكان واحد.
+
+The app localizes the tagline at startup, sign-in, appearance previews, account information, invitations and memory exports. The public site uses it in the page templates, share copy, social previews and press kit. Earlier screenshots and recordings remain source captures. The website presents the current brand in its demo frames. Preserve dated historical quotations in this book and the release markers.
+
+**Rollout.** These are source and listing changes. A production binary, submission to review and deployment of authentication templates or backend functions remain separate release steps.
 
 **Google Play.** Replaced the English (United States) and Arabic names and descriptions on 22 Dec. Both are saved as draft changes. Category Lifestyle. Applied Calendar, Lifestyle, Notebook and Productivity from the console tag list. Use natural search terms in the name and descriptions. Play has no separate keyword or Apple-style promotional text field. Production access has been granted. The Android production track was inactive on 21 Dec. Confirm a signed-out public install before promoting that link. No release or review submission in this iteration.
 
@@ -324,8 +337,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 **English (US)**
 
 - App name for both stores — OneSpace: Life Organizer
-- Play short description — Organize your day, make decisions and save memories, solo or with a partner
-- Apple subtitle — Plans, decisions & memories
+- Play short description — All You Need. OneSpace. Organize your life on your own or with a partner.
+- Apple subtitle — All You Need. OneSpace.
 - Apple promotional text — Plan your week, compare options for a big decision and save the story of how it turned out. Use OneSpace on your own or share a space with your partner.
 - Apple keywords (98 UTF-8 bytes) — `planner,calendar,tasks,reminders,notes,checklist,journal,travel,shared,couples,scrapbook,countdown`
 
@@ -355,14 +368,16 @@ With a partner, your personal plans sit alongside shared events and to-dos. What
 
 Whether you live together or across time zones, you can check in, send a small gesture or write a letter that stays sealed until a day you choose.
 
+All You Need. OneSpace.
+
 Available in English and Arabic. Each person chooses their own language. For adults 18 and over.
 ```
 
 **Arabic**
 
 - App name for both stores — OneSpace: حياتك في مكان واحد
-- Play short description — نظّم يومك، وقارن خياراتك، واحفظ ذكرياتك بمفردك أو مع شريكك
-- Apple subtitle — خططك وقراراتك وذكرياتك
+- Play short description — كل ما تحتاجه. في مكان واحد. نظّم حياتك بمفردك أو مع شريكك.
+- Apple subtitle — كل ما تحتاجه. في مكان واحد.
 - Apple promotional text — رتّب أسبوعك، وقارن بين الخيارات قبل أن تحسم قرارًا مهمًا، واحتفظ بحكاية التجربة. استخدم OneSpace بمفردك أو أنشئ مساحة مشتركة مع شريكك.
 - Apple keywords (100 UTF-8 bytes) — `تقويم,مهام,ملاحظات,تذكير,سفر,يوميات,مناسبات,شريك,قوائم`
 
@@ -391,6 +406,8 @@ Full description for both stores
 إذا دعوت شريكك، تظهر خططك الشخصية إلى جانب المواعيد والمهام المشتركة. وما تختار له «أنا فقط» يبقى خاصًا بك. ناقشا كل قرار بجانب الخيارات المطروحة، واكتشفا الأفلام التي يرغب كلاكما في مشاهدتها، وخطّطا لرحلة معًا.
 
 وسواء عشتما تحت سقف واحد أو فرّقت بينكما المناطق الزمنية، يمكنك أن تسأل شريكك عن حاله، أو ترسل له لفتة محبّة، أو تكتب رسالة تظلّ مغلقة حتى اليوم الذي تختاره.
+
+كل ما تحتاجه. في مكان واحد.
 
 يتوفر التطبيق بالعربية والإنجليزية، ويختار كل شخص لغته بنفسه. مخصّص لمن بلغوا 18 عامًا فأكثر.
 ```
@@ -1112,6 +1129,10 @@ Checked Android and iOS source against the current app, including both personal 
 
 Rechecked independent workflows against Android, iOS and current app source. Updated the names, descriptions, Apple subtitles, promotional text and search terms in §5. Saved the two revised Play locales as a draft and prepared the Apple provider handoff. No store submission, release or change to the app.
 
+### 22 Dec 2026 — Master tagline for personal and shared use (D191)
+
+Updated the active app and website branding, bilingual store fields, press kit, QA assertions and documentation. English and Arabic keep the same brand for independent users and people sharing with a partner. Earlier decisions and release records remain available in their original wording. The owner requested an Apple provider handoff.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1119,6 +1140,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-tagline` | 22 Dec 2026 | Master tagline in the mobile app and public website repositories (D191) |
 | `iteration/2026-12-22-life-organizer` | 22 Dec 2026 | Personal organization and optional sharing in both store locales (D190) |
 | `iteration/2026-12-22-store-copy` | 22 Dec 2026 | Revised store copy from actual app behavior (D189) |
 | `iteration/2026-12-21-store-metadata` | 21 Dec 2026 | English and Arabic store metadata (D188) |
