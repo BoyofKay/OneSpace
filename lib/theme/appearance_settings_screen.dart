@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/onespace_brand.dart';
+import '../l10n/onespace_strings.dart';
 import '../l10n/phrases.dart';
 import 'onespace_appearance.dart';
 import 'space_design.dart';
@@ -97,8 +97,7 @@ class _AppearanceState extends State<AppearanceSettingsScreen> {
                                 const SpaceWordmark(size: 22),
                                 const SizedBox(height: 6),
                                 Text(
-                                  OneSpaceBrand.tagline,
-                                  textDirection: TextDirection.ltr,
+                                  tr(context, 'tagline'),
                                   style: TextStyle(
                                     color: selected.sub,
                                     fontSize: 14,

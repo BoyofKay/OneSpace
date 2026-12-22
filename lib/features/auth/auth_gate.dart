@@ -582,6 +582,7 @@ class _SignInScreenState extends State<SignInScreen> {
       child: AccessPage(
         title: registering ? tr(context, 'createAccount') : greeting,
         language: true,
+        showTagline: true,
         loading: loading,
         support: true,
         action: FilledButton(

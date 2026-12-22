@@ -91,6 +91,7 @@ Future<void> showInvitationEmailDialog(
                       final uri = invitationEmailDraftUri(
                         token,
                         qa: !OneSpaceEnv.usesLegacyBackend,
+                        arabic: OneSpacePhrases.arabic,
                       );
                       final opened = await launchUrl(
                         uri,

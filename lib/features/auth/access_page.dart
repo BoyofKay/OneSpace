@@ -1,5 +1,6 @@
 import 'package:onespace/theme/space_wordmark.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onespace/l10n/onespace_strings.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
 
@@ -18,6 +19,7 @@ class AccessPage extends StatelessWidget {
     this.secondary = const [],
     this.cancel,
     this.language = false,
+    this.showTagline = false,
     this.loading = false,
     this.support = false,
   });
@@ -27,6 +29,7 @@ class AccessPage extends StatelessWidget {
   final List<Widget> secondary;
   final VoidCallback? cancel;
   final bool language;
+  final bool showTagline;
   final bool loading;
   final bool support;
 
@@ -78,6 +81,18 @@ class AccessPage extends StatelessWidget {
                             ),
                           SizedBox(height: compact ? 14 : 34),
                           const Center(child: SpaceWordmark(size: 22)),
+                          if (showTagline) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              tr(context, 'tagline'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: colors.sub,
+                                fontSize: 14,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Semantics(
                             header: true,

@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'onespace_appearance.dart';
-import '../core/onespace_brand.dart';
+import '../l10n/onespace_strings.dart';
 
 /// A shared illustration for profile, palette thumbnails and appearance preview.
 /// Each palette uses its real canvas and seed. The ink is decorative only.
@@ -181,7 +181,7 @@ class ThemeConceptCard extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      hint: OneSpaceBrand.tagline,
+      hint: tr(context, 'tagline'),
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(

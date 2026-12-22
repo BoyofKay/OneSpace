@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onespace/core/onespace_brand.dart';
 
 const _logo = 'https://onespace.live/assets/icon-512.png';
 
@@ -32,7 +33,9 @@ void main() {
       ).readAsStringSync(),
     };
     sources.forEach((path, source) {
-      expect(source, contains('Two of Us. One Space.'), reason: path);
+      expect(source, contains(OneSpaceBrand.tagline), reason: path);
+      expect(source, contains(OneSpaceBrand.taglineAr), reason: path);
+      expect(source, contains('lang="ar" dir="rtl"'), reason: path);
       expect(
         source,
         isNot(contains('One Life. Two Places. One Space.')),
@@ -46,6 +49,13 @@ void main() {
       );
       expect(source, contains('mailto:support@onespace.live'), reason: path);
     });
+  });
+
+  test('founder emails use each language’s approved tagline', () {
+    final source = File('supabase/founders/functions/_lib.ts')
+        .readAsStringSync();
+    expect(source, contains(OneSpaceBrand.tagline));
+    expect(source, contains(OneSpaceBrand.taglineAr));
   });
 
   test('auth templates keep the Supabase variables they need', () {

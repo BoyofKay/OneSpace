@@ -1,4 +1,5 @@
 import 'package:onespace/theme/space_wordmark.dart';
+import 'package:onespace/core/onespace_brand.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/profile/account_surfaces.dart';
 import 'package:onespace/features/notifications/notification_art.dart';
@@ -44,10 +45,12 @@ void main() {
                   ),
                   body: ListView(
                     children: [
-                      const AccountCover(
+                      AccountCover(
                         title: 'OneSpace',
                         brand: true,
-                        detail: 'Two of Us. One Space.',
+                        detail: rtl
+                            ? OneSpaceBrand.taglineAr
+                            : OneSpaceBrand.tagline,
                       ),
                       for (final unread in [true, false])
                         SceneHeader(
@@ -195,6 +198,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(SpaceWordmark), findsOneWidget);
+      expect(find.text(OneSpaceBrand.tagline), findsOneWidget);
       expect(
         tester.getCenter(find.byType(SpaceWordmark)).dx,
         closeTo(tester.getCenter(find.byKey(const Key('loginSubmit'))).dx, 1),

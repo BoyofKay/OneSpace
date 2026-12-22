@@ -5,11 +5,11 @@ void main() {
   test('OneSpace uses the approved brand tagline in both locales', () {
     expect(
       OneSpaceStrings.forLanguage('en', 'tagline'),
-      'Two of Us. One Space.',
+      'All You Need. OneSpace.',
     );
     expect(
       OneSpaceStrings.forLanguage('ar', 'tagline'),
-      'Two of Us. One Space.',
+      'كل ما تحتاجه. في مكان واحد.',
     );
   });
 

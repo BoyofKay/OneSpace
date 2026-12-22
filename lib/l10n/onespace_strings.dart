@@ -184,7 +184,7 @@ class OneSpaceStrings {
     'openingSpace': 'Opening your space…',
     'dashboardStatsUnavailable':
         'Some dashboard totals are unavailable. Pull to refresh or retry.',
-    'spaceSubtitle': 'A private home for the two of you.',
+    'spaceSubtitle': OneSpaceBrand.tagline,
     'createSpaceTitle': 'Create your shared space',
     'createSpaceDescription':
         'Start a private space, then invite your partner to join.',
@@ -495,7 +495,7 @@ class OneSpaceStrings {
     'calendarBirthday': 'عيد ميلاد',
     'calendarAnniversary': 'ذكرى سنوية',
     'calendarSpecial': 'يوم مميز',
-    'tagline': OneSpaceBrand.tagline,
+    'tagline': OneSpaceBrand.taglineAr,
     'welcome': 'مرحبًا بعودتك',
     'createAccount': 'أنشئ حسابك',
     'yourName': 'الاسم المعروض',
@@ -579,7 +579,7 @@ class OneSpaceStrings {
     'openingSpace': 'جارٍ فتح مساحتك…',
     'dashboardStatsUnavailable':
         'تعذّر تحميل بعض إحصاءات اللوحة. اسحب للتحديث أو أعد المحاولة.',
-    'spaceSubtitle': 'مساحة خاصة لكما.',
+    'spaceSubtitle': OneSpaceBrand.taglineAr,
     'createSpaceTitle': 'إنشاء مساحة مشتركة',
     'createSpaceDescription': 'ابدأ بمساحة خاصة ثم ادعُ شريكك للانضمام.',
     'createSpaceButton': 'إنشاء مساحتنا',

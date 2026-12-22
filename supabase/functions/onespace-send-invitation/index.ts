@@ -27,6 +27,8 @@ function storePanel(url:string,kind:"play"|"apple"):string{
 }
 function renderEmail(name:string,code:string,expiresAt:string,isQa:boolean){
   const site="https://onespace.live";
+  const tagline="All You Need. OneSpace.";
+  const taglineAr="كل ما تحتاجه. في مكان واحد.";
   const link=new URL(isQa?"/qa-invite/":"/app-invite/",site);
   link.searchParams.set("code",code);
   const safeUrl=escapeHtml(link.toString());
@@ -51,8 +53,8 @@ ${code}
 
 This invitation expires in ${left}. The code is the same when resent.
 
-OneSpace
-Two of Us. One Space.
+${tagline}
+${taglineAr}
 https://onespace.live
 support@onespace.live`;
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
@@ -64,7 +66,7 @@ support@onespace.live`;
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="vertical-align:middle;padding-right:12px"><img alt="" src="https://onespace.live/assets/icon-512.png" width="52" height="52" style="display:block;border:0"></td>
 <td style="vertical-align:middle"><div style="font-size:24px;font-weight:bold;letter-spacing:-0.3px;color:#14213D;line-height:1.1">OneSpace</div>
-<div style="font-size:13px;color:#51657A;line-height:1.4;margin-top:3px">Two of Us. One Space.</div></td></tr></table>
+<div style="font-size:13px;color:#51657A;line-height:1.4;margin-top:3px">${tagline}</div></td></tr></table>
 <h1 style="font-size:25px;line-height:1.28;margin:19px 0 12px;color:#14213D">A little space for us.</h1>
 <p style="font-size:16px;line-height:1.65;color:#354B63;margin:0 0 14px"><strong>${sender}</strong> has invited you to share a private space on OneSpace.</p>
 <p style="font-size:15px;line-height:1.65;color:#354B63;margin:0 0 18px">A place to remember little things, make plans, and stay connected.</p>
@@ -83,7 +85,7 @@ support@onespace.live`;
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="vertical-align:middle;padding-right:12px"><img src="https://onespace.live/assets/icon-512.png" alt="" width="40" height="40" style="display:block"></td>
 <td><strong style="font-size:20px;color:#14213D">OneSpace</strong><br>
-<span style="font-size:12px;color:#51657A">Two of Us. One Space.</span><br>
+<span lang="ar" dir="rtl" style="font-size:12px;color:#51657A">${taglineAr}</span><br>
 <a href="${site}" style="font-size:12px;color:#234D82;text-decoration:none">onespace.live</a><br>
 <a href="mailto:support@onespace.live" style="font-size:12px;color:#51657A;text-decoration:none">support@onespace.live</a></td></tr></table>
 </td></tr></table>
