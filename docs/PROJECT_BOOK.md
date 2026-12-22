@@ -270,12 +270,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D197 | 22 Dec 2026 | **Homepage invitation.** Lead with “Create your own space.” Follow with an optional invitation to a partner. ⚠️ Dinner and gift example only OVERRIDDEN by D199 (22 Dec 2026). Explain personal and shared spaces with an example of planning dinner while keeping a gift a surprise. | Homepage opening in all five languages. D191 remains the master tagline. |
 | D198 | 22 Dec 2026 | **Orbit homepage and media.** Carry the blue Orbit design through the whole homepage. Remove all three floating hero cards for the trip, letter and café. Preserve the rich navigation, solo and shared examples, and store links. The owner approved using the supplied screenshots for the website and promotional video. Keep the originals private, exclude personal account screens and show only JRI wherever the owner appears. Omit real names and email addresses. | Homepage only, in all five languages. |
 | D199 | 22 Dec 2026 | **Homepage benefits.** ⚠️ Supporting paragraphs only OVERRIDDEN by D200 (22 Dec 2026). Explain how OneSpace helps people stay organized and connected, alone or with a partner. Show six concrete features in place of the weekend story. Give long conversations, lost details and too many apps their own lines before OneSpace. Remove the availability instruction under the badges. | All five homepage languages. Keep the D197 opening, D198 Orbit design, media, badges and jump links. |
-| D200 | 22 Dec 2026 | **Homepage introduction.** Restore the two earlier “What is OneSpace?” paragraphs. Keep “Stay organized. Stay connected.” and all other approved homepage content and styling. | All five languages. Present a private Why OneSpace proposal for review before making any change to that page. |
+| D200 | 22 Dec 2026 | **Homepage introduction.** Restore the two earlier “What is OneSpace?” paragraphs. Keep “Stay organized. Stay connected.” and all other approved homepage content and styling. | All five languages. ⚠️ Review hold only OVERRIDDEN by D201 (22 Dec 2026). Present a private Why OneSpace proposal for review before making any change to that page. |
+| D201 | 22 Dec 2026 | **Why OneSpace.** The owner approved Orbit and Pip and the interactive page in English, Arabic, Spanish, French and German. Keep the existing URLs and working examples. Use approved screenshots where they explain a choice. | The D200 review is complete. Keep the homepage intact and give Why OneSpace its own introduction and interactive examples. |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D200 Why OneSpace review hold only | 22 Dec | D201 | 22 Dec | The owner approved publishing the reviewed concept across the five languages. |
 | D199 introduction body only | 22 Dec | D200 | 22 Dec | Restore the definition and the invitation and privacy explanation below the retained heading. |
 | D197 dinner and gift example only | 22 Dec | D199 | 22 Dec | Lead the introduction with organization and connection. Keep “Create your own space.” in the hero. |
 | D197 separate hero label only | 22 Dec | D198 | 22 Dec | The Orbit hero opens directly with “Create your own space.” Keep the tagline in the header, footer and metadata. |
@@ -339,11 +341,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 22 Dec 2026)
 
+### D201 · Why OneSpace · 22 Dec 2026
+
+The homepage invites visitors to create a space. The five public `/compare/` pages open with Orbit and Pip and “Life doesn’t fit in a calendar.” Visitors can compare desks on their own, plan a birthday budget together, open a scheduled letter across time zones or make a shared movie pick. Each example runs in the browser with fictional data and can be replayed. The privacy example opens the approved English scrapbook capture with localized explanations of the two visibility settings. It contains no account details.
+
+**Discussed, not decided.** The owner suggested reviewing Dribbble’s app screenshots for ideas. A possible next step is a short sequence of real app screens on the Trips page. This iteration keeps the approved design and uses no third-party artwork.
+
 ### D200 · Homepage introduction · 22 Dec 2026
 
 The five homepages retain the D199 heading. The restored English text reads “OneSpace is a personal organizer for your calendar, notes, favorite places and memories.” The next paragraph reads “If your partner accepts your invitation, you get a shared space to compare options and decide together. Your private space stays yours.”
 
-**Discussed, not decided.** The private English and Arabic Why OneSpace concept pairs Orbit with a proposed orange character, Pip. Visitors can try a personal comparison, occasion budgeting, a sealed letter and a shared movie pick. The owner asked to review the concept before implementation. The public `/compare/` pages remain unchanged.
+⚠️ Review hold only OVERRIDDEN by D201 (22 Dec 2026). **Discussed, not decided.** The private English and Arabic Why OneSpace concept pairs Orbit with a proposed orange character, Pip. Visitors can try a personal comparison, occasion budgeting, a sealed letter and a shared movie pick. The owner asked to review the concept before implementation. The public `/compare/` pages remain unchanged.
 
 ### D199 · Homepage benefits · 22 Dec 2026
 
@@ -1290,6 +1298,12 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - All six static checks, 30 homepage layout cases and 28 navigation and store checks passed. The only change to other generated pages was the translation file version.
 - Reviewed the Why OneSpace content and prepared a private concept outside the site repository. This entry documents the work. No mobile code, backend or store changes.
 
+### 22 Dec 2026 — Why OneSpace (D201)
+
+- [Website #69](https://github.com/BoyofKay/onespace-app/pull/69) merged as `86cae0cd`. [Pages run 51128092904](https://github.com/BoyofKay/onespace-app/actions/runs/51128092904) published the five localized pages and preserved legacy links. Verified the five live pages, their legacy entries, all five homepages, the scripts, styles and the new artwork.
+- All six static checks, 30 interactive browser cases, 10 bookmark and delayed-font checks and 28 navigation and store checks passed. Corrected a letter illustration that covered a button and a German heading that could land under the sticky header.
+- The other generated HTML pages changed only to reference the refreshed Arabic translation file. No mobile code, backend, account data or store changes.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1297,6 +1311,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-why-onespace` | 22 Dec 2026 | D201 Why OneSpace |
 | `iteration/2026-12-22-homepage-introduction` | 22 Dec 2026 | D200 homepage introduction |
 | `iteration/2026-12-22-homepage-benefits` | 22 Dec 2026 | D199 homepage benefits |
 | `iteration/2026-12-22-homepage-media` | 22 Dec 2026 | D198 homepage media |
@@ -1529,6 +1544,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-why-onespace` | 22 Dec 2026 | D201 Why OneSpace |
 | `iteration/2026-12-22-homepage-introduction` | 22 Dec 2026 | D200 homepage introduction |
 | `iteration/2026-12-22-homepage-benefits` | 22 Dec 2026 | D199 homepage benefits |
 | `iteration/2026-12-22-homepage-media` | 22 Dec 2026 | D198 homepage media |
