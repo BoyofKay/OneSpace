@@ -1,3 +1,15 @@
+# OneSpace QA — Subscription access and Founder year (22 Dec 2026, D192)
+Require-Firebase-Config: true
+
+One Android QA release from PR #162 at dda3befbb4da243eaaa4ee06a160265470a7808b. QA has 0348 through 0351. Simulated purchases only. No production release or charge.
+
+- In Me → Subscription, verify the start from signup or rollout, the free trial or Founder year and coverage for a linked partner. Check both languages.
+- Choose Expire access. View, edit, complete and delete existing items. Try a new item or attachment. Support and account controls stay open.
+- Simulate Monthly or Annual, stop renewal, expire, restore, and reset. On the receiving partner account, reset any override and refresh.
+- In Command Center → Subscriptions → QA, check the audited offer controls. Original grants keep their dates.
+
+---
+
 # OneSpace QA — Phone feedback on QA 504 (21 Dec 2026, D187)
 Require-Firebase-Config: true
 
