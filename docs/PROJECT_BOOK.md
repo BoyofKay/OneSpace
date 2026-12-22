@@ -134,7 +134,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 ## 3. Current release targets
 
 - **Tagline (D191)** — English `All You Need. OneSpace.` · العربية `كل ما تحتاجه. في مكان واحد.`
-- **QA** · Android [`qa-0.1.506`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.506) includes D192 and the subscription simulator. D193 mobile changes are for the next combined release.
+- **QA** · Android [`qa-0.1.506`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.506) includes D192 and the subscription simulator. D193 and D194 mobile changes are for the next combined release.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
 - **Store status (22 Dec 2026).** Play Console shows production access granted, with build 13 on the closed Alpha track. The public details link returns 404 to visitors without access. iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
@@ -150,7 +150,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | # | Date | Decision | Status |
 |---|---|---|---|
 | ADR-2026-11-20 | 20 Nov 2026 | **Personal storage belongs to each account; shared storage belongs to the current couple.** No automated archiving, export, restore or "My Archives" on leaving, removal, shared-space deletion or account deletion. When a relationship ends, the pair's shared content is permanently erased after an explicit warning; each person keeps their private records and is unpaired. Account deletion has a 7-day cancelable grace period. Full text: archive, `docs/ADR_2026-11-20_PERSONAL_SHARED_OWNERSHIP_AND_DELETION.md`. | **Active** |
-| D81 | 22 Nov 2026 | **Founding 500 = the first 500 people** (not couples) who confirm their email, on their own or as a couple; website and app share one list matched by email. **No Founder number is ever shown or emailed**; the app shows a "Founder Member" badge. (QA 0318, Production 22 Nov.) | **Active** |
+| D81 | 22 Nov 2026 | **Fixed quota ⚠️ OVERRIDDEN by D194 (22 Dec 2026). Founding 500 = the first 500 people** (not couples) who confirm their email, on their own or as a couple; website and app share one list matched by email. **No Founder number is ever shown or emailed**; the app shows a "Founder Member" badge. (QA 0318, Production 22 Nov.) | **Active** |
 | D82 | 21–22 Nov 2026 | **Sign-in is email and password.** Google/Apple sign-in buttons only appear if a provider is switched on in Supabase Auth, so they must stay switched off (not re-verified on 26 Nov 2026). | **Active** |
 | D83 | 20 Nov 2026 | **Tagline is exactly "Two of Us. One Space."** An earlier slogan was abandoned; tests block it in the app, emails and documents. | **⚠️ OVERRIDDEN by D191 (22 Dec 2026)** |
 | D84 | 22 Nov 2026 | **Founder eligibility is decided by the server only** (0319): a sign-up cannot make itself a Founder by sending `founder=true`; offers are reserved in server-only metadata and counted so the last places cannot be over-claimed. | **Active** |
@@ -263,12 +263,15 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D190 | 22 Dec 2026 | **Personal organization with optional sharing.** The owner rejected a couples-only identity and single-feature promotion. Lead with the full value of independent use. See §5 for proposed English and Arabic store copy. | **⚠️ OVERRIDDEN by D191 (22 Dec 2026)** only for the updated store fields. Independent use and optional sharing remain current. |
 | D191 | 22 Dec 2026 | **OneSpace master tagline.** Owner selected **All You Need. OneSpace.** Use **كل ما تحتاجه. في مكان واحد.** in Arabic. Keep both full stops. Use the same identity for independent and shared use in the app, website, active documentation and store materials. | **Approved wording** |
 | D192 | 22 Dec 2026 | **Advance notice wording ⚠️ OVERRIDDEN by D193 (22 Dec 2026). Free period, then a subscription.** The owner selected an initial 30 days or one calendar year instead for verified Founders, from account creation or rollout, whichever is later. One paid account or Founder year covers a current linked partner, without changing any private data rights. After expiry, customers keep their items and cannot create new ones. Command Center controls trial length and USD reference amounts. The stores control actual prices. Initial US offers are $3.99 monthly and $29.99 annually. | **QA authorized. Production billing pending.** |
-| D193 | 22 Dec 2026 | **Customer wording, versions and campaigns.** Present the agreed subscription model in the app and on the website. Restore the approved localized badges and align section bookmarks. Show Android and iOS versions in Command Center, allow custom notifications and generate tracked links. The owner authorized the version and announcement database changes in both environments after QA. | **Approved.** No change to real billing or store releases. |
+| D193 | 22 Dec 2026 | **Customer rollout wording and dashboard placement ⚠️ OVERRIDDEN by D194 (22 Dec 2026). Customer wording, versions and campaigns.** Present the agreed subscription model in the app and on the website. Restore the approved localized badges and align section bookmarks. Show Android and iOS versions in Command Center, allow custom notifications and generate tracked links. The owner authorized the version and announcement database changes in both environments after QA. | **Approved.** No change to real billing or store releases. |
+| D194 | 22 Dec 2026 | **Founder enrollment and navigation.** The owner authorized independent controls on QA and Production. Keep the 500-person cap and both timers off at deployment. An explicit start in Command Center closes new offers one calendar month later or when places run out, whichever comes first. Preserve promised places and full Founder years. Keep the rollout rule internal. Move version monitoring to the end of Mobile App and announcements to the end of Communications. | Approved for both environments. No authorization to start the window, charge customers or publish a store release. |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D81 fixed quota only | 22 Nov | D194 | 22 Dec | Use an adjustable person limit and an optional, manually started calendar month. Server reservations under D84 remain in force. |
+| D193 dashboard placement and customer rollout wording | 22 Dec | D194 | 22 Dec | Separate the two panels and leave account migration rules out of public copy. |
 | D192 advance notice wording | 22 Dec | D193 | 22 Dec | State the agreed offer in the present tense. No change to the trial, price or expiry rules. |
 | D163 free pricing wording | 17 Dec | D192 | 22 Dec | Advance notice of the new model. The public release remains free until activation. |
 | D83 master tagline | 20 Nov | D191 | 22 Dec | One bilingual brand for people using OneSpace independently or with a partner. |
@@ -322,13 +325,23 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 22 Dec 2026)
 
+### D194 · Founder control, store navigation and version accuracy · 22 Dec 2026
+
+**Founder enrollment.** In Command Center 1.9.0, open Subscriptions and select QA or Production. The first panel works independently of store billing. The initial cap is 500 people per project. Confirmed people and pending app offers both occupy places. App and website confirmations with the same email share a place. The Website and Founder Outreach pages count historical invitation groups separately. The public signup form remains retired.
+
+**Operator actions.** Adjust member limit allows 1 to 500, never below places already used. Setting it to the occupied count closes new offers immediately. Raising a lower cap can reopen places before the deadline. Only Start one-month window, the exact environment confirmation and the final Start button start the timer. No automatic start on Play release. The database calculates one calendar month in Riyadh, including short months. There is no pause, extension or restart. Closing enrollment preserves existing offers, badges, subscription access and partner coverage. Ordinary account creation continues. The original later-of-registration-and-rollout protection stays in the subscription code.
+
+**Database controls.** Migration 0353 saves the two prior definitions and serializes the app, legacy invitations and settings on the same lock. It records settings changes and only an aggregate for retired app-only places. Command Center uses the access-controlled Worker, a separate operations key for each project, environment matching and the current revision. Only a verified operation can change settings. No new billing dependency.
+
+**Mobile reporting.** Mobile App ends with version monitoring after Google Play. Communications ends with push diagnostics, composition and history. A signed-in user with usage sharing enabled reports the native version and build. Push consent is separate. For the next store packages, supply the intended Android version name and the iOS provider script's fifth argument explicitly. Both default to 1.0.0. Use a higher Android version code and the provider's correct iOS build. Check both signed installs against the dashboard after sync. Build 13 on closed testing predates these changes.
+
 ### D193 · Customer information, build reporting and outreach · 22 Dec 2026
 
 **Public and mobile copy.** The five public languages and English and Arabic app help describe 30 days, a full year for verified Founders and US monthly and yearly prices of $3.99 and $29.99. Expiry preserves existing permissions. No new content or uploads until access is restored. D192 production billing prerequisites still apply.
 
 **Changing the FAQ.** Edit the shared website sources under `content/faq/` and run `python3 build.py`. Keep stable group and item IDs. The site publishes a plain-text English and Arabic feed at `/assets/app-faq-v1.json`. Use `tools/faq/sync_faq.py` for the next app's bundled fallback. Starting with the next mobile build, opening FAQs checks the feed after six hours. A valid cache lasts up to seven days if offline. The screen starts with the bundled version. Legal acceptance, purchases and navigation stay in the binary.
 
-**Command Center 1.8.0.** The Overview and website monitor use D191. Versions & push shows 30 days of account reports by platform and the latest installed build per reporting installation. Usage sharing controls version reporting. Legacy placeholders such as `dev` appear as Unknown. The app reuses its random installation ID and reports the native version and build at sign-in and on resume after 12 hours. A report expires after 180 days of inactivity. The new setting under Me → Settings → Notifications opts into announcements separately from personal reminders and phone permission. Default is off.
+**Command Center 1.8.0 (placement superseded by D194).** The Overview and website monitor use D191. Versions & push shows 30 days of account reports by platform and the latest installed build per reporting installation. Usage sharing controls version reporting. Legacy placeholders such as `dev` appear as Unknown. The app reuses its random installation ID and reports the native version and build at sign-in and on resume after 12 hours. A report expires after 180 days of inactivity. The new setting under Me → Settings → Notifications opts into announcements separately from personal reminders and phone permission. Default is off.
 
 **Sending.** Select QA or Production and choose platform, language and optionally a version. Write the title and message in the chosen language. Review audience checks eligible registrations without sending. Check the numbers, type the exact environment confirmation and press Send. The preview is valid for ten minutes for that message and audience. Quiet hours apply. Accepted counts reflect Firebase acceptance. The administrator history excludes recipients, tokens and message bodies.
 
@@ -1179,6 +1192,13 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - [App #163](https://github.com/BoyofKay/OneSpace/pull/163) passed 728 Flutter tests locally and the [iOS preflight](https://github.com/BoyofKay/OneSpace/actions/runs/51051940735). The 20 public pages, 10 badges, FAQ feed and both navigation assets matched the deployed website. Verified both environments on the live dashboard, reviewed a QA message with zero eligible devices and generated a campaign link without saving a test record.
 - The live check found a retired slogan on Overview. [Command Center #58](https://github.com/BoyofKay/OneSpace-Command/pull/58) corrects the last dashboard label and checks the current tagline on the public site. All 289 local Command Center tests passed.
 
+### 22 Dec 2026 — Founder enrollment and release navigation (D194)
+
+- Applied 0353 to QA and ran the rollback suite before applying the same migration to Production. Tested the count and time boundaries, pending confirmations, existing awards, invited partners, administrator checks and normal registration. Read back both projects with a 500-person limit, no start or end date and no settings changes.
+- [Website #62](https://github.com/BoyofKay/onespace-app/pull/62) reserves image dimensions and corrects late font shifts at the store section. Updated five-language help, terms, invitation copy and the app FAQ feed. Tested bookmark jumps and manual scrolling.
+- [Command Center #59](https://github.com/BoyofKay/OneSpace-Command/pull/59) adds the controls and moves version and push reports. All 304 local tests passed. Browser checks simulated both environments, switching, review, conflicts and expiry.
+- Mobile source updates the bundled help and terms, captures iOS metadata before the first usage flush and avoids duplicate Android QA suffixes. The iOS provider can pass the marketing version independently of the build. All 729 Flutter tests and 12 iOS source checks passed locally. No new store or QA package, notification or billing activation.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1186,6 +1206,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-store-navigation-and-reporting` | 22 Dec 2026 | D194 Founder enrollment, reporting and navigation |
 | `iteration/2026-12-22-subscription-copy-and-outreach` | 22 Dec 2026 | D193 subscription copy, versions and outreach |
 | `iteration/2026-12-22-subscriptions` | 22 Dec 2026 | D192 subscription access and pricing |
 | `iteration/2026-12-22-tagline` | 22 Dec 2026 | Master tagline in the mobile app and public website repositories (D191) |
@@ -1351,6 +1372,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 | Branch | Last commit | Label |
 |---|---|---|
 | `iteration/2026-12-22-command-brand-check` | 22 Dec 2026 | D193 live check of D191 branding |
+| `iteration/2026-12-22-store-navigation-and-reporting` | 22 Dec 2026 | D194 Founder enrollment, reporting and navigation |
 | `iteration/2026-12-22-subscription-copy-and-outreach` | 22 Dec 2026 | D193 subscription copy, versions and outreach |
 | `iteration/2026-12-22-subscriptions` | 22 Dec 2026 | D192 subscription access and pricing |
 | `cc-review` | 17 Nov 2026 | Merged (PR #36) |
@@ -1409,6 +1431,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-store-navigation-and-reporting` | 22 Dec 2026 | D194 Founder enrollment, reporting and navigation |
 | `iteration/2026-12-22-subscription-copy-and-outreach` | 22 Dec 2026 | D193 subscription copy, versions and outreach |
 | `iteration/2026-12-22-subscriptions` | 22 Dec 2026 | D192 subscription access and pricing |
 | `iteration/2026-12-21-website-seo` | 21 Dec 2026 | Website draft PR #58 (D188) |

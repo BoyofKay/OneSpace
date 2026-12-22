@@ -1,7 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/core/installed_build.dart';
+import 'package:onespace/core/ios_build_configuration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -16,8 +20,24 @@ void main() {
       'version': '0.1.506-qa',
       'build': '506',
     });
-    expect(qa?.version, '0.1.506');
-    expect(qa?.build, '506');
+    if (OneSpaceEnv.isProduction) {
+      expect(qa, isNull, reason: 'Do not accept QA labels in Production');
+    } else {
+      expect(qa?.version, '0.1.506');
+      expect(qa?.build, '506');
+      expect(InstalledBuild.usageVersion('0.1.506-qa'), '0.1.506-qa');
+      expect(InstalledBuild.usageVersion(qa!.version), '0.1.506-qa');
+    }
+    final android = InstalledBuild.parse('android', {
+      'version': '1.0.1',
+      'build': '14',
+    });
+    expect(android?.version, '1.0.1');
+    expect(android?.build, '14');
+    expect(
+      InstalledBuild.usageVersion(android!.version),
+      OneSpaceEnv.isProduction ? '1.0.1' : '1.0.1-qa',
+    );
     final ios = InstalledBuild.parse('ios', {
       'version': '1.1.0',
       'build': '4.8.1',
@@ -32,6 +52,45 @@ void main() {
     ]) {
       expect(InstalledBuild.parse('ios', values), isNull);
     }
+  });
+
+  test('Verified iPhone bundle is available before the first report', () async {
+    const channel = MethodChannel('onespace/build_environment');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final previous = debugDefaultTargetPlatformOverride;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = previous;
+      messenger.setMockMethodCallHandler(channel, null);
+      InstalledBuild.rememberVerifiedIos({});
+    });
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    var valid = false;
+    var calls = 0;
+    messenger.setMockMethodCallHandler(channel, (request) async {
+      expect(request.method, 'read');
+      calls++;
+      return {
+        'bundleId': valid ? OneSpaceEnv.iosBundleId : 'wrong',
+        'environment': OneSpaceEnv.name,
+        'authScheme': OneSpaceEnv.isProduction
+            ? 'onespace'
+            : 'onespace-preview',
+        'version': '1.2.3',
+        'build': '22',
+      };
+    });
+    await expectLater(
+      IosBuildConfiguration.verify(),
+      throwsA(isA<IosBuildConfigurationException>()),
+    );
+    expect(InstalledBuild.cached, isNull);
+    valid = true;
+    await IosBuildConfiguration.verify();
+    expect(InstalledBuild.cached?.version, '1.2.3');
+    expect(InstalledBuild.cached?.build, '22');
+    expect((await InstalledBuild.read())?.platform, 'ios');
+    expect(calls, 2, reason: 'No redundant native request for the report');
   });
 
   test(

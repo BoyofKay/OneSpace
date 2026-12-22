@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart';
 
 import 'app_env.dart';
+import 'installed_build.dart';
 
 /// The Xcode bundle identity, URL callback and Dart backend must belong to
 /// the same QA or production build. Verify before Supabase restores a session.
@@ -43,5 +44,6 @@ class IosBuildConfiguration {
         )) {
       throw const IosBuildConfigurationException();
     }
+    InstalledBuild.rememberVerifiedIos(config);
   }
 }

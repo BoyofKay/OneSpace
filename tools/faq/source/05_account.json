@@ -193,21 +193,21 @@
     [
      "p",
      {
-      "en": "The first 500 people to join OneSpace are Founder Members. The badge appears on your profile in Me.",
-      "ar": "أول 500 شخص ينضمون إلى OneSpace هم الأعضاء المؤسسون، وتظهر الشارة في ملفك في «أنا».",
-      "es": "Las primeras 500 personas en unirse a OneSpace son Miembros Fundadores. La insignia aparece en tu perfil en Yo.",
-      "fr": "Les 500 premières personnes à rejoindre OneSpace sont Membres Fondateurs. Le badge apparaît sur votre profil dans Moi.",
-      "de": "Die ersten 500 Menschen bei OneSpace sind Gründungsmitglieder. Das Abzeichen erscheint in deinem Profil unter Ich."
+      "en": "Founder membership is available while enrollment is open and places remain. If you qualify, your Founder badge appears on your profile in Me.",
+      "ar": "تتاح العضوية التأسيسية ما دام التسجيل مفتوحًا وهناك أماكن متبقية. إذا تأهّلت، تظهر شارة المؤسس في ملفك الشخصي ضمن «أنا».",
+      "es": "Puedes ser miembro fundador mientras el registro esté abierto y queden plazas. Si cumples los requisitos, verás la insignia en tu perfil, en Yo.",
+      "fr": "Vous pouvez devenir membre fondateur tant que les inscriptions sont ouvertes et qu’il reste des places. Si vous remplissez les conditions, le badge s’affiche sur votre profil dans Moi.",
+      "de": "Du kannst Gründungsmitglied werden, solange die Anmeldung offen ist und es freie Plätze gibt. Wenn du die Voraussetzungen erfüllst, siehst du das Abzeichen in deinem Profil unter „Ich“."
      }
     ],
     [
      "p",
      {
-      "en": "Your free period starts when you create your account. If you already had an account when subscriptions began, it starts on that date instead. You get 30 days free, or one full year if you’re a verified Founder Member.",
-      "ar": "تبدأ مدتك المجانية عند إنشاء حسابك. وإذا كان لديك حساب قبل بدء الاشتراكات، فتُحسب المدة من تاريخ بدء الاشتراكات. المدة المجانية 30 يومًا، أو عام كامل للأعضاء المؤسسين الذين تأكدت عضويتهم.",
-      "es": "Tu periodo gratuito empieza al crear tu cuenta. Si ya tenías una cuenta cuando se introdujeron las suscripciones, el plazo empieza en esa fecha. Dispones de 30 días gratis o de un año completo si eres miembro fundador verificado.",
-      "fr": "Votre période gratuite commence à la création de votre compte. Si vous aviez déjà un compte au lancement des abonnements, elle commence à cette date. Vous bénéficiez de 30 jours gratuits, ou d’un an complet si vous êtes membre fondateur confirmé.",
-      "de": "Dein kostenloser Zeitraum beginnt, wenn du dein Konto erstellst. Hattest du bei Einführung der Abos schon ein Konto, zählt der Tag der Einführung. Du erhältst 30 Tage gratis, als bestätigtes Gründungsmitglied ein volles Jahr."
+      "en": "Your free period starts when you create your account. You get 30 days free, or one full year if you’re a verified Founder Member.",
+      "ar": "تبدأ مدتك المجانية عند إنشاء حسابك وتستمر 30 يومًا. وإذا كنت عضوًا مؤسسًا معتمدًا، تحصل على عام كامل مجانًا.",
+      "es": "Tu periodo gratuito empieza al crear tu cuenta. Disfrutas de 30 días gratis o de un año completo si eres miembro fundador verificado.",
+      "fr": "Votre période gratuite commence à la création de votre compte. Vous bénéficiez de 30 jours gratuits, ou d’un an complet si vous êtes membre fondateur confirmé.",
+      "de": "Dein kostenloser Zeitraum beginnt, wenn du dein Konto erstellst. Du erhältst 30 Tage gratis, als bestätigtes Gründungsmitglied ein volles Jahr."
      }
     ]
    ]
