@@ -13,6 +13,22 @@ EXTENSION = ROOT / "ios/ShareExtension"
 
 
 class IOSProjectTests(unittest.TestCase):
+    def test_provider_package_keeps_marketing_version_separate_from_build(self):
+        # Stop at the existing-file guard before packaging, signing or invoking Xcode.
+        with tempfile.TemporaryDirectory() as folder:
+            command = ["bash", str(ROOT / "tools/ios/provider_source_package.sh"),
+                       "HEAD", folder, "A123456789", "18"]
+            for args, version in (([], "1.0.0"), (["1.2.3"], "1.2.3")):
+                name = f"onespace-ios-source-{version}-b18.zip"
+                (Path(folder) / name).touch()
+                run = subprocess.run(command + args, cwd=ROOT, capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn(name + " already exists", run.stdout)
+            for invalid in ("", "dev", "1.0.1-qa", "1.0.1+18"):
+                run = subprocess.run(command + [invalid], cwd=ROOT, capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("marketing version", run.stdout)
+
     def test_apple_app_group_entitlements_match(self):
         def plist(path):
             with path.open("rb") as stream:

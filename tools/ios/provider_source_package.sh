@@ -8,12 +8,15 @@
 # The owner hands over the Production Firebase file GoogleService-Info.plist (public client configuration) separately.
 # Fails when the scan finds anything forbidden. Never developed further: fixes go to this repository and a new package.
 #
-# Usage (from anywhere in the repository): tools/ios/provider_source_package.sh <commit> <out-dir> <Team ID> [build number]
+# Usage (from anywhere in the repository): tools/ios/provider_source_package.sh <commit> <out-dir> <Team ID> [build number] [marketing version]
 set -euo pipefail
 SHA="${1:?commit}"; OUT="${2:?out dir}"; TEAM_ID="${3:?Team ID of the provider (10 characters)}"; BUILD="${4:-1}"
 [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "Team ID must be 10 capital letters/digits"; exit 1; }
 [[ "$BUILD" =~ ^[1-9][0-9]{0,5}$ ]] || { echo "build number must be a positive whole number"; exit 1; }
-VERSION="1.0.0"                     # same marketing version as the Production Android app (Play 1.0.0)
+# Preserve old invocations. For a new store version pass the approved marketing
+# version separately from the build number, as in the Android Play build.
+VERSION="${5-1.0.0}"
+[[ "$VERSION" =~ ^[0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10}$ ]] || { echo "marketing version must have three numeric components"; exit 1; }
 BUNDLE_ID="com.onespace.onespace"   # Production; QA (com.onespace.onespace.qa) is never packaged for the provider
 SHARE_GROUP="group.com.onespace.onespace"
 FLUTTER_VERSION="3.50.0"            # same as ios-testflight.yml

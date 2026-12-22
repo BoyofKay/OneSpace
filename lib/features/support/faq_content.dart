@@ -341,10 +341,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Your free period starts when you create your account. If you already had an account when subscriptions began, it starts on that date instead. You get 30 days free, or one full year if you’re a verified Founder Member.',
+          'Your free period starts when you create your account. You get 30 days free, or one full year if you’re a verified Founder Member.',
         ],
         [
-          'تبدأ مدتك المجانية عند إنشاء حسابك. وإذا كان لديك حساب قبل بدء الاشتراكات، فتُحسب المدة من تاريخ بدء الاشتراكات. المدة المجانية 30 يومًا، أو عام كامل للأعضاء المؤسسين الذين تأكدت عضويتهم.',
+          'تبدأ مدتك المجانية عند إنشاء حسابك وتستمر 30 يومًا. وإذا كنت عضوًا مؤسسًا معتمدًا، تحصل على عام كامل مجانًا.',
         ],
       ),
       FaqBlock(
@@ -1627,19 +1627,19 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'The first 500 people to join OneSpace are Founder Members. The badge appears on your profile in Me.',
+          'Founder membership is available while enrollment is open and places remain. If you qualify, your Founder badge appears on your profile in Me.',
         ],
         [
-          'أول 500 شخص ينضمون إلى OneSpace هم الأعضاء المؤسسون، وتظهر الشارة في ملفك في «أنا».',
+          'تتاح العضوية التأسيسية ما دام التسجيل مفتوحًا وهناك أماكن متبقية. إذا تأهّلت، تظهر شارة المؤسس في ملفك الشخصي ضمن «أنا».',
         ],
       ),
       FaqBlock(
         'p',
         [
-          'Your free period starts when you create your account. If you already had an account when subscriptions began, it starts on that date instead. You get 30 days free, or one full year if you’re a verified Founder Member.',
+          'Your free period starts when you create your account. You get 30 days free, or one full year if you’re a verified Founder Member.',
         ],
         [
-          'تبدأ مدتك المجانية عند إنشاء حسابك. وإذا كان لديك حساب قبل بدء الاشتراكات، فتُحسب المدة من تاريخ بدء الاشتراكات. المدة المجانية 30 يومًا، أو عام كامل للأعضاء المؤسسين الذين تأكدت عضويتهم.',
+          'تبدأ مدتك المجانية عند إنشاء حسابك وتستمر 30 يومًا. وإذا كنت عضوًا مؤسسًا معتمدًا، تحصل على عام كامل مجانًا.',
         ],
       ),
     ],

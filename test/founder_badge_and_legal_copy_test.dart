@@ -68,6 +68,8 @@ void main() {
   test('FAQ matches how the app works today', () {
     final all = faqEntries.map((e) => '${e.qEn} ${e.aEn}').join('\n');
     expect(all, contains('Can I use OneSpace without a partner?'));
+    expect(all, contains('while enrollment is open and places remain'));
+    expect(all, isNot(contains('The first 500 people')));
     expect(all, contains('48 hours'));
     expect(all, contains('What happens if we separate?'));
     expect(all, isNot(contains('If you signed up with Google or Apple')));
@@ -165,6 +167,11 @@ void main() {
         'announce the launch date',
         'planned US price',
         'When subscriptions launch',
+        'If you already had an account',
+        'when subscriptions began',
+        'when subscriptions became available',
+        'قبل بدء الاشتراكات',
+        'قبل إتاحة الاشتراكات',
         'سنعلن',
         'عند إطلاق الاشتراكات',
       ]) {

@@ -38,6 +38,20 @@ class InstalledBuild {
   static InstalledBuild? _cached;
   static InstalledBuild? get cached => _cached;
 
+  /// iOS already supplies these fields during the mandatory identity check.
+  /// Cache them before any usage event can flush, even if reporting is off.
+  /// This local read never sends information or creates an installation ID.
+  static void rememberVerifiedIos(Map<String, dynamic> config) {
+    _cached = parse('ios', config);
+  }
+
+  /// Some QA builds also include the flavor suffix in the Dart define.
+  /// Keep one suffix even when an early event uses that fallback.
+  static String usageVersion(String version) =>
+      OneSpaceEnv.isProduction || version.endsWith('-qa')
+      ? version
+      : '$version-qa';
+
   static Future<InstalledBuild?> read() async {
     if (_cached != null) return _cached;
     if (!Platform.isAndroid && !Platform.isIOS) return null;

@@ -42,7 +42,7 @@ const _termsEn = <(String, String)>[
   ),
   (
     'Subscriptions and free access',
-    'You get 30 days of free access. Verified Founder Members get one full year instead. Your free period starts when you create your account. If you already had an account when subscriptions became available, it starts on that date.\n\nCheck your end date under Me → Subscription. Changes to offers do not shorten your free period. No card is required and the free period never turns into a paid plan automatically.',
+    'Your free period starts when you create your account. You get 30 days free, or one full year if you’re a verified Founder Member.\n\nCheck your end date under Me → Subscription. Changes to offers do not shorten your free period. No card is required and the free period never turns into a paid plan automatically.',
   ),
   (
     'Access with a partner',
@@ -97,7 +97,7 @@ const _termsAr = <(String, String)>[
   ),
   (
     'الاشتراكات والاستخدام المجاني',
-    'يمكنك استخدام OneSpace مجانًا لمدة 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة عند إنشاء حسابك. وإذا كان حسابك موجودًا قبل إتاحة الاشتراكات، فتبدأ من تاريخ إتاحتها.\n\nتجد تاريخ الانتهاء في «أنا» ← «الاشتراك». لا تُقصّر تغييرات العروض مدتك المجانية. لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.',
+    'تبدأ مدتك المجانية عند إنشاء حسابك وتستمر 30 يومًا. وإذا كنت عضوًا مؤسسًا معتمدًا، تحصل على عام كامل مجانًا.\n\nتجد تاريخ الانتهاء في «أنا» ← «الاشتراك». لا تُقصّر تغييرات العروض مدتك المجانية. لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.',
   ),
   (
     'الاستفادة مع شريكك',

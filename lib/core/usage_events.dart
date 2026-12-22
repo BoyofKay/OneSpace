@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/support/support_screens.dart' show AppInfo;
-import 'app_env.dart';
 import 'installed_build.dart';
 
 /// D78: privacy-light usage events, so the Command Center can show session
@@ -171,8 +170,7 @@ class UsageEvents with WidgetsBindingObserver {
         params: {
           'p_events': batch,
           'p_platform': AppInfo.platform,
-          'p_app_version':
-              '${AppInfo.version}${OneSpaceEnv.isProduction ? '' : '-qa'}',
+          'p_app_version': InstalledBuild.usageVersion(AppInfo.version),
         },
       );
     } catch (_) {
