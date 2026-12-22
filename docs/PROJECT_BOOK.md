@@ -276,6 +276,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D201 | 22 Dec 2026 | ⚠️ Page layout and example set only OVERRIDDEN by D202 (22 Dec 2026). **Why OneSpace.** The owner approved Orbit and Pip and the interactive page in English, Arabic, Spanish, French and German. Keep the existing URLs and working examples. Use approved screenshots where they explain a choice. | The D200 review is complete. Keep the homepage intact and give Why OneSpace its own introduction and interactive examples. |
 | D202 | 22 Dec 2026 | **Interactive comparison.** Publish the approved Why OneSpace experience in all five languages with animated app elements, working examples and the comparison restored. | Show what the app does for an individual and how two people can take part. Keep the homepage intact. |
 | D203 | 22 Dec 2026 | **Production packages and icons.** The owner requested a Play bundle and iOS provider package based on the latest QA release, with updated app icons. Use the blue 1 and amber arc on white for both production launchers. Keep the QA badge only on QA launchers. | Packaging only. Store publication, billing and database rollout remain separate. |
+| D204 | 22 Dec 2026 | **Branded email.** The owner requested the current logo and D191 taglines in account email and approved the same correction in partner invitations and Founder messages. | Keep project-specific content, security settings, action links and senders unchanged. Version the logo URL when the image changes. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -346,6 +347,12 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 22 Dec 2026)
+
+### D204 · Branded email · 22 Dec 2026
+
+Supabase Auth stores each project's account email templates. Partner invitations and Founder messages have separate senders in Supabase Edge Functions. Resend delivers the messages. The current 512 px blue and amber mark uses `https://onespace.live/assets/icon-512.png?v=a3cb8ce8`. The query parameter distinguishes this artwork from earlier images in email caches. A source change still requires a separate update to the hosted templates and functions.
+
+The owner reported submitting OneSpace to Google Play for review. Public availability is unconfirmed.
 
 ### D203 · Production packages · 22 Dec 2026
 
@@ -1337,6 +1344,11 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - [Play run 15](https://github.com/BoyofKay/OneSpace/actions/runs/51140968619) passed analysis, tests, Production Firebase and signing checks. The Play upload certificate matches build 13. Verified the downloaded AAB, all three production backend targets and 15 Android launcher images. The AAB has SHA-256 `1c7b28e2561b022fcb2f2270a0cb4651ce62a04fb974720becf470aab71f2f3c`. Build 14 used the previous production icon and was cancelled.
 - All 11 source checks on the packaged iOS revision passed. The [iOS source preflight on the main-based PR](https://github.com/BoyofKay/OneSpace/actions/runs/51141918449) also passed. Verified the ZIP contents, production configuration, app and extension team, capabilities and icon catalog. Native compilation and signing remain with the provider. No QA release, store upload, live database change or billing change.
 
+### 22 Dec 2026 — Branded email (D204)
+- Updated QA first, then Production. Preserved the original email subjects, authentication variables and links. Verified the public logo and the bilingual email preview. No test or campaign email was sent.
+- Updated only branding in each deployed copy of `onespace-send-invitation`, `founder-join`, `founder-confirm` and `founder-admin`. Retained each environment's existing handlers and JWT requirements. All eight deployments matched the tested source on readback. QA versions in that order are 9, 11, 9 and 15. Production versions are 5, 15, 14 and 15.
+- Checked 68 example renders and all eight generated Auth templates. Inbox appearance and delivery remain untested. The change did not require an app release, database migration or SMTP change.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1344,6 +1356,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-email-branding` | 22 Dec 2026 | D204 branded email |
 | `iteration/2026-12-22-production-icons` | 22 Dec 2026 | D203 production icons and release record |
 | `release/2026-12-22-qa506-production-icons` | 22 Dec 2026 | D203 fixed build source based on QA 506, kept for reproducibility |
 | `iteration/2026-12-22-interactive-comparison` | 22 Dec 2026 | D202 Interactive comparison |

@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TAGLINE = "All You Need. OneSpace."  # OneSpaceBrand.tagline
 TAGLINE_AR = "كل ما تحتاجه. في مكان واحد."  # OneSpaceBrand.taglineAr
-LOGO = "https://onespace.live/assets/icon-512.png"
+LOGO = "https://onespace.live/assets/icon-512.png?v=a3cb8ce8"
 SUPPORT = "support@onespace.live"
 SITE = "https://onespace.live"
 

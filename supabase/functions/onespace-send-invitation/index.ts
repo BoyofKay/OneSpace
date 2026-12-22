@@ -64,7 +64,7 @@ support@onespace.live`;
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:white;border:1px solid #E3EAF0;border-radius:16px">
 <tr><td style="padding:30px 28px 12px">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="vertical-align:middle;padding-right:12px"><img alt="" src="https://onespace.live/assets/icon-512.png" width="52" height="52" style="display:block;border:0"></td>
+<td style="vertical-align:middle;padding-right:12px"><img alt="" src="https://onespace.live/assets/icon-512.png?v=a3cb8ce8" width="52" height="52" style="display:block;border:0"></td>
 <td style="vertical-align:middle"><div style="font-size:24px;font-weight:bold;letter-spacing:-0.3px;color:#14213D;line-height:1.1">OneSpace</div>
 <div style="font-size:13px;color:#51657A;line-height:1.4;margin-top:3px">${tagline}</div></td></tr></table>
 <h1 style="font-size:25px;line-height:1.28;margin:19px 0 12px;color:#14213D">A little space for us.</h1>
@@ -83,7 +83,7 @@ support@onespace.live`;
 </td></tr>
 <tr><td style="padding:18px 28px;border-top:1px solid #E3EAF0">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="vertical-align:middle;padding-right:12px"><img src="https://onespace.live/assets/icon-512.png" alt="" width="40" height="40" style="display:block"></td>
+<td style="vertical-align:middle;padding-right:12px"><img src="https://onespace.live/assets/icon-512.png?v=a3cb8ce8" alt="" width="40" height="40" style="display:block"></td>
 <td><strong style="font-size:20px;color:#14213D">OneSpace</strong><br>
 <span lang="ar" dir="rtl" style="font-size:12px;color:#51657A">${taglineAr}</span><br>
 <a href="${site}" style="font-size:12px;color:#234D82;text-decoration:none">onespace.live</a><br>
