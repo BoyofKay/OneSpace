@@ -1,3 +1,5 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
+
 import '../remember/folio.dart';
 
 import 'package:onespace/theme/space_icon.dart';
@@ -214,6 +216,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
 
   /// Picking a design creates the scrapbook at once; the title is typed on the page.
   Future<void> _create(ScrapbookDesign design) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy) return;
     setState(() {
       busy = true;
@@ -275,6 +278,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
   }
 
   Future<void> _addPage() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (!canEdit || busy || id == null || pages.length >= 30) return;
     final next = pages.isEmpty
         ? 0
@@ -563,6 +567,7 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
       _draft(page, 'photo_${slot}_id', null);
       return;
     } else {
+      if (!SubscriptionScope.allowNew(context)) return;
       final selected = await ImagePicker().pickImage(
         source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
         imageQuality: 82,

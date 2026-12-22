@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
@@ -78,6 +79,7 @@ class _NotePhotosPanelState extends State<NotePhotosPanel> {
   }
 
   Future<void> add() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy || !widget.canEdit) return;
     setState(() {
       busy = true;

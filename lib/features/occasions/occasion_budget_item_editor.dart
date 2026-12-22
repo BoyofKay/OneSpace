@@ -513,6 +513,7 @@ class _OccasionPurchaseEditorState extends State<OccasionPurchaseEditor>
     final currency = (widget.item['currency'] ?? widget.plan['currency'] ?? '')
         .toString();
     return EditorScaffold(
+      requiresSubscription: false,
       illustration: Icons.shopping_bag_outlined,
       title: buying ? tt('Mark as purchased') : tt('Order and delivery'),
       isNew: buying,

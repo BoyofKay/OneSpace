@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../../core/responsive_field_pair.dart';
@@ -66,6 +67,7 @@ Future<bool> editFlightOption(
   FlightDraft? draft,
 }) async {
   final db = Supabase.instance.client;
+  if (prior == null && !SubscriptionScope.allowNew(context)) return false;
   final oneWay = trip['trip_type'] == 'one_way';
   var title = (prior?['title'] ?? '').toString();
   var link = (prior?['booking_link'] ?? draft?.link ?? '').toString();
@@ -445,6 +447,7 @@ Future<void> addFlightToItinerary(
   String tripId,
   Map<String, dynamic> row,
 ) async {
+  if (!SubscriptionScope.allowNew(context)) return;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(

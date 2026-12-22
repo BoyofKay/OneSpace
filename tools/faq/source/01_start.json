@@ -109,7 +109,7 @@
   },
   {
    "id": "free",
-   "where": "both",
+   "where": "web",
    "q": {
     "en": "Is OneSpace free?",
     "ar": "هل OneSpace مجاني؟",
@@ -121,11 +121,34 @@
     [
      "p",
      {
-      "en": "Yes. OneSpace is free to download and use. If we ever introduce paid features, we will tell you clearly and in advance.",
-      "ar": "نعم. تنزيل OneSpace واستخدامه مجاني. وإذا أضفنا يومًا مزايا مدفوعة فسنخبرك بوضوح ومسبقًا.",
-      "es": "Sí. Descargar y usar OneSpace es gratis. Si algún día añadimos funciones de pago, te lo diremos con claridad y antelación.",
-      "fr": "Oui. OneSpace est gratuit à télécharger et à utiliser. Si nous ajoutons un jour des fonctions payantes, nous vous le dirons clairement et à l’avance.",
-      "de": "Ja. OneSpace ist kostenlos – zum Herunterladen und zum Nutzen. Sollten wir einmal kostenpflichtige Funktionen einführen, sagen wir es dir klar und rechtzeitig."
+      "en": "OneSpace is free to use today. We’ll announce the launch date before subscriptions begin. No existing account will be charged automatically.",
+      "ar": "استخدام OneSpace مجاني حاليًا. سنعلن موعد بدء الاشتراكات مسبقًا. لن نفرض أي رسوم تلقائيًا على الحسابات الحالية.",
+      "es": "Hoy puedes usar OneSpace gratis. Anunciaremos con antelación la fecha de inicio de las suscripciones. No cobraremos automáticamente a las cuentas existentes.",
+      "fr": "OneSpace est gratuit aujourd’hui. Nous annoncerons à l’avance la date de lancement des abonnements. Aucun compte existant ne sera débité automatiquement.",
+      "de": "Derzeit nutzt du OneSpace kostenlos. Wir kündigen den Start der Abos rechtzeitig an. Bestehende Konten werden nicht automatisch belastet."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "free-app",
+   "where": "app",
+   "q": {
+    "en": "Is OneSpace free?",
+    "ar": "هل OneSpace مجاني؟",
+    "es": "¿OneSpace es gratis?",
+    "fr": "OneSpace est-il gratuit ?",
+    "de": "Ist OneSpace kostenlos?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "You can start without a payment card. When subscriptions are available for your account, open Me → Subscription to see your access and end date. You only pay if you confirm a purchase in the store.",
+      "ar": "يمكنك البدء دون بطاقة دفع. عند إتاحة الاشتراكات لحسابك، افتح «أنا» ← «الاشتراك» لمعرفة نوع اشتراكك وتاريخ انتهائه. لن تدفع إلا إذا أكّدت الشراء في المتجر.",
+      "es": "Puedes empezar sin tarjeta. Cuando las suscripciones estén disponibles para tu cuenta, abre Yo → Suscripción para ver tu acceso y su fecha de fin. Solo pagas si confirmas la compra en la tienda.",
+      "fr": "Vous pouvez commencer sans carte bancaire. Dès que les abonnements seront disponibles pour votre compte, ouvrez Moi → Abonnement pour consulter votre accès et sa date de fin. Vous ne payez que si vous confirmez l’achat dans la boutique.",
+      "de": "Du kannst ohne Zahlungskarte starten. Sobald Abos für dein Konto verfügbar sind, siehst du unter Ich → Abo deinen Zugang und das Enddatum. Du zahlst nur, wenn du den Kauf im Store bestätigst."
      }
     ]
    ]
@@ -289,31 +312,12 @@
     [
      "p",
      {
-      "en": "Yes. After your partner joins, you can set how you live in either of these places.",
-      "ar": "نعم. بعد انضمام شريكك، يمكنكما تحديد وضع المعيشة بإحدى الطريقتين التاليتين.",
-      "es": "Sí. Cuando tu pareja se haya unido, indica cómo vivís en cualquiera de estos sitios:",
-      "fr": "Oui. Une fois votre partenaire inscrit, indiquez votre situation à l’un de ces endroits :",
-      "de": "Ja. Sobald dein Partner dabei ist, lege an einer dieser Stellen fest, wie ihr lebt:"
+      "en": "Yes. Once your partner joins, open Me → My Space → Living arrangement & meeting dates. You can set how you live, your last visit and your next reunion.",
+      "ar": "نعم. بعد انضمام شريكك، افتح «أنا» ← «مساحتي» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنكما تحديد وضع المعيشة وتاريخ آخر زيارة وموعد اللقاء القادم.",
+      "es": "Sí. Cuando tu pareja se una, abre Yo → Mi espacio → Convivencia y fechas de encuentro. Indica cómo vivís, la última visita y el próximo encuentro.",
+      "fr": "Oui. Une fois votre partenaire inscrit, ouvrez Moi → Mon espace → Mode de vie et dates de rencontre. Indiquez votre mode de vie, la dernière visite et les prochaines retrouvailles.",
+      "de": "Ja. Sobald ihr verbunden seid, öffne Ich → Mein Bereich → Wohnsituation und Treffen. Dort legt ihr Wohnsituation, letzten Besuch und nächstes Wiedersehen fest."
      }
-    ],
-    [
-     "bullets",
-     [
-      {
-       "en": "Tap OneSpace at the top of Today to open Me. Choose Settings → Our relationship → Living arrangement & meeting dates. You can also set your last visit and next reunion here.",
-       "ar": "اضغط على شعار OneSpace أعلى «اليوم» لفتح «أنا». اختر «الإعدادات» ← «علاقتنا» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنك أيضًا تحديد آخر زيارة واللقاء القادم.",
-       "es": "Yo → Ajustes → Nuestra relación → Forma de convivencia y fechas de encuentro (también la última visita y el próximo reencuentro).",
-       "fr": "Moi → Réglages → Notre relation → Mode de vie et dates de rencontre (avec la dernière visite et les prochaines retrouvailles).",
-       "de": "Ich → Einstellungen → Unsere Beziehung → Wohnsituation & Treffen (auch letzter Besuch und nächstes Wiedersehen)."
-      },
-      {
-       "en": "On Today, tap the shared photo or its ⋯ button and choose Together or Apart. If you are viewing My space, switch to All first.",
-       "ar": "في «اليوم»، اضغط على صورة العلاقة أو زر ⋯ عليها، ثم اختر «معًا» أو «منفصلان». إذا كان العرض على «مساحتي»، فاختر «الكل» أولًا.",
-       "es": "En Hoy, toca el icono de casa o de avión y elige Juntos o Separados.",
-       "fr": "Dans Aujourd’hui, touchez l’icône maison ou avion et choisissez Ensemble ou À distance.",
-       "de": "Tippe in Heute auf das Haus- oder Flugzeugsymbol und wähle Zusammen oder Getrennt."
-      }
-     ]
     ],
     [
      "p",
@@ -344,37 +348,37 @@
       {
        "en": "Today shows what’s next, what needs your attention and what changed while you were away.",
        "ar": "يعرض «اليوم» ما هو قادم وما يحتاج انتباهك والمستجدات منذ غيابك.",
-       "es": "Hoy: lo que te necesita ahora, lo próximo y las novedades desde tu última visita.",
-       "fr": "Aujourd’hui : ce qui vous attend, ce qui arrive et les nouveautés depuis votre absence.",
-       "de": "Heute: was dich jetzt braucht, was ansteht und was seit deinem letzten Besuch passiert ist."
+       "es": "Hoy muestra lo próximo, lo que requiere tu atención y las novedades desde tu última visita.",
+       "fr": "Aujourd’hui présente votre programme, les points à traiter et les nouveautés depuis votre dernière visite.",
+       "de": "Heute zeigt dir anstehende Termine, wichtige Aufgaben und Neuigkeiten."
       },
       {
        "en": "Plan brings together Calendar, To-do lists, Reminders, Activities, Trips and Occasions.",
        "ar": "تجمع «الخطة» التقويم وقوائم المهام والتذكيرات والأنشطة والرحلات والمناسبات.",
-       "es": "Recordar: calendario, tareas, recordatorios, notas, contadores, ocasiones, lugares y fichas de contacto.",
-       "fr": "Se souvenir : agenda, tâches, rappels, notes, compteurs, occasions, lieux et fiches contact.",
-       "de": "Merken: Kalender, To-dos, Erinnerungen, Notizen, Zähler, Anlässe, Orte und Kontaktkarten."
+       "es": "Plan reúne calendario, listas de tareas, recordatorios, actividades, viajes y ocasiones.",
+       "fr": "Plan rassemble calendrier, listes de tâches, rappels, activités, voyages et occasions.",
+       "de": "Plan enthält Kalender, Aufgabenlisten, Erinnerungen, Aktivitäten, Reisen und Anlässe."
       },
       {
        "en": "Connect is where you’ll find Letters, love gestures, Daily check-ins, Shared experiences, Scrapbooks and Selfie calendar.",
        "ar": "في «تواصل» تجد الرسائل ولفتات الحب والتواصل اليومي والتجارب المشتركة وألبومات الذكريات وتقويم الصور الشخصية.",
-       "es": "Organizar: actividades (planes y decisiones) y viajes.",
-       "fr": "Organiser : activités (projets et décisions) et voyages.",
-       "de": "Planen: Aktivitäten (Pläne und Entscheidungen) und Reisen."
+       "es": "Conectar incluye cartas, gestos de cariño, registros diarios, experiencias compartidas, álbumes y el calendario de selfies.",
+       "fr": "Connexion regroupe les lettres, les gestes d’affection, les bilans quotidiens, les expériences partagées, les albums et le calendrier de selfies.",
+       "de": "Verbinden enthält Briefe, kleine Gesten, tägliche Check-ins, gemeinsame Erlebnisse, Alben und den Selfie-Kalender."
       },
       {
-       "en": "Library holds Memories, Notes, Our places, Contact cards, Counters and Items to sort. Tap the lock beside Recently saved to show just your private items in that section.",
-       "ar": "تضم «المكتبة» الذكريات والملاحظات وأماكننا وبطاقات جهات الاتصال والعدّادات وعناصر للفرز. اضغط على القفل بجوار «حُفظ مؤخرًا» لعرض عناصرك الخاصة فقط في هذا القسم.",
-       "es": "Conectar: cartas, un poco de cariño, check-ins diarios, experiencias compartidas y recuerdos.",
-       "fr": "Échanger : lettres, petites attentions, nouvelles du jour, expériences partagées et souvenirs.",
-       "de": "Verbinden: Briefe, ein bisschen Liebe, tägliche Check-ins, gemeinsame Erlebnisse und Erinnerungen."
+       "en": "Library holds Memories, Notes, Our places, Contact cards, Counters and Items to sort.",
+       "ar": "تضم «المكتبة» الذكريات والملاحظات وأماكننا وبطاقات جهات الاتصال والعدّادات وعناصر للفرز.",
+       "es": "Biblioteca reúne recuerdos, notas, lugares, fichas de contacto, contadores y elementos por clasificar.",
+       "fr": "Bibliothèque regroupe les souvenirs, les notes, les lieux, les fiches de contact, les compteurs et les éléments à trier.",
+       "de": "Bibliothek enthält Erinnerungsstücke, Notizen, Orte, Kontaktkarten, Zähler und noch zu sortierende Einträge."
       },
       {
-       "en": "Tap the OneSpace logo on Today to open Me. You can edit your profile, change the appearance, open settings, get help or manage your account.",
-       "ar": "اضغط على شعار OneSpace في «اليوم» لفتح «أنا». يمكنك تعديل ملفك الشخصي وتغيير المظهر وفتح الإعدادات وطلب المساعدة وإدارة حسابك.",
-       "es": "Yo (el botón de persona arriba en la pantalla): perfil, ajustes, ayuda y tus datos.",
-       "fr": "Moi (le bouton en forme de personne en haut de l’écran) : profil, réglages, aide et vos données.",
-       "de": "Ich (die Personen-Schaltfläche oben auf dem Bildschirm): Profil, Einstellungen, Hilfe und deine Daten."
+       "en": "Tap the account icon at the top of Today to open Me. You can manage your profile, appearance, settings, subscription and account, or get help.",
+       "ar": "اضغط على أيقونة الحساب أعلى «اليوم» لفتح «أنا». يمكنك إدارة ملفك الشخصي والمظهر والإعدادات والاشتراك والحساب أو طلب المساعدة.",
+       "es": "Toca el icono de cuenta en la parte superior de Hoy para abrir Yo. Ahí puedes gestionar tu perfil, apariencia, ajustes, suscripción y cuenta, o pedir ayuda.",
+       "fr": "Touchez l’icône de compte en haut d’Aujourd’hui pour ouvrir Moi. Gérez votre profil, l’apparence, les réglages, l’abonnement et le compte, ou demandez de l’aide.",
+       "de": "Tippe oben in Heute auf das Kontosymbol, um Ich zu öffnen. Dort findest du Profil, Darstellung, Einstellungen, Abo, Konto und Hilfe."
       }
      ]
     ]

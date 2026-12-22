@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'plan_surfaces.dart';
@@ -249,6 +250,7 @@ class _TaskChecklistPanelState extends State<TaskChecklistPanel> {
   }
 
   Future<void> add() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final title = input.text.trim();
     if (title.isEmpty || busy || !widget.canManage) return;
     setState(() {

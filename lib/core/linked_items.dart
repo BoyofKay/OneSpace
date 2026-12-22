@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -355,6 +356,7 @@ Future<void> createFromThis(
   bool shared = true,
   VoidCallback? onLinked,
 }) async {
+  if (!SubscriptionScope.allowNew(context)) return;
   final action = await showModalBottomSheet<CreateFromAction>(
     context: context,
     showDragHandle: true,

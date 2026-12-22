@@ -165,6 +165,12 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(tt('No automatic archive or recovery is created.')),
+                  const SizedBox(height: 12),
+                  Text(
+                    OneSpacePhrases.arabic
+                        ? 'حذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.'
+                        : 'Deleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.',
+                  ),
                   const SizedBox(height: 14),
                   Text(tt('Type DELETE to confirm:')),
                   TextField(

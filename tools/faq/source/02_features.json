@@ -23,22 +23,22 @@
     [
      "p",
      {
-      "en": "Start on Today. Use the filter next to the date to switch between All, Together and My space. Changing the view keeps each item’s privacy unchanged.",
-      "ar": "ابدأ من «اليوم». استخدم زر التصفية بجوار التاريخ للتنقل بين «الكل» و«معًا» و«مساحتي». لا يغيّر تبديل العرض خصوصية أي عنصر.",
-      "es": "Hoy es tu página de inicio: lo que te necesita ahora, lo que viene y lo que cambió mientras no estabas.",
-      "fr": "Aujourd’hui est votre page d’accueil : ce qui vous attend, ce qui arrive et ce qui a changé pendant votre absence.",
-      "de": "Heute ist deine Startseite: was dich jetzt braucht, was ansteht und was sich in deiner Abwesenheit geändert hat."
+      "en": "Today brings your plans and updates into one feed. Each item keeps its own privacy setting.",
+      "ar": "يجمع «اليوم» خططك ومستجداتك في مكان واحد. يحتفظ كل عنصر بإعداد الخصوصية الخاص به.",
+      "es": "Hoy reúne tus planes y novedades. Cada elemento mantiene su privacidad.",
+      "fr": "Aujourd’hui regroupe vos projets et actualités. Chaque élément conserve son niveau de confidentialité.",
+      "de": "Heute bündelt deine Pläne und Neuigkeiten. Die Sichtbarkeit jedes Eintrags bleibt unverändert."
      }
     ],
     [
      "bullets",
      [
       {
-       "en": "When you live apart, the clocks show each person’s local time. For weather, tap the OneSpace logo, then Settings → Weather → Weather city. Weather appears when you have chosen to share it.",
-       "ar": "عند العيش في مكانين مختلفين، تعرض الساعات التوقيت المحلي لكل منكما. لضبط الطقس، اضغط على شعار OneSpace ثم اختر «الإعدادات» ← «الطقس» ← «مدينة الطقس». تظهر حالة الطقس عند اختيار مشاركتها.",
-       "es": "Relojes y tiempo: si vivís separados, cada uno tiene una columna con su hora local y el tiempo de la ciudad elegida (temperatura, máxima y mínima, probabilidad de lluvia). Elige tu ciudad en Yo → Ajustes. Si vivís juntos, la tarjeta muestra un solo hogar.",
-       "fr": "Horloges et météo : si vous vivez à distance, chacun a une colonne avec son heure locale et la météo de la ville choisie (température, max et min, risque de pluie). Choisissez votre ville dans Moi → Réglages. Si vous vivez ensemble, la carte montre un seul foyer.",
-       "de": "Uhren und Wetter: Lebt ihr getrennt, hat jeder eine Spalte mit seiner Ortszeit und dem Wetter der gewählten Stadt (Temperatur, Höchst- und Tiefstwert, Regenwahrscheinlichkeit). Wähle deine Stadt unter Ich → Einstellungen. Lebt ihr zusammen, zeigt die Karte stattdessen ein Zuhause."
+       "en": "If you live apart, the clocks show both local times. Choose your weather city in Me → Settings → Weather.",
+       "ar": "إن كنتما تعيشان في مكانين مختلفين، تعرض الساعتان التوقيت المحلي لكل منكما. اختر مدينة الطقس من «أنا» ← «الإعدادات» ← «الطقس».",
+       "es": "Si vivís separados, los relojes muestran las dos horas locales. Elige una ciudad en Yo → Ajustes → Tiempo.",
+       "fr": "Si vous vivez séparément, les horloges affichent les deux heures locales. Choisissez votre ville dans Moi → Réglages → Météo.",
+       "de": "Wenn ihr getrennt wohnt, zeigen die Uhren beide Ortszeiten an. Wähle eine Stadt unter Ich → Einstellungen → Wetter."
       },
       {
        "en": "Good time to talk: when you live in different time zones, Today shows when you are both awake and free, based on your work and sleep hours.",
@@ -48,11 +48,11 @@
        "de": "Gute Zeit zum Reden: In verschiedenen Zeitzonen zeigt Heute, wann ihr beide wach und frei seid – nach euren Arbeits- und Schlafzeiten."
       },
       {
-       "en": "Tap your shared photo to change how you live. Choosing Together or Apart notifies your partner.",
-       "ar": "اضغط على صورة العلاقة لتغيير وضع المعيشة. يصل إشعار إلى شريكك عند اختيار «معًا» أو «منفصلان».",
-       "es": "El icono de casa o de avión muestra cómo vivís; tócalo para cambiar entre Juntos y Separados (se avisa a tu pareja).",
-       "fr": "L’icône maison ou avion indique votre situation ; touchez-la pour passer de Ensemble à À distance (votre partenaire est prévenu).",
-       "de": "Das Haus- oder Flugzeugsymbol zeigt, wie ihr lebt; tippe darauf, um zwischen Zusammen und Getrennt zu wechseln (dein Partner wird informiert)."
+       "en": "To update how you live, open Me → My Space. Your partner is notified of changes.",
+       "ar": "لتغيير وضع المعيشة، افتح «أنا» ← «مساحتي». يتلقى شريكك إشعارًا بالتغيير.",
+       "es": "Para cambiar cómo vivís, abre Yo → Mi espacio. Tu pareja recibe un aviso.",
+       "fr": "Pour modifier votre mode de vie, ouvrez Moi → Mon espace. Votre partenaire reçoit une notification.",
+       "de": "Ändere eure Wohnsituation unter Ich → Mein Bereich. Dein Partner wird benachrichtigt."
       },
       {
        "en": "Needs your attention lists urgent and overdue items, reminders due now and unanswered check-ins. Tap an item to open it.",
@@ -71,9 +71,9 @@
       {
        "en": "Tap the central + on any tab to start an item. The most relevant choices appear first. For a place, open Library → Our places.",
        "ar": "اضغط على زر + الأوسط من أي تبويب لإضافة عنصر. تظهر الخيارات الأنسب للتبويب أولًا. لإضافة مكان، افتح «المكتبة» ← «أماكننا».",
-       "es": "Añadir rápido guarda un recordatorio, tarea, nota, lugar o viaje en dos toques, y los accesos directos abren lo que más usas.",
-       "fr": "Ajout rapide enregistre un rappel, une tâche, une note, un lieu ou un voyage en deux gestes ; les raccourcis ouvrent ce que vous utilisez le plus.",
-       "de": "Schnell hinzufügen speichert eine Erinnerung, ein To-do, eine Notiz, einen Ort oder eine Reise mit zwei Tippern; die Kurzbefehle öffnen, was du am meisten nutzt."
+       "es": "Toca el + central de cualquier pestaña para crear un elemento. Para añadir un lugar, abre Biblioteca → Nuestros lugares.",
+       "fr": "Touchez le + central de chaque onglet pour créer un élément. Pour ajouter un lieu, ouvrez Bibliothèque → Nos lieux.",
+       "de": "Über das mittlere + in jedem Tab erstellst du Einträge. Orte fügst du unter Bibliothek → Unsere Orte hinzu."
       }
      ]
     ],
@@ -107,9 +107,9 @@
       {
        "en": "Open Plan → Calendar, choose the date and tap + at the top.",
        "ar": "افتح «الخطة» ← «التقويم»، ثم اختر التاريخ واضغط على + في الأعلى.",
-       "es": "Ve a Recordar → Calendario y toca +.",
-       "fr": "Allez dans Se souvenir → Agenda et touchez +.",
-       "de": "Gehe zu Merken → Kalender und tippe auf +."
+       "es": "Abre Plan → Calendario, elige la fecha y toca +.",
+       "fr": "Ouvrez Plan → Calendrier, choisissez la date et touchez +.",
+       "de": "Öffne Plan → Kalender, wähle das Datum und tippe auf +."
       },
       {
        "en": "Write what is happening and set the date and time (or All day). Add a place if you like.",
@@ -190,9 +190,9 @@
       {
        "en": "Open Plan → To-do lists and tap + at the top to start a new list.",
        "ar": "افتح «الخطة» ← «قوائم المهام» واضغط على + في الأعلى لإنشاء قائمة جديدة.",
-       "es": "Ve a Recordar → Tareas y toca +.",
-       "fr": "Allez dans Se souvenir → Tâches et touchez +.",
-       "de": "Gehe zu Merken → To-do und tippe auf +."
+       "es": "Abre Plan → Listas de tareas y toca + para crear una lista.",
+       "fr": "Ouvrez Plan → Listes de tâches et touchez + pour créer une liste.",
+       "de": "Öffne Plan → Aufgabenlisten und tippe für eine neue Liste auf +."
       },
       {
        "en": "Write a title. To make a checklist, type one item per line: each line becomes its own item to tick.",
@@ -247,9 +247,9 @@
       {
        "en": "Open Plan → Reminders and tap + at the top.",
        "ar": "افتح «الخطة» ← «التذكيرات» واضغط على + في الأعلى.",
-       "es": "Ve a Recordar → Recordatorios y toca +.",
-       "fr": "Allez dans Se souvenir → Rappels et touchez +.",
-       "de": "Gehe zu Merken → Erinnerungen und tippe auf +."
+       "es": "Abre Plan → Recordatorios y toca +.",
+       "fr": "Ouvrez Plan → Rappels et touchez +.",
+       "de": "Öffne Plan → Erinnerungen und tippe auf +."
       },
       {
        "en": "Write what to remember and when. Choose who it is for: you, your partner or both.",
@@ -297,9 +297,9 @@
       {
        "en": "Open Library → Notes and tap Add note.",
        "ar": "افتح «المكتبة» ← «الملاحظات» واضغط على «إضافة ملاحظة».",
-       "es": "Ve a Recordar → Notas y toca +.",
-       "fr": "Allez dans Se souvenir → Notes et touchez +.",
-       "de": "Gehe zu Merken → Notizen und tippe auf +."
+       "es": "Abre Biblioteca → Notas y toca Añadir nota.",
+       "fr": "Ouvrez Bibliothèque → Notes et touchez Ajouter une note.",
+       "de": "Öffne Bibliothek → Notizen und tippe auf Notiz hinzufügen."
       },
       {
        "en": "Write and format your note. Type @ to mention your partner; they get a notification.",
@@ -347,9 +347,9 @@
       {
        "en": "Open Plan → Activities and tap + at the top. Choose whether to buy something, find a service or provider, plan an event, make a decision or keep a note.",
        "ar": "افتح «الخطة» ← «الأنشطة» واضغط على + في الأعلى. اختر ما تريد فعله، سواء كان شراء شيء أو البحث عن خدمة أو مقدم خدمة أو التخطيط لمناسبة أو اتخاذ قرار أو تدوين ملاحظة.",
-       "es": "Ve a Organizar → Nueva actividad y elige para qué es: comprar algo, buscar un servicio o proveedor, planear un evento, decidir algo o solo una nota.",
-       "fr": "Allez dans Organiser → Nouvelle activité et choisissez le but : acheter, trouver un service ou un prestataire, organiser un événement, décider, ou simple note.",
-       "de": "Gehe zu Planen → Neue Aktivität und wähle den Zweck: etwas kaufen, einen Dienst oder Anbieter finden, ein Ereignis planen, etwas entscheiden oder nur eine Notiz."
+       "es": "Abre Plan → Actividades y toca +. Elige si vas a comprar algo, buscar un servicio o proveedor, organizar un evento, tomar una decisión o guardar una nota.",
+       "fr": "Ouvrez Plan → Activités et touchez +. Choisissez un achat, une recherche de prestataire, un événement, une décision ou une note.",
+       "de": "Öffne Plan → Aktivitäten und tippe auf +. Wähle Einkauf, Dienstleistersuche, Veranstaltungsplanung, Entscheidung oder Notiz."
       },
       {
        "en": "Set the priority (low to urgent), the status (exploring or comparing), a due date and Shared or Only me.",
@@ -451,9 +451,9 @@
       {
        "en": "Open Plan → Trips and tap + at the top. Enter a name, travel mode and route. Dates can wait. Choose Shared or Only me, then tap Next to save the trip and open its itinerary.",
        "ar": "افتح «الخطة» ← «الرحلات» واضغط على + في الأعلى. أدخل الاسم ووسيلة السفر والمسار. يمكنك تحديد التواريخ لاحقًا. اختر «مشترك» أو «أنا فقط»، ثم اضغط على «التالي» لحفظ الرحلة وفتح برنامجها.",
-       "es": "Ve a Organizar → Viajes y toca +. Ponle nombre, tipo de viaje, destino y fechas (pueden esperar). Elige Ambos, o Solo yo para una sorpresa.",
-       "fr": "Allez dans Organiser → Voyages et touchez +. Donnez un nom, le type de voyage, le lieu et les dates (elles peuvent attendre). Choisissez Nous deux, ou Moi seul pour une surprise.",
-       "de": "Gehe zu Planen → Reisen und tippe auf +. Gib Namen, Reiseart, Ziel und Zeitraum an (Daten können warten). Wähle Wir beide oder Nur ich für eine Überraschung."
+       "es": "Abre Plan → Viajes y toca +. Añade nombre, transporte y ruta. Las fechas pueden esperar. Elige Compartido o Solo yo y toca Siguiente para guardar y ver el itinerario.",
+       "fr": "Ouvrez Plan → Voyages et touchez +. Indiquez le nom, le transport et le trajet. Les dates peuvent attendre. Choisissez Partagé ou Moi seul, puis Suivant pour ouvrir l’itinéraire.",
+       "de": "Öffne Plan → Reisen und tippe auf +. Trage Name, Reisemittel und Route ein. Die Daten kannst du später ergänzen. Wähle Geteilt oder Nur ich und tippe auf Weiter für den Reiseplan."
       },
       {
        "en": "Flights: tap Search on Google Flights (it opens with your airports, dates and travellers). When you find one, share it back to OneSpace or copy the link and tap Paste a flight.",
@@ -538,9 +538,9 @@
       {
        "en": "Open Plan → Occasions and tap + at the top. Pick a saved date or a public holiday, or enter your own occasion. Choose who it is for and who can see it.",
        "ar": "افتح «الخطة» ← «المناسبات» واضغط على + في الأعلى. اختر تاريخًا محفوظًا أو عطلة رسمية، أو اكتب مناسبة من اختيارك. حدد لمن تخطط لها ومن يمكنه رؤيتها.",
-       "es": "Ve a Recordar → Ocasiones y toca +. Elige una de tus fechas especiales guardadas o un festivo, o escribe la tuya (cumpleaños, aniversario, graduación…). Elige para quién y Compartido o Solo yo.",
-       "fr": "Allez dans Se souvenir → Occasions et touchez +. Choisissez une de vos dates spéciales enregistrées ou un jour férié, ou saisissez la vôtre (anniversaire, remise de diplôme…). Choisissez pour qui et Partagé ou Moi seul.",
-       "de": "Gehe zu Merken → Anlässe und tippe auf +. Wähle ein gespeichertes besonderes Datum oder einen Feiertag oder gib deinen eigenen ein (Geburtstag, Jahrestag, Abschluss …). Wähle, für wen, und Geteilt oder Nur ich."
+       "es": "Abre Plan → Ocasiones y toca +. Elige una fecha guardada o un festivo, o añade una ocasión. Elige para quién es y quién la ve.",
+       "fr": "Ouvrez Plan → Occasions et touchez +. Choisissez une date enregistrée ou un jour férié, ou saisissez votre occasion. Précisez à qui elle est destinée et qui peut la voir.",
+       "de": "Öffne Plan → Anlässe und tippe auf +. Wähle ein gespeichertes Datum, einen Feiertag oder einen eigenen Anlass. Bestimme, für wen er ist und wer ihn sehen kann."
       },
       {
        "en": "Set a total budget. The budget shows what is reserved, what is spent and what is left, and warns you when you go over.",
@@ -552,9 +552,9 @@
       {
        "en": "Add gift options with the product link, price, shop, rating and expected delivery. From the central +, choose Gift idea and select or create the occasion first. Compare different combinations before deciding.",
        "ar": "أضف خيارات الهدايا مع رابط المنتج والسعر والمتجر والتقييم وموعد التسليم المتوقع. من زر + الأوسط، اختر «فكرة هدية» ثم حدد المناسبة أو أنشئها أولًا. قارن بين مجموعات الهدايا قبل الاختيار.",
-       "es": "Añade opciones de regalo con enlace, precio, tienda, valoración y entrega prevista. Compara listas y prueba combinaciones antes de decidir.",
-       "fr": "Ajoutez des idées cadeaux avec lien, prix, boutique, note et livraison prévue. Comparez des listes et essayez des combinaisons avant de décider.",
-       "de": "Füge Geschenkoptionen mit Produktlink, Preis, Shop, Bewertung und erwarteter Lieferung hinzu. Vergleiche Listen und probiere Kombinationen, bevor du entscheidest."
+       "es": "Añade regalos con enlace, precio, tienda, valoración y entrega prevista. Con el + central elige Idea de regalo y selecciona o crea la ocasión. Compara combinaciones.",
+       "fr": "Ajoutez des idées cadeaux avec lien, prix, boutique, note et livraison prévue. Avec le + central, sélectionnez Idée cadeau puis choisissez ou créez l’occasion. Comparez les combinaisons.",
+       "de": "Erfasse Geschenkideen mit Link, Preis, Laden, Bewertung und Liefertermin. Wähle über das mittlere + eine Geschenkidee und ihren Anlass. Vergleiche Kombinationen."
       },
       {
        "en": "Reserve your choices (the cost is set aside), then mark each as purchased when you order it (the cost moves to Spent). Track the order number, status and delivery; you are warned if it arrives after the date.",
@@ -592,9 +592,9 @@
       {
        "en": "For a surprise, choose Only me on the occasion. Its gift ideas follow the same privacy setting.",
        "ar": "للحفاظ على المفاجأة، اختر «أنا فقط» للمناسبة. تتبع أفكار الهدايا خصوصية المناسبة نفسها.",
-       "es": "¿Una sorpresa? Ponla en Solo yo: tu pareja no verá nada hasta que la compartas.",
-       "fr": "Une surprise ? Mettez-la en Moi seul : votre partenaire ne voit rien tant que vous ne partagez pas.",
-       "de": "Eine Überraschung? Stelle sie auf Nur ich – dein Partner sieht nichts, bis du teilst."
+       "es": "Para una sorpresa, elige Solo yo en la ocasión. La privacidad se aplica también a los regalos.",
+       "fr": "Pour une surprise, choisissez Moi seul pour l’occasion. Les cadeaux suivent le même réglage.",
+       "de": "Wähle für eine Überraschung beim Anlass Nur ich. Das gilt auch für die Geschenkideen."
       }
      ]
     ],
@@ -603,9 +603,9 @@
      {
       "en": "Save birthdays and anniversaries once under Me → Settings → Our relationship → Birthdays, anniversary & special dates. You can then pick them when planning an occasion.",
       "ar": "احفظ أعياد الميلاد والذكرى السنوية مرة واحدة في «أنا» ← «الإعدادات» ← «علاقتنا» ← «أعياد الميلاد والذكرى السنوية والتواريخ المميزة». ستجدها ضمن الخيارات عند التخطيط لمناسبة.",
-      "es": "Consejo: guarda cumpleaños y aniversario una vez en Yo → Ajustes → Cumpleaños, aniversario y fechas especiales, y estarán listos aquí.",
-      "fr": "Astuce : enregistrez anniversaires et date de couple une fois dans Moi → Réglages → Anniversaires et dates spéciales, ils seront prêts ici.",
-      "de": "Tipp: Speichere Geburtstage und euren Jahrestag einmal unter Ich → Einstellungen → Geburtstage, Jahrestag & besondere Daten, dann stehen sie hier zur Auswahl."
+      "es": "Guarda tus fechas especiales en Yo → Ajustes → Nuestra relación → Cumpleaños, aniversario y fechas especiales para elegirlas al crear una ocasión.",
+      "fr": "Enregistrez vos dates dans Moi → Réglages → Notre relation → Anniversaires et dates spéciales. Vous pourrez les choisir pour une occasion.",
+      "de": "Speichere besondere Daten unter Ich → Einstellungen → Unsere Beziehung → Geburtstage und besondere Daten, um sie für Anlässe auszuwählen."
      }
     ]
    ]
@@ -638,9 +638,9 @@
       {
        "en": "Open Library → Counters and tap Add a counter. Enter the event and date, or choose from your calendar, special dates, occasions, flights or trips.",
        "ar": "افتح «المكتبة» ← «العدّادات» واضغط على «أضف عدّادًا». أدخل الحدث وتاريخه، أو اختر من التقويم أو التواريخ المميزة أو المناسبات أو رحلات الطيران أو السفر.",
-       "es": "Ve a Recordar → Contadores y toca +. Escribe lo que pasó o lo que viene y la fecha, o elígelo de tu calendario, fechas especiales, ocasiones, vuelos o viajes.",
-       "fr": "Allez dans Se souvenir → Compteurs et touchez +. Indiquez l’événement et la date, ou choisissez-le dans votre agenda, vos dates spéciales, occasions, vols ou voyages.",
-       "de": "Gehe zu Merken → Zähler und tippe auf +. Schreibe, was passiert ist oder ansteht, und das Datum – oder wähle es aus Kalender, besonderen Daten, Anlässen, Flügen oder Reisen."
+       "es": "Abre Biblioteca → Contadores y toca Añadir contador. Escribe el evento y la fecha o elige una fecha del calendario, fechas especiales, ocasiones, vuelos o viajes.",
+       "fr": "Ouvrez Bibliothèque → Compteurs et touchez Ajouter un compteur. Saisissez un événement et une date ou choisissez une date du calendrier, une date spéciale, une occasion, un vol ou un voyage.",
+       "de": "Öffne Bibliothek → Zähler und tippe auf Zähler hinzufügen. Gib Ereignis und Datum ein oder wähle aus Kalender, besonderen Daten, Anlässen, Flügen oder Reisen."
       },
       {
        "en": "Choose Every year for anniversaries and birthdays, and Shared or Only me.",
@@ -688,9 +688,9 @@
       {
        "en": "Open Library → Our places and tap +. Search the map, paste a Google Maps link, tap the map or press and hold a location.",
        "ar": "افتح «المكتبة» ← «أماكننا» واضغط على +. ابحث في الخريطة، أو الصق رابط خرائط Google، أو اضغط على موقع في الخريطة ضغطة عادية أو مطوّلة.",
-       "es": "Ve a Recordar → Nuestros lugares y toca +. Busca en el mapa, pega un enlace de Google Maps o toca el mapa donde está el lugar (o mantén pulsado).",
-       "fr": "Allez dans Se souvenir → Nos lieux et touchez +. Cherchez sur la carte, collez un lien Google Maps ou touchez la carte à l’endroit voulu (ou appui long).",
-       "de": "Gehe zu Merken → Unsere Orte und tippe auf +. Suche auf der Karte, füge einen Google-Maps-Link ein oder tippe auf die Stelle (oder halte gedrückt)."
+       "es": "Abre Biblioteca → Nuestros lugares y toca +. Busca en el mapa, pega un enlace de Google Maps o toca o mantén pulsada una ubicación.",
+       "fr": "Ouvrez Bibliothèque → Nos lieux et touchez +. Faites une recherche sur la carte, collez un lien Google Maps ou appuyez brièvement ou longuement sur un lieu.",
+       "de": "Öffne Bibliothek → Unsere Orte und tippe auf +. Suche auf der Karte, füge einen Google-Maps-Link ein oder tippe kurz oder lang auf einen Ort."
       },
       {
        "en": "Choose Been here (a visit, with the date and your rating) or Add to bucket list (a place you want to go). Choose Shared or Only me.",
@@ -747,9 +747,9 @@
       {
        "en": "Open Library → Contact cards → Add contact card. Choose New contact card or Import from phone.",
        "ar": "افتح «المكتبة» ← «بطاقات جهات الاتصال» ← «إضافة بطاقة جهة اتصال». اختر «بطاقة جهة اتصال جديدة» أو «استيراد من الهاتف».",
-       "es": "Ve a Recordar → Fichas de contacto y toca +, o toca Importar del teléfono para empezar desde un contacto.",
-       "fr": "Allez dans Se souvenir → Fiches contact et touchez +, ou touchez Importer du téléphone pour partir d’un contact.",
-       "de": "Gehe zu Merken → Kontaktkarten und tippe auf +, oder tippe auf Vom Telefon importieren, um von einem Kontakt auszugehen."
+       "es": "Abre Biblioteca → Fichas de contacto → Añadir ficha. Elige crear una o importar desde el teléfono.",
+       "fr": "Ouvrez Bibliothèque → Fiches de contact → Ajouter une fiche. Créez une fiche ou importez-la du téléphone.",
+       "de": "Öffne Bibliothek → Kontaktkarten → Kontaktkarte hinzufügen. Erstelle eine Karte oder importiere sie vom Telefon."
       },
       {
        "en": "Add the name on the card, a contact person, phone, email, website, address, opening hours, work details and notes.",
@@ -1053,16 +1053,16 @@
       {
        "en": "Open Library → Memories → Add memory → Story journal, or tap the central + and choose Story. Add a title, date, place, story and photos. People and photo tags help you find it later.",
        "ar": "افتح «المكتبة» ← «الذكريات» ← «إضافة ذكرى» ← «يوميات القصة»، أو اضغط على زر + الأوسط واختر «قصة». أضف عنوانًا وتاريخًا ومكانًا وقصة وصورًا. تساعدك أسماء الأشخاص ووسوم الصور على العثور عليها لاحقًا.",
-       "es": "Ve a Conectar → Recuerdos y toca +. Añade título, fecha, lugar, la historia y fotos. Las etiquetas de personas y fotos ayudan a encontrarlo.",
-       "fr": "Allez dans Échanger → Souvenirs et touchez +. Ajoutez titre, date, lieu, récit et photos. Les étiquettes de personnes et de photos aident à les retrouver.",
-       "de": "Gehe zu Verbinden → Erinnerungen und tippe auf +. Füge Titel, Datum, Ort, Geschichte und Fotos hinzu. Personen- und Foto-Tags helfen beim Wiederfinden."
+       "es": "Abre Biblioteca → Recuerdos → Añadir recuerdo → Diario o pulsa el + central y elige Historia. Añade título, fecha, lugar, relato y fotos.",
+       "fr": "Ouvrez Bibliothèque → Souvenirs → Ajouter un souvenir → Journal ou touchez le + central puis Histoire. Ajoutez un titre, une date, un lieu, un récit et des photos.",
+       "de": "Öffne Bibliothek → Erinnerungen → Erinnerung hinzufügen → Tagebuch oder wähle über das mittlere + Geschichte. Ergänze Titel, Datum, Ort, Text und Fotos."
       },
       {
        "en": "For a scrapbook, open Connect → Scrapbooks. Choose a page design and fill it in. Use New page to add as many pages as you like.",
        "ar": "لإنشاء ألبوم، افتح «تواصل» ← «ألبومات الذكريات». اختر تصميمًا للصفحة وأضف محتواها. اضغط على «صفحة جديدة» لإضافة ما تشاء من الصفحات.",
-       "es": "Para un álbum, elige un diseño de página y rellénalo en la misma página. Añade las páginas que quieras con Nueva página.",
-       "fr": "Pour un album, choisissez un modèle de page et remplissez-le directement. Ajoutez autant de pages que voulu avec Nouvelle page.",
-       "de": "Für ein Album wähle ein Seitendesign und fülle es direkt auf der Seite. Mit Neue Seite fügst du beliebig viele Seiten hinzu."
+       "es": "Para crear un álbum, abre Conectar → Álbumes. Elige un diseño y añade páginas con Nueva página.",
+       "fr": "Pour créer un album, ouvrez Connexion → Albums. Choisissez une mise en page et ajoutez des pages avec Nouvelle page.",
+       "de": "Öffne Verbinden → Alben. Wähle ein Layout und füge mit Neue Seite weitere Seiten hinzu."
       },
       {
        "en": "In a shared scrapbook you can both edit every page. Use Nudge partner in the memory menu to ask for their part.",
@@ -1086,9 +1086,9 @@
       {
        "en": "Open Connect → Selfie calendar to add one selfie a day. With a partner, each of you adds your own photo to the same day.",
        "ar": "افتح «تواصل» ← «تقويم الصور الشخصية» لإضافة صورة شخصية واحدة كل يوم. مع شريكك، يضيف كل منكما صورته إلى اليوم نفسه.",
-       "es": "Selfie diario: uno al día. En pareja se hace juntos: cada uno añade su foto al mismo día (Añade la tuya al selfie de hoy).",
-       "fr": "Selfie du jour : un par jour. En couple, il se fait à deux : chacun ajoute sa photo au même jour (Ajoute la tienne au selfie du jour).",
-       "de": "Tägliches Selfie: eins pro Tag. Als Paar entsteht es gemeinsam: Jeder fügt sein Foto zum selben Tag hinzu (Füge deins zum heutigen Selfie hinzu)."
+       "es": "Abre Conectar → Calendario de selfies para añadir una al día. En pareja, cada uno añade su foto a la misma fecha.",
+       "fr": "Ouvrez Connexion → Calendrier de selfies pour ajouter une photo par jour. À deux, chacun ajoute sa photo à la même date.",
+       "de": "Unter Verbinden → Selfie-Kalender kannst du täglich ein Foto hinzufügen. Zu zweit ergänzt ihr beide ein Foto am selben Tag."
       },
       {
        "en": "The selfie calendar shows your days with a selfie; a small photo in the corner is your partner’s.",
@@ -1143,9 +1143,9 @@
       {
        "en": "Unsure where to save it? Choose Save to Items to sort. Only you can see it. Find it later in Library → Items to sort. After 30 days, a label asks if you still want it.",
        "ar": "لم تحدد أين تحفظ العنصر؟ اختر «حفظ في عناصر للفرز». لن يراه سواك. ستجده لاحقًا في «المكتبة» ← «عناصر للفرز». بعد 30 يومًا تظهر ملاحظة تسألك إن كنت ما زلت تريده.",
-       "es": "¿Aún no lo sabes? Guárdalo en Elementos por ordenar (solo tú lo ves) y ordénalo luego; los de más de 30 días muestran «¿Aún lo quieres?».",
-       "fr": "Pas encore décidé ? Enregistrez-le dans Éléments à trier (vous seul le voyez) et triez plus tard ; après 30 jours, un « Toujours utile ? » apparaît.",
-       "de": "Noch unsicher? Speichere es in Zu sortieren (nur du siehst es) und sortiere später; nach 30 Tagen erscheint ein sanftes „Noch gewünscht?“."
+       "es": "Si tienes dudas, guarda el elemento en Biblioteca → Elementos por clasificar. Solo tú lo ves. A los 30 días se te preguntará si quieres conservarlo.",
+       "fr": "En cas de doute, enregistrez l’élément dans Bibliothèque → Éléments à trier. Vous seul le voyez. Après 30 jours, un message vous demande si vous voulez le garder.",
+       "de": "Bei Unsicherheit speichere den Eintrag unter Bibliothek → Noch zu sortieren. Nur du siehst ihn. Nach 30 Tagen erscheint die Frage, ob du ihn behalten möchtest."
       }
      ]
     ],

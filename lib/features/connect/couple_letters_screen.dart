@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -475,6 +476,11 @@ class _CoupleLetterEditorState extends State<CoupleLetterEditor> {
   }
 
   Future<void> save({required bool send}) async {
+    if ((widget.existing == null ||
+            (send && widget.existing?['private_space_id'] != null)) &&
+        !SubscriptionScope.allowNew(context)) {
+      return;
+    }
     if (saving) return;
     final failure = CoupleLetterRules.validate(
       title.text,

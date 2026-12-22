@@ -1,3 +1,5 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
+import 'package:onespace/features/subscriptions/subscription_screen.dart';
 import 'package:onespace/theme/space_design.dart';
 
 import 'core/editor_scaffold.dart' show EditorFocusPolicy;
@@ -402,7 +404,10 @@ class _OneSpaceAppState extends State<OneSpaceApp> {
                 child: SpacePaper(
                   'today',
                   child: EditorFocusPolicy(
-                    child: child ?? const SizedBox.shrink(),
+                    child: SubscriptionHost(
+                      page: (_) => const SubscriptionScreen(),
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               );
@@ -548,6 +553,12 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     if (_handlingIncomingShare || !mounted) return;
     _handlingIncomingShare = true;
     try {
+      // Fetch after unlock and terms acceptance, on resume and on incoming
+      // shares. This runs alongside the feed and never delays the first frame.
+      final access = SubscriptionScope.read(context);
+      if (access != null) unawaited(access.refresh());
+      // Always drain the account's incoming share. The private preview gates
+      // Save, so it cannot remain pending for the next person signing in.
       // Incoming vCards always open a preview with a private default.
       final sharedContact = await PhoneContactBridge.takeSharedVcard();
       if (sharedContact != null) {
@@ -645,7 +656,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   }
 
   Future<void> _add() async {
-    if (_adding || showMe) return;
+    if (_adding || showMe || !SubscriptionScope.allowNew(context)) return;
     _adding = true;
     try {
       await showQuickAdd(context, destination: destination);
@@ -843,7 +854,17 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                     child: HomeFold(
                       startWidth: startWidth,
                       gap: hinge?.width ?? 0,
-                      child: PageArrival(destination: visible, child: pages),
+                      child: Column(
+                        children: [
+                          if (!overlay) const SubscriptionNotice(),
+                          Expanded(
+                            child: PageArrival(
+                              destination: visible,
+                              child: pages,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

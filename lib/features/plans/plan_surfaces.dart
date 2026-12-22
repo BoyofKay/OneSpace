@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,7 +69,11 @@ class PlanAddAction extends StatelessWidget {
         elevation: 0,
         highlightElevation: 0,
         tooltip: label,
-        onPressed: onPressed,
+        onPressed: onPressed == null
+            ? null
+            : () {
+                if (SubscriptionScope.allowNew(context)) onPressed!();
+              },
         foregroundColor: colors.onPrimary,
         backgroundColor: SpaceDesign.blue,
         child: SpaceIcon(Icons.add, color: colors.onPrimary, size: 29),

@@ -1,3 +1,5 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
+
 import 'form_kit.dart';
 
 import 'package:onespace/theme/space_design.dart';
@@ -232,6 +234,7 @@ class EditorScaffold extends StatelessWidget {
     this.saving = false,
     this.saveLabel = 'Save',
     this.isNew = false,
+    this.requiresSubscription = true,
     this.actions = const [],
     this.missingHint = 'Fill in the fields marked *',
     this.meta,
@@ -255,6 +258,10 @@ class EditorScaffold extends StatelessWidget {
   /// New items can be saved as soon as required fields are filled (even when
   /// pre-filled); existing ones only once something changed.
   final bool isNew;
+
+  /// Some forms use isNew only to enable Save on a prefilled edit.
+  /// Account operations and support must stay available at all times.
+  final bool requiresSubscription;
   final VoidCallback onSave;
   final String saveLabel;
   final List<Widget> actions;
@@ -295,6 +302,10 @@ class EditorScaffold extends StatelessWidget {
       final dirty = isChanged();
       final complete = isComplete();
       final canSave = (isNew || dirty) && complete && !saving;
+      final blocked =
+          isNew &&
+          requiresSubscription &&
+          SubscriptionScope.watch(context)?.blocked == true;
       return PopScope(
         canPop: !dirty || saving,
         onPopInvokedWithResult: (didPop, _) async {
@@ -321,7 +332,13 @@ class EditorScaffold extends StatelessWidget {
                   : !detailsInBody && strip.hasDetails
                   ? strip.details()
                   : null,
-              hint: complete ? null : missingHint,
+              hint: blocked
+                  ? (OneSpacePhrases.arabic
+                        ? 'اشترك لإضافة عناصر جديدة'
+                        : 'Subscribe to create new items')
+                  : complete
+                  ? null
+                  : missingHint,
               actions: Row(
                 children: [
                   Expanded(
@@ -356,7 +373,11 @@ class EditorScaffold extends StatelessWidget {
                         disabledBackgroundColor:
                             theme.colorScheme.surfaceContainerHighest,
                       ),
-                      onPressed: canSave ? onSave : null,
+                      onPressed: blocked
+                          ? () => SubscriptionScope.open(context)
+                          : canSave
+                          ? onSave
+                          : null,
                       child: saving
                           ? const SizedBox.square(
                               dimension: 18,
@@ -367,18 +388,26 @@ class EditorScaffold extends StatelessWidget {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    tt(saveLabel),
+                                    blocked
+                                        ? (OneSpacePhrases.arabic
+                                              ? 'الاشتراك'
+                                              : 'Subscription')
+                                        : tt(saveLabel),
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
-                                if (canSave && saveLabel == 'Save') ...[
+                                if (!blocked &&
+                                    canSave &&
+                                    saveLabel == 'Save') ...[
                                   const SizedBox(width: 7),
                                   const SpaceIcon(
                                     Icons.check_rounded,
                                     size: 18,
                                   ),
                                 ],
-                                if (canSave && saveLabel == 'Next') ...[
+                                if (!blocked &&
+                                    canSave &&
+                                    saveLabel == 'Next') ...[
                                   const SizedBox(width: 7),
                                   const SpaceIcon(
                                     Icons.arrow_forward_rounded,
@@ -549,7 +578,7 @@ class AddFab extends StatelessWidget {
         ? null
         : () {
             FocusManager.instance.primaryFocus?.unfocus();
-            onPressed!();
+            if (SubscriptionScope.allowNew(context)) onPressed!();
           },
     elevation: 0,
     highlightElevation: 0,
@@ -706,7 +735,9 @@ class _FormPageState extends State<_FormPage> {
   Widget build(BuildContext context) => EditorScaffold(
     title: widget.title,
     illustration: widget.illustration,
+    // These prompts edit existing activities, even if the reason is blank.
     isNew: widget.isNew,
+    requiresSubscription: false,
     isChanged: () => _changed,
     isComplete: () => _complete,
     listenTo: controllers,

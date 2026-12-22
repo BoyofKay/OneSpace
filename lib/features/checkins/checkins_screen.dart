@@ -1552,6 +1552,7 @@ class _PartnerCheckinReplyScreenState extends State<PartnerCheckinReplyScreen> {
   Widget build(BuildContext context) => EditorScaffold(
     illustration: Icons.chat_bubble_outline,
     title: tt('Answer the check-in'),
+    requiresSubscription: false,
     isNew: true,
     isChanged: () => mind.text.isNotEmpty || topic.text.isNotEmpty || mood != 3,
     isComplete: () => true,

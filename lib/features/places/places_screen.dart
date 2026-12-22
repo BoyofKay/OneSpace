@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -602,6 +603,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
   }
 
   Future<void> _addVisit({bool withPhotos = false}) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final p = place;
     if (p == null) return;
     if (withPhotos && _isPersonal) {

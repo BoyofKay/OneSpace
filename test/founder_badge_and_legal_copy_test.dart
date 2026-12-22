@@ -82,8 +82,8 @@ void main() {
 
   test('Terms and privacy describe separation and the 7-day grace', () {
     final terms = File('lib/features/auth/terms.dart').readAsStringSync();
-    // 30 Nov 2026 (D153): removed items restorable for 30 days; everyone agrees once more.
-    expect(terms, contains("termsVersion = '2026-11-30'"));
+    // The new subscription terms require fresh acceptance without a purchase.
+    expect(terms, contains("termsVersion = '2026-12-22'"));
     expect(terms, contains('can be restored for 30 days'));
     expect(terms, contains('You can use OneSpace on your own'));
     expect(terms, contains('permanently deleted for both of you'));
@@ -94,10 +94,71 @@ void main() {
     // dart format puts each entry's title on its own line (30 Nov 2026).
     expect(privacy, matches(RegExp(r"\(\s*'Removed items',")));
     // 19 Dec 2026: backups are Supabase's daily backups, kept 7 days (QA-only weekly export retired).
-    expect(privacy, contains('daily database backups can still hold a deleted item for up to 7 days'));
+    expect(
+      privacy,
+      contains(
+        'daily database backups can still hold a deleted item for up to 7 days',
+      ),
+    );
     expect(privacy, contains('لمدة تصل إلى 7 أيام'));
     expect(privacy, isNot(contains('up to 14 days')));
     expect(privacy, contains('العناصر المحذوفة'));
     expect(privacy, isNot(contains('Shared items stay for your partner')));
   });
+
+  test(
+    'Subscription answers agree with both legal screens in both languages',
+    () {
+      final access = faqEntries
+          .where((e) => e.topicEn == 'Subscriptions and free access')
+          .toList();
+      expect(access, hasLength(7));
+      final terms = File('lib/features/auth/terms.dart').readAsStringSync();
+      final privacy = File('lib/features/support/support_screens.dart')
+          .readAsStringSync();
+      final deletion = File('lib/features/settings/account_data_screen.dart')
+          .readAsStringSync();
+      for (final ar in [false, true]) {
+        final text = access.map((e) => e.a(ar)).join('\n');
+        for (final phrase
+            in ar
+                ? [
+                    '30 يومًا',
+                    'عام كامل',
+                    '3.99',
+                    '29.99',
+                    'حذفها وفق صلاحياتك',
+                    'استعادة المشتريات',
+                    'لا يلغي اشتراك المتجر',
+                  ]
+                : [
+                    '30 days',
+                    'one full year',
+                    '3.99',
+                    '29.99',
+                    'edit, complete and delete existing items',
+                    'Restore purchases',
+                    'does not cancel a store subscription',
+                  ]) {
+          expect(text, contains(phrase));
+          expect(terms, contains(phrase));
+        }
+        final data = ar ? 'معرّفات الشراء' : 'purchase identifiers';
+        expect(text, contains(data));
+        expect(privacy, contains(data));
+        expect(
+          deletion,
+          contains(
+            ar
+                ? 'لا يلغي اشتراك المتجر'
+                : 'does not cancel a store subscription',
+          ),
+        );
+      }
+      expect(
+        faqEntries.map((e) => e.aEn).join('\n'),
+        isNot(contains('If we ever introduce paid features')),
+      );
+    },
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
@@ -1159,6 +1160,7 @@ class _TripDetailState extends State<TripDetail> {
   }
 
   Future<void> editItem([Map<String, dynamic>? item]) async {
+    if (item == null && !SubscriptionScope.allowNew(context)) return;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => TripItemEditor(
@@ -1237,6 +1239,7 @@ class _TripDetailState extends State<TripDetail> {
   }
 
   Future<void> postMessage() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final body = message.text.trim();
     if (body.isEmpty) return;
     await mutate(() async {

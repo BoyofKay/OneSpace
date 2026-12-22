@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 
@@ -66,6 +67,7 @@ class _OccasionPreparationRemindersState
   }
 
   Future<void> _create(OccasionPreparationStep step) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy) return;
     final space = widget.plan['space_id']?.toString();
     final source = widget.plan['id']?.toString();

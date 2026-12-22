@@ -1,0 +1,203 @@
+{
+ "id": "subscriptions",
+ "title": {
+  "en": "Subscriptions and free access",
+  "ar": "الاشتراكات والاستخدام المجاني",
+  "es": "Suscripciones y acceso gratuito",
+  "fr": "Abonnements et accès gratuit",
+  "de": "Abos und kostenloser Zugang"
+ },
+ "items": [
+  {
+   "id": "dates",
+   "where": "both",
+   "q": {
+    "en": "When does my free period start?",
+    "ar": "متى تبدأ مدتي المجانية؟",
+    "es": "¿Cuándo comienza mi periodo gratuito?",
+    "fr": "Quand commence ma période gratuite ?",
+    "de": "Wann beginnt mein kostenloser Zeitraum?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.",
+      "ar": "المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.",
+      "es": "El periodo gratuito inicial es de 30 días. Los miembros fundadores verificados reciben un año completo en su lugar. El plazo empieza al crear tu cuenta o al lanzarse las suscripciones, lo que ocurra después.",
+      "fr": "La durée gratuite prévue au lancement est de 30 jours. Les membres fondateurs confirmés bénéficient à la place d’un an complet. La période commence à la date la plus tardive entre la création de votre compte et le lancement des abonnements.",
+      "de": "Zum Start beträgt der kostenlose Zeitraum 30 Tage. Bestätigte Gründungsmitglieder erhalten stattdessen ein volles Jahr. Der Zeitraum beginnt mit der Kontoerstellung oder dem Start der Abos, je nachdem, was später eintritt."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "Future offers may differ. A new offer won’t shorten your current free period. Check Me → Subscription for your date. No card is required and the free period never turns into a paid plan automatically.",
+      "ar": "قد تختلف العروض لاحقًا. بمجرد بدء مدتك المجانية يظل تاريخ انتهائها ثابتًا. تجده في «أنا» ← «الاشتراك». لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.",
+      "es": "Las ofertas futuras pueden variar. Una vez iniciado tu periodo gratuito, su fecha de fin queda fijada. Consúltala en Yo → Suscripción. No necesitas tarjeta y el periodo gratuito nunca se convierte automáticamente en un plan de pago.",
+      "fr": "Les offres futures peuvent varier. Une fois la période gratuite commencée, sa date de fin reste fixe. Consultez-la dans Moi → Abonnement. Aucune carte n’est requise et la période gratuite ne se transforme jamais automatiquement en abonnement payant.",
+      "de": "Künftige Angebote können abweichen. Sobald dein kostenloser Zeitraum beginnt, steht sein Enddatum fest. Du findest es unter Ich → Abo. Du brauchst keine Zahlungskarte und dein kostenloser Zugang wird nie automatisch kostenpflichtig."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "price",
+   "where": "both",
+   "q": {
+    "en": "How much will OneSpace cost?",
+    "ar": "كم سيكلّف اشتراك OneSpace؟",
+    "es": "¿Cuánto costará OneSpace?",
+    "fr": "Combien coûtera OneSpace ?",
+    "de": "Was wird OneSpace kosten?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "The planned US price is $3.99 per month or $29.99 per year. The annual plan is paid in full once a year. Google Play or the App Store shows the price in your region, applicable taxes and renewal terms before you confirm. The store’s offer applies.",
+      "ar": "الأسعار المقررة في الولايات المتحدة هي 3.99 دولار شهريًا أو 29.99 دولار سنويًا تُدفع دفعة واحدة. يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد قبل التأكيد. ويسري العرض الظاهر في المتجر.",
+      "es": "Los precios previstos en EE. UU. son 3,99 USD al mes o 29,99 USD al año en un solo pago anual. Google Play o el App Store te mostrará el precio de tu región, los impuestos aplicables y las condiciones de renovación antes de confirmar. Se aplica la oferta de la tienda.",
+      "fr": "Les tarifs prévus aux États-Unis sont de 3,99 USD par mois ou de 29,99 USD par an en un seul paiement annuel. Google Play ou l’App Store vous indique le prix local, les taxes applicables et les conditions de renouvellement avant confirmation. L’offre de la boutique fait foi.",
+      "de": "Die geplanten US-Preise liegen bei 3,99 USD pro Monat oder 29,99 USD pro Jahr als einmalige Zahlung pro Jahr. Google Play oder der App Store zeigt vor deiner Bestätigung den Preis für deine Region, anfallende Steuern und die Verlängerungsbedingungen an. Es gilt das Angebot im Store."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "partner",
+   "where": "both",
+   "q": {
+    "en": "Do we need two subscriptions?",
+    "ar": "هل نحتاج إلى اشتراكين؟",
+    "es": "¿Necesitamos dos suscripciones?",
+    "fr": "Faut-il deux abonnements ?",
+    "de": "Brauchen wir zwei Abos?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "One paid subscription or Founder year covers you and your linked partner. The standard free period is individual. Your private items stay private. If you unlink, the subscription or Founder year stays with its owner. Each account then uses its own remaining access.",
+      "ar": "يشملك الاشتراك المدفوع أو عام العضوية التأسيسية أنت وشريكك المرتبط بحسابك. المدة المجانية العادية فردية. تظل عناصرك الخاصة لك وحدك. إذا ألغيتما الربط، يبقى الاشتراك أو العام المجاني لصاحبه، ويعود كل حساب إلى مدته المتبقية.",
+      "es": "Una suscripción de pago o el año de fundador cubre a ambos mientras estéis vinculados. El periodo gratuito normal es individual. Tus elementos privados siguen siendo privados. Si os desvinculáis, la suscripción o el año de fundador se queda con su titular y cada cuenta conserva el acceso propio que le quede.",
+      "fr": "Un abonnement payant ou une année offerte à un membre fondateur couvre les deux comptes liés. La période gratuite standard est individuelle. Vos éléments privés restent privés. Si vous dissociez vos comptes, le titulaire conserve son abonnement ou son année offerte. Chaque compte retrouve la durée d’accès qui lui reste.",
+      "de": "Ein bezahltes Abo oder das kostenlose Jahr eines Gründungsmitglieds gilt für beide verknüpften Konten. Der normale kostenlose Zeitraum gilt pro Person. Private Einträge bleiben privat. Trennt ihr eure Konten, bleibt das Abo oder das kostenlose Jahr beim Inhaber. Dann gilt für jedes Konto wieder seine eigene Restlaufzeit."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "expiry",
+   "where": "both",
+   "q": {
+    "en": "What happens when my free period or paid access ends?",
+    "ar": "ماذا يحدث عند انتهاء المدة المجانية أو الاشتراك المدفوع؟",
+    "es": "¿Qué pasa cuando termina mi periodo gratuito o mi suscripción?",
+    "fr": "Que se passe-t-il à la fin de ma période gratuite ou de mon abonnement ?",
+    "de": "Was geschieht, wenn mein kostenloser Zugang oder mein Abo endet?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items. Expiry alone deletes nothing. You can still download account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.",
+      "ar": "يمكنك الاستمرار في عرض عناصرك الحالية وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك أو مدة مجانية سارية لإنشاء عناصر جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك أيضًا تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.",
+      "es": "Puedes seguir viendo, editando, completando y eliminando elementos existentes según tus permisos. Para crear elementos necesitas una suscripción o un periodo gratuito vigente. El vencimiento por sí solo no borra nada. Puedes descargar los datos de la cuenta, pedir ayuda y eliminar tu cuenta. La descarga no incluye fotos ni archivos. Se mantienen los plazos de conservación habituales.",
+      "fr": "Vous pouvez toujours consulter, modifier, terminer et supprimer les éléments existants selon vos droits. La création exige un abonnement ou une période gratuite en cours. L’expiration seule n’efface rien. Vous pouvez télécharger les données du compte, demander de l’aide et supprimer votre compte. Le téléchargement exclut les photos et fichiers. Les règles habituelles de conservation s’appliquent.",
+      "de": "Du kannst vorhandene Einträge gemäß deinen Berechtigungen weiter ansehen, bearbeiten, abschließen und löschen. Für neue Einträge brauchst du ein aktives Abo oder einen gültigen kostenlosen Zugang. Durch den Ablauf allein wird nichts gelöscht. Du kannst Kontodaten herunterladen, Hilfe anfordern und dein Konto löschen. Fotos und Dateien sind im Download nicht enthalten. Die üblichen Aufbewahrungsregeln gelten weiter."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "where": "both",
+   "q": {
+    "en": "How do I stop automatic renewal?",
+    "ar": "كيف أوقف التجديد التلقائي؟",
+    "es": "¿Cómo detengo la renovación automática?",
+    "fr": "Comment arrêter le renouvellement automatique ?",
+    "de": "Wie beende ich die automatische Verlängerung?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "Only a purchase you confirm starts a paid subscription. It renews automatically each month or year until you cancel. To stop renewal, open Me → Subscription and manage your plan in the store that billed you. Cancel before the renewal deadline shown there. Access normally continues through the paid period.",
+      "ar": "يبدأ الاشتراك المدفوع عند تأكيد الشراء فقط. ويتجدد تلقائيًا كل شهر أو سنة حتى تلغيه. لإيقاف التجديد، افتح «أنا» ← «الاشتراك» وأدِر اشتراكك في المتجر الذي حصّل الرسوم. ألغِه قبل الموعد المحدد هناك. عادةً يستمر استخدامك حتى نهاية المدة المدفوعة.",
+      "es": "Solo una compra que confirmes inicia una suscripción de pago. Se renueva automáticamente cada mes o año hasta que la canceles. Para detener la renovación, abre Yo → Suscripción y gestiona el plan en la tienda que te cobró. Cancela antes de la fecha límite indicada. Normalmente mantienes el acceso hasta el fin del periodo pagado.",
+      "fr": "Seul un achat confirmé déclenche un abonnement payant. Il se renouvelle automatiquement chaque mois ou chaque année jusqu’à résiliation. Ouvrez Moi → Abonnement pour gérer votre formule dans la boutique qui vous facture. Résiliez avant la date limite indiquée. En général, vous conservez l’accès jusqu’à la fin de la période payée.",
+      "de": "Erst mit deiner Kaufbestätigung beginnt ein kostenpflichtiges Abo. Es verlängert sich automatisch monatlich oder jährlich, bis du kündigst. Verwalte es unter Ich → Abo im Store, der den Betrag abgebucht hat. Kündige vor der dort angegebenen Frist. Der Zugang bleibt in der Regel bis zum Ende des bezahlten Zeitraums erhalten."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "Deleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.",
+      "ar": "حذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.",
+      "es": "Eliminar tu cuenta de OneSpace o desinstalar la app no cancela una suscripción de la tienda. Cancélala por separado en Google Play o el App Store.",
+      "fr": "Supprimer votre compte OneSpace ou désinstaller l’application ne résilie pas un abonnement souscrit en boutique. Résiliez-le séparément dans Google Play ou l’App Store.",
+      "de": "Wenn du dein OneSpace-Konto löschst oder die App deinstallierst, läuft dein Store-Abo weiter. Kündige es separat bei Google Play oder im App Store."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "For refunds, use the store that billed you. Store policies and your rights under applicable law apply.",
+      "ar": "لطلب استرداد المبلغ، راجع المتجر الذي حصّل الرسوم. تسري سياسة المتجر وحقوقك بموجب القانون المعمول به.",
+      "es": "Solicita cualquier reembolso en la tienda que te cobró. Se aplican sus políticas y tus derechos legales.",
+      "fr": "Adressez les demandes de remboursement à la boutique qui vous a facturé. Ses règles et vos droits légaux s’appliquent.",
+      "de": "Wende dich für Erstattungen an den Store, der den Betrag abgebucht hat. Es gelten die Store-Richtlinien und deine gesetzlichen Rechte."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "restore",
+   "where": "both",
+   "q": {
+    "en": "I paid but my plan is missing. How do I restore it?",
+    "ar": "دفعت رسوم الاشتراك لكنه لا يظهر. كيف أستعيده؟",
+    "es": "He pagado, pero no veo mi suscripción. ¿Cómo la recupero?",
+    "fr": "J’ai payé, mais mon abonnement n’apparaît pas. Comment le rétablir ?",
+    "de": "Ich habe bezahlt, sehe mein Abo aber nicht. Wie stelle ich es wieder her?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "Sign in to the same OneSpace account and the store account used for the purchase. Open Me → Subscription → Restore purchases. If access is still missing, contact support before buying again.",
+      "ar": "سجّل الدخول بحساب OneSpace نفسه وحساب المتجر الذي استخدمته للشراء. افتح «أنا» ← «الاشتراك» ← «استعادة المشتريات». إن لم يُستعد اشتراكك، تواصل مع الدعم قبل الشراء مرة أخرى.",
+      "es": "Inicia sesión con la misma cuenta de OneSpace y la cuenta de la tienda que usaste para comprar. Abre Yo → Suscripción → Restaurar compras. Si no recuperas el acceso, contacta con soporte antes de volver a comprar.",
+      "fr": "Connectez-vous avec le même compte OneSpace et le compte de la boutique utilisé pour l’achat. Ouvrez Moi → Abonnement → Restaurer les achats. Si l’accès reste bloqué, contactez l’assistance avant de payer à nouveau.",
+      "de": "Melde dich mit deinem bisherigen OneSpace-Konto und dem beim Kauf genutzten Store-Konto an. Öffne Ich → Abo → Käufe wiederherstellen. Fehlt der Zugang weiterhin, kontaktiere den Support, bevor du erneut kaufst."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "data",
+   "where": "both",
+   "q": {
+    "en": "What payment information does OneSpace see?",
+    "ar": "ما بيانات الدفع التي يطّلع عليها OneSpace؟",
+    "es": "¿Qué datos de pago ve OneSpace?",
+    "fr": "Quelles données de paiement OneSpace voit-il ?",
+    "de": "Welche Zahlungsdaten sieht OneSpace?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "If you subscribe, Google Play or the App Store handles payment. We exchange purchase identifiers and subscription status with the store to verify and restore access, track renewals and resolve billing issues. We keep access records with your account. We never receive your full card number. The store keeps its own transaction records under its privacy policy.",
+      "ar": "إذا اشتركت، يتولى Google Play أو App Store معالجة الدفع. نتبادل مع المتجر معرّفات الشراء وحالة الاشتراك للتحقق من حق الاستخدام واستعادته ومتابعة التجديد وحل مشكلات الفوترة. نحتفظ بسجلات الاشتراك مع حسابك. لا نتلقى رقم بطاقتك الكامل. يحتفظ المتجر بسجلات المعاملات وفق سياسة الخصوصية الخاصة به.",
+      "es": "Si te suscribes, Google Play o el App Store procesa el pago. Intercambiamos identificadores de compra y el estado de la suscripción con la tienda para verificar y restaurar el acceso, seguir las renovaciones y resolver problemas de cobro. Guardamos los datos de acceso con tu cuenta. Nunca recibimos el número completo de tu tarjeta. La tienda conserva sus propios registros según su política de privacidad.",
+      "fr": "Si vous vous abonnez, Google Play ou l’App Store traite le paiement. Nous échangeons les identifiants d’achat et l’état de l’abonnement avec la boutique pour vérifier et rétablir l’accès, suivre les renouvellements et résoudre les problèmes de facturation. Les données d’accès sont conservées avec votre compte. Nous ne recevons jamais le numéro complet de votre carte. La boutique conserve ses transactions selon sa propre politique de confidentialité.",
+      "de": "Bei einem Abo wickelt Google Play oder der App Store die Zahlung ab. Wir tauschen Kaufkennungen und den Abostatus mit dem Store aus, um den Zugang zu prüfen und wiederherzustellen, Verlängerungen nachzuvollziehen und Abrechnungsfragen zu klären. Wir speichern diese Zugangsdaten mit deinem Konto. Deine vollständige Kartennummer erhalten wir nie. Der Store speichert seine eigenen Transaktionen nach seiner Datenschutzerklärung."
+     }
+    ]
+   ]
+  }
+ ]
+}

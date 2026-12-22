@@ -334,6 +334,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
     if (!_loading && (!_hasActive || _editingRecipient)) {
       final replace = _hasActive && _editingRecipient;
       return EditorScaffold(
+        requiresSubscription: false,
         title: replace
             ? (ar ? 'استبدال الدعوة' : 'Replace invitation')
             : (ar ? 'دعوة الشريك' : 'Invite a partner'),

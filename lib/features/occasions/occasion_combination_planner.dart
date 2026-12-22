@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'occasion_budget_rules.dart';
@@ -39,6 +40,7 @@ class _CombinationState extends State<OccasionCombinationPlanner> {
   }
 
   Future<void> save() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (saving || selected.isEmpty) return;
     if (selected.length > 100) {
       setState(

@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -447,6 +448,7 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
       rating = (old.firstOrNull?['rating'] as num?)?.toInt();
       review.text = (old.firstOrNull?['review'] ?? '').toString();
       if (!mounted) return;
+      if (old.isEmpty && !SubscriptionScope.allowNew(context)) return;
       final confirm = await showDialog<bool>(
         context: context,
         builder: (ctx) => StatefulBuilder(
@@ -1819,6 +1821,10 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
 
   Future<void> saveReview() async {
     if (rating == null && review.text.trim().isEmpty) return;
+    if (!reviews.any((r) => r['user_id'] == db.auth.currentUser?.id) &&
+        !SubscriptionScope.allowNew(context)) {
+      return;
+    }
     final saved = await mutate(() async {
       final me = db.auth.currentUser!.id;
       final values = {'rating': rating, 'review': review.text.trim()};
@@ -1855,6 +1861,7 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
   }
 
   Future<void> send() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final body = comment.text.trim();
     if (body.isEmpty) return;
     final replyingId = replyingTo?['id'];

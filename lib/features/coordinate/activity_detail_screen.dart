@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 
 import '../plans/plan_surfaces.dart';
@@ -485,6 +486,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   Future<void> chooseAdd({String? under, String? underTitle}) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final choices = <(String, IconData, String)>[
       ('option', Icons.compare_arrows, 'Compare an option'),
       ('link', Icons.link, 'Link'),
@@ -559,6 +561,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     String? parentComponentId,
     String? contextLabel,
   }) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final sent = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -601,6 +604,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     String? parent,
     Map<String, dynamic>? existing,
   }) async {
+    if (existing == null && !SubscriptionScope.allowNew(context)) return;
     // R66: "Remind us" creates a real reminder (with alerts) linked to this
     // Activity; it stops on its own when the Activity is completed.
     if (kind == 'reminder' && existing == null) {
@@ -1246,6 +1250,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   Future<void> send() async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (_personalActivity || sending || composer.text.trim().isEmpty) return;
     setState(() => sending = true);
     final message = composer.text.trim();
