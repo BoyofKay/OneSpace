@@ -1,0 +1,90 @@
+-- Only QA, all test rows and the temporary local credential are rolled back.
+begin;
+do $$
+declare
+ me uuid; peer uuid; install uuid:=gen_random_uuid(); fake uuid:=gen_random_uuid();
+ dummy_key text:=gen_random_uuid()::text; payload jsonb; review jsonb; result jsonb;
+ err boolean; notification uuid; run uuid:=gen_random_uuid(); counts integer;
+begin
+ assert (select environment='qa' from private.mobile_ops_baseline),'QA only';
+ select s.owner_id into strict me from public.user_private_spaces s join public.profiles p on p.id=s.owner_id
+ where not exists(select from public.account_deletion_requests x where x.user_id=s.owner_id and x.cancelled_at is null) limit 1;
+ select owner_id into strict peer from public.user_private_spaces where owner_id<>me limit 1;
+ assert not has_function_privilege('anon','public.report_app_version(uuid,text,text,text)','execute');
+ assert not has_function_privilege('authenticated','public.ops_mobile_outreach(text,text,text,text,jsonb)','execute');
+ assert not has_table_privilege('authenticated','private.app_installations','select');
+ err:=false;
+ begin perform public.ops_mobile_outreach(dummy_key,'test','qa','overview',null);
+ exception when insufficient_privilege then err:=true;end;
+ assert err,'unverified admin';
+ update private.support_ops_key set key_sha256=encode(extensions.digest(dummy_key,'sha256'),'hex') where id=1;
+ err:=false;
+ begin perform public.ops_mobile_outreach(dummy_key,'test','production','overview',null);
+ exception when insufficient_privilege then err:=true;end;
+ assert err,'wrong environment';
+ perform set_config('request.jwt.claim.sub',me::text,true);
+ set local role authenticated;
+ perform public.report_app_version(install,'ios','99.97.88','44.9');
+ perform public.report_app_version(install,'ios','99.97.89','45');
+ perform public.register_push_device(install,gen_random_uuid()::text,'ios');
+ perform public.register_push_device(fake,gen_random_uuid()::text,'android');
+ perform public.set_announcement_consent(false);
+ assert public.get_announcement_consent() is false;
+ reset role;
+ payload:=jsonb_build_object('id',run,'title','QA preview','body','اختبار التنبيهات','platform','ios','locale','all','version','99.97.89');
+ result:=public.ops_mobile_outreach(dummy_key,'test','qa','overview',null);
+ assert result->'installations' @> '[{"version":"99.97.89","build":"45","platform":"ios","total":1}]';
+ assert not (result->'installations' @> '[{"version":"99.97.88"}]');
+ review:=public.ops_mobile_outreach(dummy_key,'test','qa','preview',payload);
+ assert (review->>'devices')::int=0;
+ assert public.set_announcement_consent(true);
+ review:=public.ops_mobile_outreach(dummy_key,'test','qa','preview',payload);
+ assert (review->>'devices')::int=1 and (review->>'accounts')::int=1;
+ assert not exists(select from public.space_notifications where object_id=run);
+ assert (public.ops_mobile_outreach(dummy_key,'test','qa','preview',payload||'{"platform":"android"}')->>'devices')::int=0;
+ err:=false;
+ begin perform public.ops_mobile_outreach(dummy_key,'test','qa','send',payload||review||'{"title":"changed"}');
+ exception when serialization_failure then err:=true;end;
+ assert err,'message changes require fresh preview';
+ perform public.set_announcement_consent(false);
+ err:=false;
+ begin perform public.ops_mobile_outreach(dummy_key,'test','qa','send',payload||review);
+ exception when serialization_failure then err:=true;end;
+ assert err,'audience changes require fresh preview';
+ perform public.set_announcement_consent(true);
+ review:=public.ops_mobile_outreach(dummy_key,'test','qa','preview',payload);
+ result:=public.ops_mobile_outreach(dummy_key,'test','qa','send',payload||review);
+ assert (result->>'queued')::int=1;
+ err:=false;
+ begin perform public.ops_mobile_outreach(dummy_key,'test','qa','send',payload||review);
+ exception when unique_violation then err:=true;end;
+ assert err,'no repeat';
+ select id into strict notification from public.space_notifications where object_id=run and kind='announcement'
+ and recipient_id=me and push_title='QA preview' and push_body='اختبار التنبيهات';
+ assert (select count(*)=1 from private.push_outbox where notification_id=notification);
+ assert exists(select from private.push_outbox o join public.push_devices d on d.id=o.device_record_id
+ where o.notification_id=notification and d.device_id=install);
+ -- Exercise the real claim path inside this rollback transaction, never invoke the FCM worker.
+ update private.push_outbox set next_attempt_at=now() where notification_id=notification;
+ perform set_config('request.jwt.claim.role','service_role',true);
+ select count(*) into counts from public.claim_push_outbox(50) c where c.notification_id=notification and title='QA preview';
+ assert counts=1,'service claim';
+ update private.push_outbox set state='pending',lease_until=null where notification_id=notification;
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',peer::text,true);
+ set local role authenticated;
+ assert not exists(select from public.space_notifications where id=notification),'partner isolation';
+ perform public.clear_app_version(install);
+ perform set_config('request.jwt.claim.sub',me::text,true);
+ assert exists(select from public.space_notifications where id=notification);
+ update public.space_notifications set read_at=now() where id=notification;
+ assert found,'recipient can mark read';
+ perform public.set_announcement_consent(false);
+ reset role;
+ assert exists(select from private.push_outbox where notification_id=notification and state='dead');
+ assert exists(select from private.app_installations where device_id=install),'peer cannot revoke version';
+ perform public.clear_app_version(install);
+ assert not exists(select from private.app_installations where device_id=install);
+end$$;
+select 'mobile outreach checks passed' as result;
+rollback;
