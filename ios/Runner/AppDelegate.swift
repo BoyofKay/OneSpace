@@ -230,7 +230,9 @@ import EventKit
         result([
           "environment": info["OneSpaceEnvironment"] as? String ?? "",
           "bundleId": Bundle.main.bundleIdentifier ?? "",
-          "authScheme": schemes.first ?? ""
+          "authScheme": schemes.first ?? "",
+          "version": info["CFBundleShortVersionString"] as? String ?? "",
+          "build": info["CFBundleVersion"] as? String ?? ""
         ])
       }
 

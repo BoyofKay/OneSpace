@@ -39,8 +39,8 @@ def render(groups):
         '}',
         '',
         'class FaqEntry {',
-        '  const FaqEntry(this.topicEn, this.topicAr, this.qEn, this.qAr, this.blocks, {this.tutorial = false});',
-        '  final String topicEn, topicAr, qEn, qAr;',
+        '  const FaqEntry(this.id, this.topicEn, this.topicAr, this.qEn, this.qAr, this.blocks, {this.tutorial = false});',
+        '  final String id, topicEn, topicAr, qEn, qAr;',
         '  final List<FaqBlock> blocks;',
         '  /// True when the website has a step-by-step tutorial for this.',
         '  final bool tutorial;',
@@ -59,7 +59,8 @@ def render(groups):
         for item in g['items']:
             if item.get('where', 'both') not in ('both', 'app'):
                 continue
-            lines.append(f"  FaqEntry({q(g['title']['en'])}, {q(g['title']['ar'])},")
+            key = f"{g['id']}/{item['id']}"
+            lines.append(f"  FaqEntry({q(key)}, {q(g['title']['en'])}, {q(g['title']['ar'])},")
             lines.append(f"    {q(item['q']['en'])}, {q(item['q']['ar'])}, [")
             for kind, value in item['a']:
                 texts = [value] if kind == 'p' else value

@@ -5,6 +5,7 @@ import '../../theme/space_design.dart';
 import 'package:onespace/theme/scene.dart';
 
 import '../profile/change_password_screen.dart';
+import '../notifications/announcement_settings.dart';
 import 'account_data_screen.dart';
 import '../spaces/my_space_screen.dart';
 import '../profile/account_surfaces.dart';
@@ -127,6 +128,12 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         tt('Language and currency'),
         () => preference('language'),
         tags: tt('Preferred currency'),
+      ),
+      item(
+        Icons.notifications_none_outlined,
+        tt('Notifications'),
+        () => push(const AnnouncementSettingsScreen()),
+        tags: tt('OneSpace announcements'),
       ),
     ]);
     group(tt('Our relationship'), [

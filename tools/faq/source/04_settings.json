@@ -58,6 +58,52 @@
    ]
   },
   {
+   "id": "announcements",
+   "where": "both",
+   "q": {
+    "en": "How do I turn OneSpace announcements on or off?",
+    "ar": "كيف أفعّل أخبار OneSpace أو أوقفها؟",
+    "es": "¿Cómo activo o desactivo los avisos de OneSpace?",
+    "fr": "Comment activer ou désactiver les annonces OneSpace ?",
+    "de": "Wie schalte ich OneSpace-Mitteilungen ein oder aus?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "OneSpace announcements are off by default. In Me → Settings → Notifications, turn on OneSpace announcements for product news, tips and offers. Allow notifications on your phone, too. Turn announcements off at any time without changing your reminders.",
+      "ar": "أخبار OneSpace متوقفة تلقائيًا. لتلقّي أخبار التطبيق والنصائح والعروض، فعّل «أخبار OneSpace» من «أنا» ← «الإعدادات» ← «الإشعارات». واسمح بالإشعارات على هاتفك أيضًا. يمكنك إيقاف الأخبار في أي وقت من دون تغيير تذكيراتك.",
+      "es": "Los avisos de OneSpace están desactivados de forma predeterminada. Actívalos en Yo → Ajustes → Notificaciones para recibir novedades, consejos y ofertas. Permite también las notificaciones en tu teléfono. Puedes desactivar los avisos en cualquier momento sin cambiar tus recordatorios.",
+      "fr": "Les annonces OneSpace sont désactivées par défaut. Activez-les dans Moi → Réglages → Notifications pour recevoir des nouveautés, des conseils et des offres. Autorisez aussi les notifications sur votre téléphone. Vous pouvez désactiver les annonces à tout moment sans modifier vos rappels.",
+      "de": "OneSpace-Mitteilungen sind standardmäßig ausgeschaltet. Aktiviere sie unter Ich → Einstellungen → Benachrichtigungen für Neuigkeiten, Tipps und Angebote. Erlaube auch auf deinem Smartphone Benachrichtigungen. Du kannst die Mitteilungen jederzeit ausschalten, ohne deine Erinnerungen zu ändern."
+     }
+    ]
+   ]
+  },
+  {
+   "id": "usage",
+   "where": "both",
+   "q": {
+    "en": "How do I stop sharing usage statistics?",
+    "ar": "كيف أوقف مشاركة إحصاءات الاستخدام؟",
+    "es": "¿Cómo dejo de compartir estadísticas de uso?",
+    "fr": "Comment arrêter le partage des statistiques d’utilisation ?",
+    "de": "Wie deaktiviere ich das Teilen von Nutzungsstatistiken?"
+   },
+   "a": [
+    [
+     "p",
+     {
+      "en": "Open Me → Your data and account → Share usage statistics. Turning this off stops usage and app version reports from this device. It doesn’t change your notifications.",
+      "ar": "افتح «أنا» ← «بياناتك وحسابك» ← «مشاركة إحصاءات الاستخدام». عند إيقاف هذا الخيار، يتوقف إرسال تقارير الاستخدام وإصدار التطبيق من هذا الجهاز. لا يؤثر ذلك على إشعاراتك.",
+      "es": "Abre Yo → Tus datos y tu cuenta → Compartir estadísticas de uso. Al desactivar esta opción, el dispositivo deja de enviar informes de uso y de versión de la app. Las notificaciones no cambian.",
+      "fr": "Ouvrez Moi → Vos données et votre compte → Partager les statistiques d’utilisation. En désactivant cette option, vous arrêtez l’envoi des rapports d’utilisation et de version de l’application depuis cet appareil. Vos notifications restent inchangées.",
+      "de": "Öffne Ich → Deine Daten und dein Konto → Nutzungsstatistiken teilen. Wenn du diese Option ausschaltest, sendet dieses Gerät keine Berichte über die Nutzung und die App-Version mehr. Deine Benachrichtigungen ändern sich dadurch nicht."
+     }
+    ]
+   ]
+  },
+  {
    "id": "quiet",
    "where": "both",
    "q": {

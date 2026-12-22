@@ -19,7 +19,8 @@ class NotificationCategories {
       love = 'love',
       plans = 'plans',
       talk = 'talk',
-      memories = 'memories';
+      memories = 'memories',
+      announcements = 'announcements';
   static const labels = {
     all: 'All',
     unread: 'Unread',
@@ -27,11 +28,13 @@ class NotificationCategories {
     plans: 'Plans',
     talk: 'Messages',
     memories: 'Memories',
+    announcements: 'OneSpace announcements',
   };
 
   static String of(Map<String, dynamic> n) {
     final kind = n['kind']?.toString() ?? '';
     final object = n['object_kind']?.toString() ?? '';
+    if (kind == 'announcement') return announcements;
     if (kind == 'gesture' || kind == 'letter' || kind.startsWith('checkin_')) {
       return love;
     }

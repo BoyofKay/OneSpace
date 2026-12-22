@@ -384,7 +384,21 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "onespace/environment")
             .setMethodCallHandler { call, result ->
                 if (call.method == "packageId") result.success(applicationContext.packageName)
-                else result.notImplemented()
+                else if (call.method == "installedVersion") {
+                    try {
+                        @Suppress("DEPRECATION")
+                        val info = packageManager.getPackageInfo(applicationContext.packageName, 0)
+                        @Suppress("DEPRECATION")
+                        val build = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            info.longVersionCode
+                        } else {
+                            info.versionCode.toLong()
+                        }
+                        result.success(mapOf("version" to info.versionName, "build" to build.toString()))
+                    } catch (_: PackageManager.NameNotFoundException) {
+                        result.success(null)
+                    }
+                } else result.notImplemented()
             }
         // Speech is explicit, local to this screen and stops on background.
         // No listening or microphone access is involved in this channel.

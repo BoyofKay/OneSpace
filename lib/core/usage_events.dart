@@ -6,17 +6,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/support/support_screens.dart' show AppInfo;
 import 'app_env.dart';
+import 'installed_build.dart';
 
 /// D78: privacy-light usage events, so the Command Center can show session
 /// length, which tabs/screens are used and how often notifications are opened.
 ///
-/// Only an event NAME, an optional number (seconds) and a time are sent —
+/// Events contain only a name, optional duration, time, platform and version —
 /// never titles, notes, names, messages, photos or anything typed.
 /// Names follow `kind` or `kind/Detail` (e.g. `tab/today`, `screen/TripsScreen`,
 /// `session_end` with seconds, `push_open/notification`). Events are batched and
 /// sent through `log_app_events` (signed-in users only, rate-limited server-side,
 /// kept 180 days, deleted with the account). People can switch it off in
-/// Me → Your data and account → "Share usage statistics".
+/// Me → Your data and account → "Share usage statistics". The same switch
+/// controls an installation-level version/build report, independent of push.
 class UsageEvents with WidgetsBindingObserver {
   UsageEvents._();
   static final UsageEvents instance = UsageEvents._();
@@ -27,6 +29,15 @@ class UsageEvents with WidgetsBindingObserver {
   final ValueNotifier<bool> enabled = ValueNotifier<bool>(true);
   DateTime? _sessionStart;
   bool _started = false;
+  late final _versions = VersionReporter(
+    currentUser: _uid,
+    sharing: () => enabled.value,
+    call: (method, params) async {
+      await Supabase.instance.client
+          .rpc(method, params: params)
+          .timeout(const Duration(seconds: 8));
+    },
+  );
 
   /// Called once the signed-in home screen is shown.
   Future<void> start() async {
@@ -35,14 +46,21 @@ class UsageEvents with WidgetsBindingObserver {
     try {
       enabled.value =
           (await SharedPreferences.getInstance()).getBool(_prefKey) ?? true;
-    } catch (_) {}
+    } catch (_) {
+      // If the preference is unavailable, do not assume sharing is enabled.
+      enabled.value = false;
+    }
     WidgetsBinding.instance.addObserver(this);
     _beginSession();
     try {
       // The next person who signs in on this phone starts their own session.
       Supabase.instance.client.auth.onAuthStateChange.listen((state) {
-        if (state.event == AuthChangeEvent.signedIn && _sessionStart == null) {
-          _beginSession();
+        if (state.event == AuthChangeEvent.signedIn) {
+          if (_sessionStart == null) {
+            _beginSession();
+          } else {
+            unawaited(_versions.refresh());
+          }
         } else if (state.event == AuthChangeEvent.signedOut) {
           _sessionStart = null;
           _queue.clear();
@@ -55,6 +73,7 @@ class UsageEvents with WidgetsBindingObserver {
   Future<void> setEnabled(bool on) async {
     enabled.value = on;
     if (!on) _queue.clear();
+    unawaited(_versions.preferenceChanged());
     try {
       (await SharedPreferences.getInstance()).setBool(_prefKey, on);
     } catch (_) {}
@@ -82,6 +101,7 @@ class UsageEvents with WidgetsBindingObserver {
   void _beginSession() {
     _sessionStart = DateTime.now();
     log('session_start');
+    unawaited(_versions.refresh());
   }
 
   void _endSession() {
@@ -95,7 +115,11 @@ class UsageEvents with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      if (_sessionStart == null) _beginSession();
+      if (_sessionStart == null) {
+        _beginSession();
+      } else {
+        unawaited(_versions.refresh());
+      }
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       _endSession();

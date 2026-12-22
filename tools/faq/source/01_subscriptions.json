@@ -22,21 +22,21 @@
     [
      "p",
      {
-      "en": "At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.",
-      "ar": "المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.",
-      "es": "El periodo gratuito inicial es de 30 días. Los miembros fundadores verificados reciben un año completo en su lugar. El plazo empieza al crear tu cuenta o al lanzarse las suscripciones, lo que ocurra después.",
-      "fr": "La durée gratuite prévue au lancement est de 30 jours. Les membres fondateurs confirmés bénéficient à la place d’un an complet. La période commence à la date la plus tardive entre la création de votre compte et le lancement des abonnements.",
-      "de": "Zum Start beträgt der kostenlose Zeitraum 30 Tage. Bestätigte Gründungsmitglieder erhalten stattdessen ein volles Jahr. Der Zeitraum beginnt mit der Kontoerstellung oder dem Start der Abos, je nachdem, was später eintritt."
+      "en": "Your free period starts when you create your account. If you already had an account when subscriptions began, it starts on that date instead. You get 30 days free, or one full year if you’re a verified Founder Member.",
+      "ar": "تبدأ مدتك المجانية عند إنشاء حسابك. وإذا كان لديك حساب قبل بدء الاشتراكات، فتُحسب المدة من تاريخ بدء الاشتراكات. المدة المجانية 30 يومًا، أو عام كامل للأعضاء المؤسسين الذين تأكدت عضويتهم.",
+      "es": "Tu periodo gratuito empieza al crear tu cuenta. Si ya tenías una cuenta cuando se introdujeron las suscripciones, el plazo empieza en esa fecha. Dispones de 30 días gratis o de un año completo si eres miembro fundador verificado.",
+      "fr": "Votre période gratuite commence à la création de votre compte. Si vous aviez déjà un compte au lancement des abonnements, elle commence à cette date. Vous bénéficiez de 30 jours gratuits, ou d’un an complet si vous êtes membre fondateur confirmé.",
+      "de": "Dein kostenloser Zeitraum beginnt, wenn du dein Konto erstellst. Hattest du bei Einführung der Abos schon ein Konto, zählt der Tag der Einführung. Du erhältst 30 Tage gratis, als bestätigtes Gründungsmitglied ein volles Jahr."
      }
     ],
     [
      "p",
      {
-      "en": "Future offers may differ. A new offer won’t shorten your current free period. Check Me → Subscription for your date. No card is required and the free period never turns into a paid plan automatically.",
-      "ar": "قد تختلف العروض لاحقًا. بمجرد بدء مدتك المجانية يظل تاريخ انتهائها ثابتًا. تجده في «أنا» ← «الاشتراك». لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.",
-      "es": "Las ofertas futuras pueden variar. Una vez iniciado tu periodo gratuito, su fecha de fin queda fijada. Consúltala en Yo → Suscripción. No necesitas tarjeta y el periodo gratuito nunca se convierte automáticamente en un plan de pago.",
-      "fr": "Les offres futures peuvent varier. Une fois la période gratuite commencée, sa date de fin reste fixe. Consultez-la dans Moi → Abonnement. Aucune carte n’est requise et la période gratuite ne se transforme jamais automatiquement en abonnement payant.",
-      "de": "Künftige Angebote können abweichen. Sobald dein kostenloser Zeitraum beginnt, steht sein Enddatum fest. Du findest es unter Ich → Abo. Du brauchst keine Zahlungskarte und dein kostenloser Zugang wird nie automatisch kostenpflichtig."
+      "en": "Open Me → Subscription to see your end date. Changes to the offer don’t shorten your free period. When it ends, you’re never charged automatically.",
+      "ar": "تجد تاريخ انتهاء مدتك في «أنا» ← «الاشتراك». أي تغيير في العرض لا يُقصّر مدتك المجانية، ولا يُخصم منك أي مبلغ تلقائيًا عند انتهائها.",
+      "es": "Consulta la fecha de fin en Yo → Suscripción. Los cambios en la oferta no acortan tu periodo gratuito. Al terminar, no se hace ningún cobro automático.",
+      "fr": "Consultez la date de fin dans Moi → Abonnement. Les modifications de l’offre ne raccourcissent pas votre période gratuite. Aucun prélèvement automatique n’a lieu à la fin de celle-ci.",
+      "de": "Unter Ich → Abo findest du das Enddatum. Änderungen am Angebot verkürzen deinen kostenlosen Zeitraum nicht. An dessen Ende wird nichts automatisch abgebucht."
      }
     ]
    ]
@@ -45,21 +45,21 @@
    "id": "price",
    "where": "both",
    "q": {
-    "en": "How much will OneSpace cost?",
-    "ar": "كم سيكلّف اشتراك OneSpace؟",
-    "es": "¿Cuánto costará OneSpace?",
-    "fr": "Combien coûtera OneSpace ?",
-    "de": "Was wird OneSpace kosten?"
+    "en": "How much does OneSpace cost?",
+    "ar": "كم يكلّف اشتراك OneSpace؟",
+    "es": "¿Cuánto cuesta OneSpace?",
+    "fr": "Combien coûte OneSpace ?",
+    "de": "Was kostet OneSpace?"
    },
    "a": [
     [
      "p",
      {
-      "en": "The planned US price is $3.99 per month or $29.99 per year. The annual plan is paid in full once a year. Google Play or the App Store shows the price in your region, applicable taxes and renewal terms before you confirm. The store’s offer applies.",
-      "ar": "الأسعار المقررة في الولايات المتحدة هي 3.99 دولار شهريًا أو 29.99 دولار سنويًا تُدفع دفعة واحدة. يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد قبل التأكيد. ويسري العرض الظاهر في المتجر.",
-      "es": "Los precios previstos en EE. UU. son 3,99 USD al mes o 29,99 USD al año en un solo pago anual. Google Play o el App Store te mostrará el precio de tu región, los impuestos aplicables y las condiciones de renovación antes de confirmar. Se aplica la oferta de la tienda.",
-      "fr": "Les tarifs prévus aux États-Unis sont de 3,99 USD par mois ou de 29,99 USD par an en un seul paiement annuel. Google Play ou l’App Store vous indique le prix local, les taxes applicables et les conditions de renouvellement avant confirmation. L’offre de la boutique fait foi.",
-      "de": "Die geplanten US-Preise liegen bei 3,99 USD pro Monat oder 29,99 USD pro Jahr als einmalige Zahlung pro Jahr. Google Play oder der App Store zeigt vor deiner Bestätigung den Preis für deine Region, anfallende Steuern und die Verlängerungsbedingungen an. Es gilt das Angebot im Store."
+      "en": "In the US, OneSpace costs $3.99 a month or $29.99 a year. The annual plan is billed in one payment. Before you confirm, Google Play or the App Store shows your local price, applicable taxes and renewal terms. The price shown in the store applies.",
+      "ar": "في الولايات المتحدة، تبلغ تكلفة اشتراك OneSpace 3.99 دولار شهريًا أو 29.99 دولار سنويًا. تُدفع قيمة الاشتراك السنوي دفعة واحدة. قبل التأكيد، يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد. ويسري السعر الظاهر في المتجر.",
+      "es": "En EE. UU., OneSpace cuesta 3,99 USD al mes o 29,99 USD al año. La suscripción anual se cobra en un solo pago. Antes de confirmar, Google Play o el App Store te muestra el precio local, los impuestos aplicables y las condiciones de renovación. Se aplica el precio que figura en la tienda.",
+      "fr": "Aux États-Unis, OneSpace coûte 3,99 USD par mois ou 29,99 USD par an. L’abonnement annuel est facturé en une seule fois. Avant confirmation, Google Play ou l’App Store affiche le prix local, les taxes applicables et les conditions de renouvellement. Le prix affiché dans la boutique s’applique.",
+      "de": "In den USA kostet OneSpace 3,99 USD im Monat oder 29,99 USD im Jahr. Das Jahresabo zahlst du auf einmal. Vor der Bestätigung siehst du bei Google Play oder im App Store den örtlichen Preis, die anfallenden Steuern und die Bedingungen für die Verlängerung. Es gilt der im Store angezeigte Preis."
      }
     ]
    ]
@@ -101,11 +101,11 @@
     [
      "p",
      {
-      "en": "You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items. Expiry alone deletes nothing. You can still download account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.",
-      "ar": "يمكنك الاستمرار في عرض عناصرك الحالية وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك أو مدة مجانية سارية لإنشاء عناصر جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك أيضًا تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.",
-      "es": "Puedes seguir viendo, editando, completando y eliminando elementos existentes según tus permisos. Para crear elementos necesitas una suscripción o un periodo gratuito vigente. El vencimiento por sí solo no borra nada. Puedes descargar los datos de la cuenta, pedir ayuda y eliminar tu cuenta. La descarga no incluye fotos ni archivos. Se mantienen los plazos de conservación habituales.",
-      "fr": "Vous pouvez toujours consulter, modifier, terminer et supprimer les éléments existants selon vos droits. La création exige un abonnement ou une période gratuite en cours. L’expiration seule n’efface rien. Vous pouvez télécharger les données du compte, demander de l’aide et supprimer votre compte. Le téléchargement exclut les photos et fichiers. Les règles habituelles de conservation s’appliquent.",
-      "de": "Du kannst vorhandene Einträge gemäß deinen Berechtigungen weiter ansehen, bearbeiten, abschließen und löschen. Für neue Einträge brauchst du ein aktives Abo oder einen gültigen kostenlosen Zugang. Durch den Ablauf allein wird nichts gelöscht. Du kannst Kontodaten herunterladen, Hilfe anfordern und dein Konto löschen. Fotos und Dateien sind im Download nicht enthalten. Die üblichen Aufbewahrungsregeln gelten weiter."
+      "en": "You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items or upload new files. Expiry alone deletes nothing. You can still download your account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.",
+      "ar": "تظل عناصرك الحالية متاحة لك، ويمكنك عرضها وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك سارٍ أو مدة مجانية سارية لإنشاء عناصر جديدة أو رفع ملفات جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.",
+      "es": "Puedes seguir viendo, editando, completando y eliminando los elementos existentes según tus permisos. Para crear elementos o subir archivos nuevos necesitas una suscripción activa o acceso gratuito. El vencimiento no borra nada. Puedes descargar los datos de tu cuenta, pedir ayuda y eliminar tu cuenta. La descarga no incluye fotos ni archivos. Se aplican los plazos de conservación habituales.",
+      "fr": "Vous pouvez toujours consulter, modifier, terminer et supprimer les éléments existants selon vos autorisations. Pour créer des éléments ou importer de nouveaux fichiers, vous devez avoir un abonnement actif ou un accès gratuit. L’expiration ne supprime rien. Vous pouvez télécharger vos données, obtenir de l’aide et supprimer votre compte. Le téléchargement exclut les photos et les fichiers. Les règles habituelles de conservation restent en vigueur.",
+      "de": "Du kannst vorhandene Einträge je nach Berechtigung weiter ansehen, bearbeiten, abschließen und löschen. Um neue Einträge anzulegen oder neue Dateien hochzuladen, brauchst du ein aktives Abo oder kostenlosen Zugang. Beim Ablauf wird nichts gelöscht. Du kannst deine Kontodaten herunterladen, Hilfe erhalten und dein Konto löschen. Fotos und Dateien sind im Download nicht enthalten. Es gelten die üblichen Aufbewahrungsfristen."
      }
     ]
    ]

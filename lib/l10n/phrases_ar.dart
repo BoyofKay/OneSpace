@@ -145,7 +145,13 @@ const Map<String, String> arPhrases = {
   'Golden meadow': 'مرج ذهبي',
   'Complaint': 'شكوى',
   'Share usage statistics': 'مشاركة إحصاءات الاستخدام',
-  'Which tabs you open, how long the app is open and notification taps. Never your content.': 'أي التبويبات تفتحها، ومدة فتح التطبيق، والنقر على الإشعارات. لا يُرسل أي من محتواك أبدًا.',
+  'Share screen visits, time in the app, notification taps, platform, app version, build and a random installation ID. Your content stays private.': 'مشاركة الشاشات التي تفتحها والوقت في التطبيق والنقرات على الإشعارات ونوع النظام وإصدار التطبيق ورقم البناء ومعرّف عشوائي للتثبيت. يظل محتواك خاصًا.',
+  'Notification settings': 'إعدادات الإشعارات',
+  'OneSpace announcements': 'أخبار OneSpace',
+  'Get news, tips and offers from OneSpace on this account. You can turn these off at any time.': 'تلقَّ أخبار OneSpace ونصائحه وعروضه على هذا الحساب. يمكنك إيقافها في أي وقت.',
+  'This choice does not change reminders or partner notifications. To see alerts on your phone, also allow notifications in your phone settings.': 'لن يتغير إعداد التذكيرات أو إشعارات الشريك. لتصلك التنبيهات على هاتفك، اسمح أيضًا بالإشعارات من إعدادات الهاتف.',
+  'We couldn’t confirm your choice. Check your connection and refresh.':
+      'تعذّر تأكيد اختيارك. تحقّق من اتصالك وأعد التحميل.',
   'The map pictures could not load. Check your internet connection and try again.':
       'تعذّر تحميل صور الخريطة. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.',
   'Could not write to the phone calendar. We were sent the error details — try "Update now" again later.': 'تعذّرت الكتابة في تقويم الهاتف. وصلتنا تفاصيل الخطأ — جرّب «التحديث الآن» لاحقًا.',

@@ -11,6 +11,7 @@ class FaqBlock {
 
 class FaqEntry {
   const FaqEntry(
+    this.id,
     this.topicEn,
     this.topicAr,
     this.qEn,
@@ -18,7 +19,7 @@ class FaqEntry {
     this.blocks, {
     this.tutorial = false,
   });
-  final String topicEn, topicAr, qEn, qAr;
+  final String id, topicEn, topicAr, qEn, qAr;
   final List<FaqBlock> blocks;
 
   /// True when the website has a step-by-step tutorial for this.
@@ -34,6 +35,7 @@ const faqTutorialUrl = 'https://onespace.live/tutorials.html';
 
 const faqEntries = <FaqEntry>[
   FaqEntry(
+    'start/what',
     'Getting started',
     'البداية',
     'What is OneSpace?',
@@ -60,6 +62,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/alone',
     'Getting started',
     'البداية',
     'Can I use OneSpace without a partner?',
@@ -84,6 +87,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/get',
     'Getting started',
     'البداية',
     'How do I get OneSpace, and is there an iPhone app?',
@@ -110,6 +114,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/free-app',
     'Getting started',
     'البداية',
     'Is OneSpace free?',
@@ -118,15 +123,16 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'You can start without a payment card. When subscriptions are available for your account, open Me → Subscription to see your access and end date. You only pay if you confirm a purchase in the store.',
+          'Start with 30 days free. Verified Founder Members get one full year instead. No card is required. You pay only if you confirm a monthly or annual subscription in Google Play or the App Store.',
         ],
         [
-          'يمكنك البدء دون بطاقة دفع. عند إتاحة الاشتراكات لحسابك، افتح «أنا» ← «الاشتراك» لمعرفة نوع اشتراكك وتاريخ انتهائه. لن تدفع إلا إذا أكّدت الشراء في المتجر.',
+          'ابدأ بـ30 يومًا مجانًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. لا تحتاج إلى بطاقة دفع، ولا تدفع إلا إذا أكّدت اشتراكًا شهريًا أو سنويًا في Google Play أو App Store.',
         ],
       ),
     ],
   ),
   FaqEntry(
+    'start/invite',
     'Getting started',
     'البداية',
     'How do I invite my partner?',
@@ -158,6 +164,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'start/invite-manage',
     'Getting started',
     'البداية',
     'How do I resend, replace or revoke an invitation?',
@@ -184,6 +191,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/invite-missing',
     'Getting started',
     'البداية',
     'I confirmed my email but cannot find my invitation. What should I do?',
@@ -201,6 +209,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/accounts',
     'Getting started',
     'البداية',
     'Do we each need an account?',
@@ -218,6 +227,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/together-apart',
     'Getting started',
     'البداية',
     'Does it work whether we live together or apart?',
@@ -244,6 +254,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/tabs',
     'Getting started',
     'البداية',
     'What is on each tab?',
@@ -269,6 +280,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/offline',
     'Getting started',
     'البداية',
     'Do we need to be online at the same time?',
@@ -286,6 +298,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'start/test',
     'Getting started',
     'البداية',
     'Found a problem or have an idea?',
@@ -319,6 +332,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'subscriptions/dates',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
     'When does my free period start?',
@@ -327,41 +341,43 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.',
+          'Your free period starts when you create your account. If you already had an account when subscriptions began, it starts on that date instead. You get 30 days free, or one full year if you’re a verified Founder Member.',
         ],
         [
-          'المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.',
+          'تبدأ مدتك المجانية عند إنشاء حسابك. وإذا كان لديك حساب قبل بدء الاشتراكات، فتُحسب المدة من تاريخ بدء الاشتراكات. المدة المجانية 30 يومًا، أو عام كامل للأعضاء المؤسسين الذين تأكدت عضويتهم.',
         ],
       ),
       FaqBlock(
         'p',
         [
-          'Future offers may differ. A new offer won’t shorten your current free period. Check Me → Subscription for your date. No card is required and the free period never turns into a paid plan automatically.',
+          'Open Me → Subscription to see your end date. Changes to the offer don’t shorten your free period. When it ends, you’re never charged automatically.',
         ],
         [
-          'قد تختلف العروض لاحقًا. بمجرد بدء مدتك المجانية يظل تاريخ انتهائها ثابتًا. تجده في «أنا» ← «الاشتراك». لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.',
+          'تجد تاريخ انتهاء مدتك في «أنا» ← «الاشتراك». أي تغيير في العرض لا يُقصّر مدتك المجانية، ولا يُخصم منك أي مبلغ تلقائيًا عند انتهائها.',
         ],
       ),
     ],
   ),
   FaqEntry(
+    'subscriptions/price',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
-    'How much will OneSpace cost?',
-    'كم سيكلّف اشتراك OneSpace؟',
+    'How much does OneSpace cost?',
+    'كم يكلّف اشتراك OneSpace؟',
     [
       FaqBlock(
         'p',
         [
-          'The planned US price is \$3.99 per month or \$29.99 per year. The annual plan is paid in full once a year. Google Play or the App Store shows the price in your region, applicable taxes and renewal terms before you confirm. The store’s offer applies.',
+          'In the US, OneSpace costs \$3.99 a month or \$29.99 a year. The annual plan is billed in one payment. Before you confirm, Google Play or the App Store shows your local price, applicable taxes and renewal terms. The price shown in the store applies.',
         ],
         [
-          'الأسعار المقررة في الولايات المتحدة هي 3.99 دولار شهريًا أو 29.99 دولار سنويًا تُدفع دفعة واحدة. يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد قبل التأكيد. ويسري العرض الظاهر في المتجر.',
+          'في الولايات المتحدة، تبلغ تكلفة اشتراك OneSpace 3.99 دولار شهريًا أو 29.99 دولار سنويًا. تُدفع قيمة الاشتراك السنوي دفعة واحدة. قبل التأكيد، يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد. ويسري السعر الظاهر في المتجر.',
         ],
       ),
     ],
   ),
   FaqEntry(
+    'subscriptions/partner',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
     'Do we need two subscriptions?',
@@ -379,6 +395,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'subscriptions/expiry',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
     'What happens when my free period or paid access ends?',
@@ -387,15 +404,16 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items. Expiry alone deletes nothing. You can still download account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.',
+          'You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items or upload new files. Expiry alone deletes nothing. You can still download your account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.',
         ],
         [
-          'يمكنك الاستمرار في عرض عناصرك الحالية وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك أو مدة مجانية سارية لإنشاء عناصر جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك أيضًا تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.',
+          'تظل عناصرك الحالية متاحة لك، ويمكنك عرضها وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك سارٍ أو مدة مجانية سارية لإنشاء عناصر جديدة أو رفع ملفات جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.',
         ],
       ),
     ],
   ),
   FaqEntry(
+    'subscriptions/cancel',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
     'How do I stop automatic renewal?',
@@ -431,6 +449,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'subscriptions/restore',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
     'I paid but my plan is missing. How do I restore it?',
@@ -448,6 +467,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'subscriptions/data',
     'Subscriptions and free access',
     'الاشتراكات والاستخدام المجاني',
     'What payment information does OneSpace see?',
@@ -465,6 +485,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'features/today',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use Today?',
@@ -511,6 +532,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/calendar',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use the calendar?',
@@ -557,6 +579,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/todo',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use to-do lists and checklists?',
@@ -586,6 +609,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/reminders',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use reminders?',
@@ -617,6 +641,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/notes',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use notes?',
@@ -639,6 +664,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/activities',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use Activities to plan and decide together?',
@@ -700,6 +726,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/trips',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I plan a trip?',
@@ -741,6 +768,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/occasions',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I prepare for an occasion?',
@@ -789,6 +817,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/counters',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use counters and timelines?',
@@ -829,6 +858,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/places',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use Our places and the map?',
@@ -862,6 +892,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/contacts',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use contact cards?',
@@ -897,6 +928,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/letters',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use letters?',
@@ -930,6 +962,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/gestures',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use A little love?',
@@ -968,6 +1001,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/checkins',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use daily check-ins?',
@@ -995,6 +1029,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/experiences',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use shared experiences?',
@@ -1030,6 +1065,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/memories',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I keep memories, make a scrapbook and take daily selfies?',
@@ -1072,6 +1108,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/share-in',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I save something from another app or website?',
@@ -1103,6 +1140,7 @@ const faqEntries = <FaqEntry>[
     tutorial: true,
   ),
   FaqEntry(
+    'features/voice',
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'Can I use OneSpace by voice?',
@@ -1111,15 +1149,16 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Not yet. Speaking to OneSpace is coming soon, and we will announce it in What’s new when it is ready.',
+          'OneSpace doesn’t have a built-in voice assistant. You can use your phone’s dictation feature in text fields if your keyboard supports it.',
         ],
         [
-          'ليس بعد. التحدث إلى OneSpace قادم قريبًا، وسنعلن عنه في «ما الجديد» عندما يصبح جاهزًا.',
+          'لا يدعم OneSpace الأوامر الصوتية. إذا كانت لوحة مفاتيح هاتفك تدعم الإملاء الصوتي، فيمكنك استخدامه في حقول الكتابة.',
         ],
       ),
     ],
   ),
   FaqEntry(
+    'privacy/who-sees',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Who can see what I add?',
@@ -1155,6 +1194,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/surprise',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Can I plan a surprise?',
@@ -1172,6 +1212,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/tracking',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Does OneSpace track my location or my phone?',
@@ -1189,6 +1230,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/ads',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Do you sell data or show ads?',
@@ -1206,6 +1248,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/contacts',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Does OneSpace upload all my contacts?',
@@ -1223,6 +1266,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/new-partner',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Can a new partner see an old relationship’s content?',
@@ -1240,6 +1284,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/lock',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Can I lock the app?',
@@ -1257,6 +1302,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'privacy/support-screens',
     'Privacy and sharing',
     'الخصوصية والمشاركة',
     'Can support see the screenshot I attach to a ticket?',
@@ -1274,6 +1320,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'settings/no-notifications',
     'Notifications and settings',
     'الإشعارات والإعدادات',
     'I am not getting notifications. What should I check?',
@@ -1300,6 +1347,43 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'settings/announcements',
+    'Notifications and settings',
+    'الإشعارات والإعدادات',
+    'How do I turn OneSpace announcements on or off?',
+    'كيف أفعّل أخبار OneSpace أو أوقفها؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'OneSpace announcements are off by default. In Me → Settings → Notifications, turn on OneSpace announcements for product news, tips and offers. Allow notifications on your phone, too. Turn announcements off at any time without changing your reminders.',
+        ],
+        [
+          'أخبار OneSpace متوقفة تلقائيًا. لتلقّي أخبار التطبيق والنصائح والعروض، فعّل «أخبار OneSpace» من «أنا» ← «الإعدادات» ← «الإشعارات». واسمح بالإشعارات على هاتفك أيضًا. يمكنك إيقاف الأخبار في أي وقت من دون تغيير تذكيراتك.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'settings/usage',
+    'Notifications and settings',
+    'الإشعارات والإعدادات',
+    'How do I stop sharing usage statistics?',
+    'كيف أوقف مشاركة إحصاءات الاستخدام؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'Open Me → Your data and account → Share usage statistics. Turning this off stops usage and app version reports from this device. It doesn’t change your notifications.',
+        ],
+        [
+          'افتح «أنا» ← «بياناتك وحسابك» ← «مشاركة إحصاءات الاستخدام». عند إيقاف هذا الخيار، يتوقف إرسال تقارير الاستخدام وإصدار التطبيق من هذا الجهاز. لا يؤثر ذلك على إشعاراتك.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'settings/quiet',
     'Notifications and settings',
     'الإشعارات والإعدادات',
     'How do sleep hours and time zones work?',
@@ -1322,6 +1406,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'settings/language',
     'Notifications and settings',
     'الإشعارات والإعدادات',
     'How do I change the language or currency?',
@@ -1344,6 +1429,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'settings/themes',
     'Notifications and settings',
     'الإشعارات والإعدادات',
     'Can I change the colors and background?',
@@ -1361,6 +1447,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'settings/phone-calendar',
     'Notifications and settings',
     'الإشعارات والإعدادات',
     'Can OneSpace show in my phone calendar?',
@@ -1383,6 +1470,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'settings/tablet',
     'Notifications and settings',
     'الإشعارات والإعدادات',
     'Does OneSpace work on a tablet or in landscape?',
@@ -1400,6 +1488,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'account/download',
     'Account, data and separation',
     'الحساب والبيانات والانفصال',
     'How do I download my data?',
@@ -1426,6 +1515,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'account/delete',
     'Account, data and separation',
     'الحساب والبيانات والانفصال',
     'What happens if I delete my account?',
@@ -1456,6 +1546,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'account/separate',
     'Account, data and separation',
     'الحساب والبيانات والانفصال',
     'What happens if we separate?',
@@ -1482,6 +1573,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'account/removed',
     'Account, data and separation',
     'الحساب والبيانات والانفصال',
     'Where did something I removed go?',
@@ -1508,6 +1600,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'account/new-phone',
     'Account, data and separation',
     'الحساب والبيانات والانفصال',
     'I changed phones. Will our space disappear?',
@@ -1525,6 +1618,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'account/founder-badge',
     'Account, data and separation',
     'الحساب والبيانات والانفصال',
     'What is the Founder badge?',
@@ -1542,15 +1636,16 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.',
+          'Your free period starts when you create your account. If you already had an account when subscriptions began, it starts on that date instead. You get 30 days free, or one full year if you’re a verified Founder Member.',
         ],
         [
-          'المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.',
+          'تبدأ مدتك المجانية عند إنشاء حسابك. وإذا كان لديك حساب قبل بدء الاشتراكات، فتُحسب المدة من تاريخ بدء الاشتراكات. المدة المجانية 30 يومًا، أو عام كامل للأعضاء المؤسسين الذين تأكدت عضويتهم.',
         ],
       ),
     ],
   ),
   FaqEntry(
+    'help/cannot-sign-in',
     'Signing in and help',
     'تسجيل الدخول والمساعدة',
     'I cannot sign in.',
@@ -1572,6 +1667,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'help/confirmation',
     'Signing in and help',
     'تسجيل الدخول والمساعدة',
     'I did not get the confirmation email.',
@@ -1593,6 +1689,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'help/report',
     'Signing in and help',
     'تسجيل الدخول والمساعدة',
     'How do I report a problem or send an idea?',
@@ -1621,6 +1718,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'help/messages',
     'Signing in and help',
     'تسجيل الدخول والمساعدة',
     'Where do I see the answer to my message?',
@@ -1638,6 +1736,7 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'help/sync',
     'Signing in and help',
     'تسجيل الدخول والمساعدة',
     'Something does not show up on my partner’s phone. What should I do?',
