@@ -278,6 +278,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D203 | 22 Dec 2026 | **Production packages and icons.** The owner requested a Play bundle and iOS provider package based on the latest QA release, with updated app icons. Use the blue 1 and amber arc on white for both production launchers. Keep the QA badge only on QA launchers. | Packaging only. Store publication, billing and database rollout remain separate. |
 | D204 | 22 Dec 2026 | **Branded email.** The owner requested the current logo and D191 taglines in account email and approved the same correction in partner invitations and Founder messages. | Keep project-specific content, security settings, action links and senders unchanged. Version the logo URL when the image changes. |
 | D205 | 23 Dec 2026 | **Google Play publication and website badges.** The owner reported publication and asked to point the Android badges to the published listing. | Keep the existing direct link for `live.onespace.app`. All 10 live badges already use the URL from Play Console. |
+| D206 | 23 Dec 2026 | **Command Center acquisition and launch checklist.** Show app-wide outcomes separately from attributed marketing, keep store setup in an interactive checklist and adopt the blue 1-circle mark with a light default. | The owner approved publication of the private console after checks. No ad spend, credential provisioning, mobile release or live billing change. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -349,6 +350,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 23 Dec 2026)
+
+### D206 · Acquisition, campaign setup and subscriptions · 23 Dec 2026
+
+**Command Center 1.10.0.** Marketing opens Acquisition. Select 7, 30 or 90 days. New accounts and partner invitations are Production totals. First-day activation counts eligible accounts with an existing tracked creation within 24 hours. Day 7 measures returns between 168 and 192 hours after signup among first-day usage reporters with eight full days observed. Use 30 or 90 days for retention. Paid conversion checks verified purchases by signup account after rollout, excluding derivative partner coverage. The separate Play figure covers its own 30-day window, with actual report coverage. An unavailable observation or zero denominator displays a dash.
+
+**Paid campaigns.** Use Record results to enter one day by platform and numeric campaign ID. Confirm changes before replacing a day. Only include confirmed attributed outcomes. The report displays up to 90 days, separates currencies and prefers connected delivery figures when a manual entry overlaps. Reporting connections lists the optional dedicated, server-side read credentials and campaign IDs. No credentials were added. Google Ads can count Google Play downloads without an app update. Meta ad delivery is separate from app-install measurement. Schedule SDK or partner event attribution, with privacy review, for a future mobile release. Website campaign links remain visit-only.
+
+**Launch checklist.** Marketing → Launch checklist has 32 expandable steps in eight groups, with administrator progress stored across devices. Subscriptions includes shortcuts to Google Play and App Store setup. Use the D192 products and testing plan, no duplicate introductory offer and a new app version with the provider for the first Apple subscription submission. Checkmarks cannot change billing, publish campaigns or trigger releases. Light blue is the default display. The theme toggle remembers an explicit choice in the current browser.
 
 ### D205 · Google Play and website badges · 23 Dec 2026
 
@@ -1359,6 +1368,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Confirmed the latest production rollout at 100% in Play Console. Its View on Play URL matches the Android badge on the homepage and comparison page in English, Arabic, Spanish, French and German.
 - Clicked the English homepage badge and verified the app name and install option. Checked the Android invitation link in website source `13887ea9`. No website change, app build or store action was needed.
 
+### 23 Dec 2026 — Command Center acquisition (D206)
+- OneSpace-Command #61, version 1.10.0, merge 8d8f591. All 347 local tests, the production build and deployment dry run passed. Command CI run 51177635765 succeeded before the approved merge.
+- Verified with synthetic daily ad reports and account cohorts, tested step completion and undo, store navigation, both themes and narrow layouts. No real paid campaign, store product, customer account, Founder timer or subscription setting changed.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1366,6 +1379,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-acquisition` | 23 Dec 2026 | D206 project book only |
 | `iteration/2026-12-23-play-badge` | 23 Dec 2026 | D205 Google Play badge verification |
 | `iteration/2026-12-22-email-branding` | 22 Dec 2026 | D204 branded email |
 | `iteration/2026-12-22-production-icons` | 22 Dec 2026 | D203 production icons and release record |
@@ -1543,6 +1557,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-acquisition` | 23 Dec 2026 | D206 acquisition and launch readiness |
 | `iteration/2026-12-22-command-brand-check` | 22 Dec 2026 | D193 live check of D191 branding |
 | `iteration/2026-12-22-four-tabs-public-identity` | 22 Dec 2026 | D195 public website identity and four tabs |
 | `iteration/2026-12-22-store-navigation-and-reporting` | 22 Dec 2026 | D194 Founder enrollment, reporting and navigation |
