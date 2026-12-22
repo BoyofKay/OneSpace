@@ -449,7 +449,7 @@ class UsageSharingPanel extends StatelessWidget {
       icon: Icons.insights_outlined,
       title: tt('Share usage statistics'),
       description: tt(
-        'Which tabs you open, how long the app is open and notification taps. Never your content.',
+        'Share screen visits, time in the app, notification taps, platform, app version, build and a random installation ID. Your content stays private.',
       ),
       onToggle: () => UsageEvents.instance.setEnabled(!on),
       // Keep the full switch touch target while reducing its visual weight.

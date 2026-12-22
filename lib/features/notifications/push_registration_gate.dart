@@ -6,8 +6,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:uuid/uuid.dart';
 
+import '../../core/installed_build.dart';
 import '../../core/usage_events.dart';
 import 'notifications_screen.dart';
 
@@ -37,15 +37,6 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
     });
   }
 
-  static Future<String> deviceId() async {
-    final prefs = SharedPreferencesAsync();
-    final old = await prefs.getString('onespace_push_device_id_v1');
-    if (old != null && Uuid.isValidUUID(fromString: old)) return old;
-    final id = const Uuid().v4();
-    await prefs.setString('onespace_push_device_id_v1', id);
-    return id;
-  }
-
   /// Wait briefly for APNs on iPhone before calling Firebase getToken.
   /// A return of null means a later app resume retries instead of silently
   /// treating push setup as successful.
@@ -63,9 +54,11 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
 
   Future<void> _registerToken(String token) async {
     if (!mounted || db.auth.currentUser == null || token.length < 24) return;
-    final id = _deviceId ?? await deviceId();
-    _deviceId = id;
+    final uid = db.auth.currentUser?.id;
     try {
+      final id = _deviceId ?? await InstallationId.getOrCreate();
+      if (!mounted || uid == null || db.auth.currentUser?.id != uid) return;
+      _deviceId = id;
       await db.rpc(
         'register_push_device',
         params: {
@@ -200,16 +193,10 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
 /// Supabase session. An inactivity lock must NEVER unregister the device.
 Future<void> disableCurrentPushDevice() async {
   try {
-    final id = await PushRegistrationGateStateHelpers.savedDeviceId();
+    final id = await InstallationId.saved();
     if (id == null) return;
     await Supabase.instance.client
         .rpc('disable_push_device', params: {'p_device_id': id})
         .timeout(const Duration(seconds: 3));
   } catch (_) {}
-}
-
-class PushRegistrationGateStateHelpers {
-  const PushRegistrationGateStateHelpers._();
-  static Future<String?> savedDeviceId() async =>
-      SharedPreferencesAsync().getString('onespace_push_device_id_v1');
 }

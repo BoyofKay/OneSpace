@@ -42,7 +42,7 @@ const _termsEn = <(String, String)>[
   ),
   (
     'Subscriptions and free access',
-    'At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.\n\nFuture offers may differ. A new offer won’t shorten your current free period. Check Me → Subscription for your date. No card is required and the free period never turns into a paid plan automatically.',
+    'You get 30 days of free access. Verified Founder Members get one full year instead. Your free period starts when you create your account. If you already had an account when subscriptions became available, it starts on that date.\n\nCheck your end date under Me → Subscription. Changes to offers do not shorten your free period. No card is required and the free period never turns into a paid plan automatically.',
   ),
   (
     'Access with a partner',
@@ -50,11 +50,11 @@ const _termsEn = <(String, String)>[
   ),
   (
     'Price, renewal and cancellation',
-    'The planned US price is \$3.99 per month or \$29.99 per year. The annual plan is paid in full once a year. Google Play or the App Store shows the price in your region, applicable taxes and renewal terms before you confirm. The store’s offer applies.\n\nOnly a purchase you confirm starts a paid subscription. It renews automatically each month or year until you cancel. To stop renewal, open Me → Subscription and manage your plan in the store that billed you. Cancel before the renewal deadline shown there. Access normally continues through the paid period.\n\nDeleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.\n\nFor refunds, use the store that billed you. Store policies and your rights under applicable law apply.',
+    'In the US, a subscription costs \$3.99 per month or \$29.99 per year. The annual plan is paid in full once a year. Google Play or the App Store shows the price in your region, applicable taxes and renewal terms before you confirm. The store’s offer applies.\n\nOnly a purchase you confirm starts a paid subscription. It renews automatically each month or year until you cancel. To stop renewal, open Me → Subscription and manage your plan in the store that billed you. Cancel before the renewal deadline shown there. Access normally continues through the paid period.\n\nDeleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.\n\nFor refunds, use the store that billed you. Store policies and your rights under applicable law apply.',
   ),
   (
     'When access ends',
-    'You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items. Expiry alone deletes nothing. You can still download account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.\n\nSign in to the same OneSpace account and the store account used for the purchase. Open Me → Subscription → Restore purchases. If access is still missing, contact support before buying again.',
+    'You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items or upload new files. Expiry alone deletes nothing. You can still download account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.\n\nSign in to the same OneSpace account and the store account used for the purchase. Open Me → Subscription → Restore purchases. If access is still missing, contact support before buying again.',
   ),
   (
     'Acceptable use',
@@ -97,7 +97,7 @@ const _termsAr = <(String, String)>[
   ),
   (
     'الاشتراكات والاستخدام المجاني',
-    'المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.\n\nقد تختلف العروض لاحقًا. بمجرد بدء مدتك المجانية يظل تاريخ انتهائها ثابتًا. تجده في «أنا» ← «الاشتراك». لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.',
+    'يمكنك استخدام OneSpace مجانًا لمدة 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة عند إنشاء حسابك. وإذا كان حسابك موجودًا قبل إتاحة الاشتراكات، فتبدأ من تاريخ إتاحتها.\n\nتجد تاريخ الانتهاء في «أنا» ← «الاشتراك». لا تُقصّر تغييرات العروض مدتك المجانية. لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.',
   ),
   (
     'الاستفادة مع شريكك',
@@ -105,11 +105,11 @@ const _termsAr = <(String, String)>[
   ),
   (
     'السعر والتجديد والإلغاء',
-    'الأسعار المقررة في الولايات المتحدة هي 3.99 دولار شهريًا أو 29.99 دولار سنويًا تُدفع دفعة واحدة. يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد قبل التأكيد. ويسري العرض الظاهر في المتجر.\n\nيبدأ الاشتراك المدفوع عند تأكيد الشراء فقط. ويتجدد تلقائيًا كل شهر أو سنة حتى تلغيه. لإيقاف التجديد، افتح «أنا» ← «الاشتراك» وأدِر اشتراكك في المتجر الذي حصّل الرسوم. ألغِه قبل الموعد المحدد هناك. عادةً يستمر استخدامك حتى نهاية المدة المدفوعة.\n\nحذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.\n\nلطلب استرداد المبلغ، راجع المتجر الذي حصّل الرسوم. تسري سياسة المتجر وحقوقك بموجب القانون المعمول به.',
+    'يبلغ سعر الاشتراك في الولايات المتحدة 3.99 دولار شهريًا أو 29.99 دولار سنويًا. تُدفع قيمة الاشتراك السنوي كاملةً مرة واحدة في السنة. يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد قبل التأكيد. ويسري العرض الظاهر في المتجر.\n\nيبدأ الاشتراك المدفوع عند تأكيد الشراء فقط. ويتجدد تلقائيًا كل شهر أو سنة حتى تلغيه. لإيقاف التجديد، افتح «أنا» ← «الاشتراك» وأدِر اشتراكك في المتجر الذي حصّل الرسوم. ألغِه قبل الموعد المحدد هناك. عادةً يستمر استخدامك حتى نهاية المدة المدفوعة.\n\nحذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.\n\nلطلب استرداد المبلغ، راجع المتجر الذي حصّل الرسوم. تسري سياسة المتجر وحقوقك بموجب القانون المعمول به.',
   ),
   (
     'عند انتهاء المدة',
-    'يمكنك الاستمرار في عرض عناصرك الحالية وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك أو مدة مجانية سارية لإنشاء عناصر جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك أيضًا تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.\n\nسجّل الدخول بحساب OneSpace نفسه وحساب المتجر الذي استخدمته للشراء. افتح «أنا» ← «الاشتراك» ← «استعادة المشتريات». إن لم يُستعد اشتراكك، تواصل مع الدعم قبل الشراء مرة أخرى.',
+    'يمكنك الاستمرار في عرض عناصرك الحالية وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك أو مدة مجانية سارية لإنشاء عناصر جديدة أو رفع ملفات جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك أيضًا تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.\n\nسجّل الدخول بحساب OneSpace نفسه وحساب المتجر الذي استخدمته للشراء. افتح «أنا» ← «الاشتراك» ← «استعادة المشتريات». إن لم يُستعد اشتراكك، تواصل مع الدعم قبل الشراء مرة أخرى.',
   ),
   (
     'الاستخدام المقبول',

@@ -1175,11 +1175,11 @@
     [
      "p",
      {
-      "en": "Not yet. Speaking to OneSpace is coming soon, and we will announce it in What’s new when it is ready.",
-      "ar": "ليس بعد. التحدث إلى OneSpace قادم قريبًا، وسنعلن عنه في «ما الجديد» عندما يصبح جاهزًا.",
-      "es": "Todavía no. Hablarle a OneSpace llegará pronto y lo anunciaremos en Novedades cuando esté listo.",
-      "fr": "Pas encore. Parler à OneSpace arrive bientôt ; nous l’annoncerons dans Nouveautés.",
-      "de": "Noch nicht. Mit OneSpace zu sprechen kommt bald; wir kündigen es unter Neuigkeiten an."
+      "en": "OneSpace doesn’t have a built-in voice assistant. You can use your phone’s dictation feature in text fields if your keyboard supports it.",
+      "ar": "لا يدعم OneSpace الأوامر الصوتية. إذا كانت لوحة مفاتيح هاتفك تدعم الإملاء الصوتي، فيمكنك استخدامه في حقول الكتابة.",
+      "es": "OneSpace no admite comandos de voz. Puedes usar el dictado en los campos de texto si el teclado de tu teléfono lo permite.",
+      "fr": "OneSpace ne prend pas en charge les commandes vocales. Vous pouvez dicter du texte dans les champs de saisie si le clavier de votre téléphone le permet.",
+      "de": "OneSpace unterstützt keine Sprachbefehle. Wenn die Tastatur deines Smartphones die Diktierfunktion unterstützt, kannst du sie in Textfeldern verwenden."
      }
     ]
    ]

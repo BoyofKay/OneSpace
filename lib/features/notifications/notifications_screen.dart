@@ -28,6 +28,7 @@ import '../memories/memories_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import 'notification_context.dart';
+import 'announcement_settings.dart';
 import '../places/places_screen.dart';
 import '../counters/counters_screen.dart';
 import '../../core/current_space_cache.dart';
@@ -130,6 +131,8 @@ Future<void> openNotificationTarget(
   final db = Supabase.instance.client;
   final userId = db.auth.currentUser?.id;
   if (userId == null) return;
+  // Today omits recipient_id from its per-user projection.
+  if (item['recipient_id'] != null && item['recipient_id'] != userId) return;
   if (item['read_at'] == null && item['id'] != null) {
     try {
       await db
@@ -139,10 +142,17 @@ Future<void> openNotificationTarget(
           .eq('recipient_id', userId);
     } catch (_) {}
   }
-  if (!context.mounted) return;
+  if (!context.mounted || db.auth.currentUser?.id != userId) return;
   final type = item['object_kind']?.toString() ?? '';
   final kind = item['kind']?.toString() ?? '';
   final objectId = item['object_id']?.toString();
+  if (kind == 'announcement') {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AnnouncementDialog(item: item),
+    );
+    return;
+  }
   final Widget screen;
   if (type == 'activity') {
     final id = (item['activity_id'] ?? objectId)?.toString();
@@ -239,6 +249,31 @@ Future<void> openNotificationById(
   await openNotificationTarget(context, row);
 }
 
+/// Show the exact approved message as plain text. A custom title or body
+/// must never trigger a translation, open a URL or route to another item.
+class AnnouncementDialog extends StatelessWidget {
+  const AnnouncementDialog({super.key, required this.item});
+  final Map<String, dynamic> item;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: Text(
+      (item['push_title'] ?? item['title'] ?? item['headline'] ?? 'OneSpace')
+          .toString(),
+    ),
+    content: Text(
+      (item['push_body'] ?? item['body'] ?? item['detail'] ?? '').toString(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(tt('Close')),
+      ),
+    ],
+  );
+}
+
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
   @override
@@ -322,12 +357,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget _tile(Map<String, dynamic> item, String userId, ThemeData theme) {
     final kind = item['kind']?.toString() ?? '';
     final unreadItem = item['read_at'] == null;
-    final title = tt(
-      (item['push_title'] ??
-                  (kind == 'gesture' ? 'A little love' : item['headline']))
-              ?.toString() ??
-          'Update',
-    );
+    final rawTitle =
+        (item['push_title'] ??
+                (kind == 'gesture' ? 'A little love' : item['headline']))
+            ?.toString() ??
+        'Update';
+    final title = kind == 'announcement' ? rawTitle : tt(rawTitle);
     final rawBody = (item['push_body']?.toString().trim().isNotEmpty ?? false)
         ? item['push_body'].toString()
         : item['headline']?.toString() ?? '';
@@ -414,7 +449,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            kind == 'gesture'
+                            kind == 'announcement'
+                                ? body
+                                : kind == 'gesture'
                                 ? '“$body”'
                                 : kind == 'message' ||
                                       kind == 'trip_message' ||
@@ -492,7 +529,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return Scaffold(body: Center(child: Text(tt('Sign in required'))));
     }
     return Scaffold(
-      appBar: AppBar(title: Text(tt('Notifications'))),
+      appBar: AppBar(
+        title: Text(tt('Notifications')),
+        actions: [
+          IconButton(
+            tooltip: tt('Notification settings'),
+            icon: const SpaceIcon(Icons.tune_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AnnouncementSettingsScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: _feed(userId),
         builder: (context, snapshot) {
@@ -560,15 +610,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   child: Row(
                     children: [
                       for (final e in NotificationCategories.labels.entries)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: ChoiceChip(
-                            showCheckmark: false,
-                            label: Text(tt(e.value)),
-                            selected: filter == e.key,
-                            onSelected: (_) => setState(() => filter = e.key),
+                        if (e.key != NotificationCategories.announcements ||
+                            filter == e.key ||
+                            all.any((n) => n['kind'] == 'announcement'))
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: ChoiceChip(
+                              showCheckmark: false,
+                              label: Text(tt(e.value)),
+                              selected: filter == e.key,
+                              onSelected: (_) => setState(() => filter = e.key),
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 ),
@@ -640,6 +693,7 @@ IconData notificationIcon(Map<String, dynamic> item) {
   final kind = item['kind']?.toString() ?? '';
   final object = item['object_kind']?.toString() ?? '';
   final action = item['action']?.toString() ?? '';
+  if (kind == 'announcement') return Icons.notifications_active_outlined;
   if (kind == 'change') {
     if (action == 'removed') return Icons.delete_outline;
     if (action == 'restored') return Icons.restore;

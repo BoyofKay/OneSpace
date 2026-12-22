@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/editor_scaffold.dart';
+import '../../core/installed_build.dart';
 import '../../core/app_env.dart';
 import '../../core/form_kit.dart';
 import '../../core/performance_timings.dart';
@@ -19,6 +20,7 @@ import '../../l10n/onespace_strings.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import 'faq_content.dart';
+import 'faq_refresh.dart';
 
 /// R64: Help & support — FAQs, Contact us, Report a technical issue.
 /// Messages go to public.support_requests (each person sees only their own;
@@ -26,8 +28,9 @@ import 'faq_content.dart';
 class AppInfo {
   const AppInfo._();
 
-  /// Set by the build (--dart-define=ONESPACE_VERSION=0.1.N).
-  static const version = String.fromEnvironment(
+  /// Fall back to the build define until the native lookup has completed.
+  static String get version => InstalledBuild.cached?.version ?? _declared;
+  static const _declared = String.fromEnvironment(
     'ONESPACE_VERSION',
     defaultValue: 'dev',
   );
@@ -122,7 +125,8 @@ Future<void> showTroubleshooting(BuildContext context) async {
 // ---------------------------------------------------------------- FAQs
 
 class FaqScreen extends StatefulWidget {
-  const FaqScreen({super.key});
+  const FaqScreen({super.key, this.refresh = const FaqRefresh()});
+  final FaqRefresh refresh;
   @override
   State<FaqScreen> createState() => _FaqScreenState();
 }
@@ -191,6 +195,28 @@ class FaqAnswer extends StatelessWidget {
 class _FaqScreenState extends State<FaqScreen> {
   final search = TextEditingController();
   String? topic;
+  List<FaqEntry> _entries = faqEntries;
+  bool _reading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.refresh.load().then((entries) {
+        // Once someone is reading or searching, leave the screen alone.
+        // The refreshed copy will be ready next time they open the FAQ.
+        if (!mounted ||
+            _reading ||
+            search.text.isNotEmpty ||
+            topic != null ||
+            identical(entries, _entries)) {
+          return;
+        }
+        setState(() => _entries = entries);
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -203,8 +229,8 @@ class _FaqScreenState extends State<FaqScreen> {
     final ar = OneSpacePhrases.arabic;
     final q = search.text.trim().toLowerCase();
     final groups = <String, List<FaqEntry>>{};
-    final topics = faqEntries.map((f) => f.topic(ar)).toSet();
-    for (final f in faqEntries) {
+    final topics = _entries.map((f) => f.topic(ar)).toSet();
+    for (final f in _entries) {
       final text = '${f.q(ar)} ${f.a(ar)}'.toLowerCase();
       if (q.isNotEmpty && !text.contains(q)) continue;
       if (q.isEmpty &&
@@ -296,7 +322,8 @@ class _FaqScreenState extends State<FaqScreen> {
                 children: [
                   for (final f in g.value)
                     ExpansionTile(
-                      key: PageStorageKey(f.q(ar)),
+                      key: PageStorageKey(f.id),
+                      onExpansionChanged: (_) => _reading = true,
                       title: Text(
                         f.q(ar),
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -969,7 +996,11 @@ class AboutPrivacyScreen extends StatelessWidget {
     ),
     (
       'Free access and subscription data',
-      'When subscriptions launch, we use your account ID, sign-up date, verified Founder status, access dates and any linked partnership to determine who can create new items. A linked partner may see that you cover their access and when it ends. This does not reveal your private items or payment details.\n\nIf you subscribe, Google Play or the App Store handles payment. We exchange purchase identifiers and subscription status with the store to verify and restore access, track renewals and resolve billing issues. We keep access records with your account. We never receive your full card number. The store keeps its own transaction records under its privacy policy.',
+      'We use your account ID, sign-up date, verified Founder status, access dates and any linked partnership to determine who can create new items. A linked partner may see that you cover their access and when it ends. This does not reveal your private items or payment details.\n\nIf you subscribe, Google Play or the App Store handles payment. We exchange purchase identifiers and subscription status with the store to verify and restore access, track renewals and resolve billing issues. We keep access records with your account. We never receive your full card number. The store keeps its own transaction records under its privacy policy.',
+    ),
+    (
+      'Usage statistics and notifications',
+      'With “Share usage statistics” on, we record which screens you open, time in the app and notification taps. We link the platform, app version, build, a random installation ID and the last report time to your account for up to 180 days from the latest report or until account deletion. This helps us monitor versions and send relevant updates if you opt into announcements. These reports exclude your content. Turn this off on this device under Me → Your data and account.\n\nOneSpace announcements are off by default. To receive news, tips and offers, turn them on under Me → Settings → Notifications. We store your choice with your account. You can switch them off there without changing reminders. Push alerts also require permission on your phone.',
     ),
     (
       'What we never do',
@@ -1007,7 +1038,11 @@ class AboutPrivacyScreen extends StatelessWidget {
     ),
     (
       'بيانات الاستخدام المجاني والاشتراك',
-      'عند إطلاق الاشتراكات، نستخدم معرّف حسابك وتاريخ إنشائه وحالة عضويتك التأسيسية المؤكدة وتواريخ السماح بالاستخدام وارتباطك بشريك لتحديد من يحق له إنشاء عناصر جديدة. قد يعرف شريكك المرتبط بحسابك أنك توفر له الاشتراك ومتى تنتهي استفادته منه، دون الاطلاع على عناصرك الخاصة أو بيانات الدفع.\n\nإذا اشتركت، يتولى Google Play أو App Store معالجة الدفع. نتبادل مع المتجر معرّفات الشراء وحالة الاشتراك للتحقق من حق الاستخدام واستعادته ومتابعة التجديد وحل مشكلات الفوترة. نحتفظ بسجلات الاشتراك مع حسابك. لا نتلقى رقم بطاقتك الكامل. يحتفظ المتجر بسجلات المعاملات وفق سياسة الخصوصية الخاصة به.',
+      'نستخدم معرّف حسابك وتاريخ إنشائه وحالة عضويتك التأسيسية المؤكدة وتواريخ السماح بالاستخدام وارتباطك بشريك لتحديد من يحق له إنشاء عناصر جديدة. قد يعرف شريكك المرتبط بحسابك أنك توفر له الاشتراك ومتى تنتهي استفادته منه، دون الاطلاع على عناصرك الخاصة أو بيانات الدفع.\n\nإذا اشتركت، يتولى Google Play أو App Store معالجة الدفع. نتبادل مع المتجر معرّفات الشراء وحالة الاشتراك للتحقق من حق الاستخدام واستعادته ومتابعة التجديد وحل مشكلات الفوترة. نحتفظ بسجلات الاشتراك مع حسابك. لا نتلقى رقم بطاقتك الكامل. يحتفظ المتجر بسجلات المعاملات وفق سياسة الخصوصية الخاصة به.',
+    ),
+    (
+      'إحصاءات الاستخدام والإشعارات',
+      'عند تفعيل «مشاركة إحصاءات الاستخدام»، نسجّل الشاشات التي تفتحها والوقت الذي تقضيه في التطبيق ونقراتك على الإشعارات. ونربط بحسابك نوع النظام وإصدار التطبيق ورقم البناء ومعرّفًا عشوائيًا للتثبيت ووقت آخر تقرير لمدة تصل إلى 180 يومًا من آخر تقرير أو حتى حذف الحساب. تساعدنا هذه البيانات على متابعة الإصدارات وإرسال أخبار تناسب إصدارك إذا اخترت تلقّيها. لا تشمل هذه التقارير محتواك. يمكنك إيقاف المشاركة على هذا الجهاز من «أنا» ← «بياناتك وحسابك».\n\n«أخبار OneSpace» متوقفة افتراضيًا. لتلقّي الأخبار والنصائح والعروض، فعّلها من «أنا» ← «الإعدادات» ← «الإشعارات». نحفظ اختيارك في حسابك، ويمكنك إيقافها من هناك دون التأثير على التذكيرات. وتتطلب إشعارات الهاتف أيضًا إذنك على الجهاز.',
     ),
     (
       'ما لا نفعله أبدًا',

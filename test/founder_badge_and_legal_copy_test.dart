@@ -155,10 +155,25 @@ void main() {
           ),
         );
       }
-      expect(
-        faqEntries.map((e) => e.aEn).join('\n'),
-        isNot(contains('If we ever introduce paid features')),
-      );
+      final copy = [
+        terms,
+        privacy,
+        for (final e in faqEntries) ...[e.aEn, e.aAr],
+      ].join('\n');
+      for (final outdated in [
+        'If we ever introduce paid features',
+        'announce the launch date',
+        'planned US price',
+        'When subscriptions launch',
+        'سنعلن',
+        'عند إطلاق الاشتراكات',
+      ]) {
+        expect(copy, isNot(contains(outdated)));
+      }
+      expect(privacy, contains('180 days'));
+      expect(privacy, contains('180 يومًا'));
+      expect(privacy, contains('OneSpace announcements are off by default'));
+      expect(privacy, contains('«أخبار OneSpace» متوقفة افتراضيًا'));
     },
   );
 }
