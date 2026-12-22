@@ -118,10 +118,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Yes. OneSpace is free to download and use. If we ever introduce paid features, we will tell you clearly and in advance.',
+          'You can start without a payment card. When subscriptions are available for your account, open Me → Subscription to see your access and end date. You only pay if you confirm a purchase in the store.',
         ],
         [
-          'نعم. تنزيل OneSpace واستخدامه مجاني. وإذا أضفنا يومًا مزايا مدفوعة فسنخبرك بوضوح ومسبقًا.',
+          'يمكنك البدء دون بطاقة دفع. عند إتاحة الاشتراكات لحسابك، افتح «أنا» ← «الاشتراك» لمعرفة نوع اشتراكك وتاريخ انتهائه. لن تدفع إلا إذا أكّدت الشراء في المتجر.',
         ],
       ),
     ],
@@ -226,21 +226,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Yes. After your partner joins, you can set how you live in either of these places.',
+          'Yes. Once your partner joins, open Me → My Space → Living arrangement & meeting dates. You can set how you live, your last visit and your next reunion.',
         ],
         [
-          'نعم. بعد انضمام شريكك، يمكنكما تحديد وضع المعيشة بإحدى الطريقتين التاليتين.',
-        ],
-      ),
-      FaqBlock(
-        'bullets',
-        [
-          'Tap OneSpace at the top of Today to open Me. Choose My Space → Living arrangement & meeting dates. You can also set your last visit and next reunion here.',
-          'On Today, tap the shared photo or its ⋯ button and choose Together or Apart. If you are viewing My space, switch to All first.',
-        ],
-        [
-          'اضغط على شعار OneSpace أعلى «اليوم» لفتح «أنا». اختر «مساحتي» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنك أيضًا تحديد آخر زيارة واللقاء القادم.',
-          'في «اليوم»، اضغط على صورة العلاقة أو زر ⋯ عليها، ثم اختر «معًا» أو «منفصلان». إذا كان العرض على «مساحتي»، فاختر «الكل» أولًا.',
+          'نعم. بعد انضمام شريكك، افتح «أنا» ← «مساحتي» ← «ترتيب المعيشة ومواعيد اللقاء». يمكنكما تحديد وضع المعيشة وتاريخ آخر زيارة وموعد اللقاء القادم.',
         ],
       ),
       FaqBlock(
@@ -266,15 +255,15 @@ const faqEntries = <FaqEntry>[
           'Today shows what’s next, what needs your attention and what changed while you were away.',
           'Plan brings together Calendar, To-do lists, Reminders, Activities, Trips and Occasions.',
           'Connect is where you’ll find Letters, love gestures, Daily check-ins, Shared experiences, Scrapbooks and Selfie calendar.',
-          'Library holds Memories, Notes, Our places, Contact cards, Counters and Items to sort. Tap the lock beside Recently saved to show just your private items in that section.',
-          'Tap the OneSpace logo on Today to open Me. You can edit your profile, change the appearance, open settings, get help or manage your account.',
+          'Library holds Memories, Notes, Our places, Contact cards, Counters and Items to sort.',
+          'Tap the account icon at the top of Today to open Me. You can manage your profile, appearance, settings, subscription and account, or get help.',
         ],
         [
           'يعرض «اليوم» ما هو قادم وما يحتاج انتباهك والمستجدات منذ غيابك.',
           'تجمع «الخطة» التقويم وقوائم المهام والتذكيرات والأنشطة والرحلات والمناسبات.',
           'في «تواصل» تجد الرسائل ولفتات الحب والتواصل اليومي والتجارب المشتركة وألبومات الذكريات وتقويم الصور الشخصية.',
-          'تضم «المكتبة» الذكريات والملاحظات وأماكننا وبطاقات جهات الاتصال والعدّادات وعناصر للفرز. اضغط على القفل بجوار «حُفظ مؤخرًا» لعرض عناصرك الخاصة فقط في هذا القسم.',
-          'اضغط على شعار OneSpace في «اليوم» لفتح «أنا». يمكنك تعديل ملفك الشخصي وتغيير المظهر وفتح الإعدادات وطلب المساعدة وإدارة حسابك.',
+          'تضم «المكتبة» الذكريات والملاحظات وأماكننا وبطاقات جهات الاتصال والعدّادات وعناصر للفرز.',
+          'اضغط على أيقونة الحساب أعلى «اليوم» لفتح «أنا». يمكنك إدارة ملفك الشخصي والمظهر والإعدادات والاشتراك والحساب أو طلب المساعدة.',
         ],
       ),
     ],
@@ -330,6 +319,152 @@ const faqEntries = <FaqEntry>[
     ],
   ),
   FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'When does my free period start?',
+    'متى تبدأ مدتي المجانية؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.',
+        ],
+        [
+          'المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'Future offers may differ. A new offer won’t shorten your current free period. Check Me → Subscription for your date. No card is required and the free period never turns into a paid plan automatically.',
+        ],
+        [
+          'قد تختلف العروض لاحقًا. بمجرد بدء مدتك المجانية يظل تاريخ انتهائها ثابتًا. تجده في «أنا» ← «الاشتراك». لا تحتاج إلى بطاقة دفع، ولا تتحول المدة المجانية تلقائيًا إلى اشتراك مدفوع.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'How much will OneSpace cost?',
+    'كم سيكلّف اشتراك OneSpace؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'The planned US price is \$3.99 per month or \$29.99 per year. The annual plan is paid in full once a year. Google Play or the App Store shows the price in your region, applicable taxes and renewal terms before you confirm. The store’s offer applies.',
+        ],
+        [
+          'الأسعار المقررة في الولايات المتحدة هي 3.99 دولار شهريًا أو 29.99 دولار سنويًا تُدفع دفعة واحدة. يعرض Google Play أو App Store السعر في منطقتك والضرائب المطبقة وشروط التجديد قبل التأكيد. ويسري العرض الظاهر في المتجر.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'Do we need two subscriptions?',
+    'هل نحتاج إلى اشتراكين؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'One paid subscription or Founder year covers you and your linked partner. The standard free period is individual. Your private items stay private. If you unlink, the subscription or Founder year stays with its owner. Each account then uses its own remaining access.',
+        ],
+        [
+          'يشملك الاشتراك المدفوع أو عام العضوية التأسيسية أنت وشريكك المرتبط بحسابك. المدة المجانية العادية فردية. تظل عناصرك الخاصة لك وحدك. إذا ألغيتما الربط، يبقى الاشتراك أو العام المجاني لصاحبه، ويعود كل حساب إلى مدته المتبقية.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'What happens when my free period or paid access ends?',
+    'ماذا يحدث عند انتهاء المدة المجانية أو الاشتراك المدفوع؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'You can still view, edit, complete and delete existing items wherever you have permission. You need an active plan or free access to create new items. Expiry alone deletes nothing. You can still download account data, get help and delete your account. Photos and files are excluded from the download. Normal retention rules still apply.',
+        ],
+        [
+          'يمكنك الاستمرار في عرض عناصرك الحالية وتعديلها وإكمالها وحذفها وفق صلاحياتك. تحتاج إلى اشتراك أو مدة مجانية سارية لإنشاء عناصر جديدة. لا يُحذف شيء لمجرد انتهاء المدة. يمكنك أيضًا تنزيل بيانات حسابك وطلب المساعدة وحذف حسابك. لا يشمل التنزيل الصور والملفات. وتظل قواعد الاحتفاظ المعتادة سارية.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'How do I stop automatic renewal?',
+    'كيف أوقف التجديد التلقائي؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'Only a purchase you confirm starts a paid subscription. It renews automatically each month or year until you cancel. To stop renewal, open Me → Subscription and manage your plan in the store that billed you. Cancel before the renewal deadline shown there. Access normally continues through the paid period.',
+        ],
+        [
+          'يبدأ الاشتراك المدفوع عند تأكيد الشراء فقط. ويتجدد تلقائيًا كل شهر أو سنة حتى تلغيه. لإيقاف التجديد، افتح «أنا» ← «الاشتراك» وأدِر اشتراكك في المتجر الذي حصّل الرسوم. ألغِه قبل الموعد المحدد هناك. عادةً يستمر استخدامك حتى نهاية المدة المدفوعة.',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'Deleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.',
+        ],
+        [
+          'حذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'For refunds, use the store that billed you. Store policies and your rights under applicable law apply.',
+        ],
+        [
+          'لطلب استرداد المبلغ، راجع المتجر الذي حصّل الرسوم. تسري سياسة المتجر وحقوقك بموجب القانون المعمول به.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'I paid but my plan is missing. How do I restore it?',
+    'دفعت رسوم الاشتراك لكنه لا يظهر. كيف أستعيده؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'Sign in to the same OneSpace account and the store account used for the purchase. Open Me → Subscription → Restore purchases. If access is still missing, contact support before buying again.',
+        ],
+        [
+          'سجّل الدخول بحساب OneSpace نفسه وحساب المتجر الذي استخدمته للشراء. افتح «أنا» ← «الاشتراك» ← «استعادة المشتريات». إن لم يُستعد اشتراكك، تواصل مع الدعم قبل الشراء مرة أخرى.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
+    'Subscriptions and free access',
+    'الاشتراكات والاستخدام المجاني',
+    'What payment information does OneSpace see?',
+    'ما بيانات الدفع التي يطّلع عليها OneSpace؟',
+    [
+      FaqBlock(
+        'p',
+        [
+          'If you subscribe, Google Play or the App Store handles payment. We exchange purchase identifiers and subscription status with the store to verify and restore access, track renewals and resolve billing issues. We keep access records with your account. We never receive your full card number. The store keeps its own transaction records under its privacy policy.',
+        ],
+        [
+          'إذا اشتركت، يتولى Google Play أو App Store معالجة الدفع. نتبادل مع المتجر معرّفات الشراء وحالة الاشتراك للتحقق من حق الاستخدام واستعادته ومتابعة التجديد وحل مشكلات الفوترة. نحتفظ بسجلات الاشتراك مع حسابك. لا نتلقى رقم بطاقتك الكامل. يحتفظ المتجر بسجلات المعاملات وفق سياسة الخصوصية الخاصة به.',
+        ],
+      ),
+    ],
+  ),
+  FaqEntry(
     'How to use each feature',
     'كيف تستخدم كل ميزة',
     'How do I use Today?',
@@ -338,26 +473,26 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Start on Today. Use the filter next to the date to switch between All, Together and My space. Changing the view keeps each item’s privacy unchanged.',
+          'Today brings your plans and updates into one feed. Each item keeps its own privacy setting.',
         ],
         [
-          'ابدأ من «اليوم». استخدم زر التصفية بجوار التاريخ للتنقل بين «الكل» و«معًا» و«مساحتي». لا يغيّر تبديل العرض خصوصية أي عنصر.',
+          'يجمع «اليوم» خططك ومستجداتك في مكان واحد. يحتفظ كل عنصر بإعداد الخصوصية الخاص به.',
         ],
       ),
       FaqBlock(
         'bullets',
         [
-          'When you live apart, the clocks show each person’s local time. For weather, tap the OneSpace logo, then Settings → Weather → Weather city. Weather appears when you have chosen to share it.',
+          'If you live apart, the clocks show both local times. Choose your weather city in Me → Settings → Weather.',
           'Good time to talk: when you live in different time zones, Today shows when you are both awake and free, based on your work and sleep hours.',
-          'Tap your shared photo to change how you live. Choosing Together or Apart notifies your partner.',
+          'To update how you live, open Me → My Space. Your partner is notified of changes.',
           'Needs your attention lists urgent and overdue items, reminders due now and unanswered check-ins. Tap an item to open it.',
           'Up next shows upcoming plans, trips and occasions. Since you were away shows your partner’s updates.',
           'Tap the central + on any tab to start an item. The most relevant choices appear first. For a place, open Library → Our places.',
         ],
         [
-          'عند العيش في مكانين مختلفين، تعرض الساعات التوقيت المحلي لكل منكما. لضبط الطقس، اضغط على شعار OneSpace ثم اختر «الإعدادات» ← «الطقس» ← «مدينة الطقس». تظهر حالة الطقس عند اختيار مشاركتها.',
+          'إن كنتما تعيشان في مكانين مختلفين، تعرض الساعتان التوقيت المحلي لكل منكما. اختر مدينة الطقس من «أنا» ← «الإعدادات» ← «الطقس».',
           'وقت مناسب للحديث: عندما تعيشان في منطقتين زمنيتين مختلفتين، تعرض «اليوم» متى تكونان مستيقظين ومتفرغين، بناءً على ساعات العمل والنوم.',
-          'اضغط على صورة العلاقة لتغيير وضع المعيشة. يصل إشعار إلى شريكك عند اختيار «معًا» أو «منفصلان».',
+          'لتغيير وضع المعيشة، افتح «أنا» ← «مساحتي». يتلقى شريكك إشعارًا بالتغيير.',
           'يعرض «يحتاج انتباهك» العناصر العاجلة والمتأخرة والتذكيرات المستحقة وطلبات الاطمئنان التي تنتظر ردّك. اضغط على عنصر لفتحه.',
           'يعرض «القادم» الخطط والرحلات والمناسبات القادمة. ويعرض «منذ غيابك» مستجدات شريكك.',
           'اضغط على زر + الأوسط من أي تبويب لإضافة عنصر. تظهر الخيارات الأنسب للتبويب أولًا. لإضافة مكان، افتح «المكتبة» ← «أماكننا».',
@@ -384,13 +519,13 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Calendar, choose the date and tap the floating + button.',
+          'Open Plan → Calendar, choose the date and tap + at the top.',
           'Write what is happening and set the date and time (or All day). Add a place if you like.',
           'Choose who it is for: me, my partner or both of us.',
           'Choose who can see it: Shared or Only me. Then save.',
         ],
         [
-          'افتح «الخطة» ← «التقويم»، ثم اختر التاريخ واضغط على زر + العائم.',
+          'افتح «الخطة» ← «التقويم»، ثم اختر التاريخ واضغط على + في الأعلى.',
           'اكتب ما الذي سيحدث وحدّد التاريخ والوقت (أو طوال اليوم)، وأضف مكانًا إن شئت.',
           'اختر لمن هو: لي أو لشريكي أو لكلينا.',
           'اختر من يراه: «مشترك» أو «أنا فقط»، ثم احفظ.',
@@ -430,13 +565,13 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → To-do lists and tap the floating + button to start a new list.',
+          'Open Plan → To-do lists and tap + at the top to start a new list.',
           'Write a title. To make a checklist, type one item per line: each line becomes its own item to tick.',
           'Optional: set the priority, a date, who it belongs to, and Shared or Only me.',
           'For a routine, choose Repeat. Each time it starts fresh, and it can skip the days off of the person it belongs to.',
         ],
         [
-          'افتح «الخطة» ← «قوائم المهام» واضغط على زر + العائم لإنشاء قائمة جديدة.',
+          'افتح «الخطة» ← «قوائم المهام» واضغط على + في الأعلى لإنشاء قائمة جديدة.',
           'اكتب عنوانًا. ولعمل قائمة تحقق اكتب عنصرًا في كل سطر: كل سطر يصبح عنصرًا مستقلًا تضع عليه علامة.',
           'اختياري: حدّد الأولوية والتاريخ ولمن تتبع، و«مشترك» أو «أنا فقط».',
           'للمهام الروتينية اختر «تكرار». تبدأ من جديد في كل مرة، ويمكنها تخطي أيام إجازة صاحبها.',
@@ -459,12 +594,12 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Reminders and tap the floating + button.',
+          'Open Plan → Reminders and tap + at the top.',
           'Write what to remember and when. Choose who it is for: you, your partner or both.',
           'Make it repeat if needed. Mark it Urgent only if it must ring during sleep hours.',
         ],
         [
-          'افتح «الخطة» ← «التذكيرات» واضغط على زر + العائم.',
+          'افتح «الخطة» ← «التذكيرات» واضغط على + في الأعلى.',
           'اكتب ما تريد تذكّره ومتى، واختر لمن هو: لك أو لشريكك أو لكليكما.',
           'اجعله يتكرر عند الحاجة، واجعله «عاجلًا» فقط إذا كان يجب أن يرن خلال ساعات النوم.',
         ],
@@ -521,14 +656,14 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Activities and tap the floating + button. Choose whether to buy something, find a service or provider, plan an event, make a decision or keep a note.',
+          'Open Plan → Activities and tap + at the top. Choose whether to buy something, find a service or provider, plan an event, make a decision or keep a note.',
           'Set the priority (low to urgent), the status (exploring or comparing), a due date and Shared or Only me.',
           'Add options and details: products or links with prices, specifications, steps, photos, map locations, voice notes and contact information.',
           'Talk it through in the Conversation and react to each option with Like or Dislike.',
           'Tap Compare to see the options side by side, choose one, and record the outcome (for example Purchased, Booked or signed up, or Done or received).',
         ],
         [
-          'افتح «الخطة» ← «الأنشطة» واضغط على زر + العائم. اختر ما تريد فعله، سواء كان شراء شيء أو البحث عن خدمة أو مقدم خدمة أو التخطيط لمناسبة أو اتخاذ قرار أو تدوين ملاحظة.',
+          'افتح «الخطة» ← «الأنشطة» واضغط على + في الأعلى. اختر ما تريد فعله، سواء كان شراء شيء أو البحث عن خدمة أو مقدم خدمة أو التخطيط لمناسبة أو اتخاذ قرار أو تدوين ملاحظة.',
           'حدّد الأولوية (من منخفضة إلى عاجلة) والحالة (استكشاف أو مقارنة) وتاريخ الاستحقاق و«مشترك» أو «أنا فقط».',
           'أضف الخيارات والتفاصيل: منتجات أو روابط بأسعارها ومواصفات وخطوات وصور ومواقع على الخريطة وملاحظات صوتية ومعلومات اتصال.',
           'تناقشا في «المحادثة» وتفاعلا مع كل خيار بإعجاب أو عدم إعجاب.',
@@ -573,31 +708,31 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Trips and tap the floating + button. Enter a name, travel mode and route. Dates can wait. Choose Shared or Only me, then tap Next to save the trip and open its itinerary.',
+          'Open Plan → Trips and tap + at the top. Enter a name, travel mode and route. Dates can wait. Choose Shared or Only me, then tap Next to save the trip and open its itinerary.',
           'Flights: tap Search on Google Flights (it opens with your airports, dates and travellers). When you find one, share it back to OneSpace or copy the link and tap Paste a flight.',
           'Compare the saved flight options (the price you saw, baggage, seats, pros and cons), then add the one you book to the itinerary. Its dates fill in the trip.',
           'Build the itinerary with stays, activities and reservations, in local times.',
-          'Open Travel documents to attach a boarding pass, ticket or visa as a PDF or photo up to 10 MB. Only people with access to the trip can open it. Add checklists in Trip plans.',
+          'Add a travel checklist and attach travel documents (boarding passes, tickets, visas; PDF or photo up to 10 MB). Only people who can see the trip can open them.',
           'Before you leave, use Create from this for a leave-for-the-airport reminder (6:00 on the day) or an online check-in reminder (9:00 the day before).',
         ],
         [
-          'افتح «الخطة» ← «الرحلات» واضغط على زر + العائم. أدخل الاسم ووسيلة السفر والمسار. يمكنك تحديد التواريخ لاحقًا. اختر «مشترك» أو «أنا فقط»، ثم اضغط على «التالي» لحفظ الرحلة وفتح برنامجها.',
+          'افتح «الخطة» ← «الرحلات» واضغط على + في الأعلى. أدخل الاسم ووسيلة السفر والمسار. يمكنك تحديد التواريخ لاحقًا. اختر «مشترك» أو «أنا فقط»، ثم اضغط على «التالي» لحفظ الرحلة وفتح برنامجها.',
           'الرحلات الجوية: اضغط «ابحث في Google Flights» (يفتح بمطاراتك وتواريخك وعدد المسافرين). وعندما تجد رحلة شاركها إلى OneSpace أو انسخ الرابط واضغط «الصق رحلة».',
           'قارن خيارات الرحلات المحفوظة (السعر الذي رأيته والأمتعة والمقاعد والمزايا والعيوب)، ثم أضف ما تحجزه إلى خط السير، فتملأ تواريخه الرحلة.',
           'ابنِ خط السير بالإقامة والأنشطة والحجوزات بالتوقيت المحلي.',
-          'من «مستندات السفر» أرفق بطاقة الصعود أو التذكرة أو التأشيرة كصورة أو ملف PDF حتى 10 ميغابايت. لا يفتحها إلا من يرى الرحلة. أضف قوائم التجهيز في «خطط الرحلة».',
+          'أضف قائمة تجهيز للسفر وأرفق وثائق السفر (بطاقات الصعود والتذاكر والتأشيرات؛ PDF أو صورة حتى 10 ميغابايت). لا يفتحها إلا من يرى الرحلة.',
           'قبل السفر استخدم «إنشاء من هذا» لتذكير بالتوجه إلى المطار (6:00 صباح يوم السفر) أو تذكير بإنهاء إجراءات السفر عبر الإنترنت (9:00 في اليوم السابق).',
         ],
       ),
       FaqBlock(
         'bullets',
         [
-          'Travel documents opens first on departure and return days. You can switch tabs at any time. Each trip has its own conversation and running cost total.',
+          'Each trip has its own conversation, and Costs so far adds up what you entered.',
           'Booking sites and travel links shared into OneSpace can go straight to a trip.',
           'Nothing is bought or checked in for you: prices are what you saw when saving.',
         ],
         [
-          'تظهر «مستندات السفر» أولاً يوم المغادرة ويوم العودة. يمكنك تبديل التبويب في أي وقت. لكل رحلة محادثة خاصة وإجمالي للتكاليف المسجّلة.',
+          'لكل رحلة محادثتها الخاصة، ويجمع «التكاليف حتى الآن» ما أدخلتماه.',
           'يمكن أن تذهب مواقع الحجز وروابط السفر التي تشاركها إلى OneSpace مباشرة إلى رحلة.',
           'لا يُشترى أي شيء ولا تُنجز إجراءات السفر نيابة عنك: الأسعار هي ما رأيته عند الحفظ.',
         ],
@@ -614,14 +749,14 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Plan → Occasions and tap the floating + button. Pick a saved date or a public holiday, or enter your own occasion. Choose who it is for and who can see it.',
+          'Open Plan → Occasions and tap + at the top. Pick a saved date or a public holiday, or enter your own occasion. Choose who it is for and who can see it.',
           'Set a total budget. The budget shows what is reserved, what is spent and what is left, and warns you when you go over.',
           'Add gift options with the product link, price, shop, rating and expected delivery. From the central +, choose Gift idea and select or create the occasion first. Compare different combinations before deciding.',
           'Reserve your choices (the cost is set aside), then mark each as purchased when you order it (the cost moves to Spent). Track the order number, status and delivery; you are warned if it arrives after the date.',
           'Set preparation reminders: save money, research choices, order in time, final preparations. Nothing is scheduled until you choose.',
         ],
         [
-          'افتح «الخطة» ← «المناسبات» واضغط على زر + العائم. اختر تاريخًا محفوظًا أو عطلة رسمية، أو اكتب مناسبة من اختيارك. حدد لمن تخطط لها ومن يمكنه رؤيتها.',
+          'افتح «الخطة» ← «المناسبات» واضغط على + في الأعلى. اختر تاريخًا محفوظًا أو عطلة رسمية، أو اكتب مناسبة من اختيارك. حدد لمن تخطط لها ومن يمكنه رؤيتها.',
           'حدّد ميزانية إجمالية. تعرض الميزانية ما حُجز وما أُنفق وما تبقى، وتنبهك عند تجاوزها.',
           'أضف خيارات الهدايا مع رابط المنتج والسعر والمتجر والتقييم وموعد التسليم المتوقع. من زر + الأوسط، اختر «فكرة هدية» ثم حدد المناسبة أو أنشئها أولًا. قارن بين مجموعات الهدايا قبل الاختيار.',
           'احجز اختياراتك (يُخصص المبلغ)، ثم ضع علامة «تم الشراء» على كل منها عند الطلب (ينتقل المبلغ إلى «المنفق»). تابع رقم الطلب وحالته وموعد التسليم، وستُنبَّه إذا كان سيصل بعد الموعد.',
@@ -803,12 +938,12 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'Open Connect → A little love. Choose a gesture such as a hug, good morning, thank you or I miss you.',
+          'Open Connect → Send a little love. Choose a gesture such as a hug, good morning, thank you or I miss you.',
           'OneSpace picks a message for it at random from that gesture’s pool. Edit the message before sending if you want your own words.',
           'Send it. Your partner gets a notification, and both of you see it in the sent and received history.',
         ],
         [
-          'افتح «تواصل» ← «لمسة حب». اختر لفتة مثل حضن أو صباح الخير أو شكرًا أو اشتقت إليك.',
+          'افتح «تواصل» ← «أرسل بعض الحب». اختر لفتة مثل حضن أو صباح الخير أو شكرًا أو اشتقت إليك.',
           'يختار OneSpace رسالة عشوائية من مجموعة رسائل تلك اللمسة، ويمكنك تعديلها قبل الإرسال لتكتب بكلماتك.',
           'أرسلها. يصل شريكك إشعار، ويراها كلاكما في سجل المرسل والمستلم.',
         ],
@@ -919,11 +1054,11 @@ const faqEntries = <FaqEntry>[
         'bullets',
         [
           'Open Connect → Selfie calendar to add one selfie a day. With a partner, each of you adds your own photo to the same day.',
-          'In Library, the daily preview shows both photos once you and your partner have each added a selfie.',
+          'The selfie calendar shows your days with a selfie; a small photo in the corner is your partner’s.',
         ],
         [
           'افتح «تواصل» ← «تقويم الصور الشخصية» لإضافة صورة شخصية واحدة كل يوم. مع شريكك، يضيف كل منكما صورته إلى اليوم نفسه.',
-          'في «المكتبة» تظهر الصورتان معًا في معاينة اليوم بعد أن يضيف كل منكما صورته.',
+          'يعرض تقويم السيلفي الأيام التي فيها سيلفي، والصورة الصغيرة في الزاوية هي صورة شريكك.',
         ],
       ),
       FaqBlock(
@@ -1217,10 +1352,10 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Open Me → Appearance & themes. Choose one light theme and one dark theme. Automatic uses light from 6 AM and dark from 6 PM in your local time. You can also keep one active all day. For seasons and holidays, choose By date or pin a favorite. Each has a day and night version. Tap Apply to save both choices.',
+          'Open Me → Appearance. Choose Illustrated or Patterned backgrounds. For display, choose Light, Dark or Automatic to follow your phone.',
         ],
         [
-          'افتح «أنا» ← «المظهر والسمات». اختر سمة فاتحة وأخرى داكنة. في الوضع التلقائي يبدأ المظهر الفاتح الساعة ٦ صباحًا والداكن الساعة ٦ مساءً بتوقيت هاتفك. يمكنك أيضًا تثبيت أحدهما طوال اليوم. للمواسم والمناسبات اختر «حسب التاريخ» أو ثبّت مناسبتك المفضلة. لكل منها نسختان نهارية وليلية. اضغط على «تطبيق» لحفظ اختياراتك.',
+          'افتح «أنا» ← «المظهر». اختر «رسومات» أو «نقوش» للخلفيات. اختر العرض الفاتح أو الداكن أو التلقائي لمطابقة إعداد الهاتف.',
         ],
       ),
     ],
@@ -1296,6 +1431,15 @@ const faqEntries = <FaqEntry>[
     'What happens if I delete my account?',
     'ماذا يحدث إذا حذفت حسابي؟',
     [
+      FaqBlock(
+        'p',
+        [
+          'Deleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.',
+        ],
+        [
+          'حذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.',
+        ],
+      ),
       FaqBlock(
         'steps',
         [
@@ -1393,6 +1537,15 @@ const faqEntries = <FaqEntry>[
         ],
         [
           'أول 500 شخص ينضمون إلى OneSpace هم الأعضاء المؤسسون، وتظهر الشارة في ملفك في «أنا».',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.',
+        ],
+        [
+          'المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.',
         ],
       ),
     ],

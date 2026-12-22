@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_screen.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../../theme/appearance_settings_screen.dart';
@@ -162,6 +163,7 @@ class _MeScreenState extends State<MeScreen> {
                 () => _open(const MySpaceScreen()),
               ),
               const Divider(height: 1, indent: 71, endIndent: 18),
+              const SubscriptionTile(),
               tile(
                 Icons.lock_outline,
                 'Change password',

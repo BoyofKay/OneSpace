@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -798,6 +799,7 @@ class _PartnerGesturesScreenState extends State<PartnerGesturesScreen> {
   }
 
   Future<void> _preview(_GestureOption option) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final space = spaceId;
     final recipient = recipientId;
     final sender = db.auth.currentUser?.id;

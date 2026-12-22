@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -156,6 +157,7 @@ class TripDocumentsSection extends StatefulWidget {
     String tripId,
     List<Map<String, dynamic>> itineraryItems,
   ) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     final service = TravelDocumentService(Supabase.instance.client);
     void show(String message) {
       if (context.mounted) {

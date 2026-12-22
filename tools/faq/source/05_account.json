@@ -53,6 +53,16 @@
    },
    "a": [
     [
+     "p",
+     {
+      "en": "Deleting your OneSpace account or uninstalling the app does not cancel a store subscription. Cancel it separately in Google Play or the App Store.",
+      "ar": "حذف حسابك في OneSpace أو إزالة التطبيق لا يلغي اشتراك المتجر. ألغِ الاشتراك بشكل منفصل من Google Play أو App Store.",
+      "es": "Eliminar tu cuenta de OneSpace o desinstalar la app no cancela una suscripción de la tienda. Cancélala por separado en Google Play o el App Store.",
+      "fr": "Supprimer votre compte OneSpace ou désinstaller l’application ne résilie pas un abonnement souscrit en boutique. Résiliez-le séparément dans Google Play ou l’App Store.",
+      "de": "Wenn du dein OneSpace-Konto löschst oder die App deinstallierst, läuft dein Store-Abo weiter. Kündige es separat bei Google Play oder im App Store."
+     }
+    ],
+    [
      "steps",
      [
       {
@@ -139,9 +149,9 @@
      {
       "en": "Restoring individual items does not apply to a deleted shared space or account. You can cancel an account deletion request within 7 days. Once deletion is complete, it is permanent.",
       "ar": "لا يمكنك استخدام استعادة العناصر الفردية لاسترجاع مساحة مشتركة أو حساب محذوف. يمكنك إلغاء طلب حذف الحساب خلال 7 أيام. بعد اكتمال الحذف يصبح نهائيًا.",
-      "es": "No se aplica al borrar un espacio compartido o una cuenta: eso no se puede deshacer.",
-      "fr": "Cela ne vaut pas pour la suppression d’un espace commun ou d’un compte : elle est irréversible.",
-      "de": "Das gilt nicht für das Löschen eines gemeinsamen Raums oder Kontos: Das lässt sich nicht rückgängig machen."
+      "es": "La restauración de elementos no se aplica a un espacio compartido ni a una cuenta eliminada. Puedes cancelar la solicitud de eliminación de tu cuenta en 7 días. La eliminación definitiva es irreversible.",
+      "fr": "La restauration des éléments ne concerne ni les espaces partagés ni les comptes supprimés. Vous avez 7 jours pour annuler une demande de suppression du compte. La suppression définitive est irréversible.",
+      "de": "Gelöschte gemeinsame Bereiche und Konten lassen sich nicht wie einzelne Einträge wiederherstellen. Du kannst die Löschung des Kontos innerhalb von 7 Tagen abbrechen. Die endgültige Löschung ist unwiderruflich."
      }
     ]
    ]
@@ -188,6 +198,16 @@
       "es": "Las primeras 500 personas en unirse a OneSpace son Miembros Fundadores. La insignia aparece en tu perfil en Yo.",
       "fr": "Les 500 premières personnes à rejoindre OneSpace sont Membres Fondateurs. Le badge apparaît sur votre profil dans Moi.",
       "de": "Die ersten 500 Menschen bei OneSpace sind Gründungsmitglieder. Das Abzeichen erscheint in deinem Profil unter Ich."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "At launch, the standard free period is 30 days. Verified Founder Members get one full year instead. The period starts on the day you create your account or the day subscriptions launch, whichever is later.",
+      "ar": "المدة المجانية العادية عند الإطلاق 30 يومًا. ويحصل الأعضاء المؤسسون الذين تأكدت عضويتهم على عام كامل بدلًا منها. تبدأ المدة من تاريخ إنشاء حسابك أو تاريخ إطلاق الاشتراكات، أيهما يأتي لاحقًا.",
+      "es": "El periodo gratuito inicial es de 30 días. Los miembros fundadores verificados reciben un año completo en su lugar. El plazo empieza al crear tu cuenta o al lanzarse las suscripciones, lo que ocurra después.",
+      "fr": "La durée gratuite prévue au lancement est de 30 jours. Les membres fondateurs confirmés bénéficient à la place d’un an complet. La période commence à la date la plus tardive entre la création de votre compte et le lancement des abonnements.",
+      "de": "Zum Start beträgt der kostenlose Zeitraum 30 Tage. Bestätigte Gründungsmitglieder erhalten stattdessen ein volles Jahr. Der Zeitraum beginnt mit der Kontoerstellung oder dem Start der Abos, je nachdem, was später eintritt."
      }
     ]
    ]

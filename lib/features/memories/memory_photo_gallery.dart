@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../connect/paper_sky.dart';
@@ -131,6 +132,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
   }
 
   Future<void> add(int currentCount) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy || !widget.editable) return;
     setState(() {
       busy = true;
@@ -171,6 +173,7 @@ class _MemoryPhotoGalleryState extends State<MemoryPhotoGallery> {
   }
 
   Future<void> capture(int currentCount) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy || !widget.editable) return;
     setState(() {
       busy = true;

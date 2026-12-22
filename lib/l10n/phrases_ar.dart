@@ -4,6 +4,8 @@
 import '../core/onespace_brand.dart';
 
 const Map<String, String> arPhrases = {
+  'Subscribe to create new items. Your existing items are still available.':
+      'اشترك لإضافة عناصر جديدة. تظل عناصرك الحالية متاحة لك.',
   'No matching settings': 'لا توجد إعدادات مطابقة',
   'Search settings': 'البحث في الإعدادات',
   'Colors, background and dark mode': 'الألوان والخلفية والوضع الداكن',

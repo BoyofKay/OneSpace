@@ -553,6 +553,7 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
         ? {'I cannot sign in': 'I cannot sign in', ...topics}
         : topics;
     return EditorScaffold(
+      requiresSubscription: false,
       illustration: Icons.mail_outline,
       title: issue ? 'Report a technical issue' : 'Contact us',
       isNew: true,
@@ -967,6 +968,10 @@ class AboutPrivacyScreen extends StatelessWidget {
       'Your account (name, email, language, time zone), and what you create: notes, lists, reminders, events, trips, occasions, memories, photos, letters, check-ins and gestures. Items marked "Only me" are visible only to you.',
     ),
     (
+      'Free access and subscription data',
+      'When subscriptions launch, we use your account ID, sign-up date, verified Founder status, access dates and any linked partnership to determine who can create new items. A linked partner may see that you cover their access and when it ends. This does not reveal your private items or payment details.\n\nIf you subscribe, Google Play or the App Store handles payment. We exchange purchase identifiers and subscription status with the store to verify and restore access, track renewals and resolve billing issues. We keep access records with your account. We never receive your full card number. The store keeps its own transaction records under its privacy policy.',
+    ),
+    (
       'What we never do',
       'We do not sell data, show ads, track your location or phone activity, or read your content to profile you. Voice commands are handled by your phone\'s speech service and are not stored.',
     ),
@@ -999,6 +1004,10 @@ class AboutPrivacyScreen extends StatelessWidget {
     (
       'ما الذي نحفظه',
       'حسابك (الاسم والبريد واللغة والمنطقة الزمنية)، وما تنشئه: الملاحظات والقوائم والتذكيرات والمواعيد والرحلات والمناسبات والذكريات والصور والرسائل والتواصل اليومي واللفتات. العناصر المعلّمة «أنا فقط» تظهر لك وحدك.',
+    ),
+    (
+      'بيانات الاستخدام المجاني والاشتراك',
+      'عند إطلاق الاشتراكات، نستخدم معرّف حسابك وتاريخ إنشائه وحالة عضويتك التأسيسية المؤكدة وتواريخ السماح بالاستخدام وارتباطك بشريك لتحديد من يحق له إنشاء عناصر جديدة. قد يعرف شريكك المرتبط بحسابك أنك توفر له الاشتراك ومتى تنتهي استفادته منه، دون الاطلاع على عناصرك الخاصة أو بيانات الدفع.\n\nإذا اشتركت، يتولى Google Play أو App Store معالجة الدفع. نتبادل مع المتجر معرّفات الشراء وحالة الاشتراك للتحقق من حق الاستخدام واستعادته ومتابعة التجديد وحل مشكلات الفوترة. نحتفظ بسجلات الاشتراك مع حسابك. لا نتلقى رقم بطاقتك الكامل. يحتفظ المتجر بسجلات المعاملات وفق سياسة الخصوصية الخاصة به.',
     ),
     (
       'ما لا نفعله أبدًا',

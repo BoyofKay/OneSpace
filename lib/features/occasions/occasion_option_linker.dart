@@ -1,3 +1,4 @@
+import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 
@@ -84,6 +85,7 @@ class _OccasionOptionLinkerState extends State<OccasionOptionLinker> {
   }
 
   Future<void> add(Map<String, dynamic> row) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy) return;
     final p = row['payload'] is Map ? row['payload'] as Map : const {};
     final rawCurrency = (p['currency'] ?? widget.plan['currency'] ?? 'USD')
@@ -270,6 +272,7 @@ class _SendOptionToOccasionSheetState extends State<SendOptionToOccasionSheet> {
   }
 
   Future<void> send(Map<String, dynamic> plan) async {
+    if (!SubscriptionScope.allowNew(context)) return;
     if (busy) return;
     final option = widget.option;
     final payload = option['payload'] is Map
