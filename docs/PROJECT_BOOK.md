@@ -265,12 +265,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D192 | 22 Dec 2026 | **Advance notice wording ⚠️ OVERRIDDEN by D193 (22 Dec 2026). Free period, then a subscription.** The owner selected an initial 30 days or one calendar year instead for verified Founders, from account creation or rollout, whichever is later. One paid account or Founder year covers a current linked partner, without changing any private data rights. After expiry, customers keep their items and cannot create new ones. Command Center controls trial length and USD reference amounts. The stores control actual prices. Initial US offers are $3.99 monthly and $29.99 annually. | **QA authorized. Production billing pending.** |
 | D193 | 22 Dec 2026 | **Customer rollout wording and dashboard placement ⚠️ OVERRIDDEN by D194 (22 Dec 2026). Customer wording, versions and campaigns.** Present the agreed subscription model in the app and on the website. Restore the approved localized badges and align section bookmarks. Show Android and iOS versions in Command Center, allow custom notifications and generate tracked links. The owner authorized the version and announcement database changes in both environments after QA. | **Approved.** No change to real billing or store releases. |
 | D194 | 22 Dec 2026 | **Founder enrollment and navigation.** The owner authorized independent controls on QA and Production. Keep the 500-person cap and both timers off at deployment. An explicit start in Command Center closes new offers one calendar month later or when places run out, whichever comes first. Preserve promised places and full Founder years. Keep the rollout rule internal. Move version monitoring to the end of Mobile App and announcements to the end of Communications. | Approved for both environments. No authorization to start the window, charge customers or publish a store release. |
-| D195 | 22 Dec 2026 | **Public website identity and four tabs.** Align the five-language website with QA 0.1.506. Use the unbadged blue numeral 1 inside the open circle with its amber arc, the app artwork and the four visible tabs. Retire the guided Demo and preserve existing campaign links. | Website and Command Center only. D191 wording and D193 store badges remain in force. No app or store release. |
+| D195 | 22 Dec 2026 | **Public website identity and four tabs.** ⚠️ Homepage tab and background previews only OVERRIDDEN by D196 (22 Dec 2026). Align the five-language website with QA 0.1.506. Use the unbadged blue numeral 1 inside the open circle with its amber arc, the app artwork and the four visible tabs. Retire the guided Demo and preserve existing campaign links. | Website and Command Center only. D191 wording and D193 store badges remain in force. No app or store release. |
+| D196 | 22 Dec 2026 | **Public homepage.** Show how OneSpace helps people organize their lives, plan ahead or decide with a partner, stay connected and save memories, notes and places. Give Plan, Connect and Library their own sections. Keep the D191 tagline and the D193 store badges with their Get the app bookmark. | Homepage only in English, Arabic, Spanish, French and German. The Features menu still has four tabs. |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| D69 and A123–A124 homepage sequence, D195 homepage previews only | 16–18 Nov and 22 Dec | D196 | 22 Dec | Use the shorter homepage sequence below. Keep the public identity, Features navigation and separate information pages. |
 | D50 and A122 public logo only | 15 and 18 Nov | D195 | 22 Dec | Use the D187 numeral mark on the public site and Share Kit. Existing mobile launcher and store release rules remain in force. |
 | D69 and A123–A124 public Demo and old feature navigation, including the D50 five-tab layout | 15–18 Nov | D195 | 22 Dec | Use the four app tabs in the website navigation and preview. Redirect old Demo links to Features in the same language. |
 | D81 fixed quota only | 22 Nov | D194 | 22 Dec | Use an adjustable person limit and an optional, manually started calendar month. Server reservations under D84 remain in force. |
@@ -328,9 +330,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 22 Dec 2026)
 
+### D196 · Public homepage · 22 Dec 2026
+
+**Opening.** Keep “All You Need. OneSpace.” and “كل ما تحتاجه. في مكان واحد.” Replace the introductory label and description. Remove the linked initials, three checkmarks and early duplicate invitation for people without a partner.
+
+**Page order.** Introduce OneSpace and explain what makes it different. Reserve a place for the promotional video until the owner supplies it. Follow with Plan, Connect and Library, then examples for couples, a single section about using OneSpace independently, and a comparison with keeping information across chats, streaming services and documents. The Get the app links target `#get-the-app` at the store badges. Old homepage `#plans` bookmarks lead to the localized subscription FAQ.
+
+**Removed from the homepage.** Retire See it move, Sound familiar, How we live, the four-tab preview, the background chooser, Smart details, Our promise, the guide section and the subscription panel. Why OneSpace, Tutorials and Guides remain separate editorial decisions. Subscription terms, access rules and the apps are unchanged.
+
 ### D195 · Public website identity and navigation · 22 Dec 2026
 
-**Website.** The Features menu and homepage preview follow QA 0.1.506 in order — Today, Plan, Connect and Library. Me opens from the account icon on Today. The website uses the app’s blue circle and numeral 1 (`#155BF5`) with its amber accent (`#FF9B34`), without the QA badge. App illustrations and background previews show the Illustrated and Patterned choices. Automatic display follows the phone. Keep the D191 tagline in both languages and the approved D193 badges.
+**Website.** ⚠️ Homepage previews only OVERRIDDEN by D196 (22 Dec 2026). The Features menu and homepage preview follow QA 0.1.506 in order — Today, Plan, Connect and Library. Me opens from the account icon on Today. The website uses the app’s blue circle and numeral 1 (`#155BF5`) with its amber accent (`#FF9B34`), without the QA badge. App illustrations and background previews show the Illustrated and Patterned choices. Automatic display follows the phone. Keep the D191 tagline in both languages and the approved D193 badges.
 
 **Campaigns.** The public Demo is retired. Old How it works links lead to the localized Features page with the campaign query intact. Command Center 1.9.1 removes Demo from new campaigns and rejects new saves to that destination. Historical reports and original links remain available. Reusing an old campaign selects Features.
 
@@ -1218,6 +1228,11 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - [Command #60](https://github.com/BoyofKay/OneSpace-Command/pull/60) retires Demo for new campaigns in Command Center 1.9.1 while preserving existing attribution and links. All 307 tests and the production build passed. Command CI and the Cloudflare Worker build passed after merge.
 - The mobile repository records the decision only. No app package, billing change or database migration.
 
+### 22 Dec 2026 — Public homepage (D196)
+
+- [Website #64](https://github.com/BoyofKay/onespace-app/pull/64) revises the homepage in all five languages while preserving the store badges and their bookmark. All six static checks, the repeat build, the website quality workflow and 28 browser layout cases passed. Existing pricing campaigns land on the localized subscription FAQ with their query parameters intact. Other pages only changed the version reference to the shared Arabic translations.
+- The promotional video remains pending. The mobile repository records this decision only.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1225,6 +1240,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-homepage-story` | 22 Dec 2026 | D196 public homepage |
 | `iteration/2026-12-22-four-tabs-public-identity` | 22 Dec 2026 | D195 public website identity and four tabs |
 | `iteration/2026-12-22-store-navigation-and-reporting` | 22 Dec 2026 | D194 Founder enrollment, reporting and navigation |
 | `iteration/2026-12-22-subscription-copy-and-outreach` | 22 Dec 2026 | D193 subscription copy, versions and outreach |
@@ -1452,6 +1468,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-homepage-story` | 22 Dec 2026 | D196 public homepage |
 | `iteration/2026-12-22-four-tabs-public-identity` | 22 Dec 2026 | D195 public website identity and four tabs |
 | `iteration/2026-12-22-store-navigation-and-reporting` | 22 Dec 2026 | D194 Founder enrollment, reporting and navigation |
 | `iteration/2026-12-22-subscription-copy-and-outreach` | 22 Dec 2026 | D193 subscription copy, versions and outreach |
@@ -5598,7 +5615,7 @@ Companion documents in this folder (repo README describes the app as built at R8
 | D66 | 16 Nov 2026 | Two features from Ahmed's friend, in the Remember tab (R77). **Our places**: tables places (visited/wishlist, category, city/country/address, rating, favourite, wish-by date, planned_trip_id, shared/private) and place_visits (date, caption, optional memory_id). Photos and stories reuse Memories (a visit 'with photos' opens the memory editor pre-filled; MemoryEditorScreen gained prefill + onSaved). A first visit turns a bucket-list place into 'been there'. Tick bucket-list places → Plan a trip opens TripEditor pre-filled (title, notes) and links the places to the new trip. Open in Maps via a Google Maps search link (no location permission). **Counters**: table space_counters (date, optional time, emoji, kind, description, our place or free place, who was there, memory, linked counter, yearly, pinned, shared/private). Smart units (SmartSpan): days < 14, weeks+days < 2 months, months+days < 1 year, years+months after; Arabic dual/plural forms; next milestone (100…30,000 days or the next whole year); yearly points count to the next time round; time between any two points; cards (pinned shown big) or a timeline with Today in the middle. Anniversary, birthdays/special dates, last met/next meet (apart) and the next trip appear automatically (read-only) so nothing is entered twice. Partner gets a notification for new shared places/counters (object kinds place/counter added). Migration 0130 (+0130b), tested: partner sees/edits shared only, stranger sees nothing. |
 | D67 | 16 Nov 2026 | Ahmed's 12:38 feedback (R78). **Share from Maps**: Google/Apple Maps links suggest 'Bucket list place' and 'Place we have been' first; the place editor opens pre-filled (name and address from the shared text, the link kept in places.map_url) and the pin is read from the link — short maps.app.goo.gl links are followed to the full URL (!3d/!4d, @lat,lng, q=, ll=). **Map**: flutter_map + OpenStreetMap tiles (free, no key; attribution shown; User-Agent set): 'Our map' with heart pins (been there) and compass pins (bucket list), filters, a card per pin; a mini map on each place page. Places without a link are found by name+city+country through OpenStreetMap search (Nominatim) when saving or with 'Find'; a city-only match is used as a fallback. Migration 0131 adds latitude/longitude/map_url. **Counters**: a yearly date is now two points — 'the day itself' (past, e.g. 'The day we became us · 5 years ago') and its next anniversary ('6th anniversary', birthdays 'turns 31', 'first on …'); the detail page shows both side by side. Upcoming points have a progress bar (from when the counter was created; yearly from the last time round; trip from when it was planned; next meet from last met). The All list has a Today line between coming up and looking back; past cards carry a soft bar (13% tertiary) proportional to how far back they are relative to the oldest. Linked dates are drawn on a line (both dates, today, highlighted span, duration). Places and Counters are on the Today shortcuts (Stay close). |
 | D68 | 16 Nov 2026 | ⚠️ OVERRIDDEN by D69 (16 Nov 2026) — Public website (Ahmed: free). Static site in `website/` (source of truth: `website/build.py`, English + Arabic switch with RTL; pages: home, privacy policy, terms, support form, delete-account page for Google Play, 404). Forms post to the same support inbox as the app (Supabase RPC submit_public_support, anon, rate-limited; p_app_version 'website'). Hosting: GitHub Pages from a separate PUBLIC repo `BoyofKay/onespace-app` (the app repo stays private; Pages on a private repo needs a paid plan) → https://boyofkay.github.io/onespace-app/. Mock-ups use example names (Omar/Lina), never real users. A custom domain (~$10/year) can be pointed at it later. |
-| D69 | 16 Nov 2026 | ⚠️ Public Demo destination only OVERRIDDEN by D195 (22 Dec 2026). Website v5–v7 lives in the public repo BoyofKay/onespace-app (generator `build.py`, one `os.css`/`os.js`, EN/AR). Compact, story-led home (pains → answers, feature tiles, apart/together, theme playground, promise, guides, Founding 500 form), Demo, Tutorials, Guides (3 bilingual articles), What's new + availability, Share kit. Never advertise retired/hidden features (automatic gestures D1, voice D55) — CI blocks the phrases. Founding 500: first 500 sign-ups become Founder Members; benefits announced before any pricing; sign-ups arrive in public_support_requests with subject "Founding 500 · …". |
+| D69 | 16 Nov 2026 | ⚠️ Homepage sequence only OVERRIDDEN by D196 (22 Dec 2026). ⚠️ Public Demo destination only OVERRIDDEN by D195 (22 Dec 2026). Website v5–v7 lives in the public repo BoyofKay/onespace-app (generator `build.py`, one `os.css`/`os.js`, EN/AR). Compact, story-led home (pains → answers, feature tiles, apart/together, theme playground, promise, guides, Founding 500 form), Demo, Tutorials, Guides (3 bilingual articles), What's new + availability, Share kit. Never advertise retired/hidden features (automatic gestures D1, voice D55) — CI blocks the phrases. Founding 500: first 500 sign-ups become Founder Members; benefits announced before any pricing; sign-ups arrive in public_support_requests with subject "Founding 500 · …". |
 | D70 | 16 Nov 2026 | Real app screens for the website/stores come from a robot, not hand-made mock-ups (Ahmed chose option A). Fictional demo couple Omar & Lina (demo.omar/demo.lina@example.com, password in the `DEMO_PASSWORD` secret) in their own space; `private.demo_reset(mode)` re-creates content relative to today, `private.demo_arabic` translates it, `public.demo_reset_space(mode, lang)` is callable only by the demo accounts (migration 0132). `integration_test/screenshots_test.dart` + `tools/screenshots/` capture ~25 screens, 9 themes, living-together screens and tutorial clips (screenrecord + markers + ffmpeg) on an Android emulator. Runs on the public site repo's runners (`app-screens.yml`, needs secrets APP_REPO_TOKEN read-only + DEMO_PASSWORD) because private-repo minutes ran out; images land on its `app-screens` branch → `tools/import_screens.py`. Also fixed: Counters' "Since we last met / Next time together" now show for both apart modes. |
 | D71 | 17 Nov 2026 | **Global market**, not Saudi/Egypt (Ahmed). Website and demo data carry no country-specific places, currencies, holidays or platforms (no SAR, Hijri/Umm al-Qura, Ramadan/Eid, Shahid/Anghami/OSN/Noon). Demo couple moved to Toronto + London, USD (migration 0133). Arabic stays as a language. Open app work: the app's built-in holiday calendars (SA, EG, AE) and time-zone→country guess, and "SAR" first in the currency subtitle, must become global before global testers. |
 | D72 | 17 Nov 2026 | Website lives at **https://onespace.live** (custom domain on the public repo onespace-app; Zoho Mail receives hello@, support@, founders@, privacy@). Arabic pages are server-rendered at /ar/ with hreflang; GoatCounter `onespace` analytics (path only, fixed event names, no personal data); Google Search Console and Bing verified; IndexNow after each publish. Selling point on the site: **one list per kind** across apps (shopping links become gift ideas / Activity options / to-dos — there is no standalone shopping list). |
@@ -10248,6 +10265,8 @@ Keep **Why OneSpace** (competitive/workflow comparison) distinct from **Compare 
 
 ##### Home page: protected marketing experiences
 
+**⚠️ Homepage sequence only OVERRIDDEN by D196 (22 Dec 2026).**
+
 Preserve the existing content and working UI:
 1. Hero with original logo and official tagline, real screenshots and primary CTA.
 2. Product differentiation: smart sharing, two-way editing, decisions and collaborative plans.
@@ -10367,6 +10386,8 @@ The new elements are **additions or refinements**, not grounds for redesigning e
 Add **Global Search** and **Notifications** prominently to the Features page as *cross-cutting product capabilities*, not cluttering the mega menu. Keep “Compare options together” distinct from the “Why OneSpace” competitive explanation.
 
 ##### 3. Homepage — refined editorial sequence
+
+**⚠️ Homepage sequence only OVERRIDDEN by D196 (22 Dec 2026).**
 
 Maintain **all existing showcase sections** while clarifying the visual hierarchy. Preferred storytelling sequence and exact copy:
 
