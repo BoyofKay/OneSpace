@@ -136,7 +136,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 - **Tagline (D191)** — English `All You Need. OneSpace.` · العربية `كل ما تحتاجه. في مكان واحد.`
 - **QA** · Android [`qa-0.1.506`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.506) includes D192 and the subscription simulator. D193 mobile changes are for the next combined release.
 - **Production Android:** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
-- **Store status (21 Dec 2026).** Google Play production track inactive, closed testing listed (D188). iPhone live on the App Store (D161).
+- **Store status (22 Dec 2026).** Play Console shows production access granted, with build 13 on the closed Alpha track. The public details link returns 404 to visitors without access. iPhone live on the App Store (D161).
 - **Production iOS:** through the publishing provider (D156): package `onespace-ios-source-1.0.0-b1.zip` from main `6cec4e7`, Team `83YH99T3ND`. Waits for the owner's Firebase/APNs steps and the provider's build. Our own pipeline (`ios-testflight.yml`) stays for when OneSpace has its own Apple account.
 
 ---
@@ -328,7 +328,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **Changing the FAQ.** Edit the shared website sources under `content/faq/` and run `python3 build.py`. Keep stable group and item IDs. The site publishes a plain-text English and Arabic feed at `/assets/app-faq-v1.json`. Use `tools/faq/sync_faq.py` for the next app's bundled fallback. Starting with the next mobile build, opening FAQs checks the feed after six hours. A valid cache lasts up to seven days if offline. The screen starts with the bundled version. Legal acceptance, purchases and navigation stay in the binary.
 
-**Command Center 1.8.0.** Versions & push shows 30 days of account reports by platform and the latest installed build per reporting installation. Usage sharing controls version reporting. Legacy placeholders such as `dev` appear as Unknown. The app reuses its random installation ID and reports the native version and build at sign-in and on resume after 12 hours. A report expires after 180 days of inactivity. The new setting under Me → Settings → Notifications opts into announcements separately from personal reminders and phone permission. Default is off.
+**Command Center 1.8.0.** The Overview and website monitor use D191. Versions & push shows 30 days of account reports by platform and the latest installed build per reporting installation. Usage sharing controls version reporting. Legacy placeholders such as `dev` appear as Unknown. The app reuses its random installation ID and reports the native version and build at sign-in and on resume after 12 hours. A report expires after 180 days of inactivity. The new setting under Me → Settings → Notifications opts into announcements separately from personal reminders and phone permission. Default is off.
 
 **Sending.** Select QA or Production and choose platform, language and optionally a version. Write the title and message in the chosen language. Review audience checks eligible registrations without sending. Check the numbers, type the exact environment confirmation and press Send. The preview is valid for ten minutes for that message and audience. Quiet hours apply. Accepted counts reflect Firebase acceptance. The administrator history excludes recipients, tokens and message bodies.
 
@@ -1176,6 +1176,8 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - [Website #61](https://github.com/BoyofKay/onespace-app/pull/61) updates subscription wording and section navigation, restores official artwork and adds the app FAQ feed. The App Store link resolves. Public Play checks returned 404 for the production package.
 - [Command Center #57](https://github.com/BoyofKay/OneSpace-Command/pull/57) adds version reporting, reviewed push and campaign links. The local build and all 287 tests passed. The UI checks used simulated requests.
 - Mobile source adds packaged help, FAQ refresh, native build reporting and separate consent. Both backends received 0352. QA rollback checks covered targeting, consent, privacy, claim behavior, marking read and duplicate prevention. No actual notifications or store submissions.
+- [App #163](https://github.com/BoyofKay/OneSpace/pull/163) passed 728 Flutter tests locally and the [iOS preflight](https://github.com/BoyofKay/OneSpace/actions/runs/51051940735). The 20 public pages, 10 badges, FAQ feed and both navigation assets matched the deployed website. Verified both environments on the live dashboard, reviewed a QA message with zero eligible devices and generated a campaign link without saving a test record.
+- The live check found a retired slogan on Overview. [Command Center #58](https://github.com/BoyofKay/OneSpace-Command/pull/58) corrects the last dashboard label and checks the current tagline on the public site. All 289 local Command Center tests passed.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
@@ -1348,6 +1350,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-22-command-brand-check` | 22 Dec 2026 | D193 live check of D191 branding |
 | `iteration/2026-12-22-subscription-copy-and-outreach` | 22 Dec 2026 | D193 subscription copy, versions and outreach |
 | `iteration/2026-12-22-subscriptions` | 22 Dec 2026 | D192 subscription access and pricing |
 | `cc-review` | 17 Nov 2026 | Merged (PR #36) |
