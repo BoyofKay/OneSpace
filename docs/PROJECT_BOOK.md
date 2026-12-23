@@ -279,6 +279,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D204 | 22 Dec 2026 | **Branded email.** The owner requested the current logo and D191 taglines in account email and approved the same correction in partner invitations and Founder messages. | Keep project-specific content, security settings, action links and senders unchanged. Version the logo URL when the image changes. |
 | D205 | 23 Dec 2026 | **Google Play publication and website badges.** The owner reported publication and asked to point the Android badges to the published listing. | Keep the existing direct link for `live.onespace.app`. All 10 live badges already use the URL from Play Console. |
 | D206 | 23 Dec 2026 | **Command Center acquisition and launch checklist.** Show app-wide outcomes separately from attributed marketing, keep store setup in an interactive checklist and adopt the blue 1-circle mark with a light default. | The owner approved publication of the private console after checks. No ad spend, credential provisioning, mobile release or live billing change. |
+| D207 | 23 Dec 2026 | **Interactive Features explorer.** The owner approved the HTML preview. Use Today, Plan, Connect and Library with separate solo and partner examples, a searchable directory and the Lisbon Smart Share walkthrough in all five website languages. | Preserve D195 branding and existing feature URLs. Examples stay in the browser and never create app data or send messages. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -350,6 +351,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 23 Dec 2026)
+
+### D207 · Public Features page · 23 Dec 2026
+
+**Live at https://onespace.live/features/** and its Arabic, Spanish, French and German equivalents. Visitors can try reminders, gift budgets, moods or gestures and memories. The 23 entries link to existing pages even without JavaScript. Older bookmarks still reach their corresponding tools or tabs. The feature examples reset on reload. No changes to the app, subscription settings, accounts or Command Center.
 
 ### D206 · Acquisition, campaign setup and subscriptions · 23 Dec 2026
 
@@ -1372,6 +1377,11 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - OneSpace-Command #61, version 1.10.0, merge 8d8f591. All 347 local tests, the production build and deployment dry run passed. Command CI run 51177635765 succeeded before the approved merge.
 - Verified with synthetic daily ad reports and account cohorts, tested step completion and undo, store navigation, both themes and narrow layouts. No real paid campaign, store product, customer account, Founder timer or subscription setting changed.
 
+### 23 Dec 2026 — Interactive website Features page (D207)
+- Website BoyofKay/onespace-app #71 merged at 7f3a3f97. The generator now renders the Features template and five localized data files. The navigation check also runs the new feature, bookmark, store-badge and local-only example checks.
+- Seven local checks and JavaScript syntax checks passed. Tested desktop, tablet and narrow browser layouts, Arabic search with diacritics, quick-add reminders, budget totals, gesture previews, memory navigation, dialogs and Smart Share. Fixed a small-screen footer overlap, right-to-left spacing and Back navigation.
+- PR check 51294539958, main website check 51294732691 and Pages deployment 51294731111 passed. The five public canonical Features pages and the CSS and JavaScript responses matched the locally tested files byte for byte.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1379,6 +1389,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-feature-explorer` | 23 Dec 2026 | D207 project book only |
 | `iteration/2026-12-23-acquisition` | 23 Dec 2026 | D206 project book only |
 | `iteration/2026-12-23-play-badge` | 23 Dec 2026 | D205 Google Play badge verification |
 | `iteration/2026-12-22-email-branding` | 22 Dec 2026 | D204 branded email |
@@ -1619,6 +1630,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-feature-explorer` | 23 Dec 2026 | D207 interactive Features explorer |
 | `iteration/2026-12-22-interactive-comparison` | 22 Dec 2026 | D202 Interactive comparison |
 | `iteration/2026-12-22-why-onespace` | 22 Dec 2026 | D201 Why OneSpace |
 | `iteration/2026-12-22-homepage-introduction` | 22 Dec 2026 | D200 homepage introduction |
