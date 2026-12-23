@@ -281,6 +281,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D206 | 23 Dec 2026 | **Command Center acquisition and launch checklist.** Show app-wide outcomes separately from attributed marketing, keep store setup in an interactive checklist and adopt the blue 1-circle mark with a light default. | The owner approved publication of the private console after checks. No ad spend, credential provisioning, mobile release or live billing change. |
 | D207 | 23 Dec 2026 | **Interactive Features explorer.** The owner approved the HTML preview. Use Today, Plan, Connect and Library with separate solo and partner examples, a searchable directory and the Lisbon Smart Share walkthrough in all five website languages. | Preserve D195 branding and existing feature URLs. Examples stay in the browser and never create app data or send messages. |
 | D208 | 23 Dec 2026 | **Who it’s for.** The owner approved the interactive design and publication in English, Arabic, Spanish, French and German. Keep all 30 stories, the animated illustrations and a different interactive example for each audience. | Preserve the three existing addresses and direct links to the full stories. Example choices stay in the browser and reset on reload. |
+| D209 | 23 Dec 2026 | **Learn, feature pages and private Share Kit.** The owner approved both deployments, with the refreshed kit in Command Center first. Remove public kit access and the separate Availability footer link. Carry the D207 experience through all feature destinations. | Keep all five languages, legal wording, help forms, store badges and bookmarked addresses. Public kit links lead to the local download section. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -352,6 +353,12 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 23 Dec 2026)
+
+### D209 · Learn, feature details and Share Kit · 23 Dec 2026
+
+**Website.** Tutorials offer 30 searchable checklists with reset, progress and direct links. Guides has 13 articles. Stories covers 30 journeys across solo use and the two partner situations. FAQ has 62 entries. What’s new, support, sign-in help, privacy, terms and deletion share the blue site design. Eight feature destinations now include interactive local examples with current app captures. Old HTML links preserve language and anchors. The public Share Kit is retired. The two social preview images used by page metadata remain public.
+
+**Command Center 1.11.0.** Marketing → Share Kit (#share-kit) provides logos, brand colors, campaign copy, product links and 10 artwork choices per language. Headlines are localized. Six store designs use the current English demo interface, as indicated in the gallery. Copy edits are held in the browser session. Downloads are built locally. Cloudflare Access and the Worker administrator checks still apply. No mobile, service configuration, billing or campaign changes.
 
 ### D208 · Who it’s for · 23 Dec 2026
 
@@ -1392,6 +1399,11 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Seven local test suites and JavaScript syntax checks passed. Checked the clock, shared and private task views, apartment choice, story search, filters and reading controls in Chrome. Fixed style conflicts affecting the clock, time slider and checks at narrow widths.
 - PR check 51303518864, main website check 51303652680, Pages deployment 51303650171 and IndexNow workflow 51303652705 passed. All 15 public pages and the four new runtime assets matched the tested build byte for byte. Verified full-story anchors in five languages. Exercised all three examples on the live site and cycled through the 30 stories in each language with the keyboard, checking for 30 distinct destinations, three paragraphs per entry and wraparound.
 
+### 23 Dec 2026 — Learn, feature destinations and private Share Kit (D209)
+- OneSpace-Command #62 merged at 15ac4891. Local build, 352 tests, Worker dry run and 50 artwork renders passed. Command CI 51308800344 and 51309087454 passed. Cloudflare Workers Builds c6bb64fc succeeded for the main commit. Confirmed the access redirect on a kit asset. PNGs rendered locally. The review browser blocked direct data-URL download verification.
+- onespace-app #73 merged at 9ea28ac7. All seven local suites passed, including 90 localized Learn routes and 40 feature detail pages with their legacy aliases. Verified current links, bookmarks, mobile layouts, local interactive examples, legal text and existing support forms. Website quality check 51310712028 passed before merge. The app FAQ file and legal revisions were unchanged.
+- GitHub Pages 51310935802, main quality check 51310937602 and IndexNow 51310937713 completed successfully. Compared 232 live responses with the tested files, including 40 localized feature details, 90 Learn routes and the retired kit redirects. All matched without a cache-busting query. All 38 superseded public kit downloads returned 404 or 410. Verified the live Activities comparison and Learn menu in Chrome. The separate historical check_live_routes.py still expects the former Founder signup URL. Both join link variants in all five languages passed the current store redirect check. Keep the redirects and update those two old assertions in a future test maintenance change.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1399,6 +1411,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 project book only |
 | `iteration/2026-12-23-audience-stories` | 23 Dec 2026 | D208 project book only |
 | `iteration/2026-12-23-feature-explorer` | 23 Dec 2026 | D207 project book only |
 | `iteration/2026-12-23-acquisition` | 23 Dec 2026 | D206 project book only |
@@ -1579,6 +1592,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 private Share Kit |
 | `iteration/2026-12-23-acquisition` | 23 Dec 2026 | D206 acquisition and launch readiness |
 | `iteration/2026-12-22-command-brand-check` | 22 Dec 2026 | D193 live check of D191 branding |
 | `iteration/2026-12-22-four-tabs-public-identity` | 22 Dec 2026 | D195 public website identity and four tabs |
@@ -1641,6 +1655,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 Learn, Features and help pages |
 | `iteration/2026-12-23-audience-stories` | 23 Dec 2026 | D208 Who it’s for |
 | `iteration/2026-12-23-feature-explorer` | 23 Dec 2026 | D207 interactive Features explorer |
 | `iteration/2026-12-22-interactive-comparison` | 22 Dec 2026 | D202 Interactive comparison |
