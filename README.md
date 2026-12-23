@@ -2,21 +2,27 @@
 
 **Organize your life. Plan together. Stay connected.**
 
-Start with your own space and invite your partner whenever you're ready.
+Meet OneSpace, your private assistant for everyday life.
 
-OneSpace brings your calendar, tasks, notes and memories together. When your partner joins, you each keep your personal space and get a shared space for plans, check-ins and the moments you want to remember.
+From the things you need to do and the choices you’re weighing to the moments you want to remember, OneSpace brings everything that matters to you into one place.
+
+Keep your calendar, tasks and notes together. When a plan takes more than a date on the calendar, you can compare options, keep track of the details and save the story of how it turned out.
+
+Start with your own space and invite your partner whenever you're ready. You each keep your personal space and get a separate space to share.
 
 <div lang="ar" dir="rtl">
 <p><strong>نظّم حياتك. خطّط مع شريكك. وابقَ على تواصل.</strong></p>
-<p>ابدأ بمساحتك الخاصة وادعُ شريكك متى شئت.</p>
-<p>يجمع OneSpace مواعيدك ومهامك وملاحظاتك وذكرياتك في مكان واحد. عندما ينضم شريكك، يحتفظ كل منكما بمساحته الخاصة وتصبح لكما مساحة مشتركة للتخطيط والتواصل وحفظ الذكريات.</p>
+<p>تعرّف على OneSpace، مساعدك الخاص في حياتك اليومية.</p>
+<p>من المهام التي تنتظرك والخيارات التي تفاضل بينها إلى اللحظات التي تودّ أن تتذكّرها، يجمع OneSpace كل ما يهمّك في مكان واحد.</p>
+<p>اجمع مواعيدك ومهامك وملاحظاتك معًا. وعندما تتطلّب خطتك أكثر من مجرّد موعد على التقويم، يمكنك مقارنة الخيارات ومتابعة التفاصيل وتدوين الحكاية كما عشتها.</p>
+<p>ابدأ بمساحتك الخاصة وادعُ شريكك متى شئت. وعندما ينضمّ إليك، يحتفظ كل منكما بمساحته الخاصة وتصبح لكما مساحة مشتركة مستقلة.</p>
 </div>
 
 **Store names** · OneSpace: Life Organizer · <bdi lang="ar">OneSpace: حياتك في مكان واحد</bdi>
 
 **Brand sign-off** · All You Need. OneSpace. · <bdi lang="ar">كل ما تحتاجه. في مكان واحد.</bdi>
 
-- [English and Arabic store copy and release checks](docs/PROJECT_BOOK.md#d212--store-positioning-and-organic-discovery--23-dec-2026) · [Google Play](https://play.google.com/store/apps/details?id=live.onespace.app) · [App Store](https://apps.apple.com/app/id6848156579)
+- [English and Arabic store copy and release checks](docs/PROJECT_BOOK.md#d213-store-listings) · [Google Play](https://play.google.com/store/apps/details?id=live.onespace.app) · [App Store](https://apps.apple.com/app/id6848156579)
 - Website: **https://onespace.live** (English, Arabic, Spanish, French, and German). Website source: public repo [BoyofKay/onespace-app](https://github.com/BoyofKay/onespace-app).
 - Canonical launch policy pages: **https://onespace.live/privacy/** · **https://onespace.live/terms/** · **https://onespace.live/delete-account/**. Support: **https://onespace.live/support/**; FAQs: **https://onespace.live/faq/**. Old `.html` addresses redirect to these clean paths.
 - [QA releases](../../releases) and [current release targets](docs/PROJECT_BOOK.md#3-current-release-targets).
