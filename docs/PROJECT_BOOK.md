@@ -287,6 +287,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D212 | 23 Dec 2026 | **Store positioning and practical search guides.** Lead with “Organize your life. Plan together. Stay connected.” A person can start independently and invite their partner when ready. Prepare English and Arabic listings on both platforms and expand task-based guides across five website languages. | D191 tagline retained. Store submissions stay with the owner and provider. ⚠️ Store descriptions, App Store subtitles and Play short descriptions OVERRIDDEN by D213 (23 Dec 2026). |
 | D213 | 23 Dec 2026 | **Private assistant introduction.** Keep the D212 positioning and introduce OneSpace as a private assistant for everyday life. Use the original Google Play body after the new opening in English and Arabic on both stores. | Owner approved the copy. Keep the store names and D191 sign-off. |
 | D214 | 24 Dec 2026 | **Link previews match the homepage.** The owner approved publishing a new shared-link picture built from the D198 homepage hero, one per website language. | Titles and descriptions unchanged. Change the preview whenever the homepage hero changes. |
+| D215 | 24 Dec 2026 | **Own link previews for promoted pages.** The owner asked for the best option for marketing and conversion and approved publishing six page pictures: Features, Trips, Memories, Living together, Living apart and On my own. | Extends D214. All other pages keep the general picture. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -360,6 +361,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D215 · Link previews for promoted pages · 24 Dec 2026
+
+Six pages share their own picture in all five website languages (`assets/press/share-<page>-<lang>.jpg`), using the page's headline and artwork. Features uses the D191 tagline. The list is `SHARE_PAGES` in `content/full_localization.py`. Trips has no app screen because the available captures show “Demo”. Add one when clean captures exist. Effect on taps and downloads is not measured yet.
 
 ### D214 · Link previews · 24 Dec 2026
 
@@ -1565,6 +1570,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 ### 24 Dec 2026 — Link previews (D214)
 - [Website PR #77](https://github.com/BoyofKay/onespace-app/pull/77) merged at d89b701e. Ten local suites and the PR quality check passed. The five public homepages reference the new pictures and each picture downloads correctly (120–140 KB JPEG). No app build or backend change.
+
+### 24 Dec 2026 — Link previews for promoted pages (D215)
+- [Website PR #78](https://github.com/BoyofKay/onespace-app/pull/78) merged at 966b0b24. Ten local suites and the PR quality check passed. No app build or backend change.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
