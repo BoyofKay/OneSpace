@@ -263,7 +263,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D188 | 21 Dec 2026 | **Bilingual discovery and store review.** Owner requested app descriptions and discovery metadata in the book and stores. Play copy stays in draft. The owner requested an Apple provider handoff. The Play Console production track was inactive despite production access being granted. See §5 for the current copy and release checks. | **⚠️ OVERRIDDEN by D189 (22 Dec 2026)** for copy. **⚠️ OVERRIDDEN by D205 (23 Dec 2026)** for Play availability. |
 | D189 | 22 Dec 2026 | **Store identity and copy.** The owner requested a fresh reading of actual code. Use the product’s solo and shared behavior and the links between planning, connection and memories as the basis for both languages. Editorial proposals in §5 remain unpublished. | **⚠️ OVERRIDDEN by D190 (22 Dec 2026)** for positioning and listing fields. |
 | D190 | 22 Dec 2026 | **Personal organization with optional sharing.** The owner rejected a couples-only identity and single-feature promotion. Lead with the full value of independent use. See §5 for proposed English and Arabic store copy. | **⚠️ OVERRIDDEN by D191 (22 Dec 2026)** only for the updated store fields. Independent use and optional sharing remain current. |
-| D191 | 22 Dec 2026 | **OneSpace master tagline.** Owner selected **All You Need. OneSpace.** Use **كل ما تحتاجه. في مكان واحد.** in Arabic. Keep both full stops. Use the same identity for independent and shared use in the app, website, active documentation and store materials. | **Approved wording** |
+| D191 | 22 Dec 2026 | **OneSpace master tagline.** Owner selected **All You Need. OneSpace.** Use **كل ما تحتاجه. في مكان واحد.** in Arabic. Keep both full stops. Use the same identity for independent and shared use in the app, website, active documentation and store materials. | **Approved tagline.** Store fields only ⚠️ OVERRIDDEN by D212 (23 Dec 2026). |
 | D192 | 22 Dec 2026 | **Advance notice wording ⚠️ OVERRIDDEN by D193 (22 Dec 2026). Free period, then a subscription.** The owner selected an initial 30 days or one calendar year instead for verified Founders, from account creation or rollout, whichever is later. One paid account or Founder year covers a current linked partner, without changing any private data rights. After expiry, customers keep their items and cannot create new ones. Command Center controls trial length and USD reference amounts. The stores control actual prices. Initial US offers are $3.99 monthly and $29.99 annually. | **QA authorized. Production billing pending.** |
 | D193 | 22 Dec 2026 | **Customer rollout wording and dashboard placement ⚠️ OVERRIDDEN by D194 (22 Dec 2026). Customer wording, versions and campaigns.** Present the agreed subscription model in the app and on the website. Restore the approved localized badges and align section bookmarks. Show Android and iOS versions in Command Center, allow custom notifications and generate tracked links. The owner authorized the version and announcement database changes in both environments after QA. | **Approved.** No change to real billing or store releases. |
 | D194 | 22 Dec 2026 | **Founder enrollment and navigation.** The owner authorized independent controls on QA and Production. Keep the 500-person cap and both timers off at deployment. An explicit start in Command Center closes new offers one calendar month later or when places run out, whichever comes first. Preserve promised places and full Founder years. Keep the rollout rule internal. Move version monitoring to the end of Mobile App and announcements to the end of Communications. | Approved for both environments. No authorization to start the window, charge customers or publish a store release. |
@@ -284,6 +284,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D209 | 23 Dec 2026 | **Learn, feature pages and private Share Kit.** The owner approved both deployments, with the refreshed kit in Command Center first. Remove public kit access and the separate Availability footer link. Carry the D207 experience through all feature destinations. | Keep all five languages, legal wording, help forms, store badges and bookmarked addresses. Public kit links lead to the local download section. |
 | D210 | 23 Dec 2026 | **Search, campaign continuity and monitoring.** The owner approved both website and private Command Center fixes after checks. Keep legacy pricing links useful and distinguish a successful scheduler run from actual coverage and notification delivery. | Store listings, credentials, queue disposition, paid campaigns, database schema and mobile releases are unchanged. |
 | D211 | 23 Dec 2026 | **Mobile menu alignment.** The owner approved publishing the fix for all five languages. Give Home and Why OneSpace the same leading edge, text size and inset as the three dropdown labels. | Keep Get the app centered, mirror the layout in Arabic and preserve the desktop navigation. |
+| D212 | 23 Dec 2026 | **Store positioning and practical search guides.** Lead with “Organize your life. Plan together. Stay connected.” A person can start independently and invite their partner when ready. Prepare English and Arabic listings on both platforms and expand task-based guides across five website languages. | D191 tagline retained. Store submissions stay with the owner and provider. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -305,6 +306,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D192 advance notice wording | 22 Dec | D193 | 22 Dec | State the agreed offer in the present tense. No change to the trial, price or expiry rules. |
 | D163 free pricing wording | 17 Dec | D192 | 22 Dec | Advance notice of the new model. The public release remains free until activation. |
 | D83 master tagline | 20 Nov | D191 | 22 Dec | One bilingual brand for people using OneSpace independently or with a partner. |
+| D191 store fields only | 22 Dec | D212 | 23 Dec | Benefit-led listing copy. Keep the master tagline. |
 | D190 store fields | 22 Dec | D191 | 22 Dec | Revised Play short descriptions, Apple subtitles and full descriptions in both languages. |
 | D189 store text | 22 Dec | D190 | 22 Dec | Reframed both listings around personal use. Sharing with a partner is optional. |
 | D188 store text | 21 Dec | D189 | 22 Dec | Replaced the listing fields in both languages after code review. Store release and pricing decisions are unchanged. |
@@ -355,6 +357,164 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 23 Dec 2026)
+
+### D212 · Store positioning and organic discovery · 23 Dec 2026
+
+**Organize your life. Plan together. Stay connected.** Start with your own space and invite your partner whenever you're ready.
+
+The approved benefit statement leads acquisition copy. Keep the D191 master tagline as the brand sign-off. The app stays OneSpace on the device. The provider updates the existing Apple record 6848156579. The owner updates the existing Play listing live.onespace.app. The following text is prepared for submission. Verify the final build and localized screenshots first.
+
+**Apple.** Keep Lifestyle and Productivity. Review relevant tags offered by Apple in the US. The US page for 1.0 still shows the couples-only title, 4+, Data Not Collected and an incorrect-looking 2027 copyright. Confirm actual rights holder and year, match the minimum age of 18 in the terms, and reconcile privacy declarations with account, content, messaging, identifiers, diagnostics and usage data in the current and new builds. Recheck solo and linked reviewer access privately. See D203 for the provider handoff. Production on 23 Dec still lacks the saved gift-list reservation function and the activity template field. Verify or gate those paths before rollout. No billing or offer claims.
+
+**Play.** Retain Lifestyle and relevant selected labels (Calendar, Lifestyle, Notebook, Productivity). Verify the 18+ target audience and review the content rating and Data safety separately. Use natural search phrases in the copy. Play has no standard Apple keywords or promo field.
+
+**Destinations.** https://onespace.live/ · [Support](https://onespace.live/support/) · [Privacy](https://onespace.live/privacy/) · [Terms](https://onespace.live/terms/) · [Deletion](https://onespace.live/delete-account/) · support@onespace.live. Use /ar/ for Arabic.
+
+**Discovery.** Five practical guide topics cover saved links, calls across time zones, recurring chores, reunion travel and gifts on a budget. Each includes localized instructions and an appropriate feature link. Compare non-brand impressions, clicks, queries and store clicks on each guide after recrawling. Match any future ad landing page to the featured tool.
+
+#### English (US)
+
+- Both stores — OneSpace: Life Organizer
+- App Store subtitle — Daily planner & shared lists
+- App Store promotional text — Organize your life. Plan together. Stay connected. Start with your own space and invite your partner whenever you're ready.
+- App Store keywords (97 UTF-8 bytes) — `calendar,tasks,reminders,notes,couples,checklist,travel,journal,countdown,scrapbook,budget,chores`
+- Google Play short description — Organize your life. Plan together. Stay connected. Start solo or with a partner.
+
+**App Store description**
+
+```text
+OneSpace brings your calendar, reminders, notes and memories together. Use it on your own from day one. When you invite your partner and they join, you each keep your own space and get a shared space for the two of you.
+
+See what needs your attention
+Open Today to see your next appointment and the tasks you still need to finish. Use Quick Add to set a reminder, jot down a note or put a date on the calendar while it’s fresh in your mind.
+
+Turn a suggestion into a plan
+A friend sends you a link to a concert. Share it to OneSpace, save the date and compare ticket options. Planning with your partner? You can both add ideas, discuss them beside the options and record what you chose.
+
+Plan the trip, down to the packing list
+Compare flights and keep booking details, travel documents and your itinerary together. When you’re ready to leave, check off what you’ve packed.
+
+Make room for a surprise
+Set a birthday budget, collect gift ideas and see what you’ve spent and what’s left. Keep a gift idea private while you both work on the guest list.
+
+Stay close across town or across time zones
+Check in, send a little love or write a letter for your partner to open on a special day. Add songs to a shared playlist or find a film you both want to watch.
+
+Keep the story behind the photo
+Save a place you want to visit again, write a few lines about the day or turn your photos into a scrapbook. Find your notes, places, memories and counters in Library.
+
+OneSpace is for adults 18 and over. Each person can use English or Arabic independently.
+
+All You Need. OneSpace.
+```
+
+**Google Play full description**
+
+```text
+Start with your own space and invite your partner whenever you're ready.
+
+OneSpace is a daily planner for your calendar, to-do lists, reminders and notes. You can use every part of your personal space without inviting anyone. When your partner joins, you each keep your own space and get a shared space for the two of you.
+
+See what needs your attention
+Open Today to see your next appointment and the tasks you still need to finish. Use Quick Add to set a reminder, jot down a note or put a date on the calendar while it’s fresh in your mind.
+
+Turn a suggestion into a plan
+A friend sends you a link to a concert. Share it to OneSpace, save the date and compare ticket options. Planning with your partner? You can both add ideas, discuss them beside the options and record what you chose.
+
+Plan the trip, down to the packing list
+Compare flights and keep booking details, travel documents and your itinerary together. When you’re ready to leave, check off what you’ve packed.
+
+Make room for a surprise
+Set a birthday budget, collect gift ideas and see what you’ve spent and what’s left. Keep a gift idea private while you both work on the guest list.
+
+Stay close across town or across time zones
+Check in, send a little love or write a letter for your partner to open on a special day. Add songs to a shared playlist or find a film you both want to watch.
+
+Keep the story behind the photo
+Save a place you want to visit again, write a few lines about the day or turn your photos into a scrapbook. Find your notes, places, memories and counters in Library.
+
+OneSpace is for adults 18 and over. Each person can use English or Arabic independently.
+
+All You Need. OneSpace.
+```
+
+**What’s New in 1.1.0.** Use for the corresponding update only. Google Play release notes are separate from the listing.
+
+```text
+OneSpace has a new look and a new app icon. See what’s next in Today, organize trips and occasions in Plan, and find your letters and check-ins in Connect. Library brings notes, places and memories together. You can also compare options side by side, choose illustrated or patterned backgrounds and switch between light and dark modes. We’ve improved Arabic layouts throughout the app.
+```
+
+#### Arabic
+
+- Both stores — OneSpace: حياتك في مكان واحد
+- App Store subtitle — تقويم ومهام وقوائم مشتركة
+- App Store promotional text — نظّم حياتك. خطّط مع شريكك. وابقَ على تواصل. ابدأ بمساحتك الخاصة وادعُ شريكك متى شئت.
+- App Store keywords (98 UTF-8 bytes) — `تذكير,ملاحظات,سفر,يوميات,شريك,أزواج,هدايا,مناسبات,صور`
+- Google Play short description — نظّم حياتك. خطّط مع شريكك. وابقَ على تواصل. ابدأ بمفردك أو مع شريكك.
+
+**App Store description**
+
+```text
+يجمع OneSpace مواعيدك وتذكيراتك وملاحظاتك وذكرياتك في مكان واحد. يمكنك استخدامه بمفردك من اليوم الأول. وعندما يقبل شريكك دعوتك، تصبح لكما مساحة مشتركة ويحتفظ كل منكما بمساحته الخاصة.
+
+اعرف ما ينتظرك اليوم
+افتح «اليوم» لتعرف موعدك القادم والمهام التي لم تنتهِ منها بعد. اضغط على علامة الجمع لتضبط تذكيرًا، أو تدوّن فكرة، أو تضيف موعدًا إلى التقويم قبل أن تنساه.
+
+حوّل الفكرة إلى خطة
+أرسل لك صديق رابطًا لحفل موسيقي؟ شارك الرابط مع OneSpace واحفظ الموعد وقارن بين فئات التذاكر. وإذا كنت تخطّط مع شريكك، يمكن لكل منكما إضافة اقتراحاته ومناقشتها في مكان واحد وتسجيل ما اتفقتما عليه.
+
+خطّط لرحلتك حتى آخر قطعة في الحقيبة
+قارن بين رحلات الطيران واجمع تفاصيل الحجز ووثائق السفر وبرنامج الرحلة في مكان واحد. وعندما يحين موعد السفر، راجع قائمة الأمتعة وضع علامة بجانب كل ما حزمته.
+
+حافظ على سرّ المفاجأة
+حدّد ميزانية عيد الميلاد واجمع أفكار الهدايا وتابع ما أنفقته وما تبقّى لك. يمكنك الاحتفاظ بفكرة الهدية لنفسك بينما تُعدّان معًا قائمة المدعوين.
+
+ابقيا على تواصل مهما بَعُدت المسافة
+اطمئن على شريكك بلفتة صغيرة أو اكتب له رسالة يفتحها في يوم مميّز. أضيفا أغانيكما إلى قائمة تشغيل مشتركة أو اختارا فيلمًا يروق لكما.
+
+احتفظ بالحكاية وراء الصورة
+احفظ مكانًا تودّ زيارته مجددًا، أو اكتب بضعة أسطر عن يومك، أو اجمع صورك في ألبوم ذكريات. وفي «المكتبة» تجد ملاحظاتك وأماكنك وذكرياتك والعدّادات التي تتابعها.
+
+التطبيق لمن بلغوا 18 عامًا فأكثر. يختار كل شخص العربية أو الإنجليزية بشكل مستقل.
+
+كل ما تحتاجه. في مكان واحد.
+```
+
+**Google Play full description**
+
+```text
+ابدأ بمساحتك الخاصة وادعُ شريكك متى شئت.
+
+يساعدك OneSpace على تنظيم يومك من خلال التقويم وقوائم المهام والتذكيرات والملاحظات. يمكنك البدء بمفردك من دون دعوة أحد. وعندما ينضم شريكك، تصبح لكما مساحة مشتركة ويحتفظ كل منكما بمساحته الخاصة.
+
+اعرف ما ينتظرك اليوم
+افتح «اليوم» لتعرف موعدك القادم والمهام التي لم تنتهِ منها بعد. اضغط على علامة الجمع لتضبط تذكيرًا، أو تدوّن فكرة، أو تضيف موعدًا إلى التقويم قبل أن تنساه.
+
+حوّل الفكرة إلى خطة
+أرسل لك صديق رابطًا لحفل موسيقي؟ شارك الرابط مع OneSpace واحفظ الموعد وقارن بين فئات التذاكر. وإذا كنت تخطّط مع شريكك، يمكن لكل منكما إضافة اقتراحاته ومناقشتها في مكان واحد وتسجيل ما اتفقتما عليه.
+
+خطّط لرحلتك حتى آخر قطعة في الحقيبة
+قارن بين رحلات الطيران واجمع تفاصيل الحجز ووثائق السفر وبرنامج الرحلة في مكان واحد. وعندما يحين موعد السفر، راجع قائمة الأمتعة وضع علامة بجانب كل ما حزمته.
+
+حافظ على سرّ المفاجأة
+حدّد ميزانية عيد الميلاد واجمع أفكار الهدايا وتابع ما أنفقته وما تبقّى لك. يمكنك الاحتفاظ بفكرة الهدية لنفسك بينما تُعدّان معًا قائمة المدعوين.
+
+ابقيا على تواصل مهما بَعُدت المسافة
+اطمئن على شريكك بلفتة صغيرة أو اكتب له رسالة يفتحها في يوم مميّز. أضيفا أغانيكما إلى قائمة تشغيل مشتركة أو اختارا فيلمًا يروق لكما.
+
+احتفظ بالحكاية وراء الصورة
+احفظ مكانًا تودّ زيارته مجددًا، أو اكتب بضعة أسطر عن يومك، أو اجمع صورك في ألبوم ذكريات. وفي «المكتبة» تجد ملاحظاتك وأماكنك وذكرياتك والعدّادات التي تتابعها.
+
+التطبيق لمن بلغوا 18 عامًا فأكثر. يختار كل شخص العربية أو الإنجليزية بشكل مستقل.
+
+كل ما تحتاجه. في مكان واحد.
+```
+
+**What’s New in 1.1.0.** Use for the corresponding update only. Google Play release notes are separate from the listing.
+
+```text
+يأتي OneSpace بتصميم جديد وأيقونة جديدة. تابع مواعيدك في «اليوم»، ونظّم رحلاتك ومناسباتك، وارجع إلى رسائلك وملاحظاتك وذكرياتك بسهولة. يمكنك الآن مقارنة الخيارات جنبًا إلى جنب، والاختيار بين الخلفيات المرسومة والمزخرفة والتبديل بين المظهرين الفاتح والداكن. حسّنّا أيضًا عرض النصوص والقوائم بالعربية.
+```
 
 ### D211 · Mobile navigation · 23 Dec 2026
 
@@ -505,6 +665,8 @@ The 19-second film combines app screens, icons and generated lifestyle stills wi
 **Verification before enabling charges.** Deploy `onespace-store-receipt` with JWT verification. Configure its server-only Play billing service account, App Store server issuer, key ID, signing key, Apple root certificates and group ID. Use the exact configuration names in the function. Schedule the privileged receipt refresh with the server role from protected storage, monitor errors and batch capacity, verify renewal, retry, grace, cancellation, refund, restoration, account binding and cross-platform access. Verify actual store transactions in isolated store testing before authorizing live operation. The QA simulator never validates store credentials. Production has two explicit switches, a dated database rollout and the store verifier enable flag. Coordinate them with the approved app release and advance notice. Leave both off until go-live.
 
 ### D191 · All You Need. OneSpace. · 22 Dec 2026
+
+**Historical store copy below. Use D212 for current listing fields.** The master tagline is unchanged.
 
 **English** — All You Need. OneSpace.
 
@@ -1428,6 +1590,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - onespace-app #75 merged at 347a2e26c3. Only the mobile stylesheet rules and the stylesheet version in 376 generated files changed. Seven local suites passed. Chromium checked 150 mobile layouts and 30 desktop breakpoint cases across six routes and five languages.
 - PR check 51333579454, main quality check 51333727993 and Pages run 51333723893 passed. Verified the exact public CSS and versioned links on 30 live pages. All five Support pages and their CSS and JavaScript matched the tested files. IndexNow run 51333728327 completed with HTTP 200.
 
+### 23 Dec 2026 — Acquisition copy and search guides (D212)
+- Updated the app README and prepared the two store listings in English and Arabic. Verified the public US pages, metadata limits, keyword bytes, live production schema capabilities and the four localized copy panels. No app build, upload, billing change, campaign or database migration.
+- [Website PR #76](https://github.com/BoyofKay/onespace-app/pull/76), source e39e604. Ten local suites, 25 localized guide journeys and PR quality run 51338324352 passed. Website publication is tracked separately in the public PR and its Pages deployment history.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1435,6 +1601,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-positioning` | 23 Dec 2026 | D212 app positioning and store listings |
 | `iteration/2026-12-23-mobile-navigation` | 23 Dec 2026 | D211 project book only |
 | `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 project book only |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 project book only |
@@ -1682,6 +1849,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-positioning` | 23 Dec 2026 | D212 search guides and product description, PR #76 |
 | `iteration/2026-12-23-mobile-navigation` | 23 Dec 2026 | D211 mobile navigation, PR #75 |
 | `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 localized search and pricing routes |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 Learn, Features and help pages |
