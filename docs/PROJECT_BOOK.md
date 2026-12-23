@@ -282,6 +282,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D207 | 23 Dec 2026 | **Interactive Features explorer.** The owner approved the HTML preview. Use Today, Plan, Connect and Library with separate solo and partner examples, a searchable directory and the Lisbon Smart Share walkthrough in all five website languages. | Preserve D195 branding and existing feature URLs. Examples stay in the browser and never create app data or send messages. |
 | D208 | 23 Dec 2026 | **Who it’s for.** The owner approved the interactive design and publication in English, Arabic, Spanish, French and German. Keep all 30 stories, the animated illustrations and a different interactive example for each audience. | Preserve the three existing addresses and direct links to the full stories. Example choices stay in the browser and reset on reload. |
 | D209 | 23 Dec 2026 | **Learn, feature pages and private Share Kit.** The owner approved both deployments, with the refreshed kit in Command Center first. Remove public kit access and the separate Availability footer link. Carry the D207 experience through all feature destinations. | Keep all five languages, legal wording, help forms, store badges and bookmarked addresses. Public kit links lead to the local download section. |
+| D210 | 23 Dec 2026 | **Search, campaign continuity and monitoring.** The owner approved both website and private Command Center fixes after checks. Keep legacy pricing links useful and distinguish a successful scheduler run from actual coverage and notification delivery. | Store listings, credentials, queue disposition, paid campaigns, database schema and mobile releases are unchanged. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -353,6 +354,16 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 23 Dec 2026)
+
+### D210 · Search and monitoring · 23 Dec 2026
+
+**Website.** Five localized versions of 36 pages. Search titles describe individual planning and shared use, trips, gift budgets, watchlists and other tasks. Related guides link by topic. Language metadata distinguishes the app (English and Arabic) from the five website languages. Legacy home #plans campaigns preserve the query string and open the localized price answer. The 21 current campaign destinations resolve in each language. No legal or app FAQ feed changes.
+
+**Search baseline.** Search Console, 16 Nov–21 Dec 2026, reported 20 web clicks, 1.29K impressions, 1.5% CTR and average position 14.6. The queries “one space” and “onespace” accounted for 561 impressions and two clicks. The last pre-release sitemap read on 22 Dec discovered 185 URLs. The current sitemap contains 180. Recheck after recrawl. Apple still calls the app OneSpace: Couple’s Space while Google Play uses OneSpace: Life Organizer.
+
+**Command Center 1.11.1.** Scheduled capacity monitoring separates QA, Production and shared quotas. Older combined heartbeats show incomplete coverage until replaced. History shows the latest sample on each of 14 UTC days with 21-day storage. Play reads exactly 30 UTC dates, including all overlapping month files. Website click numbers are lower bounds from up to 12 top events. Campaign-specific signups and payments, iOS downloads, store revenue and cancellations still require separate evidence.
+
+**Open Production incident.** On 23 Dec, a rolling day of function logs showed 1,438 HTTP 503 responses from the push delivery worker. The deployed function returns this specific configuration error when ONESPACE_PUSH_CRON_SECRET is missing or empty. The retained HTTP window was six hours. A read-only count confirmed 47 waiting, 46 overdue by at least a day and 11 outside the former 30-day cutoff. QA had zero waiting. Review queued items before any separate authorization to change secrets or resume sending. No test push, email, replay or deletion. Production received no configuration changes. Both read-only queries ran successfully against QA and Production.
 
 ### D209 · Learn, feature details and Share Kit · 23 Dec 2026
 
@@ -1404,6 +1415,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - onespace-app #73 merged at 9ea28ac7. All seven local suites passed, including 90 localized Learn routes and 40 feature detail pages with their legacy aliases. Verified current links, bookmarks, mobile layouts, local interactive examples, legal text and existing support forms. Website quality check 51310712028 passed before merge. The app FAQ file and legal revisions were unchanged.
 - GitHub Pages 51310935802, main quality check 51310937602 and IndexNow 51310937713 completed successfully. Compared 232 live responses with the tested files, including 40 localized feature details, 90 Learn routes and the retired kit redirects. All matched without a cache-busting query. All 38 superseded public kit downloads returned 404 or 410. Verified the live Activities comparison and Learn menu in Chrome. The separate historical check_live_routes.py still expects the former Founder signup URL. Both join link variants in all five languages passed the current store redirect check. Keep the redirects and update those two old assertions in a future test maintenance change.
 
+### 23 Dec 2026 — Discovery, campaign links and monitoring (D210)
+- Website #74 merged at c68b847b. Seven local suites, 6,645 anchors, 180 pages, desktop and mobile pricing recovery across five languages and 105 campaign destinations passed. Pages 51320178605, quality 51320182146, route smoke 51320182158 and IndexNow 51320182195 completed successfully. IndexNow returned HTTP 200. All 309 post-release checks matched the build, including 125 legacy aliases.
+- OneSpace-Command #63 merged at 8e525d5b. 377 tests, production build, Worker dry run, Command CI 51320222550 and Cloudflare Workers Build 158541328945 passed. Verified the private deployment, error status, queue and Play lag in the live UI. The last available Google Play date at review was 18 Dec, 25 of 30 dates included. Older scheduler snapshots cannot confirm separate environment coverage until the next hourly sample.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1411,6 +1426,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 project book only |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 project book only |
 | `iteration/2026-12-23-audience-stories` | 23 Dec 2026 | D208 project book only |
 | `iteration/2026-12-23-feature-explorer` | 23 Dec 2026 | D207 project book only |
@@ -1592,6 +1608,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 private monitoring and acquisition |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 private Share Kit |
 | `iteration/2026-12-23-acquisition` | 23 Dec 2026 | D206 acquisition and launch readiness |
 | `iteration/2026-12-22-command-brand-check` | 22 Dec 2026 | D193 live check of D191 branding |
@@ -1655,6 +1672,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 localized search and pricing routes |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 Learn, Features and help pages |
 | `iteration/2026-12-23-audience-stories` | 23 Dec 2026 | D208 Who it’s for |
 | `iteration/2026-12-23-feature-explorer` | 23 Dec 2026 | D207 interactive Features explorer |
