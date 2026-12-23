@@ -288,6 +288,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D213 | 23 Dec 2026 | **Private assistant introduction.** Keep the D212 positioning and introduce OneSpace as a private assistant for everyday life. Use the original Google Play body after the new opening in English and Arabic on both stores. | Owner approved the copy. Keep the store names and D191 sign-off. |
 | D214 | 24 Dec 2026 | **Link previews match the homepage.** The owner approved publishing a new shared-link picture built from the D198 homepage hero, one per website language. | Titles and descriptions unchanged. Change the preview whenever the homepage hero changes. |
 | D215 | 24 Dec 2026 | **Own link previews for promoted pages.** The owner asked for the best option for marketing and conversion and approved publishing six page pictures: Features, Trips, Memories, Living together, Living apart and On my own. | Extends D214. All other pages keep the general picture. |
+| D216 | 24 Dec 2026 | **Phone notifications (owner):** they must sound and pop up with the app open or closed. A signed-out phone keeps receiving normal, full notifications ("there is no secrets here"; the owner declined a general notice without content). Notifications carry suitable buttons, such as Snooze on reminders. Engineering limits: the previous account's notifications stop when another account registers the phone, and a signed-out phone goes silent while that account's deletion is pending. | **Active, QA backend only; needs an app update** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -361,6 +362,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D216 · Notification sound, buttons and signed-out phones · 24 Dec 2026
+
+**QA backend.** `0354_push_signed_out_and_actions.sql` and the matching push worker are live in QA. Sign-out now records `signed_out_at` and leaves the phone registered. App versions that register as `rich` receive an action set. A reminder also carries a random token, stored only as a hash, that can answer that one reminder once within 48 hours through `push_reminder_action`. That function is deliberately callable without a session. Installed app versions keep the previous notification format.
+
+**App source.** Android draws its own notifications on the `onespace_updates_v1` channel, with sound and pop-up while the app is open. Reminders have Done and Snooze 1 hour. Messages and check-in requests have Reply; letters and check-ins have Read; events, trips, occasions and experiences have View. These three open the item in the app. iPhone uses matching notification categories and shows alerts while open.
+
+**Not done.** No QA build, no phone test and no Production change. The iPhone code has not been compiled. Production order: 0354, then the worker, then the app. The privacy text does not yet say that notifications continue after sign-out.
 
 ### Live push delivery restored · 23 Dec 2026
 
@@ -1583,6 +1592,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 23 Dec 2026 — Live push delivery restored
 
 - `onespace-push-delivery` reads the worker secret from Vault when the env secret is absent. Five local handler tests pass (`supabase/tests/push_delivery_handler.test.mjs`). Deployed to Production as version 11 with the owner's approval; not deployed to QA. No app build or schema change.
+
+### 24 Dec 2026 — Notification sound, buttons and signed-out phones (D216)
+
+- `0354` applied to QA; its rollback-only regression passes there (`supabase/tests/push_signed_out_and_actions_regression.sql`). Nine push worker tests and all 729 app tests pass locally. The iPhone code passes a syntax check only. The Android Kotlin code type-checks against the Android, Firebase and Flutter libraries; no APK was built.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.

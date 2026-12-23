@@ -56,9 +56,33 @@ async function dbRpc<T>(url:string,key:string,method:string,args:object):Promise
  return await result.json() as T;
 }
 type Delivery={delivery_id:string,registration_token:string,notification_id:string,
- title?:string|null,body?:string|null,tag?:string|null,summary?:boolean|null};
+ title?:string|null,body?:string|null,tag?:string|null,summary?:boolean|null,
+ // 0354: absent until that migration is applied; then every phone keeps the plain form.
+ platform?:string|null,rich?:boolean|null,locale?:string|null,
+ action_set?:string|null,action_token?:string|null};
 const clip=(v:unknown,max:number,fallback:string)=>{
  const s=typeof v==="string"?v.trim():"";return s?(s.length>max?s.slice(0,max-1)+"…":s):fallback;};
+// Android versions that draw their own notifications get data only, so the same code shows
+// them with the app open or closed. iPhone always gets an alert; buttons come from a category.
+function fcmMessage(task:Delivery){
+ const title=clip(task.title,120,"OneSpace");
+ const body=clip(task.body,240,"You have a new update in your shared space.");
+ const tag=clip(task.tag,64,task.notification_id);
+ const actions:Record<string,string>=task.rich&&task.action_set?{
+  action_set:task.action_set,locale:task.locale==="ar"?"ar":"en",
+  ...(task.action_token?{action_token:task.action_token}:{}),
+ }:{};
+ const data:Record<string,string>={type:task.summary?"summary":"notification",
+  notification_id:task.notification_id,...actions};
+ if(task.rich&&task.platform==="android")return {token:task.registration_token,
+  data:{...data,title,body,tag,locale:task.locale==="ar"?"ar":"en"},android:{priority:"high"}};
+ return {token:task.registration_token,notification:{title,body},data,
+  android:{priority:"high",notification:{tag}},
+  // R63: iPhone — sound, and a newer push for the same item replaces the older one.
+  apns:{headers:{"apns-priority":"10","apns-collapse-id":tag},
+   payload:{aps:{sound:"default","thread-id":clip(task.tag,64,"onespace"),
+    ...(actions.action_set?{category:"onespace_"+actions.action_set+"_"+actions.locale}:{})}}}};
+}
 Deno.serve(async(req)=>{
  if(req.method!=="POST")return json(405,{error:"POST required"});
  const presented=req.headers.get("x-onespace-push-secret");
@@ -95,18 +119,7 @@ Deno.serve(async(req)=>{
    const response=await fetch(
     "https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(account.project_id)+"/messages:send",{
     method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+access},
-    body:JSON.stringify({message:{
-     token:task.registration_token,
-     notification:{
-      title:clip(task.title,120,"OneSpace"),
-      body:clip(task.body,240,"You have a new update in your shared space."),
-     },
-     data:{type:task.summary?"summary":"notification",notification_id:task.notification_id},
-     android:{priority:"high",notification:{tag:clip(task.tag,64,task.notification_id)}},
-     // R63: iPhone — sound, and a newer push for the same item replaces the older one.
-     apns:{headers:{"apns-priority":"10","apns-collapse-id":clip(task.tag,64,task.notification_id)},
-      payload:{aps:{sound:"default","thread-id":clip(task.tag,64,"onespace")}}},
-    }}),
+    body:JSON.stringify({message:fcmMessage(task)}),
    });
    if(response.ok){result="sent";sent++;}
    else{
