@@ -61,11 +61,17 @@ const clip=(v:unknown,max:number,fallback:string)=>{
  const s=typeof v==="string"?v.trim():"";return s?(s.length>max?s.slice(0,max-1)+"…":s):fallback;};
 Deno.serve(async(req)=>{
  if(req.method!=="POST")return json(405,{error:"POST required"});
- const secret=env("ONESPACE_PUSH_CRON_SECRET");
- if(!secret)return json(503,{error:"Push worker not yet configured"});
- if(req.headers.get("x-onespace-push-secret")!==secret)
-  return json(401,{error:"Unauthorized"});
+ const presented=req.headers.get("x-onespace-push-secret");
+ if(!presented)return json(401,{error:"Unauthorized"});
  const dbUrl=env("SUPABASE_URL"),dbKey=env("SUPABASE_SERVICE_ROLE_KEY");
+ // Production keeps this secret only in Vault (0136); QA may also set the env secret.
+ let secret=env("ONESPACE_PUSH_CRON_SECRET");
+ if(!secret&&dbUrl&&dbKey){
+  try{secret=(await dbRpc<string|null>(dbUrl,dbKey,"push_worker_secret",{}))?.trim()??"";}
+  catch(_){/* Fail closed below. */}
+ }
+ if(!secret)return json(503,{error:"Push worker not yet configured"});
+ if(presented!==secret)return json(401,{error:"Unauthorized"});
  const credentials=env("ONESPACE_FIREBASE_SERVICE_ACCOUNT_JSON");
  if(!dbUrl||!dbKey||!credentials)
   return json(503,{error:"Push credentials have not been configured"});

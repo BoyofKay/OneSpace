@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {generateKeyPairSync} from "node:crypto";
+const pem=generateKeyPairSync("rsa",{modulusLength:2048,
+ publicKeyEncoding:{type:"spki",format:"pem"},
+ privateKeyEncoding:{type:"pkcs8",format:"pem"}}).privateKey;
+const vault="fake-vault-secret";
+let env,handler,calls;
+globalThis.Deno={env:{get:k=>env[k]},serve:fn=>{handler=fn}};
+await import("../functions/onespace-push-delivery/index.ts");
+function setup({envSecret,vaultReply=()=>Response.json(vault)}={}){
+ env={SUPABASE_URL:"https://example.supabase.co",SUPABASE_SERVICE_ROLE_KEY:"fake-service",
+  ONESPACE_FIREBASE_SERVICE_ACCOUNT_JSON:JSON.stringify(
+   {project_id:"p",client_email:"a@example.com",private_key:pem}),
+  ONESPACE_PUSH_CRON_SECRET:envSecret};
+ calls=[];
+ globalThis.fetch=async url=>{
+  const a=String(url);calls.push(a.split("/").pop());
+  if(a.endsWith("/rpc/push_worker_secret"))return vaultReply();
+  if(a==="https://oauth2.googleapis.com/token")return Response.json({access_token:"t"});
+  if(a.endsWith("/rpc/claim_push_outbox"))return Response.json(
+   [{delivery_id:"d",registration_token:"r",notification_id:"n",title:"T",body:"B",tag:"x"}]);
+  if(a.endsWith("/messages:send"))return Response.json({name:"m"});
+  if(a.endsWith("/rpc/complete_push_delivery"))return Response.json(null);
+  throw Error("unexpected call "+a);
+ };
+}
+const call=secret=>handler(new Request("https://example.supabase.co/f",
+ {method:"POST",headers:secret?{"x-onespace-push-secret":secret}:{}}));
+test("without an env secret the Vault secret authorizes delivery",async()=>{
+ setup();const r=await call(vault);
+ assert.equal(r.status,200);
+ assert.deepEqual(await r.json(),{processed:1,sent:1,retried:0,invalid:0});
+});
+test("a wrong secret never reaches the queue",async()=>{
+ setup();assert.equal((await call("wrong")).status,401);
+ assert.deepEqual(calls,["push_worker_secret"]);
+});
+test("a missing header is refused without any backend call",async()=>{
+ setup();assert.equal((await call()).status,401);assert.deepEqual(calls,[]);
+});
+test("an unavailable or empty Vault secret fails closed",async()=>{
+ for(const vaultReply of [()=>Response.json({code:"X"},{status:500}),()=>Response.json(null)]){
+  setup({vaultReply});assert.equal((await call(vault)).status,503);
+  assert.deepEqual(calls,["push_worker_secret"]);
+ }
+});
+test("a configured env secret still wins",async()=>{
+ setup({envSecret:"env-secret"});assert.equal((await call(vault)).status,401);
+ assert.equal((await call("env-secret")).status,200);
+ assert.ok(!calls.includes("push_worker_secret"));
+});
