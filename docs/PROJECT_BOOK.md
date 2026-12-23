@@ -286,6 +286,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D211 | 23 Dec 2026 | **Mobile menu alignment.** The owner approved publishing the fix for all five languages. Give Home and Why OneSpace the same leading edge, text size and inset as the three dropdown labels. | Keep Get the app centered, mirror the layout in Arabic and preserve the desktop navigation. |
 | D212 | 23 Dec 2026 | **Store positioning and practical search guides.** Lead with “Organize your life. Plan together. Stay connected.” A person can start independently and invite their partner when ready. Prepare English and Arabic listings on both platforms and expand task-based guides across five website languages. | D191 tagline retained. Store submissions stay with the owner and provider. ⚠️ Store descriptions, App Store subtitles and Play short descriptions OVERRIDDEN by D213 (23 Dec 2026). |
 | D213 | 23 Dec 2026 | **Private assistant introduction.** Keep the D212 positioning and introduce OneSpace as a private assistant for everyday life. Use the original Google Play body after the new opening in English and Arabic on both stores. | Owner approved the copy. Keep the store names and D191 sign-off. |
+| D214 | 24 Dec 2026 | **Link previews match the homepage.** The owner approved publishing a new shared-link picture built from the D198 homepage hero, one per website language. | Titles and descriptions unchanged. Change the preview whenever the homepage hero changes. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -358,7 +359,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ---
 
-## 5. Current state and open items (updated 23 Dec 2026)
+## 5. Current state and open items (updated 24 Dec 2026)
+
+### D214 · Link previews · 24 Dec 2026
+
+Shared onespace.live links still used a picture of the retired app design. Website PR #77 replaces it with the current homepage hero in English, Arabic, Spanish, French and German (`assets/press/share-<lang>.jpg`). The address carries a content hash, so new artwork gets a new address. Verified live in all five languages. After a hero change, follow the `assets/press/` steps in the website README. Telegram keeps its own saved copy of a page: send the link to @WebpageBot to refresh it.
 
 ### D213 Store listings
 
@@ -1557,6 +1562,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 23 Dec 2026 — Bilingual store introduction (D213)
 - Updated the app README and the store fields above. Kept the original English and Arabic Google Play body, updated the opening, and aligned both stores. Store names, promotional text, keywords, release notes and sign-offs are unchanged.
 - Checked field lengths, keyword bytes, both languages, responsive layouts and all 39 copy controls in the handoff. No store submissions, app builds or deployments.
+
+### 24 Dec 2026 — Link previews (D214)
+- [Website PR #77](https://github.com/BoyofKay/onespace-app/pull/77) merged at d89b701e. Ten local suites and the PR quality check passed. The five public homepages reference the new pictures and each picture downloads correctly (120–140 KB JPEG). No app build or backend change.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
