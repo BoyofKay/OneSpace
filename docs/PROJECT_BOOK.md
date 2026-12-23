@@ -283,6 +283,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D208 | 23 Dec 2026 | **Who it’s for.** The owner approved the interactive design and publication in English, Arabic, Spanish, French and German. Keep all 30 stories, the animated illustrations and a different interactive example for each audience. | Preserve the three existing addresses and direct links to the full stories. Example choices stay in the browser and reset on reload. |
 | D209 | 23 Dec 2026 | **Learn, feature pages and private Share Kit.** The owner approved both deployments, with the refreshed kit in Command Center first. Remove public kit access and the separate Availability footer link. Carry the D207 experience through all feature destinations. | Keep all five languages, legal wording, help forms, store badges and bookmarked addresses. Public kit links lead to the local download section. |
 | D210 | 23 Dec 2026 | **Search, campaign continuity and monitoring.** The owner approved both website and private Command Center fixes after checks. Keep legacy pricing links useful and distinguish a successful scheduler run from actual coverage and notification delivery. | Store listings, credentials, queue disposition, paid campaigns, database schema and mobile releases are unchanged. |
+| D211 | 23 Dec 2026 | **Mobile menu alignment.** The owner approved publishing the fix for all five languages. Give Home and Why OneSpace the same leading edge, text size and inset as the three dropdown labels. | Keep Get the app centered, mirror the layout in Arabic and preserve the desktop navigation. |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -354,6 +355,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 23 Dec 2026)
+
+### D211 · Mobile navigation · 23 Dec 2026
+
+The shared website menu up to 1250px now uses 16px text and 13px vertical and 8px horizontal padding for both direct links and dropdown controls. All five labels align left in English, Spanish, French and German and right in Arabic. The download action stays centered. The generated pages reference os.css?v=57190ae1cf.
 
 ### D210 · Search and monitoring · 23 Dec 2026
 
@@ -1419,6 +1424,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Website #74 merged at c68b847b. Seven local suites, 6,645 anchors, 180 pages, desktop and mobile pricing recovery across five languages and 105 campaign destinations passed. Pages 51320178605, quality 51320182146, route smoke 51320182158 and IndexNow 51320182195 completed successfully. IndexNow returned HTTP 200. All 309 post-release checks matched the build, including 125 legacy aliases.
 - OneSpace-Command #63 merged at 8e525d5b. 377 tests, production build, Worker dry run, Command CI 51320222550 and Cloudflare Workers Build 158541328945 passed. Verified the private deployment, error status, queue and Play lag in the live UI. The last available Google Play date at review was 18 Dec, 25 of 30 dates included. Older scheduler snapshots cannot confirm separate environment coverage until the next hourly sample.
 
+### 23 Dec 2026 — Mobile navigation (D211)
+- onespace-app #75 merged at 347a2e26c3. Only the mobile stylesheet rules and the stylesheet version in 376 generated files changed. Seven local suites passed. Chromium checked 150 mobile layouts and 30 desktop breakpoint cases across six routes and five languages.
+- PR check 51333579454, main quality check 51333727993 and Pages run 51333723893 passed. Verified the exact public CSS and versioned links on 30 live pages. All five Support pages and their CSS and JavaScript matched the tested files. IndexNow run 51333728327 completed with HTTP 200.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1426,6 +1435,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-mobile-navigation` | 23 Dec 2026 | D211 project book only |
 | `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 project book only |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 project book only |
 | `iteration/2026-12-23-audience-stories` | 23 Dec 2026 | D208 project book only |
@@ -1672,6 +1682,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `iteration/2026-12-23-mobile-navigation` | 23 Dec 2026 | D211 mobile navigation, PR #75 |
 | `iteration/2026-12-23-discovery-monitoring` | 23 Dec 2026 | D210 localized search and pricing routes |
 | `iteration/2026-12-23-learn` | 23 Dec 2026 | D209 Learn, Features and help pages |
 | `iteration/2026-12-23-audience-stories` | 23 Dec 2026 | D208 Who it’s for |
