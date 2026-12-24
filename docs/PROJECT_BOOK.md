@@ -296,6 +296,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D221 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0358); needs an app update for uploaded photos** |
 | D222 | 24 Dec 2026 | **Notices when access ends (owner: "we forgot the automatic notifications for the expired subscriptions"):** 3 days before a free period, a Founder year or a cancelled plan ends, a month before a Founder year ends, when access has ended, and two invitations 7 and 30 days later. A plan that renews by itself, and a person whose partner's plan carries on, get nothing. Notices about a person's own access do not depend on "News and ideas"; the invitations do, and count toward one a week. People whose access ended get no ideas or holiday messages, because they cannot add anything. | **Active, QA only (0359).** Moments and words are Claude's proposal; the owner can edit the words in Command |
 | D223 | 24 Dec 2026 | **One editor and clear pop-up rules (owner):** customized notifications use the same editor as the automatic ones, opened blank with "Create a customized notification". A person who opens the app without touching the notification sees the message as a pop-up. A tap on the notification opens the app with that pop-up. Its button goes straight to the page, with no pop-up. | **Active in QA (0360).** A message counts as read once its pop-up is closed or answered, so leaving early does not lose it |
+| D224 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **In code; needs a QA build** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -369,6 +370,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D224 · One OneSpace window · 24 Dec 2026
+**Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
+**Now.** Other apps reach only the invisible `EntryActivity`. It passes the item, with permission to read a shared file, to the one `MainActivity`. A second copy stacked by tapping the icon while a photo picker is open closes itself.
+**Do not** switch `MainActivity` to `singleTask`: tapping the icon would cancel an open photo picker or store payment. New share types and links go on `EntryActivity`.
 
 ### D223 · One editor and pop-up rules · 24 Dec 2026
 **State.** 0360 is on QA. It needs 0359 before Production. Command 1.13.0 shows the old text-only form only where 0360 is missing, so Production can still send plain announcements.
@@ -1677,6 +1683,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - A review found six problems before release, all fixed: night sending for people without sleep times, an unlimited wait, a paused automatic message popping up, a tap without internet, a late read mark and the old form hidden without 0360.
 - Checked: 4 SQL suites on a scratch database, a rolled-back create, count and send on QA, 771 app tests, 392 Command tests, Command in a browser at desktop and phone width with sample data. The Android notification file was compiled; `MainActivity.kt` is compiled first by the QA build. Not checked on a phone or iPhone.
 
+### 24 Dec 2026 · One OneSpace window (D224)
+- Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
+- With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1684,6 +1694,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-dcg684` | 24 Dec 2026 | D224 one OneSpace window |
 | `claude/project-thread-cbzpuq` | 24 Dec 2026 | D220 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |
 | `iteration/2026-12-23-positioning` | 23 Dec 2026 | D212 app positioning and store listings |
