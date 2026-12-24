@@ -100,6 +100,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 : _nameOf(people, id)),
         ];
         name = space?['name']?.toString() ?? 'Our Space';
+        // Everyone starts with their own space, so "Our" waits for a partner.
+        if (list.length < 2 && name == 'Our Space') name = tt('My Space');
         owner = space?['created_by']?.toString() == me;
         members = list.length;
       }

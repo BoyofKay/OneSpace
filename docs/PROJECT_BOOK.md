@@ -299,6 +299,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
+| D227 | 24 Dec 2026 | **Ready to use from the first opening (owner: "OK, I agree let's do it and test in the QA first"):** every new person gets their own space straight away; inviting a partner is optional. After leaving, being removed or deleting a space, the three choices of 21 Nov stay. | **Built, not in QA yet.** Open question to the owner: may someone alone in their own space accept an invitation directly? This would replace the 20 Nov rule that they delete their own space first |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -372,6 +373,13 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D227 · Ready to use from the first opening · 24 Dec 2026
+**State.** Code and `0363_own_space_from_the_start.sql` are on branch `claude/project-thread-9mra0h`. 0363 is not applied anywhere. Its checks in `supabase/tests/own_space_from_the_start.sql` have not passed on QA yet.
+**How it works.** When Today finds no space, the app calls `open_my_space()`. The server opens one space per account, once, and remembers it in `user_private_spaces.first_space_at`. Installed versions never call it, so nothing changes for them.
+**Joining later (waits for the owner's answer).** Accepting an invitation closes the person's own space and joins the partner's. Private items are kept. If the old space still holds anything that cannot be moved, joining stops and nothing is deleted.
+**Command Center.** The number of spaces will rise with every new account. Paired figures do not change.
+**Order.** 0363 before the app build, in QA and later in Production.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.

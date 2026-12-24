@@ -3721,6 +3721,12 @@ const Map<String, String> arPhrases = {
   'My OneSpace': 'OneSpace الخاص بي',
   'Joining your partner’s OneSpace': 'جارٍ الانضمام إلى OneSpace شريكك',
   'You have an invitation': 'لديك دعوة',
+  'Your space still has items in it. Delete your space in My Space first, then accept the invitation.':
+      'لا تزال في مساحتك عناصر. احذف مساحتك من «مساحتي» أولًا، ثم اقبل الدعوة.',
+  'Your own items stay private to you. The invitation you sent will be cancelled if you accept.':
+      'تبقى عناصرك خاصة بك وحدك. وإذا قبلت، تُلغى الدعوة التي أرسلتها.',
+  'Your own items stay private to you.': 'تبقى عناصرك خاصة بك وحدك.',
+  'I have an invitation code': 'لديّ رمز دعوة',
   'Your invitation is saved. OneSpace checks your confirmed email and connects you to the existing space. You do not need to create a new one.': 'دعوتك محفوظة. يتحقق OneSpace من بريدك المؤكَّد ويربطك بالمساحة الموجودة. لا حاجة إلى إنشاء مساحة جديدة.',
   'Someone invited you to share their OneSpace. Accept to join their space, or decline.': 'دعاك أحدهم لمشاركة OneSpace الخاص به. اقبل للانضمام إلى مساحته، أو ارفض.',
   'Join your partner’s space': 'انضم إلى مساحة شريكك',

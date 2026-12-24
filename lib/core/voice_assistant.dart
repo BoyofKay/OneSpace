@@ -649,15 +649,18 @@ class VoiceAssistant {
         .eq('checkin_date', day)
         .limit(1);
     final mood = c.number ?? 3;
+    // Alone in my own space there is nobody to share with, and the server
+    // refuses a shared check-in, so it is saved as mine.
+    final shared = CurrentSpaceCache.paired.value == true;
     if (existing.isEmpty) {
       await db.from('daily_checkins').insert({
-        'space_id': s,
+        if (shared) 'space_id': s else 'private_space_id': me,
         'created_by': me,
         'checkin_date': day,
         'mood': mood,
         'message': c.title,
         'gratitude': '',
-        'visibility': 'shared',
+        'visibility': shared ? 'shared' : 'private',
       });
     } else {
       await db
@@ -668,10 +671,14 @@ class VoiceAssistant {
     return VoiceReply(
       ar
           ? (mood >= 4
-                ? 'جميل! سجلت شعورك لليوم وشاركته.'
+                ? (shared
+                      ? 'جميل! سجلت شعورك لليوم وشاركته.'
+                      : 'جميل! سجلت شعورك لليوم.')
                 : 'سجلت شعورك لليوم. أتمنى أن يتحسن يومك.')
           : (mood >= 4
-                ? 'Love that. I saved how you feel today and shared it.'
+                ? (shared
+                      ? 'Love that. I saved how you feel today and shared it.'
+                      : 'Love that. I saved how you feel today.')
                 : 'I saved how you feel today. I hope the day gets kinder.'),
     );
   }
