@@ -352,6 +352,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | Working agreement: "one branch and one PR per iteration (`rNN-…`)", "Ahmed approves merges to `main`" | 15 Nov | D86, D87 | 26 Nov | One working branch per iteration merged by the assistant at "done"; the owner approves through UAT. |
 | Working agreement: "workflow *Verify OneSpace iteration* must pass on the branch" | 15 Nov | D88 | 26 Nov | Tests run locally; the QA release workflow is the gate. |
 | D21 tagline "Two of us, One Space" | 15 Nov | D83 | 20 Nov | Exact "Two of Us. One Space." |
+| D231 | 24 Dec 2026 | **The Command Center opens the live subscription settings with the Production support key (owner: yes, 24 Dec).** It replaces the plan for a separate key that was never created. QA and Production still never share a key. Accepted trade-off: a leak of the support key would also expose these settings. (D230 is used on another open branch.) | **Live since 24 Dec: Command 1.15.1, OneSpace-Command PR #69.** The settings cannot start the free month, the Founder year or a charge |
 | Seasonal themes incl. Eid, Ramadan and Saudi National Day (R64) | 15 Nov | D94 | 26 Nov | Regional themes removed (global app). |
 | R69 currency list "region's first" (15 choices, SAR default) | 16 Nov | D95 | 26 Nov | All world currencies; USD default. |
 | R78 "Link to another counter" (one pair, line shows Today always) | 16 Nov | D96 | 26 Nov | Any number on a timeline page; Today only in between. |
@@ -373,6 +374,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D231 · Live subscription settings connected · 24 Dec 2026
+**How.** `supabase/production/connect_subscription_settings.sql` copies the support key's fingerprint into `private.subscription_rollout.admin_digest`, once.
+**If the support key is ever changed,** change `admin_digest` in the same step. Otherwise the panel stops working and the old key still opens these settings.
 
 ### D229 · Subscription prices by country · 24 Dec 2026
 **State.** The approved table is the starting content in `src/lib/country-price-data.ts` (OneSpace-Command). Edits are saved in the Command Center's Cloudflare storage under `settings:country-prices:v1`, not in an app database.
@@ -1723,6 +1728,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 ### 24 Dec 2026 · Subscription prices by country (D229)
 - [Command Center #68](https://github.com/BoyofKay/OneSpace-Command/pull/68) adds the approved price table with download and edit (1.15.0). The owner approved the full table and publishing on 24 Dec. All 407 tests and the build passed. Editing and saving were checked with simulated responses. The live page was read after publishing and shows the full table.
+
+### 24 Dec 2026 · Live subscription settings connected (D231)
+- [Command Center #69](https://github.com/BoyofKay/OneSpace-Command/pull/69) (1.15.1). 407 tests and the build passed. The script ran in Production once. Before and after it, the access status of all 20 accounts was identical and both start dates were empty. The live panel shows "Rollout pending".
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
