@@ -63,7 +63,7 @@ class StoreBilling extends ChangeNotifier {
     _products.clear();
     try {
       if (!await _store.isAvailable().timeout(const Duration(seconds: 10))) {
-        return _finish('Store unavailable');
+        return _finish('Plans unavailable');
       }
       final results = await _store
           .queryProductDetails(subscriptionProducts.values.toSet())
@@ -77,10 +77,10 @@ class StoreBilling extends ChangeNotifier {
       _finish(
         _products.length == subscriptionProducts.length
             ? null
-            : 'Store unavailable',
+            : 'Plans unavailable',
       );
     } catch (_) {
-      _finish('Store unavailable');
+      _finish('Plans unavailable');
     }
   }
 

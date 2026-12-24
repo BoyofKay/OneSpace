@@ -377,4 +377,28 @@ void main() {
     expect(find.byKey(const Key('subscribeMonthly')), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('A Founder year without store plans shows no price or error', (
+    tester,
+  ) async {
+    final access = accessFor((_) async => status('founder', qa: false));
+    await access.refresh();
+    await mount(tester, access, const SubscriptionScreen());
+    expect(find.text('Founder year'), findsOneWidget);
+    expect(find.textContaining('Ends'), findsOneWidget);
+    expect(find.text('Price unavailable'), findsNothing);
+    expect(find.text('Restore purchases'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Expired access still says when prices are unavailable', (
+    tester,
+  ) async {
+    final access = accessFor((_) async => status('expired', qa: false));
+    await access.refresh();
+    await mount(tester, access, const SubscriptionScreen());
+    await tester.scrollUntilVisible(find.text('Monthly'), 185);
+    expect(find.text('Price unavailable'), findsWidgets);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }
