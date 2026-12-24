@@ -19,6 +19,9 @@ begin
  -- The installed apps' three-argument call still works and gets no buttons.
  perform public.register_push_device(p_device_id=>dev,p_fcm_token=>fcm,p_platform=>'android');
  assert (select not rich and enabled and signed_out_at is null from public.push_devices where user_id=me and device_id=dev),'old call';
+ -- An app version without the D216 notice still stops on sign-out (D225).
+ perform public.disable_push_device(dev);
+ assert (select not enabled from public.push_devices where user_id=me and device_id=dev),'old app stops';
  perform public.register_push_device(dev,fcm,'android',true);
  insert into public.reminders(created_by,private_space_id,title,visibility,due_at)
   values(me,me,'Push regression','private',now()) returning id into rid;
