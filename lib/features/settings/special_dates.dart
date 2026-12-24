@@ -24,9 +24,10 @@ class SpecialDate {
     required this.month,
     required this.day,
     this.year,
+    this.spaceId,
   });
   final String id, kind, title;
-  final String? personId;
+  final String? personId, spaceId;
   final int month, day;
   final int? year;
 
@@ -38,6 +39,7 @@ class SpecialDate {
     month: (r['month'] as num).toInt(),
     day: (r['day'] as num).toInt(),
     year: (r['year'] as num?)?.toInt(),
+    spaceId: r['space_id']?.toString(),
   );
 }
 
@@ -88,23 +90,28 @@ class SpecialDateRules {
       : 'celebration';
 }
 
-/// Loads the space's saved special dates.
+/// Loads the special dates I can see: the ones we share, and the ones I keep in
+/// my private space (D230). Row security returns exactly those.
 ///
 /// QA: birthdays belong to each person (account_birthdays). Mine always
 /// shows to me; my partner's shows only when they chose to share it, and its
 /// year only when they chose that too.
-Future<List<SpecialDate>> loadSpecialDates(String spaceId) async {
+Future<List<SpecialDate>> loadSpecialDates() async {
   final db = Supabase.instance.client;
   final rows = await db
       .from('space_special_dates')
       .select()
-      .eq('space_id', spaceId)
       .isFilter('archived_at', null)
       .order('month')
       .order('day');
   final list = [for (final r in rows) SpecialDate.fromRow(r)];
-  if (OneSpaceEnv.usesLegacyBackend) return list;
   list.removeWhere((d) => d.kind == 'birthday');
+  // One anniversary at a time: the one we share. The one I kept in my private
+  // space stays there and shows again if the shared space ends.
+  if (list.where((d) => d.kind == 'anniversary').length > 1) {
+    final current = await CurrentSpaceCache.instance.get();
+    list.removeWhere((d) => d.kind == 'anniversary' && d.spaceId != current);
+  }
   list.addAll(await loadPersonBirthdays());
   return list;
 }
@@ -369,7 +376,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
         } else {
           await setMyBirthday();
         }
-      } else if (person.paired && space != null) {
+      } else if (space != null) {
         if (action == SpecialDateAction.anniversary) {
           await setSlot('anniversary', 'Our anniversary');
         } else {
@@ -396,11 +403,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                   .select('display_name')
                   .eq('id', me)
                   .maybeSingle(),
-        id == null
-            ? (OneSpaceEnv.usesLegacyBackend
-                  ? Future.value(<SpecialDate>[])
-                  : loadPersonBirthdays())
-            : loadSpecialDates(id),
+        loadSpecialDates(),
         OneSpaceEnv.usesLegacyBackend || me == null
             ? Future<dynamic>.value(null)
             : db
@@ -444,9 +447,25 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
     }
   }
 
-  SpecialDate? find(String kind, [String? person]) => dates
-      .where((d) => d.kind == kind && (person == null || d.personId == person))
-      .firstOrNull;
+  SpecialDate? find(String kind, [String? person]) {
+    final found = dates.where(
+      (d) => d.kind == kind && (person == null || d.personId == person),
+    );
+    // The date we share comes first; one I kept private is only a fallback.
+    return found.where((d) => d.spaceId == space).firstOrNull ??
+        found.firstOrNull;
+  }
+
+  /// Saved while I had no partner: only I see it until I choose to share it.
+  bool onlyMine(SpecialDate d) =>
+      people?.paired == true && d.spaceId != null && d.spaceId != space;
+
+  Future<void> share(SpecialDate d) => run(() async {
+    await db
+        .from('space_special_dates')
+        .update({'space_id': space})
+        .eq('id', d.id);
+  });
 
   Future<_Draft?> askDate({
     SpecialDate? current,
@@ -634,7 +653,8 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
           (value.year != null
               ? loc.formatMediumDate(shown)
               : '${value.day} ${tt(OnespaceMonths.name(value.month))}') +
-          (m == null ? '' : ' · ${tt('next:')} ${tt(m)}');
+          (m == null ? '' : ' · ${tt('next:')} ${tt(m)}') +
+          (onlyMine(value) ? ' · ${tt('Only me')}' : '');
     }
     return Material(
       type: MaterialType.transparency,
@@ -657,11 +677,17 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                 onSelected: (v) {
                   if (v == 'edit') {
                     onTap();
+                  } else if (v == 'share') {
+                    share(value);
                   } else if (v == 'counter' && space != null) {
                     CounterSourceActions.open(
                       context,
                       space!,
-                      CounterSource.special(value, people),
+                      CounterSource.special(
+                        value,
+                        people,
+                        sharedSpaceId: people?.paired == true ? space : null,
+                      ),
                     );
                   } else {
                     onRemove();
@@ -669,6 +695,11 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: 'edit', child: Text(tt('Change'))),
+                  if (onlyMine(value))
+                    PopupMenuItem(
+                      value: 'share',
+                      child: Text(tt('Share with my partner')),
+                    ),
                   PopupMenuItem(
                     value: 'counter',
                     child: Row(
@@ -716,13 +747,7 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                   if (!OneSpaceEnv.usesLegacyBackend && p != null)
                     ..._qaBirthdays(theme, p, mine, theirs),
                   if (space == null)
-                    Text(
-                      tt(
-                        OneSpaceEnv.usesLegacyBackend
-                            ? 'Connect your shared space first.'
-                            : 'Your anniversary and shared special dates can be added once your partner joins.',
-                      ),
-                    )
+                    Text(tt('Could not load your special dates.'))
                   else ...[
                     if (OneSpaceEnv.usesLegacyBackend) ...[
                       AccountSectionTitle(tt('Birthdays')),
@@ -769,7 +794,11 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                       children: [
                         Expanded(
                           child: AccountSectionTitle(
-                            tt('Our own special dates'),
+                            tt(
+                              p?.paired == true
+                                  ? 'Our own special dates'
+                                  : 'My special dates',
+                            ),
                           ),
                         ),
                         TextButton.icon(

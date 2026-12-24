@@ -124,6 +124,11 @@ const Map<String, String> arPhrases = {
   'years': 'سنوات',
   "What's new": 'ما الجديد',
   'The latest changes in OneSpace': 'آخر التغييرات في OneSpace',
+  'Rate OneSpace': 'قيّم OneSpace',
+  'Tell others what you think, in the store': 'شارك رأيك مع الآخرين في المتجر',
+  'Could not open the store. Try again.': 'تعذّر فتح المتجر. حاول مرة أخرى.',
+  'QA only: the store may show its rating card here.':
+      'للاختبار فقط: قد يعرض المتجر بطاقة التقييم هنا.',
   'About and privacy': 'عن التطبيق والخصوصية',
   'What we keep, what we never do': 'ما نحفظه، وما لا نفعله أبدًا',
   // R64: help & support, themes.
@@ -3721,6 +3726,25 @@ const Map<String, String> arPhrases = {
   'My OneSpace': 'OneSpace الخاص بي',
   'Joining your partner’s OneSpace': 'جارٍ الانضمام إلى OneSpace شريكك',
   'You have an invitation': 'لديك دعوة',
+  'Your space still has items in it. Please contact support before joining. Nothing was changed.':
+      'لا تزال في مساحتك عناصر. تواصل مع الدعم قبل الانضمام. لم يتغير شيء.',
+  'Your own items stay private to you. The invitation you sent will be cancelled if you accept.':
+      'تبقى عناصرك خاصة بك وحدك. وإذا قبلت، تُلغى الدعوة التي أرسلتها.',
+  'Your own items stay private to you.': 'تبقى عناصرك خاصة بك وحدك.',
+  'I have an invitation code': 'لديّ رمز دعوة',
+  'Skip for now': 'تخطَّ الآن',
+  'Use another invitation or skip for now': 'استخدم دعوة أخرى أو تخطَّ الآن',
+  'Could not check your invitations right now. Try again.':
+      'تعذر التحقق من دعواتك الآن. حاول مرة أخرى.',
+  'You already belong to a space, so this invitation can’t be used. To join someone else, leave your current space first.': 'أنت في مساحة مشتركة بالفعل، لذا لا يمكن استخدام هذه الدعوة. للانضمام إلى شخص آخر، غادر مساحتك الحالية أولًا.',
+  'Leave space': 'مغادرة المساحة',
+  'Either of you can leave. Leaving ends the shared space and deletes the shared content and its files for both of you. It can’t be undone. Your private items stay yours.': 'يمكن لأي منكما المغادرة. تنهي المغادرة المساحة المشتركة وتحذف المحتوى المشترك وملفاته لكليكما، ولا يمكن التراجع عنها. تبقى عناصرك الخاصة لك.',
+  'Leaving permanently ends this shared space for both of you. All content belonging to this relationship, including shared memories, activities, photos and messages, is permanently erased. Neither person can recover it in OneSpace.': 'تنهي المغادرة هذه المساحة المشتركة نهائيًا لكليكما. سيُحذف كل محتوى هذه العلاقة، بما فيه الذكريات والأنشطة والصور والرسائل المشتركة، ولن يتمكن أي منكما من استعادته داخل OneSpace.',
+  'You left your shared space': 'غادرت مساحتكما المشتركة',
+  'You can keep using OneSpace on your own, join a partner or invite one. Shared items were removed. Private items are safe.': 'يمكنك متابعة استخدام OneSpace بمفردك، أو الانضمام إلى شريك أو دعوته. أُزيلت العناصر المشتركة، والعناصر الخاصة في أمان.',
+  'My special dates': 'تواريخي المميزة',
+  'Better with your partner': 'أجمل مع شريكك',
+  'Invite your partner to share letters, gestures and plans. What you saved for yourself stays private.': 'ادعُ شريكك لمشاركة الرسائل واللفتات والخطط. يبقى ما حفظته لنفسك خاصًا بك.',
   'Your invitation is saved. OneSpace checks your confirmed email and connects you to the existing space. You do not need to create a new one.': 'دعوتك محفوظة. يتحقق OneSpace من بريدك المؤكَّد ويربطك بالمساحة الموجودة. لا حاجة إلى إنشاء مساحة جديدة.',
   'Someone invited you to share their OneSpace. Accept to join their space, or decline.': 'دعاك أحدهم لمشاركة OneSpace الخاص به. اقبل للانضمام إلى مساحته، أو ارفض.',
   'Join your partner’s space': 'انضم إلى مساحة شريكك',

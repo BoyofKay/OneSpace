@@ -57,7 +57,7 @@ The owner retired Finances on 30 Nov 2026 (D152) to keep OneSpace simple and to 
 | Database (Supabase) | **OneSpace** `ugwrpeduzyzrujkizqfo`, Seoul — test users + demo couple only | **OneSpace Production** `letcgxbnblohhfyeuigz`, Frankfurt — real users, Founder waitlist |
 | Android signing | QA test key `tools/dev-signing/` (never for Play) | Play upload key (GitHub secrets); Google re-signs |
 | Android build | `android-dev.yml` → APK in GitHub Releases `qa-0.1.N` | `android-play.yml` → AAB in the run's Artifacts → owner uploads to Play Console |
-| iOS build | None (D228) | `ios-testflight.yml`, from `main`; an upload needs typed approval |
+| iOS build | None (D228) | `ios-testflight.yml`, app code pinned in `release/ios_live_source.json`; an upload needs typed approval |
 | Distribution | APK from GitHub Releases | Play Console closed testing (Founders = UAT) → production. App Store via TestFlight once Apple approves the developer account. |
 
 QA and Production never share data or signing keys. The app picks its database from `--dart-define=ONESPACE_ENV=qa|production`; anything that is not `production` is QA, so a build can never reach real users by accident.
@@ -299,12 +299,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
+| D227 | 24 Dec 2026 | **Store rating request (owner: "Yes" to asking for ratings, 24 Dec):** the stores' own rating card, asked for after something was finished and the person is back on a main page. Everyone who has used OneSpace enough is asked, whatever they think of it, because Google and Apple forbid asking for an opinion first. Me also gets a "Rate OneSpace" row. The timing is Claude's proposal. | **On branch `claude/project-thread-dpplsp`, not merged.** Home-screen widgets were designed, then dropped by the owner the same day ("forget about the widgets"); nothing was built |
 | D228 | 24 Dec 2026 | **iPhone builds on GitHub, signed with the owner's brother's Apple account:** the app moves from the provider's account (D156) to the brother's approved account. Nobody needs a Mac. The brother agreed to an App Store Connect key with the Admin role, which Apple requires for signing without certificate files. **No iPhone QA app and no TestFlight testing (owner, same day: "my brother has no time for QA and testing … we will go to the production"):** this replaces the QA-first iPhone rule of 22 Nov 2026. | **Prepared (PR #199).** The app move, the key and a signed build are open; each upload and each App Store submission needs the owner's yes |
+| D229 | 24 Dec 2026 | **Subscription prices by country (owner approved the table, 24 Dec):** all 174 countries in Google Play have a monthly and an annual price. The first 22 were set one by one. The European countries that Google charges in euros share EUR 3.99 / 29.99. The others follow average yearly income: $40,000 or more keeps Google's converted price, $20,000 to $40,000 about $2.99 / $21.99, $10,000 to $20,000 about $1.69 / $12.99, $4,000 to $10,000 about $1.19 / $8.99, under $4,000 about $0.79 / $5.99. The table is kept in Command Center → Subscriptions → "Prices by country", where the owner can download and edit it. It is a reference only: editing it never changes a store or what anyone pays. (D227 and D228 are used on other open branches.) | **Published 24 Dec in Command 1.15.0 (OneSpace-Command PR #68).** The store prices are separate work |
+| D230 | 24 Dec 2026 | **A private space for everyone, one shared space when an invitation is accepted (owner: "Yes, I agree and yes start build the QA"):** (1) every account has its own private space from sign-up; it closes only with the account. (2) The first screen "Your personal OneSpace is ready" stays; "Create a shared space manually" becomes **"Skip for now"**, which opens the whole app on the private space and is remembered. (3) The shared space is created when an invitation is accepted, with both people in it. Every other open invitation of either person closes. (4) Both partners own it. One action, **"Leave space"**, for both: it ends the space and deletes shared content for both, after a warning. Afterwards both see the notice and the first screen. The same applies to the partner of a deleted account, with no new empty space. (5) Someone alone in an old shared space is moved to the private space without noticing. (6) Special dates and holiday countries can be private. Invitations stay 48 hours and only for the invited email. | **QA only.** Production, including the people alone in a shared space there, needs a separate yes |
+| D231 | 24 Dec 2026 | **The Command Center opens the live subscription settings with the Production support key (owner: yes, 24 Dec).** It replaces the plan for a separate key that was never created. QA and Production still never share a key. Accepted trade-off: a leak of the support key would also expose these settings. (D230 is used on another open branch.) | **Live since 24 Dec: Command 1.15.1, OneSpace-Command PR #69.** The settings cannot start the free month, the Founder year or a charge |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| Owner decisions of 20 and 21 Nov on creating and separating a shared space (after a separation the owner stays in the space or gets a new empty one; only the owner invites, removes or deletes; someone alone deletes their own space before joining) | 20–21 Nov | D230 | 24 Dec | Both own the space, one action "Leave space", no new empty space, joining works from the private space. The deletion of shared content and the 7-day account grace stay. |
 | D201 page layout and example set only | 22 Dec | D202 | 22 Dec | The owner approved a comparison with interactive examples and app components embedded directly in the page. |
 | D174 and D187 Production artwork hold | 19 and 21 Dec | D203 | 22 Dec | Apply the unbadged mark to Production icons, startup and exports. Preserve separate app IDs and QA launchers. |
 | D200 Why OneSpace review hold only | 22 Dec | D201 | 22 Dec | The owner approved publishing the reviewed concept across the five languages. |
@@ -374,12 +379,36 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 24 Dec 2026)
 
+### D231 · Live subscription settings connected · 24 Dec 2026
+**How.** `supabase/production/connect_subscription_settings.sql` copies the support key's fingerprint into `private.subscription_rollout.admin_digest`, once.
+**If the support key is ever changed,** change `admin_digest` in the same step. Otherwise the panel stops working and the old key still opens these settings.
+
+### D230 · A private space for everyone · 24 Dec 2026
+**State.** App and `0363_own_space_from_the_start.sql` on branch `claude/project-thread-9mra0h`. An earlier draft that opened a shared space for every new person was never installed. 0363 was rehearsed on QA (every check passed, undone) and then installed in QA on 24 Dec. It is not in Production.
+**Invitations.** An invitation hangs on the sender's own private space (`spaces.personal_owner`), so the email function is unchanged. `accept_invitation` creates the shared space, or reuses the one a sender from an older version already has, and moves the invitation to it. Both people are locked first, so two invitations accepted at the same moment give one space.
+**Reading.** New versions call `onespace_my_today()`, which answers with the private space when there is no partner. `onespace_today()` still answers null for older versions, which keep their current screens.
+**People alone in a shared space.** `leave_empty_space()` runs when the new app opens. It moves dates, countries, tags and older rows to the private space, then closes the empty one. If anything cannot be moved, nothing changes. There is no mass data change.
+**Order.** 0363 before the app build, in QA and in Production. This app has no fallback without it: **never release it to the stores before 0363 is in Production.**
+**Tests.** `supabase/tests/own_space_from_the_start.sql` creates random people and undoes everything; it ends with the message "ALL PASSED (everything undone)".
+**FAQ, with the Production release.** "I cannot find my invitation": drop "do not create another shared space while trying to join". "What happens if we separate?": "If either of you leaves the shared space or deletes their account, everything shared in it is permanently deleted for both of you."
+
+### D229 · Subscription prices by country · 24 Dec 2026
+**State.** The approved table is the starting content in `src/lib/country-price-data.ts` (OneSpace-Command). Edits are saved in the Command Center's Cloudflare storage under `settings:country-prices:v1`, not in an app database.
+**Limits.** Dollar amounts use the exchange rates of 24 Dec 2026. Only amounts can be edited; adding a country needs a code change. The US price here and "Reference prices in USD" in Access and pricing are saved separately.
+
 ### D228 · Signed iPhone builds without a Mac · 24 Dec 2026
 **How it works.** `ios-testflight.yml` builds the app in one job without any Apple key, then signs it in a second job that runs only Apple's tools and `tools/ios/signing.py`. Unsigned archives lose push, invitation links and the App Group, so `signing.py prepare` puts them back and `verify` refuses an app without them before any upload.
 **Secrets.** `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (text of the .p8), and the saved `IOS_GOOGLE_SERVICE_INFO_PROD_BASE64` (plain .plist or base64). The first job lists any that are missing. The old certificate and profile secrets are no longer used.
-**Rules.** Live app only, from `main`. An upload needs the typed text `APPROVE APP STORE UPLOAD` and never submits the app for review.
+**App code.** The build does not take the newest app from `main`: since D230 that app needs 0363, which Production does not have. It uses the commit in `release/ios_live_source.json`, now `582998f`, the same as Android 1.2.0 (16). The first job refuses code with a database file newer than `production_migrations_through`. After 0363 is in Production and the owner approves a release, update that file.
+**Rules.** Live app only, and the workflow runs from `main`. An upload needs the typed text `APPROVE APP STORE UPLOAD` and never submits the app for review.
 **Before each upload** run `ios-build.yml`: it compiles the live app and keeps it open for a minute on a simulated iPhone. It cannot check phone notifications, sharing into OneSpace or updating over an older version on a real iPhone.
 **Not done.** Never run with a real key. After the move the brother's account needs both App IDs (app and `.ShareExtension`) and the App Group. If Apple does not release the old extension ID or group, give them new names in `configure_env.py` and the Xcode project. Also change the Team ID in the website's `apple-app-site-association`, upload a new APNs key to Firebase, and expect iPhone users to sign in once more.
+
+### D227 · Rating request · 24 Dec 2026
+**When.** On one phone: at least 7 days since the first finished thing, on 3 different days, 5 things finished, and 125 days since the last request, which stays within Apple's three a year. "Finished" is a reminder done, a to-do done, a new event or a new memory. It waits until the person is back on a main page, and never appears together with a waiting message.
+**Do not** put an opinion question before it or open the card from a button. The "Rate OneSpace" row opens the store page instead. The store decides whether the card appears and does not tell the app.
+**QA.** The QA app is in no store, so it shows a short note where the card would come: after 3 finished things, then at most every 10 minutes. The real card needs the live app installed from Google Play or the App Store.
+**Data.** The counts stay on the phone. One usage event, `rating_request`, says that the store was asked, only with usage statistics on.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
@@ -453,13 +482,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **App source.** Android draws its own notifications on the `onespace_updates_v1` channel, with sound and pop-up while the app is open. Reminders have Done and Snooze 1 hour. Messages and check-in requests have Reply; letters and check-ins have Read; events, trips, occasions and experiences have View. These three open the item in the app. iPhone uses matching notification categories and shows alerts while open.
 
-**Not done.** No QA build, no phone test and no Production change. The iPhone code has not been compiled. Production order: 0354, then the worker, then the app. The privacy text does not yet say that notifications continue after sign-out.
+**Verified on the owner's Android phone, 24 Dec 2026 (QA 0.1.509).** Reminders arrive with sound with the app open, with the phone locked and after signing out. Done and Snooze 1 hour were pressed on the notification and recorded in QA; the snoozed reminder came back an hour later (due 15:06, received 15:11 Riyadh, because due reminders are picked up every 5 minutes). In Production, 0354 and push worker version 12 are live; the buttons and the sound with the app open need the app update.
+
+**Not done.** The iPhone code has not been compiled, and no iPhone has received a notification. The privacy text was not checked for a line saying that notifications continue after sign-out.
 
 ### Live push delivery restored · 23 Dec 2026
 
 **Production.** Closes the incident recorded under D210. The push worker redeployed on 21 Nov required the function secret ONESPACE_PUSH_CRON_SECRET, which Production does not have, so nothing was delivered after 21 Nov 17:02 UTC. On 23 Dec the owner approved skipping the old queue and turning delivery back on. All 47 waiting items were marked `dead` with the reason "Skipped as outdated, owner approved 2026-12-23"; none was deleted. Worker version 11 falls back to the Vault secret through `push_worker_secret()`. It returned HTTP 200, and Firebase accepted one test push to the owner's registered Android phone. Receipt on the phone is not confirmed.
 
-**Open.** No iPhone has registered for push in Production. The Production Firebase iOS app and APNs key are unchecked. The live account-deletion worker already reads Vault, but its repository copy does not: do not redeploy that copy to Production before aligning it.
+**Open.** No iPhone has registered for push in Production (checked 24 Dec 2026; the App Store version came out the night before). The Firebase iOS app `com.onespace.onespace` matches the App Store. On 24 Dec the owner uploaded the production APNs key `5K3C27GMCU` of team `83YH99T3ND`. It is the provider's Hatly key, not the separate OneSpace key planned in D157; it serves the same team, but it must be replaced when the app moves to another Apple account. The Firebase app `dev.onespace.onespace` was added by mistake: do not use it.
+
+**Firebase project restored, 24 Dec 2026.** `onespace-b70a2` was deleted by accident at about 14:40 Riyadh and restored within minutes (Google Cloud, Manage resources, Resources pending deletion). Apps, API keys, service accounts and Cloud Messaging were intact, both push workers returned 200, and no notification was lost. The live account-deletion worker already reads Vault, but its repository copy does not: do not redeploy that copy to Production before aligning it.
 
 ### D215 · Link previews for promoted pages · 24 Dec 2026
 
@@ -1681,6 +1714,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 - `0354` applied to QA; its rollback-only regression passes there (`supabase/tests/push_signed_out_and_actions_regression.sql`). Nine push worker tests and all 729 app tests pass locally. The iPhone code passes a syntax check only. The Android Kotlin code type-checks against the Android, Firebase and Flutter libraries; no APK was built.
 
+- QA builds 507 (Firebase Messaging not declared in the app, fixed in #188) and 508 (Actions storage full) failed. Since #189 the QA APK is published straight to GitHub Releases. `qa-0.1.509` is the first build with D216 and passed the owner's phone test.
+- `push_signed_out_and_actions_regression.sql` now uses real sessions, which 0355 requires, and covers the alert after a snooze. The changed version has not been run in QA; the snooze return was confirmed on the owner's phone.
+
 ### 24 Dec 2026 — Sign in once (D217, D218)
 
 - The first version asked for the phone unlock on every opening. The owner found it too complicated the same day, so it became an optional switch (D218).
@@ -1717,6 +1753,20 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
 - With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
 
+### 24 Dec 2026 · Rating request (D227)
+- Added with the `in_app_review` package 2.0.12, which wraps the two stores' own functions. No database change and no running cost.
+- 781 app tests pass, 7 of them new, and the QA Android app builds. Not tried on a phone. The iPhone part has not been compiled, and the real card has not been seen on either phone.
+
+### 24 Dec 2026 · Subscription prices by country (D229)
+- [Command Center #68](https://github.com/BoyofKay/OneSpace-Command/pull/68) adds the approved price table with download and edit (1.15.0). The owner approved the full table and publishing on 24 Dec. All 407 tests and the build passed. Editing and saving were checked with simulated responses. The live page was read after publishing and shows the full table.
+
+### 24 Dec 2026 · A private space for everyone (D230)
+- The owner stopped a first draft that opened a shared space automatically, then approved the private space from sign-up, "Skip for now", a shared space on acceptance and "Leave space" for both.
+- Proved on a local copy of the QA database structure before QA: joining, both invited at once, leaving from both sides, account deletion, older app versions and privacy across every table.
+
+### 24 Dec 2026 · Live subscription settings connected (D231)
+- [Command Center #69](https://github.com/BoyofKay/OneSpace-Command/pull/69) (1.15.1). 407 tests and the build passed. The script ran in Production once. Before and after it, the access status of all 20 accounts was identical and both start dates were empty. The live panel shows "Rollout pending".
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1724,6 +1774,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-dpplsp` | 24 Dec 2026 | D227 rating request |
 | `claude/project-thread-dcg684` | 24 Dec 2026 | D226 one OneSpace window |
 | `claude/project-thread-cbzpuq` | 24 Dec 2026 | D220 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |

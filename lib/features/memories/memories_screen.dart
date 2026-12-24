@@ -1,3 +1,4 @@
+import 'package:onespace/features/support/rating_request.dart';
 import '../connect/paper_sky.dart' show WritingSheet;
 
 import 'package:onespace/theme/space_design.dart';
@@ -984,6 +985,7 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen>
             .select('id')
             .single();
         widget.onSaved?.call(created['id'].toString());
+        RatingRequest.instance.finished();
       } else {
         final existing = _record!;
         final result = await _client

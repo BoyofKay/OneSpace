@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// User-scoped, short-lived in-memory membership lookup.
+/// User-scoped, short-lived in-memory lookup of the space I am using: the one I
+/// share with a partner or, without one, my own private space (D230).
 ///
 /// Prevents repeating the Seoul round trip each time a new tab opens.
 /// Never caches data to disk or skips backend RLS checks for content.
@@ -9,13 +10,13 @@ class CurrentSpaceCache {
   CurrentSpaceCache._();
   static final instance = CurrentSpaceCache._();
 
-  /// True only when the current space has both partners. A space with one
-  /// person can't hold shared content yet, so editors offer "Only me" only.
+  /// True only when the current space has both partners. Without a partner
+  /// nothing can be shared, so editors offer "Only me" only.
   /// Null while unknown.
   static final ValueNotifier<bool?> paired = ValueNotifier<bool?>(null);
 
-  /// True when I belong to a (couple) space at all, even alone in it.
-  /// Null while unknown.
+  /// True once my space is known. Every account has a private one, so this does
+  /// not say whether I have a partner: see [paired]. Null while unknown.
   static final ValueNotifier<bool?> hasSpace = ValueNotifier<bool?>(null);
 
   String? _userId;
@@ -71,6 +72,13 @@ class CurrentSpaceCache {
     hasSpace.value = null;
   }
 
+  /// The shared space new items may go to, or '' when I have no partner. The
+  /// editors read '' as "for me only".
+  Future<String> sharedOrEmpty() async {
+    final id = await get();
+    return paired.value == true ? id ?? '' : '';
+  }
+
   Future<String?> get({bool refresh = false}) {
     final client = Supabase.instance.client;
     final id = client.auth.currentUser?.id;
@@ -94,11 +102,17 @@ class CurrentSpaceCache {
         .eq('user_id', id)
         .limit(1)
         .then((rows) async {
-          final spaceId = rows.isEmpty
-              ? null
-              : rows.first['space_id'] as String?;
+          String? spaceId;
           var members = 0;
-          if (spaceId != null) {
+          if (rows.isEmpty) {
+            final own = await client
+                .from('spaces')
+                .select('id')
+                .eq('personal_owner', id)
+                .maybeSingle();
+            spaceId = own?['id'] as String?;
+          } else {
+            spaceId = rows.first['space_id'] as String;
             final list = await client
                 .from('space_members')
                 .select('user_id')

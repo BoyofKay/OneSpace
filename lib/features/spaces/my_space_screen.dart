@@ -34,7 +34,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _db = Supabase.instance.client;
   bool _loading = true;
   bool _busy = false;
-  bool _owner = false;
   int _members = 0;
   String? _spaceName;
   String? _spaceId;
@@ -71,17 +70,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       String? name;
       String? sharedId;
       var names = <String>[];
-      var owner = false;
       var members = 0;
       if (membership != null) {
         final id = membership['space_id'].toString();
         sharedId = id;
         final both = await Future.wait<dynamic>([
-          _db
-              .from('spaces')
-              .select('name,created_by')
-              .eq('id', id)
-              .maybeSingle(),
+          _db.from('spaces').select('name').eq('id', id).maybeSingle(),
           _db.from('space_members').select('user_id').eq('space_id', id),
         ]);
         final space = both[0] as Map<String, dynamic>?;
@@ -99,8 +93,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 ? '${_nameOf(people, id)} (${tt('you')})'
                 : _nameOf(people, id)),
         ];
-        name = space?['name']?.toString() ?? 'Our Space';
-        owner = space?['created_by']?.toString() == me;
+        // Without a partner this page is about my private space.
+        name = list.length < 2
+            ? null
+            : space?['name']?.toString() ?? 'Our Space';
         members = list.length;
       }
       Map<String, dynamic>? pending;
@@ -114,7 +110,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       setState(() {
         _spaceName = name;
         _spaceId = sharedId;
-        _owner = owner;
         _members = members;
         _memberNames = names;
         _legacyPending = pending;
@@ -207,7 +202,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
   }
 
-  Future<void> _endRelationship(RelationshipExitAction action) async {
+  Future<void> _leaveSpace() async {
     final space = _spaceId;
     if (!_qaRelationshipActionsApproved ||
         OneSpaceEnv.usesLegacyBackend ||
@@ -217,7 +212,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
     final confirmed = await RelationshipExitConfirmation.ask(
       context,
-      action: action,
       spaceName: _spaceName,
       members: _memberNames,
     );
@@ -228,16 +222,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _error = null;
     });
     try {
-      final command = switch (action) {
-        RelationshipExitAction.removePartner => 'remove_partner',
-        RelationshipExitAction.leaveSpace => 'leave_space',
-        RelationshipExitAction.deleteSpace => 'delete_space',
-      };
       await _db.rpc(
         'qa_end_current_relationship',
         params: {
           'p_space': space,
-          'p_action': command,
+          'p_action': 'leave_space',
           'p_confirmation': RelationshipExitConfirmation.requiredPhrase,
         },
       );
@@ -265,25 +254,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  Widget _relationshipAction(
-    IconData icon,
-    String title,
-    RelationshipExitAction action,
-  ) => OutlinedButton.icon(
-    style: OutlinedButton.styleFrom(
-      foregroundColor: Theme.of(context).colorScheme.error,
-    ),
-    onPressed:
-        !_qaRelationshipActionsApproved ||
-            OneSpaceEnv.usesLegacyBackend ||
-            _busy ||
-            _spaceId == null
-        ? null
-        : () => _endRelationship(action),
-    icon: SpaceIcon(icon),
-    label: Text(tt(title)),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -324,9 +294,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         art: _members == 2 ? 'together' : 'profile',
                         detail: tt(
                           _members == 2
-                              ? (_owner
-                                    ? 'Space owner and partner'
-                                    : 'Shared with your partner')
+                              ? 'Shared with your partner'
                               : 'Not currently paired',
                         ),
                         footer: AccountPanel(
@@ -361,9 +329,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       const SizedBox(height: 12),
                       if (_members == 2)
                         LivingArrangementTile(paired: true, busy: _busy)
-                      else if (!OneSpaceEnv.usesLegacyBackend &&
-                          _members < 2 &&
-                          (_owner || _spaceId == null))
+                      else if (!OneSpaceEnv.usesLegacyBackend && _members < 2)
                         ListTile(
                           leading: const SpaceArt('invite', width: 47),
                           title: Text(tt('Invite my partner')),
@@ -373,9 +339,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                               : () async {
                                   await Navigator.of(context).push<void>(
                                     MaterialPageRoute<void>(
-                                      builder: (_) => InvitePartnerScreen(
-                                        spaceId: _spaceId,
-                                      ),
+                                      builder: (_) =>
+                                          const InvitePartnerScreen(),
                                     ),
                                   );
                                   if (mounted) await _load();
@@ -416,39 +381,34 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         ),
                       ),
                     ],
-                    if (_spaceName != null) ...[
+                    if (_members == 2) ...[
                       const SizedBox(height: 16),
                       AccountSectionTitle(tt('Relationship actions')),
                       AccountNotice(
                         error: true,
                         icon: Icons.warning_amber_rounded,
                         tt(
-                          'Leaving, removing a partner or deleting a space will '
-                          'permanently erase the shared content and its attachments. '
-                          'Neither person will be able to restore it. Each person will '
-                          'keep their own private content, even when unpaired or '
-                          'connected to a different partner.',
+                          'Either of you can leave. Leaving ends the shared space and '
+                          'deletes the shared content and its files for both of you. '
+                          'It can’t be undone. Your private items stay yours.',
                         ),
                       ),
                       const SizedBox(height: 10),
-                      if (_members == 2 && _owner)
-                        _relationshipAction(
-                          Icons.person_remove_outlined,
-                          'Remove partner',
-                          RelationshipExitAction.removePartner,
+                      OutlinedButton.icon(
+                        key: const Key('leaveSpace'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: theme.colorScheme.error,
                         ),
-                      if (_members == 2 && !_owner)
-                        _relationshipAction(
-                          Icons.logout,
-                          'Leave this space',
-                          RelationshipExitAction.leaveSpace,
-                        ),
-                      if (_owner)
-                        _relationshipAction(
-                          Icons.delete_outline,
-                          'Delete this space',
-                          RelationshipExitAction.deleteSpace,
-                        ),
+                        onPressed:
+                            !_qaRelationshipActionsApproved ||
+                                OneSpaceEnv.usesLegacyBackend ||
+                                _busy ||
+                                _spaceId == null
+                            ? null
+                            : _leaveSpace,
+                        icon: const SpaceIcon(Icons.logout),
+                        label: Text(tt('Leave space')),
+                      ),
                     ],
                     if (_message != null)
                       Padding(

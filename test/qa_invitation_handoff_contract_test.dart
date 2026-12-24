@@ -70,10 +70,18 @@ void main() {
     final source = File('lib/features/spaces/shared_space_screen.dart')
         .readAsStringSync();
     final invited = source.indexOf('joiningAddressedInvite)) ...[');
-    final general = source.indexOf('else if (spaceId == null) ...[', invited);
+    final general = source.indexOf('else if (_firstPage) ...[', invited);
     expect(invited, greaterThan(0));
     expect(general, greaterThan(invited));
-    final invitedBranch = source.substring(invited, general);
+    expect(
+      source.substring(invited, general),
+      contains('_pendingInvitationPanel()'),
+    );
+    final panel = source.indexOf('Widget _pendingInvitationPanel()');
+    final invitedBranch = source.substring(
+      panel,
+      source.indexOf('Widget _codeEntry()', panel),
+    );
     expect(invitedBranch, contains('completePendingInvitation'));
     expect(invitedBranch, contains('Signed in as:'));
     expect(invitedBranch, isNot(contains("tt('Invite my partner')")));
@@ -91,16 +99,21 @@ void main() {
     () {
       final source = File('lib/features/spaces/shared_space_screen.dart')
           .readAsStringSync();
-      final start = source.indexOf('else if (spaceId == null) ...[');
+      final start = source.indexOf('else if (_firstPage) ...[');
       final end = source.indexOf('if (memberCount < 2) ...[', start);
       expect(start, greaterThan(0));
       expect(end, greaterThan(start));
       final branch = source.substring(start, end);
       expect('_panel('.allMatches(branch).length, 1);
       expect(branch, contains('Your personal OneSpace is ready'));
-      expect(branch, contains('joinSpaceSingleAction'));
-      expect(branch, contains('joinSpaceInvitationCode'));
-      expect(branch, contains('Scan invitation QR code'));
+      expect(branch, contains('..._joinWithCode()'));
+      final fields = source.substring(
+        source.indexOf('List<Widget> _joinWithCode()'),
+        source.indexOf('Widget _invitePanel()'),
+      );
+      expect(fields, contains('joinSpaceSingleAction'));
+      expect(fields, contains('joinSpaceInvitationCode'));
+      expect(fields, contains('Scan invitation QR code'));
       expect(branch, contains('Invite my partner'));
       expect(branch, isNot(contains("tr(context, 'createSpaceTitle')")));
       expect(branch, isNot(contains("tr(context, 'joinPartner')")));

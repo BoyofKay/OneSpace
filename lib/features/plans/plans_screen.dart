@@ -1,3 +1,4 @@
+import 'package:onespace/features/support/rating_request.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -347,7 +348,10 @@ class _PlansScreenState extends State<PlansScreen>
       if (OneSpaceEnv.usesLegacyBackend) {
         query = query.eq('space_id', _spaceId!);
       }
-      await query.select('id');
+      final changed = await query.select('id');
+      if (changed.isNotEmpty && status == TaskStatus.completed) {
+        RatingRequest.instance.finished();
+      }
     } on PostgrestException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {

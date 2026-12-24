@@ -9,12 +9,14 @@ name: Build the live iPhone app and optionally upload it to App Store Connect
 # it, and that job runs no app dependency and no third-party action.
 #
 # Live app only (owner, 24 Dec 2026, D228): there is no iPhone QA app and no
-# TestFlight testing. This replaces the QA-first rule of 22 Nov 2026. A build
-# must be on main, and an upload needs the owner's typed approval. Uploading
+# TestFlight testing. This replaces the QA-first rule of 22 Nov 2026. The
+# workflow runs from main, but the app code is the approved commit in
+# release/ios_live_source.json: main can already need a newer database than
+# Production has. An upload needs the owner's typed approval. Uploading
 # never submits the app for review or releases it: that is a separate step in
 # App Store Connect. The file keeps its old name because .claude/hooks/guard.py
 # protects it by name.
-run-name: iOS live app ${{ inputs.version_name }} | upload=${{ inputs.upload }} | ${{ github.sha }}
+run-name: iOS live app ${{ inputs.version_name }} | upload=${{ inputs.upload }}
 on:
   workflow_dispatch:
     inputs:
@@ -53,7 +55,9 @@ jobs:
     timeout-minutes: 10
     outputs:
       build_number: ${{ steps.gate.outputs.build_number }}
+      app_commit: ${{ steps.source.outputs.commit }}
     steps:
+      - uses: actions/checkout@v4
       # Only the presence of each secret is read, never its value.
       - name: Check the branch, version, approval and secrets
         id: gate
@@ -82,6 +86,16 @@ jobs:
           fi
           # Above the build numbers already used in the provider's packages.
           echo "build_number=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+      - name: Check the approved app code against the Production database
+        id: source
+        run: |
+          set -euo pipefail
+          commit="$(python3 tools/ios/live_source.py commit)"
+          git fetch --quiet --no-tags --depth=1 origin "$commit"
+          python3 tools/ios/live_source.py check "$VERSION_NAME"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Verify the build and signing rules
+        run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
 
   # Flutter, the packages and the Xcode build run here, without the Apple key.
   ios-archive:
@@ -91,6 +105,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Use the approved app code
+        run: bash tools/ios/use_live_source.sh
       - name: Select the newest Xcode
         run: bash tools/ios/select_xcode.sh
       - uses: subosito/flutter-action@v2
@@ -100,8 +116,6 @@ jobs:
           cache: true
       - name: Set the live app's bundle and auth callback
         run: python3 tools/ios/configure_env.py "$ONESPACE_ENV"
-      - name: Verify bundle isolation rules
-        run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
       - name: Resolve exact dependencies
         run: flutter pub get --enforce-lockfile
       - name: Install matching Firebase plist
@@ -198,6 +212,7 @@ jobs:
       - name: Write release attestation
         if: ${{ always() }}
         env:
+          APP_COMMIT: ${{ needs.release-gate.outputs.app_commit }}
           UPLOAD_RESULT: ${{ steps.upload.outcome }}
           OUTCOME: ${{ job.status }}
           BUILD_NUMBER: ${{ needs.release-gate.outputs.build_number }}
@@ -207,7 +222,8 @@ jobs:
           record={
             'environment':os.environ['ONESPACE_ENV'],
             'version':os.environ['VERSION_NAME'],
-            'commit':os.environ['GITHUB_SHA'],
+            'app_commit':os.environ['APP_COMMIT'],
+            'workflow_commit':os.environ['GITHUB_SHA'],
             'uploaded_to_app_store_connect':os.environ['UPLOAD_RESULT']=='success',
             'build_number':os.environ['BUILD_NUMBER'],
             'requested_by':os.environ['GITHUB_ACTOR'],

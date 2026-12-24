@@ -23,6 +23,7 @@ import 'core/preferred_currency.dart';
 import 'features/share_in/shared_file_screen.dart';
 import 'features/settings/account_data_screen.dart';
 import 'core/voice.dart';
+import 'features/support/rating_request.dart';
 import 'features/support/whats_new.dart';
 import 'core/voice_assistant.dart';
 import 'features/coordinate/coordinate_hub.dart';
@@ -70,7 +71,6 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/notifications/promo_prompts.dart';
 import 'features/hubs/section_hubs.dart';
 import 'features/remember/remember_screen.dart';
-import 'features/spaces/no_space_gate.dart';
 import 'core/secure_auth_storage.dart';
 import 'core/performance_timings.dart';
 import 'core/error_reporter.dart';
@@ -530,9 +530,16 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final onTop = ModalRoute.isCurrentOf(context) ?? true;
-    if (onTop && !_onTop && _promo.waiting) {
+    if (onTop && !_onTop) {
+      // One at a time: a waiting message comes before a rating request.
+      final waiting = _promo.waiting;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_promo.maybeShow(context));
+        if (!mounted) return;
+        unawaited(
+          waiting
+              ? _promo.maybeShow(context)
+              : RatingRequest.instance.maybeAsk(context),
+        );
       });
     }
     _onTop = onTop;
@@ -609,6 +616,16 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     _wasLocked = locked;
   }
 
+  /// A share is already taken when this runs, so a failed lookup must not lose
+  /// it: it opens for me only instead.
+  Future<String> _spaceForShare() async {
+    try {
+      return await CurrentSpaceCache.instance.sharedOrEmpty();
+    } catch (_) {
+      return '';
+    }
+  }
+
   Future<void> _takeIncomingShare() async {
     // While locked, the lock page offers to save a shared link instead. A
     // share arrives just before the app resumes, when it may still lock.
@@ -627,18 +644,9 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
       // Incoming vCards always open a preview with a private default.
       final sharedContact = await PhoneContactBridge.takeSharedVcard();
       if (sharedContact != null) {
-        final space = await CurrentSpaceCache.instance.get();
+        final space = await _spaceForShare();
         if (!mounted) return;
-        if (space != null) {
-          open(SavedContactEditor(spaceId: space, imported: sharedContact));
-        }
-        return;
-      }
-      // Preserve iPhone shares in the App Group until a space exists.
-      // This check deliberately does not change Android's share behavior.
-      if (!kIsWeb &&
-          defaultTargetPlatform == TargetPlatform.iOS &&
-          await CurrentSpaceCache.instance.get() == null) {
+        open(SavedContactEditor(spaceId: space, imported: sharedContact));
         return;
       }
       if (lock.locked || lock.covered) return;
@@ -647,17 +655,14 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
       // R55: photos and PDFs shared from other apps.
       if (message['fileError'] != null || message['fileBytes'] != null) {
         final file = SharedFile.fromExternal(message);
-        final space = await CurrentSpaceCache.instance.get();
+        final space = await _spaceForShare();
         if (!mounted) return;
-        if (file == null || space == null) {
+        if (file == null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
                 tt(
-                  space == null
-                      ? 'Connect your shared space first.'
-                      : (message['fileError']?.toString() ??
-                            'OneSpace accepts photos (JPEG, PNG, WebP, HEIC) and PDFs up to 10 MB.'),
+                  message['fileError']?.toString() ?? 'OneSpace accepts photos (JPEG, PNG, WebP, HEIC) and PDFs up to 10 MB.',
                 ),
               ),
             ),
@@ -730,9 +735,15 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     }
   }
 
+  /// Today is showing the first page (join, invite or skip for now).
+  bool _firstPage = false;
+
+  bool _mayAdd(bool? hasSpace) =>
+      hasSpace == true && !(_firstPage && destination == HomeDestination.today);
+
   Widget _addButton() => ValueListenableBuilder<bool?>(
     valueListenable: CurrentSpaceCache.hasSpace,
-    builder: (context, hasSpace, _) => hasSpace == true
+    builder: (context, hasSpace, _) => _mayAdd(hasSpace)
         ? CreateMark(onPressed: _add)
         : const SizedBox.shrink(),
   );
@@ -790,6 +801,11 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
           onOpenLetters: () => open(const CoupleLettersScreen()),
           onOpenCoordinate: () => open(const CoordinateScreen()),
           onOpenWorld: () => open(const TripsScreen()),
+          onFirstPage: (shown) {
+            if (mounted && _firstPage != shown) {
+              setState(() => _firstPage = shown);
+            }
+          },
           onConnectionChanged: (summary) {
             if (mounted && _connection != summary) {
               setState(() => _connection = summary);
@@ -797,33 +813,24 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
           },
         ),
         if (visited.contains(1))
-          NoSpaceGate(
-            onGetSpace: () => navigate(HomeDestination.today),
-            child: RememberScreen(
-              active: visible == HomeDestination.library.slot,
-              refreshToken: refreshToken,
-              onOpen: open,
-            ),
+          RememberScreen(
+            active: visible == HomeDestination.library.slot,
+            refreshToken: refreshToken,
+            onOpen: open,
           )
         else
           const SizedBox.shrink(),
         if (visited.contains(2))
-          NoSpaceGate(
-            onGetSpace: () => navigate(HomeDestination.today),
-            child: CoordinateHub(
-              key: _coordinate,
-              active: visible == HomeDestination.plan.slot,
-              refreshToken: refreshToken,
-              onOpen: open,
-            ),
+          CoordinateHub(
+            key: _coordinate,
+            active: visible == HomeDestination.plan.slot,
+            refreshToken: refreshToken,
+            onOpen: open,
           )
         else
           const SizedBox.shrink(),
         if (visited.contains(3))
-          NoSpaceGate(
-            onGetSpace: () => navigate(HomeDestination.today),
-            child: SectionHub(summary: _connection, onOpen: open),
-          )
+          SectionHub(summary: _connection, onOpen: open)
         else
           const SizedBox.shrink(),
         if (visited.contains(4)) const MeScreen() else const SizedBox.shrink(),
@@ -943,7 +950,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
                 builder: (context, hasSpace, _) => HomeDock(
                   current: destination,
                   onSelect: navigate,
-                  create: hasSpace == true ? _addButton() : null,
+                  create: _mayAdd(hasSpace) ? _addButton() : null,
                 ),
               ),
       ),

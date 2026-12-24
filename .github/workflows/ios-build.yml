@@ -7,6 +7,13 @@ name: Check the live iPhone app compiles and opens (unsigned)
 # (ios-testflight.yml, also manual).
 on:
   workflow_dispatch:
+    inputs:
+      app_code:
+        description: 'live = the approved release in release/ios_live_source.json, branch = the selected branch'
+        type: choice
+        options: [live, branch]
+        required: true
+        default: live
 
 permissions:
   contents: read
@@ -25,6 +32,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the build and signing rules
+        run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
+      - &source
+        name: Use the approved app code
+        if: ${{ inputs.app_code == 'live' }}
+        run: bash tools/ios/use_live_source.sh
       - name: Select the newest Xcode
         run: bash tools/ios/select_xcode.sh
       - &flutter
@@ -41,8 +54,6 @@ jobs:
           python3 tools/ios/configure_env.py "$ONESPACE_ENV"
           flutter pub get --enforce-lockfile
           python3 tools/ios/install_firebase_plist.py "$ONESPACE_ENV" --optional
-      - name: Verify bundle isolation and signing rules
-        run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
       - name: Build the iPhone archive without signing
         run: |
           flutter build ipa --release --no-codesign \
@@ -61,6 +72,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - *source
       - name: Select the newest Xcode
         run: bash tools/ios/select_xcode.sh
       - *flutter

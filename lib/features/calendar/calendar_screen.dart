@@ -380,7 +380,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         'Calendar first data',
         stopwatch.elapsed,
       );
-      if (id != null) unawaited(_loadExtras(id));
+      unawaited(_loadExtras(id));
     } on PostgrestException catch (e) {
       if (mounted && version == _loadVersion) {
         setState(() {
@@ -399,7 +399,7 @@ class _CalendarScreenState extends State<CalendarScreen>
   }
 
   /// Optional overlays never block or replace the ordinary calendar.
-  Future<void> _loadExtras(String space) async {
+  Future<void> _loadExtras(String? space) async {
     final request = ++_extrasVersion;
     try {
       final rows = await _client
@@ -407,19 +407,25 @@ class _CalendarScreenState extends State<CalendarScreen>
           .select(
             'id,title,honoree_name,occasion_on,annual,kind,visibility,status,archived_at',
           )
-          .eq('space_id', space)
+          // On my own, the occasions I planned for myself.
+          .eq(
+            space == null ? 'private_space_id' : 'space_id',
+            space ?? _client.auth.currentUser!.id,
+          )
           .limit(300);
       if (!mounted || request != _extrasVersion || _spaceId != space) return;
       // R69: saved birthdays, anniversary and special dates, every year.
       final special = <Map<String, dynamic>>[];
       try {
-        for (final d in await loadSpecialDates(space)) {
+        for (final d in await loadSpecialDates()) {
           special.add({
             'id': d.id,
             'special': true,
             'kind': d.kind,
             'annual': true,
-            'visibility': 'shared',
+            'visibility': d.spaceId != null && d.spaceId == space
+                ? 'shared'
+                : 'private',
             'status': 'planning',
             'title': SpecialDateRules.label(
               d,
@@ -443,7 +449,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     }
     try {
       final Set<String> active;
-      if (OneSpaceEnv.usesLegacyBackend) {
+      if (OneSpaceEnv.usesLegacyBackend && space != null) {
         await HolidayDefaults.ensure(space);
         final sources = await _client
             .from('space_holiday_sources')
@@ -493,8 +499,7 @@ class _CalendarScreenState extends State<CalendarScreen>
   }
 
   void _refreshExtras() {
-    final space = _spaceId;
-    if (space != null) unawaited(_loadExtras(space));
+    unawaited(_loadExtras(_spaceId));
   }
 
   List<HolidayDay> _holidaysOn(DateTime date) {

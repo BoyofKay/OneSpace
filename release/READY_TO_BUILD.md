@@ -1,3 +1,17 @@
+# OneSpace QA — Private space for everyone and the rating request (24 Dec 2026, D230, D227)
+Require-Firebase-Config: true
+
+One Android QA release from the D230 branch, with PR #198 (rating request) included. QA must have 0363 before this app is opened. The owner approved building this for QA. No Production or store release.
+
+- New account: "Your personal OneSpace is ready" shows. Tap "Skip for now": the whole app opens and you can add notes, tasks, trips and special dates. Close and reopen: it stays open.
+- Invite my partner from Today: no shared space appears until the partner accepts. Both then see the same space, and neither sees the other's earlier private items.
+- Both invite each other, one accepts: one shared space, the other invitation is closed.
+- Me > My Space: both partners have "Leave space" with a warning. After leaving, both see the notice and the first screen, and private items are still there.
+- An account that was alone in a shared space opens as usual, with its special dates.
+- Rating request: see D227 in the project book for when it appears.
+
+---
+
 # OneSpace QA — One OneSpace window (24 Dec 2026, D226)
 Require-Firebase-Config: true
 
