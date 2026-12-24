@@ -45,18 +45,27 @@ class IOSProjectTests(unittest.TestCase):
         self.assertEqual(extension["NSExtension"]["NSExtensionPointIdentifier"],
                          "com.apple.share-services")
 
-    def test_production_testflight_requires_qa_first_promotion(self):
+    def test_live_upload_needs_main_and_the_owners_approval(self):
+        # Owner, 24 Dec 2026 (D228): no iPhone QA app and no TestFlight testing.
         workflow = (ROOT / ".github/workflows/ios-testflight.yml").read_text()
-        # Production must name a QA-tested commit on main, carry explicit
-        # approval, and be rebuilt from exactly that commit.
         for required in (
-            "qa_tested_sha", "APPROVE PRODUCTION TESTFLIGHT",
-            "merge-base --is-ancestor", 'startswith("iOS qa TestFlight | upload=true")',
-            "needs: release-gate", "ref: ${{ needs.release-gate.outputs.build_sha }}",
+            '"$GITHUB_REF" != refs/heads/main', "APPROVE APP STORE UPLOAD",
+            "needs: release-gate", "needs: [release-gate, ios-archive]",
             "ios-release-attestation.json",
         ):
             self.assertIn(required, workflow)
-        self.assertNotIn("push:", workflow)
+        for trigger in ("push:", "pull_request:", "schedule:"):
+            self.assertNotIn(trigger, workflow)
+
+    def test_apple_key_is_only_used_by_the_signing_job(self):
+        workflow = (ROOT / ".github/workflows/ios-testflight.yml").read_text()
+        before, signing_job = workflow.split("\n  ios-signed:\n")
+        self.assertNotIn("secrets.ASC_KEY_P8 }}", before)
+        self.assertIn("secrets.ASC_KEY_P8 }}", signing_job)
+        actions = [line.split("uses:")[1].strip() for line in signing_job.splitlines() if "uses:" in line]
+        self.assertTrue(actions)
+        self.assertEqual([a for a in actions if not a.startswith("actions/")], [])
+        self.assertNotIn("flutter", signing_job.lower())
 
     def test_invitation_universal_links_entitlement(self):
         with (RUNNER / "Runner.entitlements").open("rb") as stream:

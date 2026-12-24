@@ -1,0 +1,6 @@
+{
+  "version": "1.2.0",
+  "commit": "582998fea8c8498ac4e5104f6b42a6401e0dcbd3",
+  "production_migrations_through": 362,
+  "note": "The app code of the live iPhone build, the same commit as Android 1.2.0 (16). Change commit and version only for a release the owner approved. Raise production_migrations_through only after those migrations are installed in Production."
+}
