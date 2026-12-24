@@ -742,6 +742,9 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   /// Today is showing the first page (join, invite or skip for now).
   bool _firstPage = false;
 
+  /// When the invitation I sent expires; Connect shows it.
+  DateTime? _inviteExpiry;
+
   bool _mayAdd(bool? hasSpace) =>
       hasSpace == true && !(_firstPage && destination == HomeDestination.today);
 
@@ -810,6 +813,11 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
               setState(() => _firstPage = shown);
             }
           },
+          onInviteChanged: (expiry) {
+            if (mounted && _inviteExpiry != expiry) {
+              setState(() => _inviteExpiry = expiry);
+            }
+          },
           onConnectionChanged: (summary) {
             if (mounted && _connection != summary) {
               setState(() => _connection = summary);
@@ -834,7 +842,12 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
         else
           const SizedBox.shrink(),
         if (visited.contains(3))
-          SectionHub(summary: _connection, onOpen: open)
+          SectionHub(
+            summary: _connection,
+            onOpen: open,
+            inviteExpiry: _inviteExpiry,
+            onJoined: () => setState(() => refreshToken++),
+          )
         else
           const SizedBox.shrink(),
         if (visited.contains(4)) const MeScreen() else const SizedBox.shrink(),

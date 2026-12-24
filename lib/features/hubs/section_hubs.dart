@@ -22,7 +22,7 @@ import '../../core/account_content_scope.dart';
 
 import '../connect/paper_sky.dart';
 import '../connect/gesture_preview.dart';
-import '../spaces/invite_partner_screen.dart';
+import '../spaces/partner_invite_section.dart';
 
 import '../../core/current_space_cache.dart';
 
@@ -32,9 +32,21 @@ import 'package:onespace/core/space_members_cache.dart';
 /// Start a conversation or respond to an existing request. The check-in
 /// screen rechecks the recipient and expiry before it opens a response.
 class SectionHub extends StatelessWidget {
-  const SectionHub({super.key, required this.summary, required this.onOpen});
+  const SectionHub({
+    super.key,
+    required this.summary,
+    required this.onOpen,
+    this.inviteExpiry,
+    this.onJoined,
+  });
   final ConnectionSummary? summary;
   final ValueChanged<Widget> onOpen;
+
+  /// When the invitation I sent expires, or null without one.
+  final DateTime? inviteExpiry;
+
+  /// I joined my partner with a code.
+  final VoidCallback? onJoined;
 
   // Resolve the active membership at the time of the tap. A solo account
   // must never pass its private account identifier as a shared space ID.
@@ -118,28 +130,11 @@ class SectionHub extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (paired == false) ...[
-                      WritingSheet(
+                      PartnerInviteSection(
                         tint: rose,
-                        children: [
-                          Text(
-                            tt('Better with your partner'),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            tt(
-                              'Invite your partner to share letters, gestures and plans. What you saved for yourself stays private.',
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          FilledButton.icon(
-                            key: const Key('connectInvitePartner'),
-                            onPressed: () =>
-                                onOpen(const InvitePartnerScreen()),
-                            icon: const SpaceIcon(Icons.person_add_alt_1),
-                            label: Text(tt('Invite my partner')),
-                          ),
-                        ],
+                        inviteExpiry: inviteExpiry,
+                        onOpen: onOpen,
+                        onJoined: onJoined,
                       ),
                       const SizedBox(height: 14),
                     ],
