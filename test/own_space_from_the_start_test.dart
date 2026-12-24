@@ -14,7 +14,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// D228: the app works from the private space; a partner is optional.
+/// D230: the app works from the private space; a partner is optional.
 void main() {
   const me = '11111111-1111-4111-8111-111111111111';
   const own = '22222222-2222-4222-8222-222222222222';

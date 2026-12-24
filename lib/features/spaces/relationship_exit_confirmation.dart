@@ -2,7 +2,7 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
-/// Explicit consent before leaving: it ends the shared space for both (D228).
+/// Explicit consent before leaving: it ends the shared space for both (D230).
 
 class RelationshipExitConfirmation extends StatefulWidget {
   const RelationshipExitConfirmation({

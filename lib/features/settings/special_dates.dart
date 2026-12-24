@@ -91,7 +91,7 @@ class SpecialDateRules {
 }
 
 /// Loads the special dates I can see: the ones we share, and the ones I keep in
-/// my private space (D228). Row security returns exactly those.
+/// my private space (D230). Row security returns exactly those.
 ///
 /// QA: birthdays belong to each person (account_birthdays). Mine always
 /// shows to me; my partner's shows only when they chose to share it, and its

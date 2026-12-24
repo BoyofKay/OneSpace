@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// User-scoped, short-lived in-memory lookup of the space I am using: the one I
-/// share with a partner or, without one, my own private space (D228).
+/// share with a partner or, without one, my own private space (D230).
 ///
 /// Prevents repeating the Seoul round trip each time a new tab opens.
 /// Never caches data to disk or skips backend RLS checks for content.

@@ -299,12 +299,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
-| D227 | 24 Dec 2026 | **Ready to use from the first opening (owner: "OK, I agree let's do it and test in the QA first"):** every new person gets their own space straight away; inviting a partner is optional. After leaving, being removed or deleting a space, the three choices of 21 Nov stay. | **Built, not in QA yet.** Open question to the owner: may someone alone in their own space accept an invitation directly? This would replace the 20 Nov rule that they delete their own space first |
+| D229 | 24 Dec 2026 | **Subscription prices by country (owner approved the table, 24 Dec):** all 174 countries in Google Play have a monthly and an annual price. The first 22 were set one by one. The European countries that Google charges in euros share EUR 3.99 / 29.99. The others follow average yearly income: $40,000 or more keeps Google's converted price, $20,000 to $40,000 about $2.99 / $21.99, $10,000 to $20,000 about $1.69 / $12.99, $4,000 to $10,000 about $1.19 / $8.99, under $4,000 about $0.79 / $5.99. The table is kept in Command Center → Subscriptions → "Prices by country", where the owner can download and edit it. It is a reference only: editing it never changes a store or what anyone pays. (D227 and D228 are used on other open branches.) | **Published 24 Dec in Command 1.15.0 (OneSpace-Command PR #68).** The store prices are separate work |
+| D230 | 24 Dec 2026 | **A private space for everyone, one shared space when an invitation is accepted (owner: "Yes, I agree and yes start build the QA"):** (1) every account has its own private space from sign-up; it closes only with the account. (2) The first screen "Your personal OneSpace is ready" stays; "Create a shared space manually" becomes **"Skip for now"**, which opens the whole app on the private space and is remembered. (3) The shared space is created when an invitation is accepted, with both people in it. Every other open invitation of either person closes. (4) Both partners own it. One action, **"Leave space"**, for both: it ends the space and deletes shared content for both, after a warning. Afterwards both see the notice and the first screen. The same applies to the partner of a deleted account, with no new empty space. (5) Someone alone in an old shared space is moved to the private space without noticing. (6) Special dates and holiday countries can be private. Invitations stay 48 hours and only for the invited email. | **QA only.** Production, including the people alone in a shared space there, needs a separate yes |
 
 ### 4.2 Override index — which decision replaced which
 
 | Older decision | Date | ⚠️ Overridden by | Date | What changed |
 |---|---|---|---|---|
+| Owner decisions of 20 and 21 Nov on creating and separating a shared space (after a separation the owner stays in the space or gets a new empty one; only the owner invites, removes or deletes; someone alone deletes their own space before joining) | 20–21 Nov | D230 | 24 Dec | Both own the space, one action "Leave space", no new empty space, joining works from the private space. The deletion of shared content and the 7-day account grace stay. |
 | D201 page layout and example set only | 22 Dec | D202 | 22 Dec | The owner approved a comparison with interactive examples and app components embedded directly in the page. |
 | D174 and D187 Production artwork hold | 19 and 21 Dec | D203 | 22 Dec | Apply the unbadged mark to Production icons, startup and exports. Preserve separate app IDs and QA launchers. |
 | D200 Why OneSpace review hold only | 22 Dec | D201 | 22 Dec | The owner approved publishing the reviewed concept across the five languages. |
@@ -374,12 +376,18 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 24 Dec 2026)
 
-### D227 · Ready to use from the first opening · 24 Dec 2026
-**State.** Code and `0363_own_space_from_the_start.sql` are on branch `claude/project-thread-9mra0h`. 0363 is not applied anywhere. Its checks in `supabase/tests/own_space_from_the_start.sql` have not passed on QA yet.
-**How it works.** When Today finds no space, the app calls `open_my_space()`. The server opens one space per account, once, and remembers it in `user_private_spaces.first_space_at`. Installed versions never call it, so nothing changes for them.
-**Joining later (waits for the owner's answer).** Accepting an invitation closes the person's own space and joins the partner's. Private items are kept. If the old space still holds anything that cannot be moved, joining stops and nothing is deleted.
-**Command Center.** The number of spaces will rise with every new account. Paired figures do not change.
-**Order.** 0363 before the app build, in QA and later in Production.
+### D230 · A private space for everyone · 24 Dec 2026
+**State.** App and `0363_own_space_from_the_start.sql` on branch `claude/project-thread-9mra0h`. An earlier draft that opened a shared space for every new person was never installed.
+**Invitations.** An invitation hangs on the sender's own private space (`spaces.personal_owner`), so the email function is unchanged. `accept_invitation` creates the shared space, or reuses the one a sender from an older version already has, and moves the invitation to it. Both people are locked first, so two invitations accepted at the same moment give one space.
+**Reading.** New versions call `onespace_my_today()`, which answers with the private space when there is no partner. `onespace_today()` still answers null for older versions, which keep their current screens.
+**People alone in a shared space.** `leave_empty_space()` runs when the new app opens. It moves dates, countries, tags and older rows to the private space, then closes the empty one. If anything cannot be moved, nothing changes. There is no mass data change.
+**Order.** 0363 before the app build, in QA and in Production. This app has no fallback without it: **never release it to the stores before 0363 is in Production.**
+**Tests.** `supabase/tests/own_space_from_the_start.sql` creates random people and undoes everything; it ends with the message "ALL PASSED (everything undone)".
+**FAQ, with the Production release.** "I cannot find my invitation": drop "do not create another shared space while trying to join". "What happens if we separate?": "If either of you leaves the shared space or deletes their account, everything shared in it is permanently deleted for both of you."
+
+### D229 · Subscription prices by country · 24 Dec 2026
+**State.** The approved table is the starting content in `src/lib/country-price-data.ts` (OneSpace-Command). Edits are saved in the Command Center's Cloudflare storage under `settings:country-prices:v1`, not in an app database.
+**Limits.** Dollar amounts use the exchange rates of 24 Dec 2026. Only amounts can be edited; adding a country needs a code change. The US price here and "Reference prices in USD" in Access and pricing are saved separately.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
@@ -1723,6 +1731,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 24 Dec 2026 · One OneSpace window (D226)
 - Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
 - With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
+
+### 24 Dec 2026 · Subscription prices by country (D229)
+- [Command Center #68](https://github.com/BoyofKay/OneSpace-Command/pull/68) adds the approved price table with download and edit (1.15.0). The owner approved the full table and publishing on 24 Dec. All 407 tests and the build passed. Editing and saving were checked with simulated responses. The live page was read after publishing and shows the full table.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
@@ -12545,3 +12556,7 @@ All endpoints reject accidental Production environment targeting. Do not transmi
 - **No actual end-user JWT was available to run a live QA Storage upload/download**. QA deployment is active and handler/mock tests passed, but live signed-in app acceptance remains required.
 - Server reads encrypted `.osa` bytes only; the key/password never leaves the user client. Neither envelope integrity nor user-controlled encryption proves origin from OneSpace's authoritative database. A server-attested source manifest and fully captured 69-family written content remain required.
 - This prototype is Node/JavaScript; integration into Flutter/Android/iOS and independently verified external backups is not yet shipped. Media, audio, photos, videos, uploaded documents and indirect file references remain excluded.
+
+### 24 Dec 2026 · A private space for everyone (D230)
+- The owner stopped a first draft that opened a shared space automatically, then approved the private space from sign-up, "Skip for now", a shared space on acceptance and "Leave space" for both.
+- Proved on a local copy of the QA database structure before QA: joining, both invited at once, leaving from both sides, account deletion, older app versions and privacy across every table.

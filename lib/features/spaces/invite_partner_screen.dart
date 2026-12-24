@@ -81,7 +81,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
   Future<void> _load() async {
     try {
       // Without a partner the invitation belongs to my private space; the shared
-      // space is created when it is accepted (D228).
+      // space is created when it is accepted (D230).
       final me = _db.auth.currentUser?.id;
       _space ??= await CurrentSpaceCache.instance.get();
       if (me != null) {

@@ -351,7 +351,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     }
   }
 
-  // D228: the first page (join, invite or skip for now) shows until the person
+  // D230: the first page (join, invite or skip for now) shows until the person
   // skips it, and again after a shared space ends.
   String get _skipKey =>
       'onespace_first_page_skipped_v1_${client.auth.currentUser?.id}';

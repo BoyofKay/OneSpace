@@ -1,4 +1,4 @@
--- 0363 (D228, owner 24 Dec 2026): the app works from each person's private space.
+-- 0363 (D230, owner 24 Dec 2026): the app works from each person's private space.
 --  * Nobody needs a shared space to use the app.
 --  * An invitation belongs to its sender. The shared space is created when the
 --    invitation is accepted, with both people in it, and every other open
