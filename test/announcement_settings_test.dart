@@ -44,16 +44,16 @@ void main() {
           ar: ar,
         );
         expect(
-          find.text(ar ? 'أخبار OneSpace' : 'OneSpace announcements'),
+          find.text(ar ? 'أخبار وأفكار' : 'News and ideas'),
           findsOneWidget,
         );
-        final toggle = find.byType(SwitchListTile);
-        expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+        final toggle = find.byType(Switch);
+        expect(tester.widget<Switch>(toggle).value, isFalse);
         expect(choices, isEmpty);
         for (final next in [true, false]) {
           await tester.tap(toggle);
           await tester.pumpAndSettle();
-          expect(tester.widget<SwitchListTile>(toggle).value, next);
+          expect(tester.widget<Switch>(toggle).value, next);
         }
         expect(choices, [true, false]);
         expect(tester.takeException(), isNull);
@@ -76,16 +76,13 @@ void main() {
           },
         ),
       );
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
-      expect(find.byType(SwitchListTile), findsNothing);
+      expect(find.byType(Switch), findsNothing);
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(writes, 1);
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-        isTrue,
-      );
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     },
   );
 
@@ -106,10 +103,10 @@ void main() {
       ),
     );
     user = 'two';
-    await tester.tap(find.byType(SwitchListTile));
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(writes, 0);
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.byType(Switch), findsNothing);
   });
 
   testWidgets(

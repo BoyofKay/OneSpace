@@ -227,8 +227,8 @@ class _MeScreenState extends State<MeScreen> {
                 Icons.shield_outlined,
                 'Your data and account',
                 OneSpacePhrases.arabic
-                    ? 'إحصاءات الاستخدام وتنزيل البيانات وحذف الحساب'
-                    : 'Usage statistics, data export & account deletion',
+                    ? 'الأخبار والأفكار وإحصاءات الاستخدام وتنزيل البيانات وحذف الحساب'
+                    : 'News and ideas, usage statistics, data export & account deletion',
                 () => _open(const AccountDataScreen()),
               ),
             ],

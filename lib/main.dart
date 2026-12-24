@@ -67,6 +67,7 @@ import 'features/contacts/saved_contact_editor.dart';
 import 'core/current_space_cache.dart';
 import 'features/connect/couple_letters_screen.dart';
 import 'features/notifications/notifications_screen.dart';
+import 'features/notifications/promo_prompts.dart';
 import 'features/hubs/section_hubs.dart';
 import 'features/remember/remember_screen.dart';
 import 'features/spaces/no_space_gate.dart';
@@ -485,11 +486,10 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     AppLock.instance.addListener(_afterUnlock);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _takeIncomingShare();
-      if (mounted) _checkPendingDeletion();
       // D78: usage statistics (event names + times only; can be switched off in Settings).
       unawaited(UsageEvents.instance.start());
       PreferredCurrency.load();
-      if (mounted) WhatsNew.maybeShow(context);
+      unawaited(_openingMessages());
       // R61: "Voice command" from a long-press on the app icon.
       if (Voice.enabled) {
         Voice.init(() {
@@ -508,7 +508,9 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_takeIncomingShare());
+        if (!mounted) return;
+        unawaited(_takeIncomingShare());
+        unawaited(_promo.maybeShow(context));
       });
     }
   }
@@ -519,6 +521,28 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     IncomingShares.instance.removeListener(_takeIncomingShare);
     AppLock.instance.removeListener(_afterUnlock);
     super.dispose();
+  }
+
+  late final _promo = PromoPrompts.live();
+  bool _onTop = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (onTop && !_onTop && _promo.waiting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_promo.maybeShow(context));
+      });
+    }
+    _onTop = onTop;
+  }
+
+  /// One at a time, most important first.
+  Future<void> _openingMessages() async {
+    await _checkPendingDeletion();
+    if (mounted) await WhatsNew.maybeShow(context);
+    if (mounted) await _promo.maybeShow(context);
   }
 
   /// R59: signing in during the 7-day grace period offers to keep the account.
@@ -578,7 +602,10 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   bool _wasLocked = false;
   void _afterUnlock() {
     final locked = AppLock.instance.locked;
-    if (_wasLocked && !locked) unawaited(_takeIncomingShare());
+    if (_wasLocked && !locked) {
+      unawaited(_takeIncomingShare());
+      if (mounted) unawaited(_promo.maybeShow(context));
+    }
     _wasLocked = locked;
   }
 

@@ -6,7 +6,6 @@ import 'package:onespace/theme/scene.dart';
 
 import '../auth/app_lock_tile.dart';
 import '../profile/change_password_screen.dart';
-import '../notifications/announcement_settings.dart';
 import 'account_data_screen.dart';
 import '../spaces/my_space_screen.dart';
 import '../profile/account_surfaces.dart';
@@ -130,12 +129,6 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
         () => preference('language'),
         tags: tt('Preferred currency'),
       ),
-      item(
-        Icons.notifications_none_outlined,
-        tt('Notifications'),
-        () => push(const AnnouncementSettingsScreen()),
-        tags: tt('OneSpace announcements'),
-      ),
     ]);
     group(tt('Our relationship'), [
       item(
@@ -221,6 +214,8 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
             tt('Download my data · Delete my account'),
             tt('Privacy'),
             tt('Share usage statistics'),
+            tt('Notifications'),
+            tt('News and ideas'),
           ].join(' '),
         ),
       ]);

@@ -4,42 +4,59 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../profile/account_surfaces.dart';
+import '../settings/account_data_screen.dart';
+import 'promo_message.dart';
 
-/// Account-level announcements are separate from device push permission,
-/// reminder schedules, and the local usage statistics preference.
-class AnnouncementSettingsScreen extends StatelessWidget {
-  const AnnouncementSettingsScreen({super.key});
+/// D219: no answer yet means on for Android, once the messages are live, and
+/// off for iPhone.
+class AnnouncementChoice {
+  const AnnouncementChoice({
+    required this.enabled,
+    this.ask = false,
+    this.popup = false,
+    this.popupId,
+  });
+  final bool enabled, ask;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Messages are live and this person accepts them on this kind of phone.
+  final bool popup;
+
+  /// The message the server allows now. Null on a backend without 0360, where
+  /// the newest unread one counts.
+  final String? popupId;
+
+  static Future<AnnouncementChoice> read() async {
     final db = Supabase.instance.client;
-    return Scaffold(
-      appBar: AppBar(title: Text(tt('Notification settings'))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(18),
-              children: [
-                AnnouncementPreference(
-                  currentUser: () => db.auth.currentUser?.id,
-                  read: () => db.rpc<bool>('get_announcement_consent'),
-                  write: (on) => db.rpc<bool>(
-                    'set_announcement_consent',
-                    params: {'p_enabled': on},
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    try {
+      final reply = await db.rpc<Map<String, dynamic>>(
+        'get_announcement_choice',
+        params: {'p_platform': promoPlatform},
+      );
+      return AnnouncementChoice(
+        enabled: reply['enabled'] == true,
+        ask: reply['ask'] == true,
+        popup:
+            reply['popup'] == true &&
+            (!reply.containsKey('popup_id') || reply['popup_id'] != null),
+        popupId: reply['popup_id']?.toString(),
+      );
+    } on PostgrestException catch (e) {
+      // A backend without 0356 only knows the earlier yes or no.
+      if (e.code != 'PGRST202') rethrow;
+      return AnnouncementChoice(
+        enabled: await db.rpc<bool>('get_announcement_consent'),
+      );
+    }
   }
+
+  static Future<bool> write(bool on) => Supabase.instance.client.rpc<bool>(
+    'set_announcement_consent',
+    params: {'p_enabled': on},
+  );
 }
 
+/// The switch in Me > Your data and account. It is separate from the phone's
+/// own permission, from reminders and from the usage statistics preference.
 class AnnouncementPreference extends StatefulWidget {
   const AnnouncementPreference({
     super.key,
@@ -47,6 +64,11 @@ class AnnouncementPreference extends StatefulWidget {
     required this.read,
     required this.write,
   });
+
+  AnnouncementPreference.live({super.key})
+    : currentUser = (() => Supabase.instance.client.auth.currentUser?.id),
+      read = (() async => (await AnnouncementChoice.read()).enabled),
+      write = AnnouncementChoice.write;
 
   final String? Function() currentUser;
   final Future<bool> Function() read;
@@ -105,51 +127,35 @@ class _AnnouncementPreferenceState extends State<AnnouncementPreference>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AccountPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_enabled != null)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _enabled!,
-              onChanged: _busy ? null : _sync,
-              title: Text(tt('OneSpace announcements')),
-              subtitle: Text(
-                tt(
-                  'Get news, tips and offers from OneSpace on this account. You can turn these off at any time.',
-                ),
-              ),
-            )
-          else
-            Text(
-              tt('OneSpace announcements'),
-              style: theme.textTheme.titleMedium,
-            ),
-          const SizedBox(height: 10),
-          if (_busy) const LinearProgressIndicator(),
-          if (!_busy && _enabled == null) ...[
-            Text(
-              tt(
-                'We couldn’t confirm your choice. Check your connection and refresh.',
-              ),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: _sync, child: Text(tt('Retry'))),
-            ),
-          ],
-          Text(
-            tt(
-              'This choice does not change reminders or partner notifications. To see alerts on your phone, also allow notifications in your phone settings.',
-            ),
-            style: theme.textTheme.bodyMedium,
-          ),
-        ],
+    final on = _enabled;
+    return AccountDataSection(
+      icon: Icons.campaign_outlined,
+      title: tt('News and ideas'),
+      description: tt(
+        'Ideas for using the app, holiday wishes, news and offers from OneSpace. This does not change your reminders or partner notifications. To see them on your phone, also allow notifications in your phone settings.',
       ),
+      onToggle: on == null || _busy ? null : () => _sync(!on),
+      toggle: on == null
+          ? null
+          : AccountDataSwitch(value: on, onChanged: _busy ? null : _sync),
+      action: _busy
+          ? const LinearProgressIndicator()
+          : on != null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tt(
+                    'We couldn’t confirm your choice. Check your connection and refresh.',
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+                TextButton(onPressed: _sync, child: Text(tt('Retry'))),
+              ],
+            ),
     );
   }
 }
