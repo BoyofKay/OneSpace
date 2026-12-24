@@ -450,13 +450,17 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **App source.** Android draws its own notifications on the `onespace_updates_v1` channel, with sound and pop-up while the app is open. Reminders have Done and Snooze 1 hour. Messages and check-in requests have Reply; letters and check-ins have Read; events, trips, occasions and experiences have View. These three open the item in the app. iPhone uses matching notification categories and shows alerts while open.
 
-**Not done.** No QA build, no phone test and no Production change. The iPhone code has not been compiled. Production order: 0354, then the worker, then the app. The privacy text does not yet say that notifications continue after sign-out.
+**Verified on the owner's Android phone, 24 Dec 2026 (QA 0.1.509).** Reminders arrive with sound with the app open, with the phone locked and after signing out. Done and Snooze 1 hour were pressed on the notification and recorded in QA; the snoozed reminder came back an hour later (due 15:06, received 15:11 Riyadh, because due reminders are picked up every 5 minutes). In Production, 0354 and push worker version 12 are live; the buttons and the sound with the app open need the app update.
+
+**Not done.** The iPhone code has not been compiled, and no iPhone has received a notification. The privacy text was not checked for a line saying that notifications continue after sign-out.
 
 ### Live push delivery restored · 23 Dec 2026
 
 **Production.** Closes the incident recorded under D210. The push worker redeployed on 21 Nov required the function secret ONESPACE_PUSH_CRON_SECRET, which Production does not have, so nothing was delivered after 21 Nov 17:02 UTC. On 23 Dec the owner approved skipping the old queue and turning delivery back on. All 47 waiting items were marked `dead` with the reason "Skipped as outdated, owner approved 2026-12-23"; none was deleted. Worker version 11 falls back to the Vault secret through `push_worker_secret()`. It returned HTTP 200, and Firebase accepted one test push to the owner's registered Android phone. Receipt on the phone is not confirmed.
 
-**Open.** No iPhone has registered for push in Production. The Production Firebase iOS app and APNs key are unchecked. The live account-deletion worker already reads Vault, but its repository copy does not: do not redeploy that copy to Production before aligning it.
+**Open.** No iPhone has registered for push in Production (checked 24 Dec 2026; the App Store version came out the night before). The Firebase iOS app `com.onespace.onespace` matches the App Store. On 24 Dec the owner uploaded the production APNs key `5K3C27GMCU` of team `83YH99T3ND`. It is the provider's Hatly key, not the separate OneSpace key planned in D157; it serves the same team, but it must be replaced when the app moves to another Apple account. The Firebase app `dev.onespace.onespace` was added by mistake: do not use it.
+
+**Firebase project restored, 24 Dec 2026.** `onespace-b70a2` was deleted by accident at about 14:40 Riyadh and restored within minutes (Google Cloud, Manage resources, Resources pending deletion). Apps, API keys, service accounts and Cloud Messaging were intact, both push workers returned 200, and no notification was lost. The live account-deletion worker already reads Vault, but its repository copy does not: do not redeploy that copy to Production before aligning it.
 
 ### D215 · Link previews for promoted pages · 24 Dec 2026
 
@@ -1677,6 +1681,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 24 Dec 2026 — Notification sound, buttons and signed-out phones (D216)
 
 - `0354` applied to QA; its rollback-only regression passes there (`supabase/tests/push_signed_out_and_actions_regression.sql`). Nine push worker tests and all 729 app tests pass locally. The iPhone code passes a syntax check only. The Android Kotlin code type-checks against the Android, Firebase and Flutter libraries; no APK was built.
+
+- QA builds 507 (Firebase Messaging not declared in the app, fixed in #188) and 508 (Actions storage full) failed. Since #189 the QA APK is published straight to GitHub Releases. `qa-0.1.509` is the first build with D216 and passed the owner's phone test.
+- `push_signed_out_and_actions_regression.sql` now uses real sessions, which 0355 requires, and covers the alert after a snooze. The changed version has not been run in QA; the snooze return was confirmed on the owner's phone.
 
 ### 24 Dec 2026 — Sign in once (D217, D218)
 
