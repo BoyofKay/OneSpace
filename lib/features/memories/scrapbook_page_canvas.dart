@@ -3,6 +3,7 @@ import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
+import 'memory_photo_service.dart';
 import 'scrapbook_templates.dart';
 
 /// The picker, the live page and the exported page all use the same frames.
@@ -163,13 +164,15 @@ class ScrapbookPageCanvas extends StatelessWidget {
     super.key,
     required this.page,
     required this.photos,
-    required this.signedUrls,
+    required this.photoPaths,
     this.onPhotoTap,
     this.onTextTap,
   });
   final Map<String, dynamic> page;
   final Map<String, Map<String, dynamic>> photos;
-  final Map<String, String> signedUrls;
+
+  /// Where each photo is stored, by its id.
+  final Map<String, String> photoPaths;
   final void Function(int slot)? onPhotoTap;
   final void Function(String field)? onTextTap;
 
@@ -177,8 +180,8 @@ class ScrapbookPageCanvas extends StatelessWidget {
 
   Widget _photo(int number, ScrapbookDesign design) {
     final id = page['photo_${number}_id']?.toString();
-    final url = id == null ? null : signedUrls[id];
-    final slot = url == null
+    final path = id == null ? null : photoPaths[id];
+    final slot = path == null
         ? ColoredBox(
             color: design.accent.withAlpha(34),
             child: Center(
@@ -191,25 +194,22 @@ class ScrapbookPageCanvas extends StatelessWidget {
               ),
             ),
           )
-        : Image.network(
-            url,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Center(
+        : MemoryPhotoService.photo(
+            path,
+            waiting: Center(
+              child: CircularProgressIndicator(
+                color: design.accent,
+                strokeWidth: 2,
+              ),
+            ),
+            onError: (_) => Center(
               child: SpaceIcon(Icons.broken_image_outlined, color: design.ink),
             ),
-            loadingBuilder: (ctx, child, progress) => progress == null
-                ? child
-                : Center(
-                    child: CircularProgressIndicator(
-                      color: design.accent,
-                      strokeWidth: 2,
-                    ),
-                  ),
           );
     if (onPhotoTap == null) return slot;
     return Semantics(
       button: true,
-      label: '${url == null ? tt('Tap to add a photo') : tt('Edit')} $number',
+      label: '${path == null ? tt('Tap to add a photo') : tt('Edit')} $number',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onPhotoTap!(number),

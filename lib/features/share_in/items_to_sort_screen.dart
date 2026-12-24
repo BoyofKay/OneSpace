@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 
 import 'dart:typed_data';
@@ -5,6 +7,7 @@ import 'dart:typed_data';
 import 'saved_file_picker.dart';
 import 'share_intake_rules.dart';
 import 'shared_file_screen.dart';
+import '../../core/saved_reads.dart';
 import '../../core/editor_scaffold.dart';
 import '../notes/library_surfaces.dart';
 
@@ -51,17 +54,20 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(SavedReads.open(_load));
   }
+
+  bool? _shown;
 
   Future<void> _load() async {
     if (mounted) {
       setState(() {
-        loading = true;
+        // Another list (removed or not) starts empty; a refresh does not.
+        if (_shown != showRemoved) {
+          loading = true;
+          items = const [];
+        }
         error = null;
-        items = const [];
-        spaceId = null;
-        personalReady = false;
       });
     }
     try {
@@ -80,6 +86,8 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
         if (mounted) {
           setState(() {
             loading = false;
+            items = const [];
+            _shown = null;
             error = 'Connect a shared space first.';
           });
         }
@@ -107,9 +115,11 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
         spaceId = id;
         personalReady = personal;
         items = List<Map<String, dynamic>>.from(rows);
+        _shown = showRemoved;
         loading = false;
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;
@@ -515,7 +525,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
         context,
         art: 'inbox',
         title: Text(tt('Items to sort')),
-        subtitle: loading || error != null
+        subtitle: loading || _shown != showRemoved
             ? null
             : showRemoved
             ? tt('Removed')
@@ -537,7 +547,7 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
           ),
         ],
       ),
-      floatingActionButton: loading || error != null
+      floatingActionButton: loading || _shown != showRemoved
           ? null
           : !kIsWeb && defaultTargetPlatform == TargetPlatform.android
           ? AddFabMenu(
@@ -580,13 +590,14 @@ class _ItemsToSortScreenState extends State<ItemsToSortScreen> {
                   _load();
                 },
               ),
+            if (error != null) PlanNotice(message: tt(error!), onRetry: _load),
             if (loading)
               const Padding(
                 padding: EdgeInsets.all(32),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (error != null)
-              PlanNotice(message: tt(error!), onRetry: _load)
+            else if (error != null && _shown != showRemoved)
+              const SizedBox.shrink()
             else if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(28),

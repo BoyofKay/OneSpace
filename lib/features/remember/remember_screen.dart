@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/account_content_scope.dart';
 import '../../core/current_space_cache.dart';
 import '../hubs/feature_tiles.dart';
@@ -76,8 +77,8 @@ class _RememberScreenState extends State<RememberScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    CurrentSpaceCache.paired.addListener(_reset);
-    if (widget.active) _load();
+    _pairing = PairingWatch(_startOver);
+    if (widget.active) unawaited(SavedReads.open(_load));
   }
 
   @override
@@ -94,26 +95,43 @@ class _RememberScreenState extends State<RememberScreen>
     if (state == AppLifecycleState.resumed) _reset();
   }
 
-  void _clear() {
+  late final PairingWatch _pairing;
+
+  /// Closes what a load started; the entries on screen stay (D232).
+  void _stop() {
     ++_generation;
     for (final sub in _grants) {
       unawaited(sub.cancel());
     }
     _grants.clear();
-    _entries = const [];
     _failed = false;
     _loading = false;
   }
 
-  void _reset() {
+  void _clear() {
+    _stop();
+    _entries = const [];
+  }
+
+  /// A partner joined or left: nothing of before may stay on screen.
+  void _startOver() {
     if (!mounted) return;
     setState(_clear);
     if (widget.active) _load();
   }
 
+  void _reset() {
+    if (!mounted) return;
+    if (widget.active) {
+      _load();
+    } else {
+      setState(_stop);
+    }
+  }
+
   @override
   void dispose() {
-    CurrentSpaceCache.paired.removeListener(_reset);
+    _pairing.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _clear();
     super.dispose();
@@ -122,8 +140,8 @@ class _RememberScreenState extends State<RememberScreen>
   Future<void> _load() async {
     if (!mounted || !widget.active) return;
     setState(() {
-      _clear();
-      _loading = true;
+      _stop();
+      _loading = _entries.isEmpty;
     });
     final token = _generation;
     final db = Supabase.instance.client;
@@ -140,7 +158,7 @@ class _RememberScreenState extends State<RememberScreen>
       final scope = await AccountContentScope.load(db, legacySpaceId: space);
       if (!valid()) return;
       if (!scope.accountOwned && space == null) throw StateError('No space');
-      if (space != null) {
+      if (space != null && !SavedReads.showing) {
         for (final type in ['note', 'memory']) {
           _grants.add(
             watchObjectShares(
@@ -155,9 +173,11 @@ class _RememberScreenState extends State<RememberScreen>
         }
       }
       var incomplete = false;
+      final missing = <LibraryView>{};
       Future<List<Map<String, dynamic>>> latest(
         String table,
         String fields,
+        LibraryView kind,
       ) async {
         try {
           var query = db
@@ -174,17 +194,19 @@ class _RememberScreenState extends State<RememberScreen>
               .timeout(const Duration(seconds: 12));
         } catch (_) {
           incomplete = true;
+          missing.add(kind);
           return [];
         }
       }
 
       final groups = await Future.wait([
-        latest('notes', 'title,body'),
-        latest('memories', 'title,memory_type'),
-        latest('places', 'name,city,country'),
+        latest('notes', 'title,body', LibraryView.notes),
+        latest('memories', 'title,memory_type', LibraryView.photos),
+        latest('places', 'name,city,country', LibraryView.places),
       ]);
-      if (!valid()) return;
+      if (!valid() || (SavedReads.showing && incomplete)) return;
       final covers = <String, MemoryCover?>{};
+      var coversMissing = false;
       if (groups[1].isNotEmpty) {
         try {
           final images = await db
@@ -202,11 +224,20 @@ class _RememberScreenState extends State<RememberScreen>
             );
           }
         } catch (_) {
-          incomplete = true;
+          incomplete = coversMissing = true;
         }
       }
       if (!valid()) return;
-      final result = <LibraryEntry>[];
+      final before = {
+        if (coversMissing)
+          for (final entry in _entries)
+            if (entry.kind == LibraryView.photos) entry.id: entry,
+      };
+      final result = <LibraryEntry>[
+        // What could not be refreshed stays as it was.
+        for (final entry in _entries)
+          if (missing.contains(entry.kind)) entry,
+      ];
       for (final (i, rows) in groups.indexed) {
         for (final row in rows) {
           final date = DateTime.tryParse(row['updated_at']?.toString() ?? '');
@@ -236,8 +267,10 @@ class _RememberScreenState extends State<RememberScreen>
               title: (row['name'] ?? row['title'] ?? '').toString(),
               date: date.toLocal(),
               excerpt: excerpt,
-              path: i == 1 ? covers[id]?.path : null,
-              otherPath: i == 1 ? covers[id]?.otherPath : null,
+              path: i == 1 ? covers[id]?.path ?? before[id]?.path : null,
+              otherPath: i == 1
+                  ? covers[id]?.otherPath ?? before[id]?.otherPath
+                  : null,
               private: row['visibility'] == 'private',
             ),
           );
@@ -247,9 +280,10 @@ class _RememberScreenState extends State<RememberScreen>
       setState(() {
         _entries = result;
         _loading = false;
-        _failed = incomplete;
+        _failed = incomplete && !SavedReads.showing;
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (valid()) {
         setState(() {
           _loading = false;
@@ -267,8 +301,12 @@ class _RememberScreenState extends State<RememberScreen>
     onlyMine: _private,
     onRefresh: _load,
     onPrivate: () {
-      setState(() => _private = !_private);
-      _reset();
+      // The other list must not stay on screen under the new choice.
+      setState(() {
+        _private = !_private;
+        _clear();
+      });
+      unawaited(SavedReads.open(_load));
     },
     onOpen: widget.onOpen,
   );

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import '../../core/saved_reads.dart';
 import '../../core/editor_scaffold.dart';
 import '../remember/folio.dart';
 
@@ -33,24 +36,29 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
   Map<int, List<SelfieDay>> days = const {};
   bool loading = true, opening = false;
   int generation = 0;
+  DateTime? _shown;
   String? error;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(SavedReads.open(_load));
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final request = ++generation;
     final viewer = db.auth.currentUser?.id;
     final start = month;
     bool current() =>
         mounted && generation == request && db.auth.currentUser?.id == viewer;
     setState(() {
-      loading = true;
+      // The month on screen stays while it is refreshed.
+      if (_shown != start) {
+        loading = true;
+        days = const {};
+      }
       error = null;
-      days = const {};
     });
     try {
       if (viewer == null) throw StateError('Signed out');
@@ -95,9 +103,11 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
       }
       setState(() {
         days = out;
+        _shown = start;
         loading = false;
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (current()) {
         setState(() {
           loading = false;
@@ -109,7 +119,7 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
 
   void _shift(int by) {
     month = DateTime(month.year, month.month + by);
-    _load();
+    unawaited(SavedReads.open(_load));
   }
 
   Future<void> _add() async {
@@ -203,12 +213,14 @@ class _SelfieCalendarScreenState extends State<SelfieCalendarScreen> {
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (error != null)
-              Text(
-                tt(error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              )
             else ...[
+              if (error != null)
+                Text(
+                  tt(error!),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+            ],
+            if (!loading && (error == null || _shown == month)) ...[
               SelfieMonthGrid(
                 month: month,
                 now: now,

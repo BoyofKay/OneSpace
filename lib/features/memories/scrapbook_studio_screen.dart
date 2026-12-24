@@ -52,8 +52,6 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
 
   /// Unsaved changes per page id.
   final drafts = <String, Map<String, dynamic>>{};
-  final signed = <String, String>{};
-  final signedTimes = <String, DateTime>{};
   StreamSubscription<List<Map<String, dynamic>>>? pageChanges,
       photoChanges,
       inviteChanges;
@@ -527,9 +525,6 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     if (choice == null || !mounted) return;
     String? photoId;
     if (choice == 'existing') {
-      for (final p in photoRows) {
-        _sign(p);
-      }
       photoId = await showModalBottomSheet<String>(
         context: context,
         showDragHandle: true,
@@ -545,17 +540,17 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
                   onTap: () => Navigator.pop(ctx, p['id'].toString()),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: signed[p['id'].toString()] == null
-                        ? const ColoredBox(
-                            color: Color(0x11000000),
-                            child: Center(
-                              child: SpaceIcon(Icons.photo_outlined),
-                            ),
-                          )
-                        : Image.network(
-                            signed[p['id'].toString()]!,
-                            fit: BoxFit.cover,
-                          ),
+                    child: MemoryPhotoService.photo(
+                      p['object_path'].toString(),
+                      waiting: const ColoredBox(
+                        color: Color(0x11000000),
+                        child: Center(child: SpaceIcon(Icons.photo_outlined)),
+                      ),
+                      onError: (_) => const ColoredBox(
+                        color: Color(0x11000000),
+                        child: Center(child: SpaceIcon(Icons.photo_outlined)),
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -700,35 +695,6 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
     );
   }
 
-  void _sign(Map<String, dynamic> row) {
-    final pid = row['id'].toString();
-    final issued = signedTimes[pid];
-    if (issued != null &&
-        DateTime.now().difference(issued) < const Duration(seconds: 65)) {
-      return;
-    }
-    signedTimes[pid] = DateTime.now();
-    MemoryPhotoService(db)
-        .signedUrl(row['object_path'].toString())
-        .then(
-          (url) {
-            if (mounted) setState(() => signed[pid] = url);
-          },
-          onError: (Object e, StackTrace s) {
-            signedTimes.remove(pid);
-          },
-        );
-  }
-
-  void _resolveUrls(Map<String, dynamic> page) {
-    for (var n = 1; n <= 4; n++) {
-      final pid = page['photo_${n}_id']?.toString();
-      if (pid == null) continue;
-      final row = photoRows.where((x) => x['id'].toString() == pid).firstOrNull;
-      if (row != null) _sign(row);
-    }
-  }
-
   Widget _welcome() => ScrapbookDesignPicker(
     onPick: _create,
     busy: busy,
@@ -823,9 +789,6 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
         .clamp(0, pages.length - 1);
     final raw = pages[idx];
     final page = _merged(raw);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _resolveUrls(page);
-    });
     final pics = <String, Map<String, dynamic>>{
       for (final x in photoRows) x['id'].toString(): x,
     };
@@ -899,7 +862,10 @@ class _ScrapbookStudioScreenState extends State<ScrapbookStudioScreen> {
               child: ScrapbookPageCanvas(
                 page: page,
                 photos: pics,
-                signedUrls: signed,
+                photoPaths: {
+                  for (final row in photoRows)
+                    row['id'].toString(): row['object_path'].toString(),
+                },
                 onPhotoTap: canEdit ? (n) => _pickPhoto(raw, n) : null,
                 onTextTap: canEdit ? (f) => _editText(raw, f) : null,
               ),

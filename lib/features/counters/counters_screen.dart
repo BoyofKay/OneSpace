@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import '../../core/saved_reads.dart';
 import '../../core/record_list_top_actions.dart';
 
 import 'package:onespace/theme/space_design.dart';
@@ -300,7 +303,7 @@ class _CountersScreenState extends State<CountersScreen> {
   @override
   void initState() {
     super.initState();
-    _load(openInitial: true);
+    unawaited(SavedReads.open(() => _load(openInitial: true)));
   }
 
   Future<void> _load({bool openInitial = false}) async {
@@ -316,7 +319,7 @@ class _CountersScreenState extends State<CountersScreen> {
         if (mounted) setState(() => loading = false);
         return;
       }
-      final p = await SpacePeople.load();
+      final peopleLoad = SpacePeople.load();
       final me = db.auth.currentUser?.id;
       var query = db.from('space_counters').select();
       query = sc == null
@@ -326,7 +329,9 @@ class _CountersScreenState extends State<CountersScreen> {
                   ? 'private_space_id.eq.$me'
                   : 'private_space_id.eq.$me,space_id.eq.${sc.sharedSpaceId}',
             );
+      // One round (D232; was names first, then the counters).
       final rows = await query.isFilter('archived_at', null).order('on_date');
+      final p = await peopleLoad;
       scope = sc;
       final out = <CounterPoint>[
         for (final r in rows)
@@ -340,6 +345,7 @@ class _CountersScreenState extends State<CountersScreen> {
         loading = false;
         error = null;
       });
+      if (SavedReads.showing) return;
       if (openInitial && widget.initialId != null) {
         final hit = out
             .where(
@@ -351,6 +357,7 @@ class _CountersScreenState extends State<CountersScreen> {
         if (hit != null) _open(hit);
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;

@@ -8,6 +8,7 @@ import 'package:onespace/features/connect/connect_surfaces.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
 import '../../core/editor_scaffold.dart' show AddFab, EditorScaffold;
@@ -40,7 +41,7 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
   @override
   void initState() {
     super.initState();
-    load();
+    unawaited(SavedReads.open(load));
   }
 
   Future<void> load() async {
@@ -84,6 +85,7 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
         letters = rows;
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;
@@ -372,10 +374,11 @@ class _CoupleLettersScreenState extends State<CoupleLettersScreen> {
                 ),
                 const SizedBox(height: 14),
               ],
+              if (error != null) Text(tt(error!)),
               if (loading)
                 const Center(child: CircularProgressIndicator())
-              else if (error != null)
-                Text(tt(error!))
+              else if (error != null && letters == null)
+                const SizedBox.shrink()
               else if (spaceId == null && !personalReady)
                 Text(tt('Connect your shared space first.'))
               else if (data.isEmpty && !waiting)

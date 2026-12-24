@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:onespace/core/app_env.dart';
+import 'package:onespace/core/stored_photo.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
@@ -129,16 +130,25 @@ class PromoArt extends StatelessWidget {
     final link = uploaded(name);
     final picture = photo(name);
     if (link != null || picture != null) {
-      final image = Image(
-        image: link != null
-            ? NetworkImage(link)
-            : AssetImage(picture!) as ImageProvider,
-        fit: BoxFit.cover,
-        width: large ? double.infinity : width,
-        height: large ? null : width,
-        excludeFromSemantics: true,
-        errorBuilder: bell,
-      );
+      final image = link != null
+          ? StoredPhoto(
+              bucket: 'onespace-promo',
+              path: link,
+              signedUrl: () async => link,
+              width: large ? double.infinity : width,
+              height: large ? null : width,
+              excludeFromSemantics: true,
+              waiting: const SizedBox.shrink(),
+              onError: (_) => bell(context, link, null),
+            )
+          : Image.asset(
+              picture!,
+              fit: BoxFit.cover,
+              width: large ? double.infinity : width,
+              height: large ? null : width,
+              excludeFromSemantics: true,
+              errorBuilder: bell,
+            );
       return large
           ? AspectRatio(aspectRatio: 16 / 9, child: image)
           : ClipRRect(borderRadius: BorderRadius.circular(14), child: image);

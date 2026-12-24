@@ -4,6 +4,7 @@ import 'package:onespace/theme/space_icon.dart';
 
 import 'trip_journal.dart';
 import 'journey_sections.dart';
+import '../../core/stored_photo.dart';
 import '../../core/item_menu.dart';
 import '../../core/form_kit.dart';
 import '../../core/editor_scaffold.dart';
@@ -138,6 +139,25 @@ class TravelDocumentService {
   Future<String> privateUrl(String objectPath, {String? bucketId}) => db.storage
       .from(bucketId ?? TripDocumentRules.bucket)
       .createSignedUrl(objectPath, 90);
+
+  /// A photo of the trip, kept on the phone after the first view.
+  Widget photo(
+    Map<String, dynamic> doc, {
+    required BoxFit fit,
+    required Widget unavailable,
+    int? cacheWidth,
+  }) {
+    final path = doc['object_path'].toString();
+    final bucketId = doc['storage_bucket_id']?.toString();
+    return StoredPhoto(
+      bucket: bucketId ?? TripDocumentRules.bucket,
+      path: path,
+      signedUrl: () => privateUrl(path, bucketId: bucketId),
+      fit: fit,
+      cacheWidth: cacheWidth,
+      onError: (_) => unavailable,
+    );
+  }
 }
 
 class TripDocumentsSection extends StatefulWidget {
@@ -420,12 +440,12 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
     if (busy) return;
     setState(() => error = null);
     try {
-      final url = await service.privateUrl(
-        doc['object_path'].toString(),
-        bucketId: doc['storage_bucket_id']?.toString(),
-      );
-      if (!mounted) return;
       if (doc['mime_type'] == 'application/pdf') {
+        final url = await service.privateUrl(
+          doc['object_path'].toString(),
+          bucketId: doc['storage_bucket_id']?.toString(),
+        );
+        if (!mounted) return;
         final opened = await launchUrl(
           Uri.parse(url),
           mode: LaunchMode.externalApplication,
@@ -441,11 +461,11 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
                 InteractiveViewer(
                   minScale: 0.8,
                   maxScale: 5,
-                  child: Image.network(
-                    url,
+                  child: service.photo(
+                    doc,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stack) => Padding(
-                      padding: EdgeInsets.all(24),
+                    unavailable: Padding(
+                      padding: const EdgeInsets.all(24),
                       child: Text(tt('Image unavailable.')),
                     ),
                   ),
@@ -622,8 +642,8 @@ class _TripDocumentsSectionState extends State<TripDocumentsSection> {
   }
 }
 
-/// A preview is explicit and temporary. Fetch a fresh signed URL only while
-/// visible, after checking the photo is still attached to the same active item.
+/// A preview is explicit and temporary, and shown only after checking the photo
+/// is still attached to the same active item.
 class TripPhotoPreview extends StatefulWidget {
   const TripPhotoPreview({
     super.key,
@@ -639,8 +659,8 @@ class TripPhotoPreview extends StatefulWidget {
 }
 
 class _TripPhotoPreviewState extends State<TripPhotoPreview> {
-  late final Future<String?> photo = load();
-  Future<String?> load() async {
+  late final Future<Map<String, dynamic>?> photo = load();
+  Future<Map<String, dynamic>?> load() async {
     final db = Supabase.instance.client;
     final user = db.auth.currentUser?.id;
     if (user == null) return null;
@@ -659,10 +679,7 @@ class _TripPhotoPreviewState extends State<TripPhotoPreview> {
         !journeyValue(doc['mime_type']).startsWith('image/')) {
       return null;
     }
-    return TravelDocumentService(db).privateUrl(
-      doc['object_path'].toString(),
-      bucketId: doc['storage_bucket_id']?.toString(),
-    );
+    return doc;
   }
 
   @override
@@ -677,18 +694,18 @@ class _TripPhotoPreviewState extends State<TripPhotoPreview> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            FutureBuilder<String?>(
+            FutureBuilder<Map<String, dynamic>?>(
               future: photo,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (!snapshot.hasData) return unavailable;
-                return Image.network(
+                return TravelDocumentService(Supabase.instance.client).photo(
                   snapshot.data!,
                   fit: BoxFit.cover,
                   cacheWidth: 1000,
-                  errorBuilder: (context, error, stack) => unavailable,
+                  unavailable: unavailable,
                 );
               },
             ),

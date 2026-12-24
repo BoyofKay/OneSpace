@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/current_space_cache.dart';
 import '../calendar/calendar_rules.dart';
 import 'experience.dart';
@@ -41,8 +44,8 @@ class _HomeOverviewState extends State<HomeOverview>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    CurrentSpaceCache.paired.addListener(_reset);
-    if (widget.active) _load();
+    _pairing = PairingWatch(_startOver);
+    if (widget.active) unawaited(SavedReads.open(_load));
   }
 
   @override
@@ -50,7 +53,6 @@ class _HomeOverviewState extends State<HomeOverview>
     super.didUpdateWidget(oldWidget);
     if (!widget.active) {
       _request++;
-      _data = null;
     } else if (!oldWidget.active ||
         oldWidget.refreshToken != widget.refreshToken) {
       _reset();
@@ -62,20 +64,26 @@ class _HomeOverviewState extends State<HomeOverview>
     if (state == AppLifecycleState.resumed) _reset();
   }
 
+  late final PairingWatch _pairing;
+
+  /// Refreshes behind what is on screen (D232).
   void _reset() {
     _request++;
     if (!mounted || !widget.active) return;
-    setState(() {
-      _data = null;
-      _failed = false;
-    });
+    setState(() => _failed = false);
     _load();
+  }
+
+  /// A partner joined or left: nothing of before may stay on screen.
+  void _startOver() {
+    _data = null;
+    _reset();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    CurrentSpaceCache.paired.removeListener(_reset);
+    _pairing.dispose();
     super.dispose();
   }
 
@@ -105,10 +113,10 @@ class _HomeOverviewState extends State<HomeOverview>
         _failed = false;
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (valid()) {
         setState(() {
-          _data = null;
-          _failed = true;
+          _failed = _data == null;
         });
       }
     }

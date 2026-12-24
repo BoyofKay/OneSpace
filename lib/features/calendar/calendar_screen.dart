@@ -9,6 +9,7 @@ import '../counters/counter_source_actions.dart';
 import 'holiday_sources_panel.dart';
 import 'account_holiday_countries.dart';
 import 'couple_day_view.dart';
+import '../../core/saved_reads.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
 import '../plans/plans_screen.dart';
@@ -104,6 +105,10 @@ class _CalendarScreenState extends State<CalendarScreen>
   String? _holidayError;
   int _extrasVersion = 0;
   int _loadVersion = 0;
+
+  /// Something is on screen; a refresh then happens behind it (D232).
+  bool _shown = false;
+  late bool _linkedEventOpen = widget.initialEventId != null;
   String? _watchedSpace;
   RealtimeChannel? _changes;
   StreamSubscription<List<Map<String, dynamic>>>? _shareWatcher;
@@ -115,7 +120,7 @@ class _CalendarScreenState extends State<CalendarScreen>
     if (widget.initialDay != null) {
       _selected = CalendarRules.day(widget.initialDay!);
     }
-    if (widget.active) _load();
+    if (widget.active) unawaited(SavedReads.open(_load));
   }
 
   @override
@@ -250,16 +255,8 @@ class _CalendarScreenState extends State<CalendarScreen>
     final stopwatch = Stopwatch()..start();
     if (mounted) {
       setState(() {
-        _loading = !OneSpaceEnv.usesLegacyBackend || _spaceId == null;
+        _loading = !_shown;
         _error = null;
-        // Do not keep former-couple data on screen during a scope refresh.
-        if (!OneSpaceEnv.usesLegacyBackend) {
-          _events = const [];
-          _tasks = const [];
-          _daysOff = const [];
-          _occasions = const [];
-          _holidays = const [];
-        }
       });
     }
     try {
@@ -289,9 +286,22 @@ class _CalendarScreenState extends State<CalendarScreen>
         });
         return;
       }
+      // Do not keep former-couple data on screen.
+      if (_shown && _spaceId != id) {
+        setState(() {
+          _shown = false;
+          _loading = true;
+          _events = const [];
+          _tasks = const [];
+          _daysOff = const [];
+          _couple = const [];
+          _occasions = const [];
+          _holidays = const [];
+        });
+      }
       _spaceId = id;
       _personalReady = personalReady;
-      _watchChanges(id);
+      if (!SavedReads.showing) _watchChanges(id);
       final cached = id == null
           ? null
           : CurrentSpaceCache.instance.memberNamesFor(id);
@@ -305,6 +315,11 @@ class _CalendarScreenState extends State<CalendarScreen>
       final eventScope = OneSpaceEnv.usesLegacyBackend
           ? ''
           : 'private_space_id,';
+      // The working week travels with the events, not after them.
+      final couple = OneSpaceEnv.usesLegacyBackend
+          ? Future.value(const <CouplePerson>[])
+          : CouplePerson.load(id)
+                .catchError((Object _) => const <CouplePerson>[]);
       final results = await Future.wait<List<Map<String, dynamic>>>([
         (OneSpaceEnv.usesLegacyBackend
                 ? _client
@@ -350,22 +365,20 @@ class _CalendarScreenState extends State<CalendarScreen>
             .order('off_date')
             .limit(500),
       ]).timeout(const Duration(seconds: 15));
-      if (!OneSpaceEnv.usesLegacyBackend) {
-        try {
-          _couple = await CouplePerson.load(id);
-        } catch (_) {
-          _couple = const [];
-        }
-      }
+      final people = await couple;
       if (!mounted || version != _loadVersion) return;
       setState(() {
+        _couple = people;
         _events = results[0];
         _tasks = results[1];
         _daysOff = results[2];
-        if (widget.initialEventId != null) {
+        _shown = true;
+        if (_linkedEventOpen) {
           final event = results[0]
               .where((row) => row['id'] == widget.initialEventId)
               .firstOrNull;
+          // The copy on the phone may not have a new event yet.
+          _linkedEventOpen = event == null && SavedReads.showing;
           final date = DateTime.tryParse(
             event?['event_date']?.toString() ?? '',
           );
@@ -382,6 +395,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       );
       unawaited(_loadExtras(id));
     } on PostgrestException catch (e) {
+      if (SavedReads.showing) return;
       if (mounted && version == _loadVersion) {
         setState(() {
           _error = e.message;
@@ -389,6 +403,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted && version == _loadVersion) {
         setState(() {
           _error = tr(context, 'loadFailed');
@@ -490,6 +505,7 @@ class _CalendarScreenState extends State<CalendarScreen>
             : HolidayMessages.unavailable(missing);
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted && request == _extrasVersion) {
         setState(
           () => _holidayError = 'Regional holidays are unavailable. Personal events are unaffected.',

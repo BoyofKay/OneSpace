@@ -3,6 +3,7 @@ import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
 import 'library_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/item_menu.dart';
 import '../../core/editor_scaffold.dart';
 
@@ -53,7 +54,7 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(SavedReads.open(_load));
   }
 
   @override
@@ -96,8 +97,9 @@ class _NotesScreenState extends State<NotesScreen> {
   );
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
-      _loading = true;
+      _loading = _stream == null;
       _error = null;
     });
     try {
@@ -126,6 +128,7 @@ class _NotesScreenState extends State<NotesScreen> {
                         .order('updated_at', ascending: false))
             : _scopedNotes();
       });
+      if (SavedReads.showing) return;
       if (id != null) _watchGrants(id);
       if ((id != null || !OneSpaceEnv.usesLegacyBackend) &&
           widget.initialNoteId != null &&
@@ -147,11 +150,15 @@ class _NotesScreenState extends State<NotesScreen> {
         } catch (_) {}
       }
     } on PostgrestException catch (e) {
+      if (SavedReads.showing) return;
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) setState(() => _error = tr(context, 'loadFailed'));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && (!SavedReads.showing || _stream != null)) {
+        setState(() => _loading = false);
+      }
     }
   }
 
