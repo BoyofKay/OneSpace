@@ -291,6 +291,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D216 | 24 Dec 2026 | **Phone notifications (owner):** they must sound and pop up with the app open or closed. A signed-out phone keeps receiving normal, full notifications ("there is no secrets here"; the owner declined a general notice without content). Notifications carry suitable buttons, such as Snooze on reminders. Engineering limits: the previous account's notifications stop when another account registers the phone, and a signed-out phone goes silent while that account's deletion is pending. | **Active, QA backend only; needs an app update** |
 | D217 | 24 Dec 2026 | **Stay signed in, with phone unlock (owner chose this option):** people stay signed in and open the app with face, fingerprint or phone PIN, prompted automatically; the password is the fallback. One page serves sign-in and the locked state. A link or text shared from another app can be saved to Items to sort, privately, without unlocking (owner: unlocking first "is not convenient"). Deleting the account asks for the password. "Sign out of all devices" ends every sign-in and stops notifications on the other phones (exception to D216, for a lost phone). Unused sign-ins end after 90 days. | **Unlock on opening, and the 90-day status, OVERRIDDEN by D218 (24 Dec 2026)**; the rest is active, QA only |
 | D218 | 24 Dec 2026 | **Sign in once, 90 days idle (owner: other apps "are always signed in without requiring unlocking"):** the app opens directly, with no face, fingerprint, PIN or password. Each use renews the sign-in; after 90 days without use it asks to sign in again. App lock stays as an optional switch in Settings > Privacy, off by default and kept per account on each phone, so the published privacy text and FAQ stay true. Accepted trade-off: whoever holds the unlocked phone can open the app. | **Active, QA only; needs an app update. The owner saved the 90-day setting in QA on 24 Dec** |
+| D219 | 24 Dec 2026 | **Founder years can start before everyone else's free month (owner: Founders "should see the subscription and the year should start counting").** Extends D192. A separate Founder start date; each year counts from that date or from registration, whichever is later. Everyone else keeps open access with no subscription screen until the general start, which never moves a running Founder year. The owner sets up the store plans and starts the general month later. | **Built and tested in QA. Production installation and the Founder start each wait for the owner's approval** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -364,6 +365,14 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D219 · Founder years first · 24 Dec 2026
+
+**Database.** `0356_founder_first_subscriptions.sql` is applied to QA and starts nothing. QA keeps its single start date. Production has none of 0348 to 0356. Production order: 0348, 0350, 0351, 0356 (never 0349), then deploy `onespace-store-receipt` with JWT verification and leave `ONESPACE_STORE_ENABLED` unset. After that every account still reads `disabled`, so nothing changes for users. `supabase/production/start_founder_years.sql` is the one-time Founder start. The general start is `rollout_at`, set later.
+
+**What Founders see.** Me → Subscription with "Founder year" and its end date. App 1.1.0 also shows a store error and "Price unavailable" until the store plans exist. The next app version hides both, and Restore purchases, while no plans are offered. On 24 Dec Production had 8 Founder accounts out of 20.
+
+**Open.** Purchases need the general start. The purchase checker refuses store test purchases, so the test purchase on both phones still needs its own safe route. If the general start is still unset when the first Founder years end, the server keeps access open, but the app shows an ending notice in the last three days and can block new items while offline; set the general start before then.
 
 ### D217 and D218 · Sign in once · 24 Dec 2026
 
@@ -1618,6 +1627,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - The first version asked for the phone unlock on every opening. The owner found it too complicated the same day, so it became an optional switch (D218).
 - `0355` applied to QA; its rollback-only regression passes there (`supabase/tests/sign_out_everywhere_regression.sql`). The security advisor lists the new function only as callable by signed-in users, which is intended. All 753 app tests pass, including one that reproduces the wrong sign-out. Removed the unused `SavedSessionLogin` page. No APK built, no phone test, no Production change.
 
+### 24 Dec 2026 — Founder years first (D219)
+
+- `0356` applied to QA; its rollback-only regression passes there (`supabase/tests/founder_first_subscriptions.sql`). The security advisor shows nothing new from it. All 755 app tests pass locally. No APK built, no phone test, no Production change.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1625,6 +1638,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-cbzpuq` | 24 Dec 2026 | D219 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |
 | `iteration/2026-12-23-positioning` | 23 Dec 2026 | D212 app positioning and store listings |
 | `iteration/2026-12-23-mobile-navigation` | 23 Dec 2026 | D211 project book only |
