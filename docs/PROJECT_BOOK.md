@@ -293,6 +293,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D218 | 24 Dec 2026 | **Sign in once, 90 days idle (owner: other apps "are always signed in without requiring unlocking"):** the app opens directly, with no face, fingerprint, PIN or password. Each use renews the sign-in; after 90 days without use it asks to sign in again. App lock stays as an optional switch in Settings > Privacy, off by default and kept per account on each phone, so the published privacy text and FAQ stay true. Accepted trade-off: whoever holds the unlocked phone can open the app. | **Active, QA only; needs an app update. The owner saved the 90-day setting in QA on 24 Dec** |
 | D219 | 24 Dec 2026 | **Automatic come-back, idea and holiday messages (owner):** people who stop opening the app get a different message after 7, 14, 30 and 60 days, then nothing, holidays included, until they return. Active people get an idea every two weeks. Holidays follow the person's holiday countries, most with an early message two weeks before; no Ramadan or Eid messages. At most one automatic message a week, 10:00 to 20:00 in the person's time zone, or server time (UTC) when it is unknown (owner). The switch "News and ideas" is in Me > Your data and account and **starts on for Android and off for iPhone** (owner, told of the Saudi consent rule); one question is asked once. | **Active, QA only; needs an app update.** Replaces the "off by default" choice of 0352 for Android |
 | D220 | 24 Dec 2026 | **Founder years can start before everyone else's free month (owner: Founders "should see the subscription and the year should start counting").** Extends D192. A separate Founder start date; each year counts from that date or from registration, whichever is later. Everyone else keeps open access with no subscription screen until the general start, which never moves a running Founder year. The owner sets up the store plans and starts the general month later. | **Installed on Production, switched off, 24 Dec (owner approved). The owner chose to start Founder years when the next app update is live in the stores** |
+| D221 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0358); needs an app update for uploaded photos** |
+| D222 | 24 Dec 2026 | **Notices when access ends (owner: "we forgot the automatic notifications for the expired subscriptions"):** 3 days before a free period, a Founder year or a cancelled plan ends, a month before a Founder year ends, when access has ended, and two invitations 7 and 30 days later. A plan that renews by itself, and a person whose partner's plan carries on, get nothing. Notices about a person's own access do not depend on "News and ideas"; the invitations do, and count toward one a week. People whose access ended get no ideas or holiday messages, because they cannot add anything. | **Active, QA only (0359).** Moments and words are Claude's proposal; the owner can edit the words in Command |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -367,6 +369,16 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 24 Dec 2026)
 
+### D222 · Subscription notices · 24 Dec 2026
+**State.** 0359 is on QA with an hourly job (33 past). Needs 0348, 0350, 0351, 0357 and 0358, in that order, before Production. Nobody receives a notice while subscriptions are off for them.
+**How it works.** `subscription_notice_tick` compares `subscription_status` with `private.subscription_watch`, which remembers the last access a person had, so a partner's ended or unlinked plan is noticed too. A paid plan waits 24 hours before "ended" because a store can confirm a renewal late. `{date}` in the words becomes the end date.
+**Test.** In QA, Command → Communications → Subscription → Test. For the real rule, use the scenarios in Me → Subscription and wait for the job between 10:00 and 20:00.
+
+### D221 · Managing automatic messages · 24 Dec 2026
+**State.** 0358 is on QA and the messages are switched on there. Command 1.12.0 has the page. Apps up to 0.1.510 show new words, links and dates; an uploaded photo needs the next app build (older ones show a drawing or plain text).
+**How it works.** The Command Worker calls `ops_promo_messages` with the operations key. A photo is cut to 1200×675 JPEG in the browser and stored in the public bucket `onespace-promo` under a name that the database issues for five minutes; it cannot be replaced or deleted through the API. A test is marked `promo.test` and skips the pause, the hours, the weekly limit and the person's choice; the database refuses tests outside QA.
+**Remember.** A function called over the API must not raise 40001 (it is retried) or update without `where`. QA edits do not reach Production by themselves: copy the approved texts and photos as part of the Production step, after 0356 and 0358.
+
 ### D220 · Founder years first · 24 Dec 2026
 
 **Database.** `0357_founder_first_subscriptions.sql` is applied to QA and starts nothing. QA keeps its single start date. **Production (24 Dec, owner approved):** 0348, 0350, 0351 and 0357 are applied (0349 is QA only and must never go there), and `onespace-store-receipt` is deployed with JWT verification. `ONESPACE_STORE_ENABLED` is unset, so it answers 503. The installed functions, permissions and rules match QA exactly. All 20 accounts read `disabled` with creation allowed, so nothing changed for users.
@@ -387,7 +399,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **To test on a phone.** Set `enabled` to true in QA, then `select private.promo_tick(<a time in the future>, <account id>)`. The push worker does the rest within a minute.
 
-**Open.** The owner approved merging, one QA build and switching the messages on in QA (24 Dec). No phone test yet. Production order: 0354, 0355, 0356, push worker, the app, then the switch. The website privacy text and FAQ are prepared in the website repository and must be published with the app update, not before. No iPhone was registered for push in Production on 23 Dec.
+**Open.** The owner approved merging, one QA build and switching the messages on in QA (24 Dec); 0.1.510 is published and the switch is on in QA. No phone test yet. Production order: 0354, 0355, 0356, push worker, the app, then the switch. The website privacy text and FAQ are prepared in the website repository and must be published with the app update, not before. No iPhone was registered for push in Production on 23 Dec.
 
 ### D217 and D218 · Sign in once · 24 Dec 2026
 
@@ -1641,6 +1653,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 - The first version asked for the phone unlock on every opening. The owner found it too complicated the same day, so it became an optional switch (D218).
 - `0355` applied to QA; its rollback-only regression passes there (`supabase/tests/sign_out_everywhere_regression.sql`). The security advisor lists the new function only as callable by signed-in users, which is intended. All 753 app tests pass, including one that reproduces the wrong sign-out. Removed the unused `SavedSessionLogin` page. No APK built, no phone test, no Production change.
+
+### 24 Dec 2026 — Managing automatic messages (D221)
+0358 and 0359, the Automatic messages section in Command 1.12.0, uploaded photos in the app and on Android. Subscription notices (D222) followed the same night. Checked: the three message SQL suites on a scratch database, function hashes on QA, a real photo upload and refused uploads through the QA API, Command tests, app tests and Kotlin types. QA 0.1.510 (D219) was published the same night. Not checked: the page against live QA data, a phone, iPhone.
 
 ### 24 Dec 2026 — Founder years first (D220)
 

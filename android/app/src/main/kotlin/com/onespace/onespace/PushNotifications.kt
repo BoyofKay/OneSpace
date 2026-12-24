@@ -51,6 +51,8 @@ object PushNotifications {
     /** D219: ideas and holidays, so a person can mute them alone in the phone settings. */
     private const val IDEAS_CHANNEL = "onespace_ideas_v1"
     private val ART = Regex("(photo:)?([a-z][a-z_-]{0,40})")
+    private val UPLOAD = Regex("upload:([0-9a-f-]{36})")
+    private const val MAX_PHOTO_BYTES = 700_000
     const val EXTRA_OPEN_ID = "onespace_push_id"
     const val EXTRA_OPEN_TYPE = "onespace_push_type"
     private const val PREFS = "onespace_push"
@@ -131,8 +133,23 @@ object PushNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    /** A picture that ships inside the app, never a download. Null leaves plain text. */
+    /** D221: a photo from the Command Center. Runs on the messaging thread, never the main one. */
+    private fun download(context: Context, name: String): Bitmap? {
+        val base = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("url", null) ?: return null
+        val connection = URL("$base/storage/v1/object/public/onespace-promo/$name.jpg")
+            .openConnection() as HttpURLConnection
+        return try {
+            connection.connectTimeout = 4000
+            connection.readTimeout = 4000
+            connection.instanceFollowRedirects = false
+            if (connection.responseCode != 200 || connection.contentLength > MAX_PHOTO_BYTES) null
+            else connection.inputStream.use { BitmapFactory.decodeStream(it) }
+        } catch (_: Exception) { null } finally { connection.disconnect() }
+    }
+
+    /** A picture inside the app or an uploaded photo. Null leaves plain text. */
     private fun picture(context: Context, p: PushContent): Bitmap? {
+        UPLOAD.matchEntire(p.art)?.let { return download(context, it.groupValues[1]) }
         val (photo, name) = ART.matchEntire(p.art)?.destructured ?: return null
         val file = if (photo.isEmpty()) "space/$name.png" else "promo/$name.webp"
         return try {
@@ -143,7 +160,7 @@ object PushNotifications {
     private fun addPicture(context: Context, builder: NotificationCompat.Builder, p: PushContent) {
         val picture = picture(context, p) ?: return
         builder.setLargeIcon(picture)
-        if (p.art.startsWith("photo:")) builder.setStyle(NotificationCompat.BigPictureStyle()
+        if (p.art.startsWith("photo:") || p.art.startsWith("upload:")) builder.setStyle(NotificationCompat.BigPictureStyle()
             .bigPicture(picture).bigLargeIcon(null as Bitmap?).setSummaryText(p.body))
     }
 
