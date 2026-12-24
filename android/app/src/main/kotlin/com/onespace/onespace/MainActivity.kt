@@ -317,7 +317,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // D224: tapping the icon while a photo picker is open can make Android stack a second
+        // D226: tapping the icon while a photo picker is open can make Android stack a second
         // OneSpace on top. Close it, so the person returns to what was open.
         if (!isTaskRoot && intent?.action == Intent.ACTION_MAIN &&
             intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {

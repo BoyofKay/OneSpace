@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-// D224: OneSpace opens once. Whatever other apps send goes through EntryActivity,
+// D226: OneSpace opens once. Whatever other apps send goes through EntryActivity,
 // which hands it to the one MainActivity in OneSpace's own window.
 void main() {
   final manifest = File('android/app/src/main/AndroidManifest.xml')

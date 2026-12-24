@@ -46,7 +46,7 @@
                 android:name="flutter_deeplinking_enabled"
                 android:value="false"/>
         </activity>
-        <!-- D224: everything other apps send enters here and is handed to the one MainActivity,
+        <!-- D226: everything other apps send enters here and is handed to the one MainActivity,
              so a share or link never opens a second OneSpace. -->
         <activity
             android:name="com.onespace.onespace.EntryActivity"
