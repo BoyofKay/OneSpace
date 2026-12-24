@@ -296,6 +296,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D221 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0358); needs an app update for uploaded photos** |
 | D222 | 24 Dec 2026 | **Notices when access ends (owner: "we forgot the automatic notifications for the expired subscriptions"):** 3 days before a free period, a Founder year or a cancelled plan ends, a month before a Founder year ends, when access has ended, and two invitations 7 and 30 days later. A plan that renews by itself, and a person whose partner's plan carries on, get nothing. Notices about a person's own access do not depend on "News and ideas"; the invitations do, and count toward one a week. People whose access ended get no ideas or holiday messages, because they cannot add anything. | **Active, QA only (0359).** Moments and words are Claude's proposal; the owner can edit the words in Command |
 | D223 | 24 Dec 2026 | **One editor and clear pop-up rules (owner):** customized notifications use the same editor as the automatic ones, opened blank with "Create a customized notification". A person who opens the app without touching the notification sees the message as a pop-up. A tap on the notification opens the app with that pop-up. Its button goes straight to the page, with no pop-up. | **Active in QA (0360).** A message counts as read once its pop-up is closed or answered, so leaving early does not lose it |
+| D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
+| D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **In code; needs a QA build** |
 
 ### 4.2 Override index — which decision replaced which
@@ -375,6 +377,16 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
 **Now.** Other apps reach only the invisible `EntryActivity`. It passes the item, with permission to read a shared file, to the one `MainActivity`. A second copy stacked by tapping the icon while a photo picker is open closes itself.
 **Do not** switch `MainActivity` to `singleTask`: tapping the icon would cancel an open photo picker or store payment. New share types and links go on `EntryActivity`.
+
+### D225 · Customer Notifications in Production · 24 Dec 2026
+**State.** 0354, 0355, 0356 and 0358 to 0362 are in Production (one transaction, `supabase/production/notifications_20261224.sql`). 0362 is also in QA. The master switch is off and nobody has answered the in-app question, so nobody can receive a message until the app update is out.
+**Still to do, in this order, each with the owner's approval.** Push worker, app update, website PR #79, then the master switch. This replaces the Production orders under D216 to D224.
+**Running a Production script.** `prod-db-upgrade.yml` runs one dated script as a rehearsal that is rolled back, then for real. It keeps no backup, because artifacts of a public repository are public too.
+
+### D224 · Customer Notifications page · 24 Dec 2026
+**State.** 0361 is on QA and needs 0360 before Production. Command 1.14.0 also works where 0361 is missing, without the history list.
+**Remove.** A draft is deleted. A sent one gets `removed_on`, leaves the list and stays in the history and the totals. A page that still shows a draft which was sent meanwhile is told so.
+**History.** `promo_history` gives 10 rows a page for 180 days: automatic messages per message and UTC day, customized ones per sending. Tests are not included.
 
 ### D223 · One editor and pop-up rules · 24 Dec 2026
 **State.** 0360 is on QA. It needs 0359 before Production. Command 1.13.0 shows the old text-only form only where 0360 is missing, so Production can still send plain announcements.
@@ -1682,6 +1694,16 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - QA records explained the owner's report: the pop-up came 3 to 6 seconds after opening, and the message was marked read before it was shown, so leaving in that moment lost it. It now waits 0.7 seconds, and is read when closed.
 - A review found six problems before release, all fixed: night sending for people without sleep times, an unlimited wait, a paused automatic message popping up, a tap without internet, a late read mark and the old form hidden without 0360.
 - Checked: 4 SQL suites on a scratch database, a rolled-back create, count and send on QA, 771 app tests, 392 Command tests, Command in a browser at desktop and phone width with sample data. The Android notification file was compiled; `MainActivity.kt` is compiled first by the QA build. Not checked on a phone or iPhone.
+- OneSpace #193 and Command #65 merged with the owner's approval; QA 0.1.512 and Command 1.13.0 published.
+
+### 24 Dec 2026 · Customer Notifications page (D224)
+- The owner's list for the page was built, with a full-width row for choosing who gets a notification.
+- A review found six problems before release, all fixed: the page failing without 0361, an old confirmation staying valid after a new count, a misleading "Sending…", a missing index, a history page that could not be retried and a sent notification removed as if it were a draft.
+- Checked: 5 SQL suites on a scratch database, 397 Command tests, Command in a browser at desktop and phone width with sample data. No app change and no app build.
+
+### 24 Dec 2026 · Customer Notifications in Production (D225)
+- Rehearsed against Production and rolled back, then applied. The script itself checks 32 functions against QA, that everything is off, that nobody can receive a message, and that a live app version still stops on sign-out.
+- Command 1.14.1: the Remove question takes the place of the row's buttons, and the create button says "New notification".
 
 ### 24 Dec 2026 · One OneSpace window (D226)
 - Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
