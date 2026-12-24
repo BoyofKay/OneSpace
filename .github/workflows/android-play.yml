@@ -2,7 +2,7 @@ name: Build OneSpace for Google Play
 
 # Production app (package live.onespace.app, production backend), built as an
 # Android App Bundle (.aab) signed with the Play upload key. Started by hand only.
-# Upload the .aab from this run's Artifacts to Play Console (closed testing first).
+# Upload the .aab from this run's draft GitHub Release to Play Console.
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +25,7 @@ on:
       - 'release/PRODUCTION_READY_TO_BUILD.md'
 
 permissions:
-  contents: read
+  contents: write # Saves the bundle to a draft release.
 
 concurrency:
   group: android-play-release
@@ -149,10 +149,20 @@ jobs:
             exit 1
           fi
           cp "$AAB" "OneSpace-${{ inputs.version_name || '1.0.0' }}-${{ github.run_number }}.aab"
+      # 24 Dec 2026: a draft release does not use the Actions storage quota, which was full.
+      # Only people with write access to the repository see a draft.
       - name: Keep the bundle for upload to Play Console
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.test_only && 'TEST-NOT-FOR-PLAY-' || '' }}OneSpace-Play-${{ inputs.version_name || '1.0.0' }}-${{ github.run_number }}
-          path: ${{ inputs.test_only && 'TEST-NOT-FOR-PLAY-' || '' }}OneSpace-${{ inputs.version_name || '1.0.0' }}-${{ github.run_number }}.aab
-          if-no-files-found: error
-          retention-days: 7
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version_name || '1.0.0' }}
+          PREFIX: ${{ inputs.test_only && 'TEST-NOT-FOR-PLAY-' || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${PREFIX}play-$VERSION-${{ github.run_number }}"
+          ASSET="${PREFIX}OneSpace-$VERSION-${{ github.run_number }}.aab"
+          sha256sum "$ASSET"
+          gh release create "$TAG" "$ASSET" --draft --target "${{ github.sha }}" \
+            --title "OneSpace for Google Play $VERSION (${{ github.run_number }})" \
+            --notes "Production bundle for Play Console. The owner uploads it by hand."

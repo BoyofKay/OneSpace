@@ -135,6 +135,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 
 - **Tagline (D191)** — English `All You Need. OneSpace.` · العربية `كل ما تحتاجه. في مكان واحد.`
 - **QA** · Android [`qa-0.1.506`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.506) includes D192 and the subscription simulator. D193 and D194 mobile changes are for the next combined release.
+- **Next store update · 24 Dec 2026.** Version 1.2.0, Android code 16 and iPhone build 3, both prepared and not submitted. Steps and evidence: "Live rollout" under D217 and D218.
 - **Production Android package · 22 Dec 2026 (D203).** Version 1.1.0, code 15, `live.onespace.app`. [Play run 15](https://github.com/BoyofKay/OneSpace/actions/runs/51140968619) built `OneSpace-1.1.0-15.aab` from `95349a5`. The owner uploads it manually. Use `assets/branding/play_store_512.png` on main for the separate listing icon. Build 14 was cancelled before upload.
 - **Production iOS package · 22 Dec 2026 (D203).** `onespace-ios-source-1.1.0-b2.zip` from `95349a5` for team `83YH99T3ND` (D156). The provider must confirm availability of 1.1.0 (2), supply the separate Production Firebase plist, then build, sign and verify the IPA before uploading it to the existing record. No signing or upload in this iteration.
 - **Previous Android bundle.** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
@@ -474,7 +475,21 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **Database.** `0355_sign_out_everywhere.sql` is applied to QA. `register_push_device` refuses a token whose session has ended.
 
-**Open.** No QA build or phone test yet. The owner reported saving 90 days (2160 hours) in Supabase QA, Authentication > Sessions > Inactivity timeout, on 24 Dec; not checked independently. Production order: 0354, 0355, then the app; the same setting only with approval. The password check before deletion is in the app, not enforced by the server, so that installed versions can still request deletion.
+**Tested.** QA build 0.1.509 (run 51475408359, release `qa-0.1.509`). On 24 Dec the owner confirmed on a phone that the app opens directly and that a shared link or photo opens without an unlock. Still to confirm: signed in after more than an hour; App lock, "Sign out of all devices" and the deletion password on a phone; iPhone.
+
+**Live rollout: one store update, version 1.2.0 (24 Dec).** It carries D216 to D226. The owner reported on 24 Dec that QA works, and approved steps 1, 2, 4 and 5.
+
+1. **Done.** 0346 and 0347 are in Production through `supabase/production/gift_lists_20261224.sql` (dry run 11, apply run 12). Both are recorded, and no function the app calls is missing. Never 0345 or 0349.
+2. **Done.** Production runs push worker v12, the source on `main`. A call the way the scheduler makes it returned HTTP 200 with an empty queue, so its secret, Firebase sign-in and queue work. No real notification has gone through v12 yet. To restore v11, deploy the source at `1ee9b6d` with `verify_jwt` false.
+3. **Done, reported by the owner on 24 Dec.** Supabase Production: Inactivity timeout 2160 hours. Not checked independently.
+4. Android bundle 1.2.0: **built.** [Play run 16](https://github.com/BoyofKay/OneSpace/actions/runs/51562547190) from `582998f` (app code of QA 0.1.513): version code 16, 113,255,326 bytes, SHA-256 `48bb25ec919acd65774503fc5d306adf5f3747b634c41046a9aed3864c0dce3e`. Analysis, tests, package, signature and backend checks passed. `android-play.yml` now saves the bundle in a draft GitHub Release (`play-1.2.0-16`), because Actions storage was full. Not uploaded to Google Play. **Rebuild 1.2.0 only from `582998f`, never from `main`:** since #202, `main` needs migration 0363, which Production does not have.
+5. **Package made.** `onespace-ios-source-1.2.0-b3.zip` from `582998f`, build 3, Team `83YH99T3ND`, SHA-256 `061ff1315dd56c4db67e84aca91946072bcaf3d541d66316a1dfeb9a54dfb46f`. The scan passed (511 files). Its new code has never been compiled on a Mac; the provider's `build-ios.sh` is the first test. The provider needs the Production `GoogleService-Info.plist` separately.
+6. The owner sends both to the stores.
+7. Once live in both stores: website PR #79, `supabase/production/start_founder_years.sql`, then the automatic messages switch.
+
+The wrong sign-out ends for live users only when they install the update.
+
+**Open.** The owner reported saving 90 days (2160 hours) in Supabase QA, Authentication > Sessions > Inactivity timeout, on 24 Dec; not checked independently. Production order: 0354, 0355, then the app; the same setting only with approval. The password check before deletion is in the app, not enforced by the server, so that installed versions can still request deletion.
 
 ### D216 · Notification sound, buttons and signed-out phones · 24 Dec 2026
 
