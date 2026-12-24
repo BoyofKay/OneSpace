@@ -25,7 +25,7 @@ class PromoPrompts {
     required this.asked,
     required this.setAsked,
     required this.opened,
-    this.settle = const Duration(seconds: 2),
+    this.settle = const Duration(milliseconds: 700),
     this.now = DateTime.now,
   });
 
@@ -37,16 +37,21 @@ class PromoPrompts {
       currentUser: () => db.auth.currentUser?.id,
       choice: AnnouncementChoice.read,
       answer: AnnouncementChoice.write,
-      unread: (user) => db
-          .from('space_notifications')
-          .select('id,kind,headline,detail,push_title,push_body,promo')
-          .eq('recipient_id', user)
-          .eq('kind', 'announcement')
-          .isFilter('read_at', null)
-          .not('promo', 'is', null)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle(),
+      unread: (user, only) {
+        final mine = db
+            .from('space_notifications')
+            .select(
+              'id,kind,object_id,headline,detail,push_title,push_body,promo',
+            )
+            .eq('recipient_id', user)
+            .eq('kind', 'announcement')
+            .isFilter('read_at', null)
+            .not('promo', 'is', null);
+        return (only == null ? mine : mine.eq('id', only))
+            .order('created_at', ascending: false)
+            .limit(1)
+            .maybeSingle();
+      },
       markRead: (user, id) => db
           .from('space_notifications')
           .update({'read_at': DateTime.now().toUtc().toIso8601String()})
@@ -61,7 +66,8 @@ class PromoPrompts {
   final String? Function() currentUser;
   final Future<AnnouncementChoice> Function() choice;
   final Future<bool> Function(bool) answer;
-  final Future<Map<String, dynamic>?> Function(String user) unread;
+  final Future<Map<String, dynamic>?> Function(String user, String? only)
+  unread;
   final Future<void> Function(String user, String id) markRead;
   final Future<bool> Function(String user) asked;
   final Future<void> Function(String user) setAsked;
@@ -80,27 +86,38 @@ class PromoPrompts {
   DateTime? _last;
   bool _busy = false;
 
+  /// Another page was open. Today asks again when the person comes back to it.
+  bool get waiting => _waiting;
+  bool _waiting = false;
+
   Future<void> maybeShow(BuildContext context) async {
     final started = now();
     if (_busy || (_last != null && started.difference(_last!) < _gap)) return;
     _busy = true;
+    _waiting = false;
     try {
       await opened().timeout(const Duration(seconds: 20), onTimeout: () {});
-      await Future<void>.delayed(settle);
       final user = currentUser();
+      if (user == null) return;
+      final current =
+          (await Future.wait<Object?>([choice(), Future<void>.delayed(settle)]))
+                  .first!
+              as AnnouncementChoice;
       bool clear() =>
           context.mounted &&
-          user != null &&
           currentUser() == user &&
           !AppLock.instance.locked &&
           !AppLock.instance.covered &&
           (ModalRoute.of(context)?.isCurrent ?? false);
-      // Blocked by App lock or an open page: the next opening tries again.
-      if (!clear()) return;
+      // Blocked by App lock or an open page: tried again after unlocking, on
+      // returning to Today and at the next opening.
+      if (!clear()) {
+        _waiting = true;
+        return;
+      }
       _last = started;
 
-      final current = await choice();
-      if (current.ask && !await asked(user!)) {
+      if (current.ask && !await asked(user)) {
         if (!clear() || !context.mounted) return;
         await setAsked(user);
         if (!context.mounted) return;
@@ -116,22 +133,17 @@ class PromoPrompts {
       }
       if (!current.popup) return;
 
-      final row = await unread(user!);
+      final row = await unread(user, current.popupId);
       final message = row == null ? null : PromoMessage.of(row);
       if (message == null || !message.popsUpAt(now()) || !clear()) return;
-      await markRead(user, row!['id'].toString());
-      if (!clear() || !context.mounted) return;
-      final open = await PromoDialog.show(
+      final id = row!['id'].toString();
+      if (PromoPopup.isTapped(id) || !context.mounted) return;
+      await PromoPopup.show(
         context,
-        PromoDialog(
-          art: message.art,
-          title: message.title,
-          body: message.body,
-          button: message.button,
-          quiet: tt('Not now'),
-        ),
+        row,
+        message,
+        markRead: () => markRead(user, id),
       );
-      if (open == true && context.mounted) await message.open(context);
     } catch (_) {
       // Offline, or a backend without 0356. Never block the app on this.
     } finally {

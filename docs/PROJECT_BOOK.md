@@ -295,6 +295,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D220 | 24 Dec 2026 | **Founder years can start before everyone else's free month (owner: Founders "should see the subscription and the year should start counting").** Extends D192. A separate Founder start date; each year counts from that date or from registration, whichever is later. Everyone else keeps open access with no subscription screen until the general start, which never moves a running Founder year. The owner sets up the store plans and starts the general month later. | **Installed on Production, switched off, 24 Dec (owner approved). The owner chose to start Founder years when the next app update is live in the stores** |
 | D221 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0358); needs an app update for uploaded photos** |
 | D222 | 24 Dec 2026 | **Notices when access ends (owner: "we forgot the automatic notifications for the expired subscriptions"):** 3 days before a free period, a Founder year or a cancelled plan ends, a month before a Founder year ends, when access has ended, and two invitations 7 and 30 days later. A plan that renews by itself, and a person whose partner's plan carries on, get nothing. Notices about a person's own access do not depend on "News and ideas"; the invitations do, and count toward one a week. People whose access ended get no ideas or holiday messages, because they cannot add anything. | **Active, QA only (0359).** Moments and words are Claude's proposal; the owner can edit the words in Command |
+| D223 | 24 Dec 2026 | **One editor and clear pop-up rules (owner):** customized notifications use the same editor as the automatic ones, opened blank with "Create a customized notification". A person who opens the app without touching the notification sees the message as a pop-up. A tap on the notification opens the app with that pop-up. Its button goes straight to the page, with no pop-up. | **Active in QA (0360).** A message counts as read once its pop-up is closed or answered, so leaving early does not lose it |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -368,6 +369,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D223 · One editor and pop-up rules · 24 Dec 2026
+**State.** 0360 is on QA. It needs 0359 before Production. Command 1.13.0 shows the old text-only form only where 0360 is missing, so Production can still send plain announcements.
+**Customized notifications.** A draft is a `promo_messages` row of family `custom`. It goes out once, after counting the people and typing SEND QA or SEND PRODUCTION. The approval is bound to the exact revision, audience and administrator for 10 minutes. Each person gets their own language, only with "News and ideas" on, between 10:00 and 20:00 where they live, and the next automatic message waits a week. A sent one can be copied, not edited or sent again.
+**Pop-up.** `PromoPopup` is the only way a message is shown. The Android notification sends `from` = `body` or `button`. iPhone has no button, so a tap shows the pop-up. If another page is open, the pop-up waits until the person is back on Today.
 
 ### D222 · Subscription notices · 24 Dec 2026
 **State.** 0359 is on QA with an hourly job (33 past). Needs 0348, 0350, 0351, 0357 and 0358, in that order, before Production. Nobody receives a notice while subscriptions are off for them.
@@ -1665,6 +1671,11 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 - `0356`, the push worker, the Android notification, the in-app question, pop-up and switch were built. `supabase/tests/promotional_messages.sql` simulates four months for one idle and one active account and is rolled back. A review found eight problems before release; all were fixed or checked, among them a pop-up after a no, a delayed message at night and summer in the south. `0356` and the push worker are in QA with the master switch off; the simulated months pass there too, rolled back. The security advisor shows only the intended closed tables. The Android notification code type-checks; no APK built, no phone test.
 - Production the same day, after the owner's approval: 0348, 0350, 0351, 0357 and the purchase checker installed, all switched off. No Founder year, free month or charge started.
+
+### 24 Dec 2026 · One editor and pop-up rules (D223)
+- QA records explained the owner's report: the pop-up came 3 to 6 seconds after opening, and the message was marked read before it was shown, so leaving in that moment lost it. It now waits 0.7 seconds, and is read when closed.
+- A review found six problems before release, all fixed: night sending for people without sleep times, an unlimited wait, a paused automatic message popping up, a tap without internet, a late read mark and the old form hidden without 0360.
+- Checked: 4 SQL suites on a scratch database, a rolled-back create, count and send on QA, 771 app tests, 392 Command tests, Command in a browser at desktop and phone width with sample data. The Android notification file was compiled; `MainActivity.kt` is compiled first by the QA build. Not checked on a phone or iPhone.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.

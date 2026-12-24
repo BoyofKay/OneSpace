@@ -14,11 +14,16 @@ class AnnouncementChoice {
     required this.enabled,
     this.ask = false,
     this.popup = false,
+    this.popupId,
   });
   final bool enabled, ask;
 
   /// Messages are live and this person accepts them on this kind of phone.
   final bool popup;
+
+  /// The message the server allows now. Null on a backend without 0360, where
+  /// the newest unread one counts.
+  final String? popupId;
 
   static Future<AnnouncementChoice> read() async {
     final db = Supabase.instance.client;
@@ -30,7 +35,10 @@ class AnnouncementChoice {
       return AnnouncementChoice(
         enabled: reply['enabled'] == true,
         ask: reply['ask'] == true,
-        popup: reply['popup'] == true,
+        popup:
+            reply['popup'] == true &&
+            (!reply.containsKey('popup_id') || reply['popup_id'] != null),
+        popupId: reply['popup_id']?.toString(),
       );
     } on PostgrestException catch (e) {
       // A backend without 0356 only knows the earlier yes or no.

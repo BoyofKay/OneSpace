@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -56,7 +57,7 @@ void main() {
         log.add('answer $on');
         return saveFails ? !on : on;
       },
-      unread: (_) async => unread,
+      unread: (_, _) async => unread,
       markRead: (_, id) async => log.add('read $id'),
       asked: (_) async => isAsked,
       setAsked: (_) async {
@@ -172,7 +173,61 @@ void main() {
     final log = await openApp(tester, unread: message(), asked: true);
     expect(find.text('Happy New Year'), findsOneWidget);
     expect(find.text('Start a counter'), findsOneWidget);
+    // Leaving the app now must not lose it: it is read once it is closed.
+    expect(log, isEmpty);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
     expect(log, ['read n1']);
+  });
+
+  testWidgets('A tapped notification is not shown a second time by the app', (
+    tester,
+  ) async {
+    PromoPopup.tapped('n1');
+    addTearDown(() => PromoPopup.tapped(''));
+    final log = await openApp(tester, unread: message(), asked: true);
+    expect(find.byType(PromoDialog), findsNothing);
+    expect(log, isEmpty);
+  });
+
+  testWidgets('One pop-up per message, and the phone button closes it', (
+    tester,
+  ) async {
+    final log = await openApp(tester, unread: message(), asked: true);
+    final context = tester.element(find.text('Today page'));
+    unawaited(
+      PromoPopup.show(
+        context,
+        message(),
+        PromoMessage.of(message())!,
+        markRead: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PromoDialog), findsOneWidget);
+    PromoPopup.close();
+    await tester.pumpAndSettle();
+    expect(find.byType(PromoDialog), findsNothing);
+    expect(find.text('Today page'), findsOneWidget);
+    // Not an answer, so it is not read here, and the next message can show.
+    expect(log, isEmpty);
+    var ended = false;
+    for (final id in ['n2', 'n3']) {
+      unawaited(
+        PromoPopup.show(
+          context,
+          {...message(), 'id': id},
+          PromoMessage.of(message())!,
+          markRead: () async => log.add('read $id'),
+        ).then((_) => ended = true),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PromoDialog), findsOneWidget);
+    }
+    expect(ended, isTrue);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(log, ['read n3']);
   });
 
   testWidgets('After a no, an unread message does not pop up', (tester) async {

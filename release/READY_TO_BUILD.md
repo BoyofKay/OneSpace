@@ -1,3 +1,16 @@
+# OneSpace QA — Pop-up rules for messages (24 Dec 2026, D223)
+Require-Firebase-Config: true
+
+One Android QA release. A message shows as a pop-up when the app is opened or its notification is tapped. Its button goes straight to the page. QA has 0360. No Production or store release.
+
+- Send a test. Do not touch the notification, open the app from its icon: the pop-up appears within about a second.
+- Send a test and tap the notification itself: the app opens with the pop-up.
+- Send a test and press the button in the notification: the page opens, with no pop-up, and the notification disappears.
+- Send a test, open the app and leave at once: the pop-up is still there next time.
+- Repeat the tap and the button with the app fully closed.
+
+---
+
 # OneSpace QA — Photos from the Command Center (24 Dec 2026, D221)
 Require-Firebase-Config: true
 
