@@ -3488,13 +3488,10 @@ const Map<String, String> arPhrases = {
   "Sign in with the invited email": "سجّل الدخول بالبريد المدعو",
   "Use another invitation or start a new space":
       "استخدام دعوة أخرى أو بدء مساحة جديدة",
-  "Checking for your partner’s invitation": "التحقق من دعوة شريكك",
-  "Your confirmed email may already have an invitation, even if the browser did not pass its link to OneSpace.": "قد توجد دعوة مرتبطة ببريدك الإلكتروني المؤكّد، حتى إذا لم يرسل المتصفح رابطها إلى OneSpace.",
   "Checking your invitations…": "جارٍ التحقق من دعواتك…",
   "Could not verify your invitation right now. Retry without creating another space.":
       "تعذّر التحقق من دعوتك الآن. أعد المحاولة دون إنشاء مساحة أخرى.",
   "Retry invitation lookup": "إعادة البحث عن الدعوة",
-  "Continue without an invitation": "المتابعة دون دعوة",
   "Your personal OneSpace is ready": "مساحتك الشخصية في OneSpace جاهزة",
   "Your private content stays in your account, whether you are single, paired, or reconnect with someone else. Enter an invitation to connect to a shared space.": "يبقى محتواك الخاص في حسابك، سواء كنت بمفردك أو مرتبطًا بمساحة مشتركة أو ارتبطت بشخص آخر. أدخل دعوة للانضمام إلى مساحة مشتركة.",
   "Join my partner’s space": "الانضمام إلى مساحة شريكي",

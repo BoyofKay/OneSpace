@@ -128,6 +128,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   bool inviteCollapsed = true;
   String? _lastAutoJoinKey;
   bool checkingAddressedInvite = false;
+
+  /// An invitation just replaced the first page: its buttons wait a moment, so
+  /// a tap meant for what was there before cannot accept it.
+  bool _inviteJustArrived = false;
+  Timer? _inviteArrival;
   bool joiningAddressedInvite = false;
   bool inviteLookupFailed = false;
   bool dismissedAddressedInvite = false;
@@ -221,6 +226,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     WidgetsBinding.instance.removeObserver(this);
     _requestVersion++;
     InvitationLinkInbox.instance.removeListener(_useIncomingInvite);
+    _inviteArrival?.cancel();
     invitationController.dispose();
     super.dispose();
   }
@@ -429,6 +435,10 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       focusLoading = focusItems.isEmpty;
       focusError = null;
     });
+    // Asked at the same time as Today, not after it: on a new phone each request
+    // can take a second.
+    final checkedInvitations = _canJoin;
+    if (checkedInvitations) unawaited(_resumeOrDiscoverAddressedInvite());
     try {
       // B-08: one server call for every Today section.
       final result = await client
@@ -475,7 +485,9 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         if (!mounted || request != _requestVersion) return;
         _apply(data, seenBefore: seen);
         unawaited(_loadAgendaTimes(request));
-        if (_canJoin) unawaited(_resumeOrDiscoverAddressedInvite());
+        if (_canJoin && !checkedInvitations) {
+          unawaited(_resumeOrDiscoverAddressedInvite());
+        }
         // Do not promote a saved snapshot to the Connect inbox. Only
         // surface links from a live, member-scoped response.
         widget.onConnectionChanged?.call(
@@ -987,6 +999,15 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     }
   }
 
+  void _releaseInviteButtons() {
+    _inviteArrival?.cancel();
+    if (!mounted) return;
+    _inviteArrival = Timer(const Duration(milliseconds: 600), () {
+      if (mounted) setState(() => _inviteJustArrived = false);
+    });
+  }
+
+  /// Runs behind the page: the first page and Today never wait for it.
   Future<void> _discoverAddressedInvite() async {
     if (!mounted ||
         OneSpaceEnv.usesLegacyBackend ||
@@ -1018,9 +1039,14 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(code)) {
           throw StateError('Invitation lookup returned an invalid code');
         }
+        // Someone typing or joining with a code finishes that first; the next
+        // refresh finds this invitation again.
+        if (working || invitationController.text.trim().isNotEmpty) return;
+        _inviteJustArrived = !loading;
         await InvitationLinkInbox.instance.rememberVerifiedQaAddressedCode(
           code,
         );
+        if (_inviteJustArrived) _releaseInviteButtons();
       } else if (result['status'] != 'none' &&
           result['status'] != 'already_paired' &&
           result['status'] != 'confirm_email') {
@@ -1666,46 +1692,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               (InvitationLinkInbox.instance.pendingCode != null ||
                   joiningAddressedInvite)) ...[
             _pendingInvitationPanel(),
-          ] else if (_firstPage &&
-              (checkingAddressedInvite || inviteLookupFailed)) ...[
-            _panel(
-              tt('Checking for your partner’s invitation'),
-              tt(
-                'Your confirmed email may already have an invitation, even if the browser did not pass its link to OneSpace.',
-              ),
-              Icons.mark_email_read_outlined,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (checkingAddressedInvite) ...[
-                    const LinearProgressIndicator(),
-                    const SizedBox(height: 12),
-                    Text(tt('Checking your invitations…')),
-                  ],
-                  if (inviteLookupFailed && !checkingAddressedInvite) ...[
-                    Text(
-                      tt(
-                        'Could not check your invitations right now. Try again.',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    FilledButton.icon(
-                      onPressed: _discoverAddressedInvite,
-                      icon: const SpaceIcon(Icons.refresh),
-                      label: Text(tt('Retry invitation lookup')),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => setState(() {
-                        inviteLookupFailed = false;
-                        dismissedAddressedInvite = true;
-                      }),
-                      child: Text(tt('Continue without an invitation')),
-                    ),
-                  ],
-                ],
-              ),
-            ),
           ] else if (_firstPage) ...[
             // One account-owned home, one contextual connection panel.
             // Do not offer three independent setup cards or create a
@@ -1745,6 +1731,28 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 ],
               ),
             ),
+            // Below the panel, so nothing moves when the check ends.
+            if (checkingAddressedInvite || inviteLookupFailed)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
+                  children: [
+                    Text(
+                      tt(
+                        checkingAddressedInvite ? 'Checking your invitations…' : 'Could not check your invitations right now. Try again.',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    if (!checkingAddressedInvite)
+                      TextButton.icon(
+                        onPressed: _discoverAddressedInvite,
+                        icon: const SpaceIcon(Icons.refresh),
+                        label: Text(tt('Retry invitation lookup')),
+                      ),
+                  ],
+                ),
+              ),
           ] else ...[
             HomePanes(
               lead: Column(
@@ -1907,7 +1915,9 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('completePendingInvitation'),
-          onPressed: working ? null : () => _autoJoinPending(retry: true),
+          onPressed: working || _inviteJustArrived
+              ? null
+              : () => _autoJoinPending(retry: true),
           icon: SpaceIcon(
             issue == null ? Icons.people_alt_outlined : Icons.refresh,
           ),
@@ -1925,14 +1935,14 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const Key('declinePendingInvitation'),
-            onPressed: working ? null : _declinePending,
+            onPressed: working || _inviteJustArrived ? null : _declinePending,
             icon: const SpaceIcon(Icons.close),
             label: Text(tt('Decline')),
           ),
         ],
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: working
+          onPressed: working || _inviteJustArrived
               ? null
               : () async {
                   // Preserve the invite securely for the right account.
@@ -1946,7 +1956,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         ),
         const SizedBox(height: 8),
         TextButton(
-          onPressed: working
+          onPressed: working || _inviteJustArrived
               ? null
               : () async {
                   await InvitationLinkInbox.instance.clear();
