@@ -1,3 +1,4 @@
+import 'package:onespace/features/support/rating_request.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../plans/plan_surfaces.dart';
@@ -352,6 +353,7 @@ class _CalendarEventEditorState extends State<CalendarEventEditor>
             .select('id')
             .single();
         await _createReminder(created['id'].toString(), title);
+        RatingRequest.instance.finished();
         // Do not link account-owned events into shared workspace objects.
         if (OneSpaceEnv.usesLegacyBackend || _visibility == 'shared') {
           await widget.onCreated?.call(created['id'].toString());

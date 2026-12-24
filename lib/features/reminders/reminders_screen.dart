@@ -1,3 +1,4 @@
+import 'package:onespace/features/support/rating_request.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
@@ -484,6 +485,7 @@ class _RemindersScreenState extends State<RemindersScreen>
           'p_snooze_until': snooze?.toUtc().toIso8601String(),
         },
       );
+      if (action == 'done') RatingRequest.instance.finished();
       await load(quiet: true);
     } on PostgrestException catch (e) {
       if (mounted) setState(() => error = e.message);

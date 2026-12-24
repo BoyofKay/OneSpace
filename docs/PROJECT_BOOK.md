@@ -299,6 +299,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
+| D227 | 24 Dec 2026 | **Store rating request (owner: "Yes" to asking for ratings, 24 Dec):** the stores' own rating card, asked for after something was finished and the person is back on a main page. Everyone who has used OneSpace enough is asked, whatever they think of it, because Google and Apple forbid asking for an opinion first. Me also gets a "Rate OneSpace" row. The timing is Claude's proposal. | **On branch `claude/project-thread-dpplsp`, not merged.** Home-screen widgets were designed, then dropped by the owner the same day ("forget about the widgets"); nothing was built |
 | D229 | 24 Dec 2026 | **Subscription prices by country (owner approved the table, 24 Dec):** all 174 countries in Google Play have a monthly and an annual price. The first 22 were set one by one. The European countries that Google charges in euros share EUR 3.99 / 29.99. The others follow average yearly income: $40,000 or more keeps Google's converted price, $20,000 to $40,000 about $2.99 / $21.99, $10,000 to $20,000 about $1.69 / $12.99, $4,000 to $10,000 about $1.19 / $8.99, under $4,000 about $0.79 / $5.99. The table is kept in Command Center → Subscriptions → "Prices by country", where the owner can download and edit it. It is a reference only: editing it never changes a store or what anyone pays. (D227 and D228 are used on other open branches.) | **Published 24 Dec in Command 1.15.0 (OneSpace-Command PR #68).** The store prices are separate work |
 | D230 | 24 Dec 2026 | **A private space for everyone, one shared space when an invitation is accepted (owner: "Yes, I agree and yes start build the QA"):** (1) every account has its own private space from sign-up; it closes only with the account. (2) The first screen "Your personal OneSpace is ready" stays; "Create a shared space manually" becomes **"Skip for now"**, which opens the whole app on the private space and is remembered. (3) The shared space is created when an invitation is accepted, with both people in it. Every other open invitation of either person closes. (4) Both partners own it. One action, **"Leave space"**, for both: it ends the space and deletes shared content for both, after a warning. Afterwards both see the notice and the first screen. The same applies to the partner of a deleted account, with no new empty space. (5) Someone alone in an old shared space is moved to the private space without noticing. (6) Special dates and holiday countries can be private. Invitations stay 48 hours and only for the invited email. | **QA only.** Production, including the people alone in a shared space there, needs a separate yes |
 
@@ -388,6 +389,12 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ### D229 · Subscription prices by country · 24 Dec 2026
 **State.** The approved table is the starting content in `src/lib/country-price-data.ts` (OneSpace-Command). Edits are saved in the Command Center's Cloudflare storage under `settings:country-prices:v1`, not in an app database.
 **Limits.** Dollar amounts use the exchange rates of 24 Dec 2026. Only amounts can be edited; adding a country needs a code change. The US price here and "Reference prices in USD" in Access and pricing are saved separately.
+
+### D227 · Rating request · 24 Dec 2026
+**When.** On one phone: at least 7 days since the first finished thing, on 3 different days, 5 things finished, and 125 days since the last request, which stays within Apple's three a year. "Finished" is a reminder done, a to-do done, a new event or a new memory. It waits until the person is back on a main page, and never appears together with a waiting message.
+**Do not** put an opinion question before it or open the card from a button. The "Rate OneSpace" row opens the store page instead. The store decides whether the card appears and does not tell the app.
+**QA.** The QA app is in no store, so it shows a short note where the card would come: after 3 finished things, then at most every 10 minutes. The real card needs the live app installed from Google Play or the App Store.
+**Data.** The counts stay on the phone. One usage event, `rating_request`, says that the store was asked, only with usage statistics on.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
@@ -1732,8 +1739,16 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
 - With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
 
+### 24 Dec 2026 · Rating request (D227)
+- Added with the `in_app_review` package 2.0.12, which wraps the two stores' own functions. No database change and no running cost.
+- 781 app tests pass, 7 of them new, and the QA Android app builds. Not tried on a phone. The iPhone part has not been compiled, and the real card has not been seen on either phone.
+
 ### 24 Dec 2026 · Subscription prices by country (D229)
 - [Command Center #68](https://github.com/BoyofKay/OneSpace-Command/pull/68) adds the approved price table with download and edit (1.15.0). The owner approved the full table and publishing on 24 Dec. All 407 tests and the build passed. Editing and saving were checked with simulated responses. The live page was read after publishing and shows the full table.
+
+### 24 Dec 2026 · A private space for everyone (D230)
+- The owner stopped a first draft that opened a shared space automatically, then approved the private space from sign-up, "Skip for now", a shared space on acceptance and "Leave space" for both.
+- Proved on a local copy of the QA database structure before QA: joining, both invited at once, leaving from both sides, account deletion, older app versions and privacy across every table.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
@@ -1742,6 +1757,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-dpplsp` | 24 Dec 2026 | D227 rating request |
 | `claude/project-thread-dcg684` | 24 Dec 2026 | D226 one OneSpace window |
 | `claude/project-thread-cbzpuq` | 24 Dec 2026 | D220 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |
@@ -12556,7 +12572,3 @@ All endpoints reject accidental Production environment targeting. Do not transmi
 - **No actual end-user JWT was available to run a live QA Storage upload/download**. QA deployment is active and handler/mock tests passed, but live signed-in app acceptance remains required.
 - Server reads encrypted `.osa` bytes only; the key/password never leaves the user client. Neither envelope integrity nor user-controlled encryption proves origin from OneSpace's authoritative database. A server-attested source manifest and fully captured 69-family written content remain required.
 - This prototype is Node/JavaScript; integration into Flutter/Android/iOS and independently verified external backups is not yet shipped. Media, audio, photos, videos, uploaded documents and indirect file references remain excluded.
-
-### 24 Dec 2026 · A private space for everyone (D230)
-- The owner stopped a first draft that opened a shared space automatically, then approved the private space from sign-up, "Skip for now", a shared space on acceptance and "Leave space" for both.
-- Proved on a local copy of the QA database structure before QA: joining, both invited at once, leaving from both sides, account deletion, older app versions and privacy across every table.

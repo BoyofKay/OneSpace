@@ -124,6 +124,11 @@ const Map<String, String> arPhrases = {
   'years': 'سنوات',
   "What's new": 'ما الجديد',
   'The latest changes in OneSpace': 'آخر التغييرات في OneSpace',
+  'Rate OneSpace': 'قيّم OneSpace',
+  'Tell others what you think, in the store': 'شارك رأيك مع الآخرين في المتجر',
+  'Could not open the store. Try again.': 'تعذّر فتح المتجر. حاول مرة أخرى.',
+  'QA only: the store may show its rating card here.':
+      'للاختبار فقط: قد يعرض المتجر بطاقة التقييم هنا.',
   'About and privacy': 'عن التطبيق والخصوصية',
   'What we keep, what we never do': 'ما نحفظه، وما لا نفعله أبدًا',
   // R64: help & support, themes.
