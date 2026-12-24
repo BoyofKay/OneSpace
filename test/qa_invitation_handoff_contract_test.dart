@@ -70,7 +70,7 @@ void main() {
     final source = File('lib/features/spaces/shared_space_screen.dart')
         .readAsStringSync();
     final invited = source.indexOf('joiningAddressedInvite)) ...[');
-    final general = source.indexOf('else if (spaceId == null) ...[', invited);
+    final general = source.indexOf('else if (_firstPage) ...[', invited);
     expect(invited, greaterThan(0));
     expect(general, greaterThan(invited));
     expect(
@@ -99,7 +99,7 @@ void main() {
     () {
       final source = File('lib/features/spaces/shared_space_screen.dart')
           .readAsStringSync();
-      final start = source.indexOf('else if (spaceId == null) ...[');
+      final start = source.indexOf('else if (_firstPage) ...[');
       final end = source.indexOf('if (memberCount < 2) ...[', start);
       expect(start, greaterThan(0));
       expect(end, greaterThan(start));

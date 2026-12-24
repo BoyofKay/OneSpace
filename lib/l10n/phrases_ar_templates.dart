@@ -173,6 +173,7 @@ const Map<String, String> arTemplates = {
   '{} committed item(s) have no price. Add estimates so the remaining balance is trustworthy.': '{} من العناصر المعتمدة بلا سعر. أضف تقديرات ليكون المبلغ المتبقي دقيقًا.',
   '{} item(s) use different currencies. They are not automatically subtracted from this budget.':
       '{} من العناصر بعملات مختلفة، ولا تُخصم تلقائيًا من هذه الميزانية.',
+  '{} left your shared space': 'غادر {} مساحتكما المشتركة',
   '{} left your space': 'غادر {} مساحتك',
   'You left {}\'s space': 'غادرت مساحة {}',
   'You removed {}': 'أزلت {}',

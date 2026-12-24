@@ -66,6 +66,7 @@ class SharedSpaceScreen extends StatefulWidget {
     this.onOpenCoordinate,
     this.onOpenWorld,
     this.onConnectionChanged,
+    this.onFirstPage,
     this.refreshToken = 0,
   });
 
@@ -78,6 +79,9 @@ class SharedSpaceScreen extends StatefulWidget {
   final VoidCallback? onOpenCoordinate;
   final VoidCallback? onOpenWorld;
   final ValueChanged<ConnectionSummary?>? onConnectionChanged;
+
+  /// Whether Today shows the first page (join, invite or skip for now).
+  final ValueChanged<bool>? onFirstPage;
 
   final int refreshToken;
 
@@ -347,27 +351,70 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     }
   }
 
-  /// D227: a new person gets their own space the first time the app opens. The
-  /// server does this once per account, so after leaving, being removed or
-  /// deleting a space the person still chooses: join, invite or create.
-  Future<bool> _openOwnSpace() async {
-    if (OneSpaceEnv.usesLegacyBackend) return false;
+  // D228: the first page (join, invite or skip for now) shows until the person
+  // skips it, and again after a shared space ends.
+  String get _skipKey =>
+      'onespace_first_page_skipped_v1_${client.auth.currentUser?.id}';
+  bool? _skipped;
+  bool _askedToLeaveEmptySpace = false;
+
+  /// I am using my own private space, without a partner's.
+  bool _private = false;
+
+  bool get _firstPage => (spaceId == null || _private) && _skipped != true;
+
+  Future<void> _setSkipped(bool value) async {
+    if (_skipped == value) return;
+    _skipped = value;
     try {
-      final result = await client
-          .rpc('open_my_space')
-          .timeout(const Duration(seconds: 12));
-      return result is Map && result['space_id'] != null;
-    } on PostgrestException catch (e) {
-      // A server without this function keeps the join, invite or create page.
-      if (e.code == 'PGRST202') return false;
-      rethrow;
+      await SharedPreferencesAsync().setBool(_skipKey, value);
+    } catch (_) {
+      /* Asked again next time at worst. */
     }
   }
 
-  Future<void> _load({bool mayOpenSpace = true}) async {
+  Future<void> _readSkipped() async {
+    if (_skipped != null) return;
+    try {
+      _skipped = await SharedPreferencesAsync().getBool(_skipKey) ?? false;
+    } catch (_) {
+      _skipped = false;
+    }
+  }
+
+  Future<void> _skipForNow() async {
+    await _setSkipped(true);
+    if (!mounted) return;
+    setState(() => issue = null);
+    widget.onFirstPage?.call(_firstPage);
+  }
+
+  /// Older versions opened a shared space for one person. Move that person to
+  /// their private space quietly, keeping everything they saved.
+  Future<bool> _leaveEmptySpace(Map<String, dynamic> data) async {
+    if (_askedToLeaveEmptySpace ||
+        data['is_private_space'] != false ||
+        (data['member_count'] as num?)?.toInt() != 1) {
+      return false;
+    }
+    _askedToLeaveEmptySpace = true;
+    try {
+      final moved = await client
+          .rpc('leave_empty_space')
+          .timeout(const Duration(seconds: 12));
+      // They were already using the app: no first page for them.
+      if (moved == true) await _setSkipped(true);
+      return moved == true;
+    } catch (_) {
+      return false; // Their shared space keeps working as it is.
+    }
+  }
+
+  Future<void> _load() async {
     final request = ++_requestVersion;
     final watch = Stopwatch()..start();
     if (!mounted) return;
+    await _readSkipped();
     await _loadSavedCopy();
     if (!mounted || request != _requestVersion) return;
     setState(() {
@@ -380,18 +427,12 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       // B-08: one server call for every Today section.
       final result = await client
           .rpc(
-            'onespace_today',
+            'onespace_my_today',
             params: {'p_today': CalendarRules.sqlDate(DateTime.now())},
           )
           .timeout(const Duration(seconds: 14));
       if (!mounted || request != _requestVersion) return;
       final prefs = SharedPreferencesAsync();
-      if (mayOpenSpace &&
-          (result == null || (result as Map)['space_id'] == null)) {
-        final opened = await _openOwnSpace();
-        if (!mounted || request != _requestVersion) return;
-        if (opened) return await _load(mayOpenSpace: false);
-      }
       if (result == null) {
         CurrentSpaceCache.instance.seed(client.auth.currentUser!.id, null);
         await prefs.remove(_cacheKey);
@@ -402,6 +443,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         }
       } else {
         final data = Map<String, dynamic>.from(result as Map);
+        if (await _leaveEmptySpace(data)) {
+          if (mounted && request == _requestVersion) await _load();
+          return;
+        }
+        if (!mounted || request != _requestVersion) return;
         // Some older server versions returned an empty/unpaired object
         // instead of JSON null. Either shape must reach the same
         // single invitation handoff, not three unrelated setup cards.
@@ -414,6 +460,10 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
             unawaited(_resumeOrDiscoverAddressedInvite());
           }
           return;
+        }
+        // A partner is here: when that ends, the first page comes back.
+        if (((data['member_count'] as num?)?.toInt() ?? 0) >= 2) {
+          await _setSkipped(false);
         }
         final seen = DateTime.tryParse(await prefs.getString(_seenKey) ?? '');
         if (!mounted || request != _requestVersion) return;
@@ -503,7 +553,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       final rows = await client
           .from('space_events')
           .select('id,starts_at,location,visibility,created_by,space_id')
-          .eq('space_id', id)
+          .eq(_private ? 'private_space_id' : 'space_id', _private ? user : id)
           .inFilter('id', ids)
           .timeout(const Duration(seconds: 8));
       if (!mounted ||
@@ -548,6 +598,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       widget.onConnectionChanged?.call(null);
       setState(() {
         spaceId = null;
+        _private = false;
         spaceName = null;
         memberCount = 0;
         memberDisplayNames = const [];
@@ -566,6 +617,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         membershipResolved = true;
         loading = false;
       });
+      widget.onFirstPage?.call(_firstPage);
       unawaited(_checkPendingInvite());
       return;
     }
@@ -591,6 +643,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         : DateTime.tryParse(awayItems.first['created_at']?.toString() ?? '');
     setState(() {
       spaceId = data['space_id']?.toString();
+      _private = data['is_private_space'] == true;
       spaceName = data['space_name']?.toString();
       memberCount = metric('member_count');
       memberDisplayNames = names;
@@ -637,6 +690,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       membershipResolved = true;
       loading = false;
     });
+    widget.onFirstPage?.call(_firstPage);
     unawaited(_checkPendingInvite());
   }
 
@@ -651,7 +705,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     if (!_canJoin) {
       reason =
           'You already belong to a space, so this invitation can’t be used. '
-          'To join someone else, leave or delete your current space first.';
+          'To join someone else, leave your current space first.';
     } else {
       try {
         final value = await client.rpc(
@@ -779,27 +833,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     }
   }
 
-  Future<void> _perform(Future<void> Function() action) async {
-    setState(() {
-      working = true;
-      issue = null;
-    });
-    try {
-      await action();
-      if (mounted) await _load();
-    } on PostgrestException catch (e) {
-      if (mounted) setState(() => issue = e.message);
-    } catch (_) {
-      if (mounted) setState(() => issue = tr(context, 'actionError'));
-    } finally {
-      if (mounted) setState(() => working = false);
-    }
-  }
-
-  Future<void> _create() => _perform(() async {
-    await client.rpc('create_space');
-  });
-
   /// A verified recipient who opened a link joins after authentication.
   /// QA safely resolves an obsolete/replaced link for that SAME recipient.
   /// Backend accept_invitation remains the only authority to add a member.
@@ -911,8 +944,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     }
   }
 
-  /// Without a space, or alone in my own, I can still accept an invitation.
-  /// The server closes my own space when I join; private items are kept.
+  /// Without a partner I can accept an invitation; private items are kept.
   bool get _canJoin => spaceId == null || memberCount < 2;
 
   bool get _hasActiveInvite =>
@@ -990,7 +1022,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       }
     } catch (_) {
       if (mounted &&
-          spaceId == null &&
+          _firstPage &&
           client.auth.currentUser?.id == originalUser) {
         setState(() => inviteLookupFailed = true);
       }
@@ -1568,7 +1600,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 36),
         children: [
-          if (spaceId == null) HomeHeading(tt('My OneSpace')),
+          if (_firstPage) HomeHeading(tt('My OneSpace')),
           // Pull-to-refresh already provides progress. Keep the header still
           // during background updates and surface the saved-copy warning only
           // when the network is unavailable.
@@ -1624,11 +1656,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               icon: const SpaceIcon(Icons.refresh),
               label: Text(tr(context, 'retry')),
             ),
-          ] else if (spaceId == null &&
+          ] else if (_firstPage &&
               (InvitationLinkInbox.instance.pendingCode != null ||
                   joiningAddressedInvite)) ...[
             _pendingInvitationPanel(),
-          ] else if (spaceId == null &&
+          ] else if (_firstPage &&
               (checkingAddressedInvite || inviteLookupFailed)) ...[
             _panel(
               tt('Checking for your partner’s invitation'),
@@ -1647,7 +1679,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                   if (inviteLookupFailed && !checkingAddressedInvite) ...[
                     Text(
                       tt(
-                        'Could not verify your invitation right now. Retry without creating another space.',
+                        'Could not check your invitations right now. Try again.',
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1668,7 +1700,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 ],
               ),
             ),
-          ] else if (spaceId == null) ...[
+          ] else if (_firstPage) ...[
             // One account-owned home, one contextual connection panel.
             // Do not offer three independent setup cards or create a
             // second personal store when an invitation has no code.
@@ -1685,18 +1717,24 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 children: [
                   ..._joinWithCode(),
                   const Divider(height: 30),
-                  Text(tt('No invitation yet?')),
+                  if (!_hasActiveInvite) Text(tt('No invitation yet?')),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: working ? null : _openInvitation,
                     icon: const SpaceIcon(Icons.mail_outline),
-                    label: Text(tt('Invite my partner')),
+                    label: Text(
+                      tt(
+                        _hasActiveInvite
+                            ? 'Manage invitation'
+                            : 'Invite my partner',
+                      ),
+                    ),
                   ),
-                  // The existing direct-create fallback remains available
-                  // without competing as a second onboarding card.
+                  const SizedBox(height: 4),
                   TextButton(
-                    onPressed: working ? null : _create,
-                    child: Text(tt('Create a shared space manually')),
+                    key: const Key('skipForNow'),
+                    onPressed: working ? null : _skipForNow,
+                    child: Text(tt('Skip for now')),
                   ),
                 ],
               ),
@@ -1817,8 +1855,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     );
   }
 
-  /// Accept or decline. Shown instead of the start page without a space, and
-  /// above Today for someone who already uses their own space.
+  /// Accept or decline. Shown instead of the first page, and above Today for
+  /// someone who skipped it.
   Widget _pendingInvitationPanel() => _panel(
     tt(
       OneSpaceEnv.usesLegacyBackend
@@ -1846,7 +1884,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
           ),
           const SizedBox(height: 10),
         ],
-        if (spaceId != null) ...[
+        if (!_firstPage) ...[
           Text(
             tt(
               _hasActiveInvite
@@ -1917,9 +1955,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                 },
           child: Text(
             tt(
-              spaceId == null
-                  ? 'Use another invitation or start a new space'
-                  : 'Not now',
+              _firstPage ? 'Use another invitation or skip for now' : 'Not now',
             ),
           ),
         ),
@@ -1927,7 +1963,7 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
     ),
   );
 
-  /// Someone already using their own space can still type or scan a code.
+  /// Someone using the app on their own can still type or scan a code.
   Widget _codeEntry() {
     if (!enteringCode) {
       return Align(

@@ -172,23 +172,8 @@ class VoiceAssistant {
     final ar = c.lang == 'ar';
     String l(String en, String arText) => ar ? arText : en;
     final db = Supabase.instance.client;
-    final space = await CurrentSpaceCache.instance.get();
-    if (space == null &&
-        c.action != VoiceAction.stop &&
-        c.action != VoiceAction.help &&
-        !(!OneSpaceEnv.usesLegacyBackend &&
-            (c.action == VoiceAction.note ||
-                c.action == VoiceAction.readNotes ||
-                c.action == VoiceAction.reminder ||
-                c.action == VoiceAction.readReminders ||
-                c.action == VoiceAction.reminderDone ||
-                c.action == VoiceAction.snooze))) {
-      return VoiceReply(
-        l('Connect your shared space first.', 'اربط مساحتكما المشتركة أولًا.'),
-        end: true,
-      );
-    }
-    final s = space ?? '';
+    // The space I share, or '' on my own: then everything is mine only.
+    final s = await CurrentSpaceCache.instance.sharedOrEmpty();
     try {
       switch (c.action) {
         case VoiceAction.stop:
@@ -368,6 +353,11 @@ class VoiceAssistant {
     _ => null,
   };
 
+  static String _column(String s) =>
+      s.isEmpty ? 'private_space_id' : 'space_id';
+  static String _owner(SupabaseClient db, String s) =>
+      s.isEmpty ? db.auth.currentUser!.id : s;
+
   static Future<List<Map<String, dynamic>>> _lists(
     SupabaseClient db,
     String space,
@@ -375,7 +365,7 @@ class VoiceAssistant {
     await db
         .from('tasks')
         .select('id,title,status,recurrence,recurrence_rule')
-        .eq('space_id', space)
+        .eq(_column(space), _owner(db, space))
         .isFilter('migrated_to_list', null)
         .neq('status', 'cancelled'),
   );
@@ -584,14 +574,12 @@ class VoiceAssistant {
     if (r == null) {
       if (c.action == VoiceAction.reminderDone) {
         // "I packed the chargers": maybe it is a list item.
-        final viaList = s.isEmpty
-            ? null
-            : await _tryCheckOff(
-                db,
-                s,
-                c.copyWith(action: VoiceAction.checkOff),
-                ar,
-              );
+        final viaList = await _tryCheckOff(
+          db,
+          s,
+          c.copyWith(action: VoiceAction.checkOff),
+          ar,
+        );
         if (viaList != null) return viaList;
       }
       return VoiceReply(
@@ -651,7 +639,7 @@ class VoiceAssistant {
     final mood = c.number ?? 3;
     // Alone in my own space there is nobody to share with, and the server
     // refuses a shared check-in, so it is saved as mine.
-    final shared = CurrentSpaceCache.paired.value == true;
+    final shared = s.isNotEmpty;
     if (existing.isEmpty) {
       await db.from('daily_checkins').insert({
         if (shared) 'space_id': s else 'private_space_id': me,
@@ -708,7 +696,7 @@ class VoiceAssistant {
     final events = await db
         .from('space_events')
         .select('title,starts_at')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .eq('event_date', d)
         .isFilter('archived_at', null);
     for (final e in events) {
@@ -724,7 +712,7 @@ class VoiceAssistant {
     final reminders = await db
         .from('reminders')
         .select('title,due_at')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .isFilter('archived_at', null)
         .gte('due_at', start.toUtc().toIso8601String())
         .lt(
@@ -743,7 +731,7 @@ class VoiceAssistant {
     final tasks = await db
         .from('tasks')
         .select('title')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .eq('status', 'open')
         .eq('target_date', d);
     for (final t in tasks) {
@@ -767,7 +755,7 @@ class VoiceAssistant {
     final events = await db
         .from('space_events')
         .select('title,event_date')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .gte('event_date', from)
         .lte('event_date', to)
         .isFilter('archived_at', null)
@@ -825,6 +813,11 @@ class VoiceAssistant {
     String s,
     bool ar,
   ) async {
+    if (s.isEmpty) {
+      return ar
+          ? 'لا توجد رسائل من شريكك بعد.'
+          : 'There are no letters from your partner yet.';
+    }
     final me = db.auth.currentUser!.id;
     final letter = await db
         .from('couple_letters')
@@ -857,7 +850,7 @@ class VoiceAssistant {
       await db
           .from('activities')
           .select('id,title,body')
-          .eq('space_id', s)
+          .eq(_column(s), _owner(db, s))
           .isFilter('archived_at', null),
     );
     final a = VoiceCommandRules.best(rows, (x) => x['title'].toString(), name);
@@ -913,7 +906,7 @@ class VoiceAssistant {
       await db
           .from('shared_trips')
           .select('id,title,destination,start_on,notes,status')
-          .eq('space_id', s)
+          .eq(_column(s), _owner(db, s))
           .isFilter('archived_at', null)
           .neq('status', 'cancelled')
           .order('start_on'),
@@ -984,6 +977,11 @@ class VoiceAssistant {
     String s,
     bool ar,
   ) async {
+    if (s.isEmpty) {
+      return ar
+          ? 'لم تحددا موعد اللقاء القادم بعد.'
+          : 'You haven’t set your next reunion yet.';
+    }
     final row = await db
         .from('spaces')
         .select('next_meet_on,relationship_mode')
@@ -1022,7 +1020,7 @@ class VoiceAssistant {
     final occasions = await db
         .from('occasion_plans')
         .select('title,honoree_name,occasion_on,annual')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .isFilter('archived_at', null);
     for (final o in occasions) {
       final d = OccasionRules.nextDate(
@@ -1040,7 +1038,7 @@ class VoiceAssistant {
     final events = await db
         .from('space_events')
         .select('title,event_date,recurrence')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .isFilter('archived_at', null);
     for (final e in events) {
       final d = OccasionRules.nextDate(
@@ -1053,7 +1051,7 @@ class VoiceAssistant {
     final trips = await db
         .from('shared_trips')
         .select('title,destination,start_on')
-        .eq('space_id', s)
+        .eq(_column(s), _owner(db, s))
         .isFilter('archived_at', null);
     for (final t in trips) {
       final d = DateTime.tryParse(t['start_on']?.toString() ?? '');

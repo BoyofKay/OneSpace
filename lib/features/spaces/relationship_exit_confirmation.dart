@@ -2,38 +2,29 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 
-/// QA lifecycle: explicit consent UI, not an active relationship-delete action.
-/// MySpace keeps destructive CTAs disabled until the server endpoint, physical
-/// Storage purge and two-phone isolation tests are fully verified.
-enum RelationshipExitAction { removePartner, leaveSpace, deleteSpace }
+/// Explicit consent before leaving: it ends the shared space for both (D228).
 
 class RelationshipExitConfirmation extends StatefulWidget {
   const RelationshipExitConfirmation({
     super.key,
-    required this.action,
     this.spaceName,
     this.members = const [],
   });
 
-  final RelationshipExitAction action;
   final String? spaceName;
   final List<String> members;
   static const requiredPhrase = 'DELETE SHARED CONTENT';
 
   static Future<bool> ask(
     BuildContext context, {
-    required RelationshipExitAction action,
     String? spaceName,
     List<String> members = const [],
   }) async {
     final approved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => RelationshipExitConfirmation(
-        action: action,
-        spaceName: spaceName,
-        members: members,
-      ),
+      builder: (_) =>
+          RelationshipExitConfirmation(spaceName: spaceName, members: members),
     );
     return approved == true;
   }
@@ -50,12 +41,6 @@ class _RelationshipExitConfirmationState
   bool get _matches =>
       _confirmation.text == RelationshipExitConfirmation.requiredPhrase;
 
-  String get _title => switch (widget.action) {
-    RelationshipExitAction.removePartner => 'Remove your partner?',
-    RelationshipExitAction.leaveSpace => 'Leave your shared space?',
-    RelationshipExitAction.deleteSpace => 'Delete your shared space?',
-  };
-
   @override
   void dispose() {
     _confirmation.dispose();
@@ -71,7 +56,7 @@ class _RelationshipExitConfirmationState
         color: Theme.of(context).colorScheme.error,
         size: 34,
       ),
-      title: Text(tt(_title)),
+      title: Text(tt('Leave your shared space?')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -88,7 +73,7 @@ class _RelationshipExitConfirmationState
             ],
             Text(
               tt(
-                'This action permanently ends your current shared space. '
+                'Leaving permanently ends this shared space for both of you. '
                 'All content belonging to this relationship, including shared '
                 'memories, activities, photos and messages, is permanently erased. '
                 'Neither person can recover it in OneSpace.',
@@ -150,7 +135,7 @@ class _RelationshipExitConfirmationState
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           onPressed: _matches ? () => Navigator.pop(context, true) : null,
-          child: Text(tt('Delete shared content permanently')),
+          child: Text(tt('Leave space')),
         ),
       ],
     );

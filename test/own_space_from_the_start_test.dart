@@ -14,7 +14,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// D227: Today is ready to use on the first opening, with a partner optional.
+/// D228: the app works from the private space; a partner is optional.
 void main() {
   const me = '11111111-1111-4111-8111-111111111111';
   const own = '22222222-2222-4222-8222-222222222222';
@@ -22,37 +22,29 @@ void main() {
   final code = 'ab' * 32;
 
   // A small stand-in for the server rules in 0363.
-  String? space;
+  String? shared; // the shared space, or null on my own
   var members = 0;
-  var neverHadSpace = true;
-  var functionExists = true;
   String? invitation;
   final calls = <String>[];
 
   Object? answer(String name) {
     calls.add(name);
     switch (name) {
-      case 'onespace_today':
-        return space == null
-            ? null
-            : {
-                'space_id': space,
-                'space_name': 'Our Space',
-                'member_count': members,
-                'members': [
-                  {'user_id': me, 'name': 'Sam', 'is_me': true},
-                  if (members > 1)
-                    {'user_id': own, 'name': 'Alex', 'is_me': false},
-                ],
-              };
-      case 'open_my_space':
-        final opened = space == null && neverHadSpace;
-        if (opened) {
-          space = own;
-          members = 1;
-          neverHadSpace = false;
-        }
-        return {'space_id': space, 'opened': opened};
+      case 'onespace_my_today':
+        return {
+          'space_id': shared ?? own,
+          'space_name': shared == null ? 'My space' : 'Our Space',
+          'is_private_space': shared == null,
+          'member_count': shared == null ? 1 : members,
+          'members': [
+            {'user_id': me, 'name': 'Sam', 'is_me': true},
+            if (members > 1) {'user_id': own, 'name': 'Alex', 'is_me': false},
+          ],
+        };
+      case 'leave_empty_space':
+        shared = null;
+        members = 0;
+        return true;
       case 'qa_find_my_addressed_invitation':
         return invitation == null
             ? {'status': 'none'}
@@ -60,14 +52,10 @@ void main() {
       case 'resolve_my_addressed_invitation':
         return {'status': 'ready', 'code': invitation};
       case 'accept_invitation':
-        space = theirs;
+        shared = theirs;
         members = 2;
         invitation = null;
         return theirs;
-      case 'create_space':
-        space = own;
-        members = 1;
-        return own;
     }
     return null;
   }
@@ -90,17 +78,14 @@ void main() {
       httpClient: MockClient((request) async {
         final path = request.url.path;
         final rpc = path.contains('/rpc/') ? path.split('/').last : null;
-        final missing = rpc == 'open_my_space' && !functionExists;
-        final Object? body = missing
-            ? {'code': 'PGRST202', 'message': 'not found'}
-            : rpc != null
+        final Object? body = rpc != null
             ? answer(rpc)
             : (request.headers['accept'] ?? '').contains('vnd.pgrst.object')
             ? <String, Object?>{}
             : <Object?>[];
         return http.Response(
           jsonEncode(body),
-          missing ? 404 : 200,
+          200,
           headers: {'content-type': 'application/json; charset=utf-8'},
           request: request,
         );
@@ -128,102 +113,101 @@ void main() {
   setUp(() async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
-    space = null;
+    shared = null;
     members = 0;
-    neverHadSpace = true;
-    functionExists = true;
     invitation = null;
     calls.clear();
     CurrentSpaceCache.instance.clear();
     await InvitationLinkInbox.instance.clear();
   });
 
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 14; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  final firstPage = <bool>[];
   Future<void> open(WidgetTester tester) async {
+    firstPage.clear();
     tester.view.physicalSize = const Size(400, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: SharedSpaceScreen())),
+      MaterialApp(
+        home: Scaffold(
+          body: SharedSpaceScreen(key: UniqueKey(), onFirstPage: firstPage.add),
+        ),
+      ),
     );
-    for (var i = 0; i < 12; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await settle(tester);
   }
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 12; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
+  const start = 'Your personal OneSpace is ready';
+  final skip = find.byKey(const Key('skipForNow'));
 
-  testWidgets('A new person lands on a Today they can use', (tester) async {
+  testWidgets('A new person can skip the first page and use the app', (
+    tester,
+  ) async {
     await open(tester);
     expect(tester.takeException(), isNull);
+    expect(find.text(start), findsOneWidget);
+    expect(find.byKey(const Key('joinSpaceInvitationCode')), findsOneWidget);
+    expect(find.text('Scan invitation QR code'), findsOneWidget);
+    expect(find.text('Invite my partner'), findsOneWidget);
+    expect(find.text('Create a shared space manually'), findsNothing);
+    expect(firstPage.last, isTrue);
+
+    await tester.tap(skip);
+    await settle(tester);
+    expect(find.text(start), findsNothing);
+    expect(firstPage.last, isFalse);
     expect(CurrentSpaceCache.hasSpace.value, isTrue);
     expect(CurrentSpaceCache.paired.value, isFalse);
-    expect(find.text('Your personal OneSpace is ready'), findsNothing);
-    expect(find.byKey(const Key('joinSpaceInvitationCode')), findsNothing);
     expect(find.text('Invite my partner'), findsOneWidget);
-    expect(calls.where((c) => c == 'open_my_space').length, 1);
-  });
+    expect(calls, isNot(contains('create_space')));
 
-  testWidgets('After leaving a space the three choices remain', (tester) async {
-    neverHadSpace = false;
+    // Remembered the next time the app opens.
     await open(tester);
-    expect(CurrentSpaceCache.hasSpace.value, isFalse);
-    expect(find.byKey(const Key('joinSpaceInvitationCode')), findsOneWidget);
-    expect(find.text('Invite my partner'), findsOneWidget);
-    expect(find.text('Create a shared space manually'), findsOneWidget);
+    expect(find.text(start), findsNothing);
   });
 
-  testWidgets('A server without the new function keeps the old start page', (
-    tester,
-  ) async {
-    functionExists = false;
-    await open(tester);
-    expect(find.byKey(const Key('joinSpaceInvitationCode')), findsOneWidget);
-    expect(find.textContaining('not found'), findsNothing);
-  });
-
-  testWidgets('Someone invited uses the app at once and can accept', (
-    tester,
-  ) async {
+  testWidgets('An invitation shows on the first page', (tester) async {
     invitation = code;
     await open(tester);
-    expect(CurrentSpaceCache.hasSpace.value, isTrue);
     expect(find.text('You have an invitation'), findsOneWidget);
-    expect(find.text('Your own items stay private to you.'), findsOneWidget);
     expect(calls, isNot(contains('accept_invitation')));
-
     await tester.tap(find.byKey(const Key('completePendingInvitation')));
     await settle(tester);
     expect(calls, contains('accept_invitation'));
     expect(CurrentSpaceCache.paired.value, isTrue);
     expect(find.text('You have an invitation'), findsNothing);
     expect(find.text('Invite my partner'), findsNothing);
+    expect(firstPage.last, isFalse);
   });
 
-  testWidgets('Not now puts the invitation away and keeps the space', (
-    tester,
-  ) async {
+  testWidgets('An invitation that comes later shows on Today', (tester) async {
+    await open(tester);
+    await tester.tap(skip);
+    await settle(tester);
     invitation = code;
     await open(tester);
+    expect(find.text('You have an invitation'), findsOneWidget);
+    expect(find.text('Your own items stay private to you.'), findsOneWidget);
     await tester.tap(find.text('Not now'));
     await settle(tester);
     expect(find.text('You have an invitation'), findsNothing);
     expect(calls, isNot(contains('accept_invitation')));
     expect(calls, isNot(contains('decline_my_invitation')));
-    expect(CurrentSpaceCache.hasSpace.value, isTrue);
   });
 
-  testWidgets('A code can be typed from an own space', (tester) async {
+  testWidgets('A code can be typed after skipping', (tester) async {
     await open(tester);
+    await tester.tap(skip);
+    await settle(tester);
     await tester.tap(find.byKey(const Key('haveInvitationCode')));
     await tester.pump();
     invitation = code;
@@ -235,6 +219,34 @@ void main() {
     await settle(tester);
     expect(calls, contains('accept_invitation'));
     expect(CurrentSpaceCache.paired.value, isTrue);
-    expect(find.byKey(const Key('joinSpaceInvitationCode')), findsNothing);
+  });
+
+  testWidgets('The first page comes back when the shared space ends', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(skip);
+    await settle(tester);
+    shared = theirs;
+    members = 2;
+    await open(tester);
+    expect(find.text(start), findsNothing);
+    shared = null;
+    members = 0;
+    await open(tester);
+    expect(find.text(start), findsOneWidget);
+    expect(skip, findsOneWidget);
+  });
+
+  testWidgets('Someone alone in a shared space moves without noticing', (
+    tester,
+  ) async {
+    shared = theirs;
+    members = 1;
+    await open(tester);
+    expect(calls.where((c) => c == 'leave_empty_space').length, 1);
+    expect(find.text(start), findsNothing);
+    expect(firstPage, isNot(contains(true)));
+    expect(find.text('Invite my partner'), findsOneWidget);
   });
 }

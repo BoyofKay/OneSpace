@@ -260,32 +260,36 @@ class PhoneCalendarSync {
       final db = Supabase.instance.client;
       final me = db.auth.currentUser?.id;
       final space = await CurrentSpaceCache.instance.get();
-      if (me == null || space == null) {
+      final shared = CurrentSpaceCache.paired.value == true;
+      if (me == null || (shared && space == null)) {
         lastProblem = 'no space';
         return null;
       }
+      // With a partner: what we share. On my own: what I saved for myself.
+      final column = shared ? 'space_id' : 'private_space_id';
+      final owner = shared ? space! : me;
       final results = await Future.wait([
         db
             .from('space_events')
             .select(
               'id,title,details,event_date,starts_at,ends_at,location,recurrence,repeat_rule',
             )
-            .eq('space_id', space)
+            .eq(column, owner)
             .isFilter('archived_at', null),
         db
             .from('shared_trips')
             .select('id,title,destination,start_on,end_on,status')
-            .eq('space_id', space)
+            .eq(column, owner)
             .isFilter('archived_at', null)
             .neq('status', 'cancelled'),
         db
             .from('occasion_plans')
             .select('id,title,occasion_on,annual,source_kind')
-            .eq('space_id', space)
+            .eq(column, owner)
             .isFilter('archived_at', null),
       ]);
       final people = await SpacePeople.load();
-      final specials = await loadSpecialDates(space);
+      final specials = await loadSpecialDates();
       final items = PhoneCalendarRules.build(
         events: List<Map<String, dynamic>>.from(results[0]),
         trips: List<Map<String, dynamic>>.from(results[1]),

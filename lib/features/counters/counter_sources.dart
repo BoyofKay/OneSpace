@@ -224,9 +224,7 @@ Future<CounterSource?> pickCounterSource(
       }
     }
     final people = await SpacePeople.load();
-    final dates = sharedId == null
-        ? await loadPersonBirthdays()
-        : await loadSpecialDates(sharedId);
+    final dates = await loadSpecialDates();
     for (final d in dates) {
       sources.add(CounterSource.special(d, people));
     }

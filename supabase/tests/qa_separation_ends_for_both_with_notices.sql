@@ -1,4 +1,4 @@
--- QA rollback-only checks for 0315. Each scenario runs in its own
+-- QA rollback-only checks for 0315 as changed by 0363. Each scenario runs in its own
 -- sub-transaction and is undone at its end.
 do $t$
 declare
@@ -32,10 +32,8 @@ begin
       raise exception 'FAIL %: partner B still has a shared space',act; end if;
     select count(*) into n from public.space_members m join public.spaces s on s.id=m.space_id
       where m.user_id=a and s.personal_owner is null and s.created_by=a;
-    if act in ('leave_space','remove_partner') and n<>1 then
-      raise exception 'FAIL %: owner A did not keep a space',act; end if;
-    if act='delete_space' and n<>0 then
-      raise exception 'FAIL %: owner A kept a space after deleting it',act; end if;
+    -- 0363 (D228): nobody gets a new empty shared space.
+    if n<>0 then raise exception 'FAIL %: owner A still has a shared space',act; end if;
     if (select count(*) from public.account_notices where user_id=a and dismissed_at is null)<>1
        or (select count(*) from public.account_notices where user_id=b and dismissed_at is null)<>1 then
       raise exception 'FAIL %: both partners need exactly one notice',act; end if;
