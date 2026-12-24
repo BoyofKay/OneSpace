@@ -36,7 +36,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
   final keys = <String, GlobalKey>{};
   Map<String, dynamic>? memory;
   List<Map<String, dynamic>> pages = [], photos = [];
-  final signed = <String, String>{};
+  final paths = <String, String>{};
   bool loading = true, canEdit = false, exporting = false;
   int index = 0;
   String? error;
@@ -72,21 +72,11 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
           .eq('memory_id', widget.memoryId)
           .isFilter('archived_at', null)
           .limit(200);
-      final service = MemoryPhotoService(db);
-      final urls = <String, String>{};
       final used = {
         for (final page in p)
           for (var n = 1; n <= 4; n++)
             if (page['photo_${n}_id'] != null) page['photo_${n}_id'].toString(),
       };
-      for (final row in ph) {
-        if (!used.contains(row['id'].toString())) continue;
-        try {
-          urls[row['id'].toString()] = await service.signedUrl(
-            row['object_path'].toString(),
-          );
-        } catch (_) {}
-      }
       if (!mounted) return;
       setState(() {
         memory = m;
@@ -97,9 +87,13 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
             ),
           );
         photos = List<Map<String, dynamic>>.from(ph);
-        signed
+        paths
           ..clear()
-          ..addAll(urls);
+          ..addAll({
+            for (final row in ph)
+              if (used.contains(row['id'].toString()))
+                row['id'].toString(): row['object_path'].toString(),
+          });
         // Shared scrapbooks are edited by both partners.
         canEdit = m['created_by'] == me || m['visibility'] == 'shared';
         index = index.clamp(0, pages.isEmpty ? 0 : pages.length - 1);
@@ -136,8 +130,14 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final start = index;
     try {
-      for (final url in signed.values) {
-        await precacheImage(NetworkImage(url), context);
+      for (final path in paths.values) {
+        try {
+          final photo = MemoryImage(await MemoryPhotoService.bytes(path));
+          if (!mounted) return;
+          await precacheImage(photo, context);
+        } catch (_) {
+          // The page shows a mark where a photo is missing.
+        }
       }
       final shots = <Uint8List>[];
       for (var i = 0; i < pages.length; i++) {
@@ -246,7 +246,7 @@ class _ScrapbookViewerScreenState extends State<ScrapbookViewerScreen> {
                                   child: ScrapbookPageCanvas(
                                     page: pages[i],
                                     photos: pics,
-                                    signedUrls: signed,
+                                    photoPaths: paths,
                                   ),
                                 ),
                               ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:onespace/theme/space_design.dart';
 
 import '../remember/folio.dart';
@@ -8,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import 'dart:typed_data';
 
+import '../../core/saved_reads.dart';
 import '../../core/media_cache.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -155,24 +158,25 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
   @override
   void initState() {
     super.initState();
-    load();
+    unawaited(SavedReads.open(load));
   }
 
   Future<void> load() async {
     try {
-      final m = await db
-          .from('memories')
-          .select()
-          .eq('id', widget.memoryId)
-          .single();
-      final p = await db
-          .from('memory_photos')
-          .select('id,object_path,caption,created_by,display_order,created_at')
-          .eq('memory_id', widget.memoryId)
-          .isFilter('archived_at', null)
-          .order('display_order')
-          .order('created_at');
-      final pp = await SpacePeople.load();
+      // One round (D232; was three requests in a row).
+      final (m, p, pp) = await (
+        db.from('memories').select().eq('id', widget.memoryId).single(),
+        db
+            .from('memory_photos')
+            .select(
+              'id,object_path,caption,created_by,display_order,created_at',
+            )
+            .eq('memory_id', widget.memoryId)
+            .isFilter('archived_at', null)
+            .order('display_order')
+            .order('created_at'),
+        SpacePeople.load(),
+      ).wait;
       if (!mounted) return;
       setState(() {
         memory = m;
@@ -182,6 +186,7 @@ class _MemoryViewScreenState extends State<MemoryViewScreen> {
         error = null;
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;

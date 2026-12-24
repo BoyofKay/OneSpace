@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'current_space_cache.dart';
+import 'saved_reads.dart';
 
 /// D149 (speed, 29 Nov 2026): "which couple space and personal space are
 /// mine" (`my_storage_scopes`), asked by almost every screen before its own
@@ -16,14 +17,17 @@ class StorageScopesCache {
   static DateTime? _at;
   static String? _user;
   static Future<Object?>? _pending;
-  static bool _watching = false;
+  static PairingWatch? _watching;
 
   static Future<dynamic> get(SupabaseClient db, {bool refresh = false}) {
-    if (!_watching) {
-      _watching = true;
-      CurrentSpaceCache.paired.addListener(clear);
-    }
+    _watching ??= PairingWatch(clear);
     final me = db.auth.currentUser?.id;
+    if (SavedReads.showing) {
+      // The last answer will do, and must not count as a fresh one afterwards.
+      return me == _user && _value != null
+          ? Future.value(_value)
+          : db.rpc('my_storage_scopes');
+    }
     if (me != _user) {
       clear();
       _user = me;
@@ -35,16 +39,19 @@ class StorageScopesCache {
       return Future.value(_value);
     }
     if (!refresh && _pending != null) return _pending!;
-    final request = db
+    late final Future<Object?> request;
+    request = db
         .rpc('my_storage_scopes')
         .then<Object?>((v) {
-          if (db.auth.currentUser?.id == me) {
+          if (db.auth.currentUser?.id == me && identical(_pending, request)) {
             _value = v;
             _at = DateTime.now();
           }
           return v;
         })
-        .whenComplete(() => _pending = null);
+        .whenComplete(() {
+          if (identical(_pending, request)) _pending = null;
+        });
     return _pending = request;
   }
 

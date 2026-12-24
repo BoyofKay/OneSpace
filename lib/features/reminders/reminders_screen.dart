@@ -3,6 +3,7 @@ import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../plans/plan_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/form_kit.dart';
 import '../../core/repeat_control.dart';
 import '../../core/item_menu.dart';
@@ -86,6 +87,7 @@ class _RemindersScreenState extends State<RemindersScreen>
       showCompleted = false,
       showArchived = false;
   String searchText = '';
+  bool _shown = false;
   List<Map<String, dynamic>> reminders = [];
   String get me => db.auth.currentUser?.id ?? '';
 
@@ -97,7 +99,7 @@ class _RemindersScreenState extends State<RemindersScreen>
         if (mounted) showRecord(id);
       });
     }
-    load();
+    unawaited(SavedReads.open(load));
   }
 
   @override
@@ -175,6 +177,7 @@ class _RemindersScreenState extends State<RemindersScreen>
             orderBy: 'due_at',
             ascending: true,
             limit: 250,
+            showSaved: false,
           );
     _reminderSubscription = reminderStream.listen((rows) {
       final stamp = rows.map((r) => r.toString()).join('|');
@@ -198,7 +201,7 @@ class _RemindersScreenState extends State<RemindersScreen>
     if (!mounted) return;
     if (!quiet) {
       setState(() {
-        loading = true;
+        loading = !_shown;
         error = null;
       });
     }
@@ -238,16 +241,18 @@ class _RemindersScreenState extends State<RemindersScreen>
           );
       if (OneSpaceEnv.usesLegacyBackend) query = query.eq('space_id', id!);
       final data = await query.order('due_at', ascending: true).limit(250);
-      if (mounted) _watchChanges(id);
+      if (mounted && !SavedReads.showing) _watchChanges(id);
       if (mounted) {
         setState(() {
           space = id;
           reminders = List<Map<String, dynamic>>.from(data);
+          _shown = true;
           loading = false;
           error = null;
         });
       }
     } on PostgrestException catch (e) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;
@@ -255,6 +260,7 @@ class _RemindersScreenState extends State<RemindersScreen>
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;

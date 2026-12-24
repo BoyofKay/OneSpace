@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'calendar_rules.dart';
 
@@ -464,6 +465,17 @@ class HolidayCalendarService {
         DateTime.now().difference(_cachedAt[key]!) < const Duration(days: 7)) {
       return _cache[key]!;
     }
+    final saved = await _saved(key);
+    if (saved != null && saved.age < keepFor) {
+      try {
+        final days = HolidayCatalog.parseNager(saved.body, country, year);
+        _cache[key] = days;
+        _cachedAt[key] = DateTime.now().subtract(saved.age);
+        return days;
+      } catch (_) {
+        // A damaged copy is downloaded again.
+      }
+    }
     // R69: Nager.Date (public, no key). The v3 address is the long-standing
     // one; the v4 address is tried if it fails.
     http.Response? response;
@@ -482,6 +494,10 @@ class HolidayCalendarService {
       } catch (_) {}
     }
     if (response == null) {
+      // An older copy is better than no holidays.
+      if (saved != null) {
+        return HolidayCatalog.parseNager(saved.body, country, year);
+      }
       throw HolidayFetchException(
         'Holiday source unavailable for ' + HolidayCatalog.label(country) + '.',
       );
@@ -489,7 +505,39 @@ class HolidayCalendarService {
     final days = HolidayCatalog.parseNager(response.body, country, year);
     _cache[key] = days;
     _cachedAt[key] = DateTime.now();
+    await _save(key, response.body);
     return days;
+  }
+
+  /// D232: a country's public holidays for a year hardly ever change, so they
+  /// are kept on the phone instead of downloaded each time the app starts.
+  static const keepFor = Duration(days: 7);
+  static const _copy = 'onespace_holidays_v1_';
+
+  static Future<({String body, Duration age})?> _saved(String key) async {
+    try {
+      final raw = await SharedPreferencesAsync().getString('$_copy$key');
+      if (raw == null) return null;
+      final saved = jsonDecode(raw) as Map;
+      final age = DateTime.now().difference(
+        DateTime.fromMillisecondsSinceEpoch(saved['at'] as int),
+      );
+      if (age.isNegative) return null;
+      return (body: saved['body'] as String, age: age);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _save(String key, String body) async {
+    try {
+      await SharedPreferencesAsync().setString(
+        '$_copy$key',
+        jsonEncode({'at': DateTime.now().millisecondsSinceEpoch, 'body': body}),
+      );
+    } catch (_) {
+      // Downloaded again next time.
+    }
   }
 }
 

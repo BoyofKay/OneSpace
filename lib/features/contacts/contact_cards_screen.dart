@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../remember/folio.dart';
 import '../notes/library_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/item_menu.dart';
 import '../../core/editor_scaffold.dart';
 
@@ -42,7 +45,7 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
   void initState() {
     super.initState();
     query.addListener(_refresh);
-    load();
+    unawaited(SavedReads.open(load));
   }
 
   void _refresh() {
@@ -56,10 +59,12 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
     super.dispose();
   }
 
+  bool _shown = false;
+
   Future<void> load() async {
     if (mounted) {
       setState(() {
-        loading = true;
+        loading = !_shown;
         error = null;
       });
     }
@@ -104,6 +109,7 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
       setState(() {
         space = id;
         personalAvailable = scopes.canCreatePrivate;
+        _shown = true;
         loading = false;
         contacts = [
           for (final row in raw[0])
@@ -113,6 +119,7 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
         ];
       });
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;
@@ -659,13 +666,15 @@ class _ContactCardsScreenState extends State<ContactCardsScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            if (loading)
-              const Center(child: CircularProgressIndicator())
-            else if (error != null)
+            if (error != null)
               Text(
                 tt(error!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
-              )
+              ),
+            if (loading)
+              const Center(child: CircularProgressIndicator())
+            else if (error != null && !_shown)
+              const SizedBox.shrink()
             else if (!personalAvailable)
               Text(tt('Connect your shared space first.'))
             else if (visible.isEmpty)

@@ -305,6 +305,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D229 | 24 Dec 2026 | **Subscription prices by country (owner approved the table, 24 Dec):** all 174 countries in Google Play have a monthly and an annual price. The first 22 were set one by one. The European countries that Google charges in euros share EUR 3.99 / 29.99. The others follow average yearly income: $40,000 or more keeps Google's converted price, $20,000 to $40,000 about $2.99 / $21.99, $10,000 to $20,000 about $1.69 / $12.99, $4,000 to $10,000 about $1.19 / $8.99, under $4,000 about $0.79 / $5.99. The table is kept in Command Center → Subscriptions → "Prices by country", where the owner can download and edit it. It is a reference only: editing it never changes a store or what anyone pays. (D227 and D228 are used on other open branches.) | **Published 24 Dec in Command 1.15.0 (OneSpace-Command PR #68).** The store prices are separate work |
 | D230 | 24 Dec 2026 | **A private space for everyone, one shared space when an invitation is accepted (owner: "Yes, I agree and yes start build the QA"):** (1) every account has its own private space from sign-up; it closes only with the account. (2) The first screen "Your personal OneSpace is ready" stays; "Create a shared space manually" becomes **"Skip for now"**, which opens the whole app on the private space and is remembered. (3) The shared space is created when an invitation is accepted, with both people in it. Every other open invitation of either person closes. (4) Both partners own it. One action, **"Leave space"**, for both: it ends the space and deletes shared content for both, after a warning. Afterwards both see the notice and the first screen. The same applies to the partner of a deleted account, with no new empty space. (5) Someone alone in an old shared space is moved to the private space without noticing. (6) Special dates and holiday countries can be private. Invitations stay 48 hours and only for the invited email. | **In QA (0.1.514), tested by the owner on 24 Dec.** Production, including the people alone in a shared space there, needs a separate yes |
 | D231 | 24 Dec 2026 | **The Command Center opens the live subscription settings with the Production support key (owner: yes, 24 Dec).** It replaces the plan for a separate key that was never created. QA and Production still never share a key. Accepted trade-off: a leak of the support key would also expose these settings. (D230 is used on another open branch.) | **Live since 24 Dec: Command 1.15.1, OneSpace-Command PR #69.** The settings cannot start the free month, the Founder year or a charge |
+| D232 | 24 Dec 2026 | **Every screen opens with its last contents, then updates quietly (owner: "go ahead and implement", 24 Dec).** The app keeps the last answer of each read on the phone and shows it at once; the server is still asked every time and still decides who may see or change anything. Photos in notes, trips, activities and story books, and public holidays, are also kept after the first download. Everything kept is removed on sign-out, on an account change and when the shared space ends or changes. | **Built, not merged.** Waits for the next QA build |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -379,6 +380,16 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D232 · Screens open at once · 24 Dec 2026
+
+- **Cause:** the servers answer in about 0.02 s, but each question travels from Riyadh to Seoul (QA, about 0.4 s) or Frankfurt (Production, about 0.05 s inside the provider's network plus the phone's own connection), and most screens asked two to five questions one after another, from an empty page, on every visit. On 24 Dec the QA trips were also longer than on 22 Dec (0.4 s instead of 0.2 s) because of the internet provider's route.
+- **App:** `lib/core/saved_reads.dart`. `SavedReadsClient` keeps the last answer of each read in the app's private cache folder (up to 8 MB, 30 days, per account). A screen opens with `SavedReads.open(_load)`: first from the phone, then from the server. Live lists use `withSavedRows`. A new screen should do the same.
+- **Fewer trips:** the space lookup and the storage scopes travel together, screens ask independent questions at the same time, and the connection stays open for 90 seconds instead of 15.
+- **Photos and holidays:** `lib/core/stored_photo.dart` shows stored photos through `MediaCache`. Voice notes and trip PDFs are still fetched when opened.
+- **Measured in tests** with 0.4 s for each request: calendar 2.0 s to 0.8 s the first time and 0.05 s after that; to-do list 1.6 s to 0.1 s after the first time; selfie calendar 0.4 s to 0.05 s after the first time. Not yet measured on a phone.
+- **Accepted:** something a partner has just stopped sharing can show for a moment, until the server answers. The copies are in the app's private folder, not encrypted separately, like the photos (D142).
+- **Status:** app only, no database change. Waits for the next QA build. Production needs a store update.
 
 ### D231 · Live subscription settings connected · 24 Dec 2026
 **How.** `supabase/production/connect_subscription_settings.sql` copies the support key's fingerprint into `private.subscription_rollout.admin_digest`, once.
@@ -1778,6 +1789,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 24 Dec 2026 · A private space for everyone (D230)
 - The owner stopped a first draft that opened a shared space automatically, then approved the private space from sign-up, "Skip for now", a shared space on acceptance and "Leave space" for both.
 - Proved on a local copy of the QA database structure before QA: joining, both invited at once, leaving from both sides, account deletion, older app versions and privacy across every table.
+
+### 24 Dec 2026 · Screens open at once (D232)
+
+The owner reported slow screens for three days in both apps, QA more. The servers were fast; the distance and the number of trips were not. Every main screen now shows its last contents from the phone and updates quietly, asks its questions together, and keeps photos and holidays after the first download. Copies are removed on sign-out and when the shared space ends. Tests cover the copies, clearing them, working offline and renewing the sign-in. Next: QA build when the owner asks, then a phone test on both networks.
 
 ### 24 Dec 2026 · Live subscription settings connected (D231)
 - [Command Center #69](https://github.com/BoyofKay/OneSpace-Command/pull/69) (1.15.1). 407 tests and the build passed. The script ran in Production once. Before and after it, the access status of all 20 accounts was identical and both start dates were empty. The live panel shows "Rollout pending".

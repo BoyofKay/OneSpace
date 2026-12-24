@@ -1,9 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../coordinate/activity_image_rules.dart';
 import '../../core/app_env.dart';
+import '../../core/media_cache.dart';
+import '../../core/stored_photo.dart';
 
 class MemoryPhotoService {
   MemoryPhotoService(this.db, {ImagePicker? picker})
@@ -151,6 +156,26 @@ class MemoryPhotoService {
       rethrow;
     }
   }
+
+  /// The bytes of a memory photo, kept on the phone after the first view.
+  static Future<Uint8List> bytes(String path) => MediaCache.instance.bytes(
+    'memory_photos',
+    path,
+    () => MemoryPhotoService(Supabase.instance.client).signedUrl(path),
+  );
+
+  static Widget photo(
+    String path, {
+    required Widget waiting,
+    required Widget Function(VoidCallback retry) onError,
+  }) => StoredPhoto(
+    bucket: 'memory_photos',
+    path: path,
+    signedUrl: () =>
+        MemoryPhotoService(Supabase.instance.client).signedUrl(path),
+    waiting: waiting,
+    onError: onError,
+  );
 
   Future<String> signedUrl(String path) async {
     if (OneSpaceEnv.usesLegacyBackend) {

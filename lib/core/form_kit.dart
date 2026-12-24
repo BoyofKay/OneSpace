@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'current_space_cache.dart';
+import 'saved_reads.dart';
 import 'app_env.dart';
 
 import 'package:onespace/l10n/phrases.dart';
@@ -98,6 +99,9 @@ class SpacePeople {
               .first;
           if (first.isNotEmpty) name = first;
         }
+      }
+      if (SavedReads.showing) {
+        return SpacePeople(me: me, partnerId: partner, partnerName: name);
       }
       CurrentSpaceCache.paired.value = partner != null;
       _cachedAt = DateTime.now();

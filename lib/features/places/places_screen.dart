@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:onespace/features/subscriptions/subscription_access.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
@@ -11,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:onespace/l10n/phrases.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/current_space_cache.dart';
 import '../../core/app_env.dart';
 import '../../core/editor_scaffold.dart';
@@ -152,17 +155,15 @@ class _PlacesScreenState extends State<PlacesScreen> {
   @override
   void initState() {
     super.initState();
-    _load(openInitial: true);
+    unawaited(SavedReads.open(() => _load(openInitial: true)));
   }
+
+  bool _shown = false;
 
   Future<void> _load({bool openInitial = false}) async {
     if (mounted) {
       setState(() {
-        loading = true;
-        space = null;
-        personalReady = false;
-        places = [];
-        visits = {};
+        loading = !_shown;
         picking.clear();
       });
     }
@@ -193,10 +194,14 @@ class _PlacesScreenState extends State<PlacesScreen> {
           : db
                 .from('place_visits')
                 .select('id,place_id,visited_on,caption,memory_id');
-      final rows = await placeQuery
-          .isFilter('archived_at', null)
-          .order('updated_at', ascending: false);
-      final v = await visitsQuery.order('visited_on', ascending: false);
+      // One round (D232; was the places first, then the visits).
+      final both = await Future.wait<List<Map<String, dynamic>>>([
+        placeQuery
+            .isFilter('archived_at', null)
+            .order('updated_at', ascending: false),
+        visitsQuery.order('visited_on', ascending: false),
+      ]);
+      final rows = both[0], v = both[1];
       final byPlace = <String, List<Map<String, dynamic>>>{};
       for (final x in v) {
         byPlace
@@ -209,8 +214,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
         personalReady = personal;
         places = List<Map<String, dynamic>>.from(rows);
         visits = byPlace;
+        _shown = true;
         loading = false;
       });
+      if (SavedReads.showing) return;
       if (openInitial && widget.initialId != null) {
         final hit = places
             .where((p) => p['id'] == widget.initialId)
@@ -218,6 +225,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
         if (hit != null) _open(hit);
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) setState(() => loading = false);
     }
   }
@@ -564,7 +572,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(SavedReads.open(_load));
   }
 
   Future<void> _load() async {
@@ -580,6 +588,7 @@ class _PlaceDetailState extends State<PlaceDetail> {
       ]);
       final p = both[0] as Map<String, dynamic>?;
       if (p == null) {
+        if (SavedReads.showing) return;
         if (mounted) Navigator.of(context).pop();
         return;
       }
