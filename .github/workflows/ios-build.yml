@@ -1,12 +1,11 @@
-name: Compile OneSpace iOS QA and production (unsigned)
+name: Check the live iPhone app compiles and opens (unsigned)
 
-# Unsigned compile-only builds of both QA and Production. macOS runners are
-# expensive in private repositories, so this runs manually only.
-# Unsigned builds cannot be installed on iPhones, so no file is kept. Signed TestFlight is separate
+# Manual only (owner decision 26 Nov 2026): macOS minutes cost ~10x Linux in a
+# private repository. Run it once per go-live, or for an iOS-specific change.
+# There is no iPhone QA app or TestFlight testing (D228), so this is the last
+# automatic look at the app before Apple's review. Signing is separate
 # (ios-testflight.yml, also manual).
 on:
-  # Manual only (owner decision 26 Nov 2026): macOS minutes cost ~10x Linux.
-  # Run it once per go-live, or when an iOS-specific change must be checked.
   workflow_dispatch:
 
 permissions:
@@ -16,40 +15,67 @@ concurrency:
   group: onespace-ios-unsigned-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ONESPACE_ENV: production
+
 jobs:
-  ios:
-    strategy:
-      fail-fast: false
-      matrix:
-        environment: [qa, production]
+  archive:
+    name: Compile and check rights
     runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest Xcode
         run: bash tools/ios/select_xcode.sh
-      - uses: subosito/flutter-action@v2
+      - &flutter
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.0'
           channel: stable
           cache: true
-      - name: Configure ${{ matrix.environment }} identity and callback
-        run: python3 tools/ios/configure_env.py ${{ matrix.environment }}
-      - name: Verify bundle isolation rules
-        run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
-      - name: Resolve exact dependencies
-        run: flutter pub get --enforce-lockfile
-      - name: Add matching Firebase config when available
+      - &configure
+        name: Configure the live identity and exact dependencies
         env:
-          FIREBASE_PLIST: ${{ matrix.environment == 'qa' && secrets.IOS_GOOGLE_SERVICE_INFO_QA_BASE64 || matrix.environment == 'production' && secrets.IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 || '' }}
-        run: python3 tools/ios/install_firebase_plist.py ${{ matrix.environment }} --optional
+          FIREBASE_PLIST: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 }}
+        run: |
+          python3 tools/ios/configure_env.py "$ONESPACE_ENV"
+          flutter pub get --enforce-lockfile
+          python3 tools/ios/install_firebase_plist.py "$ONESPACE_ENV" --optional
+      - name: Verify bundle isolation and signing rules
+        run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
       - name: Build the iPhone archive without signing
         run: |
           flutter build ipa --release --no-codesign \
             --build-number=${{ github.run_number }} \
-            --dart-define=ONESPACE_ENV=${{ matrix.environment }} \
-            --dart-define=ONESPACE_VERSION=ios-${{ matrix.environment }}-${{ github.run_number }}
+            --dart-define=ONESPACE_ENV="$ONESPACE_ENV" \
+            --dart-define=ONESPACE_VERSION=ios-check-${{ github.run_number }}
       - name: Verify final app identity, callback and rights
         run: |
-          python3 tools/ios/verify_bundle.py --app build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app --environment ${{ matrix.environment }}
-          python3 tools/ios/signing.py prepare build/ios/archive/Runner.xcarchive ${{ matrix.environment }}
+          python3 tools/ios/verify_bundle.py --app build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app --environment "$ONESPACE_ENV"
+          python3 tools/ios/signing.py prepare build/ios/archive/Runner.xcarchive "$ONESPACE_ENV"
+
+  # Nobody signs in here: it only proves that the app starts and stays open.
+  opens:
+    name: Open on a simulated iPhone
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest Xcode
+        run: bash tools/ios/select_xcode.sh
+      - *flutter
+      - *configure
+      - name: Build for the simulator
+        run: |
+          flutter build ios --simulator --debug \
+            --dart-define=ONESPACE_ENV="$ONESPACE_ENV" \
+            --dart-define=ONESPACE_VERSION=ios-check-${{ github.run_number }}
+      - name: Open the app and keep it open for a minute
+        run: bash tools/ios/open_on_simulator.sh build/ios/iphonesimulator/Runner.app com.onespace.onespace ios-screens
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: OneSpace-iOS-first-screen-${{ github.run_number }}
+          path: ios-screens/
+          if-no-files-found: ignore
+          retention-days: 7
