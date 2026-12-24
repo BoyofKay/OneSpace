@@ -1,4 +1,4 @@
--- D219. Founder years can start before the general subscription rollout.
+-- D220. Founder years can start before the general subscription rollout.
 -- Installing this starts nothing. founders_at stays null until the owner approves
 -- a start. Everyone else remains 'disabled' (no screen, no limit) until rollout_at.
 -- The later general rollout never moves or restarts a running Founder year.

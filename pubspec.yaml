@@ -96,6 +96,7 @@ flutter:
   assets:
     - assets/editorial/
     - assets/space/
+    - assets/promo/
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/Playfair-OFL.txt
     - assets/fonts/Caveat-OFL.txt

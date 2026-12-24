@@ -1350,16 +1350,16 @@ const faqEntries = <FaqEntry>[
     'settings/announcements',
     'Notifications and settings',
     'الإشعارات والإعدادات',
-    'How do I turn OneSpace announcements on or off?',
-    'كيف أفعّل أخبار OneSpace أو أوقفها؟',
+    'How do I turn OneSpace news and ideas on or off?',
+    'كيف أفعّل أخبار OneSpace وأفكاره أو أوقفها؟',
     [
       FaqBlock(
         'p',
         [
-          'OneSpace announcements are off by default. In Me → Settings → Notifications, turn on OneSpace announcements for product news, tips and offers. Allow notifications on your phone, too. Turn announcements off at any time without changing your reminders.',
+          'Open Me → Your data and account → News and ideas. This covers ideas for using the app, holiday wishes, news and offers. It starts on for Android and off for iPhone. Allow notifications on your phone, too. You can turn it off at any time without changing your reminders.',
         ],
         [
-          'أخبار OneSpace متوقفة تلقائيًا. لتلقّي أخبار التطبيق والنصائح والعروض، فعّل «أخبار OneSpace» من «أنا» ← «الإعدادات» ← «الإشعارات». واسمح بالإشعارات على هاتفك أيضًا. يمكنك إيقاف الأخبار في أي وقت من دون تغيير تذكيراتك.',
+          'افتح «أنا» ← «بياناتك وحسابك» ← «أخبار وأفكار». يشمل ذلك أفكارًا لاستخدام التطبيق وتهاني بالمناسبات وأخبارًا وعروضًا. يكون الخيار مفعّلًا في البداية على Android ومتوقفًا على iPhone. واسمح بالإشعارات على هاتفك أيضًا. يمكنك إيقافه في أي وقت من دون تغيير تذكيراتك.',
         ],
       ),
     ],
