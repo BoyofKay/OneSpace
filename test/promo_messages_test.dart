@@ -57,7 +57,7 @@ void main() {
         log.add('answer $on');
         return saveFails ? !on : on;
       },
-      unread: (_) async => unread,
+      unread: (_, _) async => unread,
       markRead: (_, id) async => log.add('read $id'),
       asked: (_) async => isAsked,
       setAsked: (_) async {

@@ -15,6 +15,15 @@ alter table private.promo_messages
  add constraint promo_custom_only check(family='custom' or (run_id is null and sent_on is null)),
  add constraint promo_custom_sent check((run_id is null)=(sent_on is null));
 
+-- The same hours as the automatic messages: 10:00 to 20:00 where the person lives, and awake.
+create function private.promo_next_ok(p_user uuid,p_at timestamptz) returns timestamptz
+language sql stable security definer set search_path='' as $$
+ select coalesce(case when private.promo_hours_ok(p_user,p_at) then p_at end,
+  (select t from generate_series(date_trunc('hour',p_at)+interval '30 minutes',p_at+interval '36 hours',interval '30 minutes') t
+   where t>p_at and private.promo_hours_ok(p_user,t) order by t limit 1),p_at+interval '1 day')
+$$;
+revoke all on function private.promo_next_ok(uuid,timestamptz) from public,anon,authenticated;
+
 -- Called only by ops_promo_messages, after it checked the key and the environment.
 create function private.promo_custom(p_key text,p_by text,p_here text,p_action text,p_payload jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
@@ -82,7 +91,7 @@ begin
   insert into public.space_notifications(private_space_id,recipient_id,actor_id,kind,object_kind,
    object_id,headline,detail,push_title,push_body,push_due_at,promo)
   select r.recipient,r.recipient,r.recipient,'announcement','announcement',run,t.title,t.body,t.title,t.body,
-   coalesce(private.reminder_quiet_until(r.recipient,now()),now()),
+   private.promo_next_ok(r.recipient,now()),
    jsonb_build_object('art',msg.art,'target',msg.target,'cta',t.cta,'popup_until',now()+interval '14 days','family','custom')
   from (select distinct recipient from chosen) r join public.profiles p on p.id=r.recipient
   cross join lateral (select case when p.locale='ar' then msg.title_ar else msg.title_en end as title,
@@ -102,6 +111,21 @@ begin
  return jsonb_build_object('environment',p_here,'id',msg.id,'accounts',n_accounts,'queued',inserted);
 end $$;
 revoke all on function private.promo_custom(text,text,text,text,jsonb) from public,anon,authenticated;
+
+-- The one message that may pop up now. Before, the app took the newest unread one, which could
+-- be an automatic message while those are paused.
+create function private.promo_popup(p_user uuid,p_platform text) returns uuid
+language sql stable security definer set search_path='' as $$
+ select n.id from public.space_notifications n
+ where n.recipient_id=p_user and n.kind='announcement' and n.promo is not null and n.read_at is null
+  and (n.promo->>'popup_until')::timestamptz>now()
+  and (n.promo->>'test'='true'
+   or (n.promo->>'service'='true' and (select s.enabled from private.promo_settings s))
+   or (private.announcements_allowed(p_user,p_platform)
+    and (n.promo->>'family'='custom' or (select s.enabled from private.promo_settings s))))
+ order by n.created_at desc limit 1
+$$;
+revoke all on function private.promo_popup(uuid,text) from public,anon,authenticated;
 
 -- Small edits to four functions of 0358 and 0359. Each must match exactly once, or nothing changes.
 do $do$
@@ -128,12 +152,20 @@ $a$ select jsonb_build_object('enabled',s.enabled,$a$,
 $b$ select jsonb_build_object('versions',coalesce((select jsonb_agg(v) from (select i.platform,i.version
     from private.app_installations i where i.seen_at>=now()-interval '30 days'
     group by 1,2 order by max(i.seen_at) desc limit 40) v),'[]'::jsonb),'enabled',s.enabled,$b$),
-  -- A customized notification waits for the end of the night like any other. It is not dropped.
+  -- A customized notification can wait for the morning. It is dropped 12 hours after that, and
+  -- pausing the automatic messages does not stop it.
   ('public.claim_push_outbox(integer)',
-$a$and n.promo->>'test' is distinct from 'true'$a$,
-$b$and n.promo->>'test' is distinct from 'true'
-   and n.promo->>'family' is distinct from 'custom'$b$),
-  -- It also pops up while the automatic messages are paused.
+$a$and (n.created_at<now()-interval '12 hours'
+     or not (select s.enabled from private.promo_settings s)
+     or not private.promo_hours_ok(n.recipient_id,now()));$a$,
+$b$and (case when n.promo->>'family'='custom' then n.push_due_at<now()-interval '12 hours'
+    else n.created_at<now()-interval '12 hours'
+     or not (select s.enabled from private.promo_settings s)
+     or not private.promo_hours_ok(n.recipient_id,now()) end);$b$),
+  ('private.announcement_choice(text)',
+$a$  'ask',$a$,
+$b$  'popup_id',private.promo_popup(who,p_platform),
+  'ask',$b$),
   ('private.announcement_choice(text)',
 $a$and (n.promo->>'test'='true' or ($a$,
 $b$and (n.promo->>'test'='true' or (n.promo->>'family'='custom' and (n.promo->>'popup_until')::timestamptz>now()

@@ -37,18 +37,21 @@ class PromoPrompts {
       currentUser: () => db.auth.currentUser?.id,
       choice: AnnouncementChoice.read,
       answer: AnnouncementChoice.write,
-      unread: (user) => db
-          .from('space_notifications')
-          .select(
-            'id,kind,object_id,headline,detail,push_title,push_body,promo',
-          )
-          .eq('recipient_id', user)
-          .eq('kind', 'announcement')
-          .isFilter('read_at', null)
-          .not('promo', 'is', null)
-          .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle(),
+      unread: (user, only) {
+        final mine = db
+            .from('space_notifications')
+            .select(
+              'id,kind,object_id,headline,detail,push_title,push_body,promo',
+            )
+            .eq('recipient_id', user)
+            .eq('kind', 'announcement')
+            .isFilter('read_at', null)
+            .not('promo', 'is', null);
+        return (only == null ? mine : mine.eq('id', only))
+            .order('created_at', ascending: false)
+            .limit(1)
+            .maybeSingle();
+      },
       markRead: (user, id) => db
           .from('space_notifications')
           .update({'read_at': DateTime.now().toUtc().toIso8601String()})
@@ -63,7 +66,8 @@ class PromoPrompts {
   final String? Function() currentUser;
   final Future<AnnouncementChoice> Function() choice;
   final Future<bool> Function(bool) answer;
-  final Future<Map<String, dynamic>?> Function(String user) unread;
+  final Future<Map<String, dynamic>?> Function(String user, String? only)
+  unread;
   final Future<void> Function(String user, String id) markRead;
   final Future<bool> Function(String user) asked;
   final Future<void> Function(String user) setAsked;
@@ -129,7 +133,7 @@ class PromoPrompts {
       }
       if (!current.popup) return;
 
-      final row = await unread(user);
+      final row = await unread(user, current.popupId);
       final message = row == null ? null : PromoMessage.of(row);
       if (message == null || !message.popsUpAt(now()) || !clear()) return;
       final id = row!['id'].toString();

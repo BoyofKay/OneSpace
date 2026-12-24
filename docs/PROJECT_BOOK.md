@@ -372,7 +372,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ### D223 · One editor and pop-up rules · 24 Dec 2026
 **State.** 0360 is on QA. It needs 0359 before Production. Command 1.13.0 shows the old text-only form only where 0360 is missing, so Production can still send plain announcements.
-**Customized notifications.** A draft is a `promo_messages` row of family `custom`. It goes out once, after counting the people and typing SEND QA or SEND PRODUCTION. The approval is bound to the exact revision, audience and administrator for 10 minutes. Each person gets their own language, only with "News and ideas" on, never at night, and the next automatic message waits a week. A sent one can be copied, not edited or sent again.
+**Customized notifications.** A draft is a `promo_messages` row of family `custom`. It goes out once, after counting the people and typing SEND QA or SEND PRODUCTION. The approval is bound to the exact revision, audience and administrator for 10 minutes. Each person gets their own language, only with "News and ideas" on, between 10:00 and 20:00 where they live, and the next automatic message waits a week. A sent one can be copied, not edited or sent again.
 **Pop-up.** `PromoPopup` is the only way a message is shown. The Android notification sends `from` = `body` or `button`. iPhone has no button, so a tap shows the pop-up. If another page is open, the pop-up waits until the person is back on Today.
 
 ### D222 · Subscription notices · 24 Dec 2026
@@ -1674,6 +1674,7 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 ### 24 Dec 2026 · One editor and pop-up rules (D223)
 - QA records explained the owner's report: the pop-up came 3 to 6 seconds after opening, and the message was marked read before it was shown, so leaving in that moment lost it. It now waits 0.7 seconds, and is read when closed.
+- A review found six problems before release, all fixed: night sending for people without sleep times, an unlimited wait, a paused automatic message popping up, a tap without internet, a late read mark and the old form hidden without 0360.
 - Checked: 4 SQL suites on a scratch database, a rolled-back create, count and send on QA, 771 app tests, 392 Command tests, Command in a browser at desktop and phone width with sample data. The Android notification file was compiled; `MainActivity.kt` is compiled first by the QA build. Not checked on a phone or iPhone.
 
 ## 7. Branch register

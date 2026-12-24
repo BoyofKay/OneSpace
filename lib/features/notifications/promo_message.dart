@@ -276,6 +276,10 @@ class PromoPopup {
   /// A tapped notification is on its way to its own pop-up or page, so the
   /// opening of the app must not show the same message as well.
   static void tapped(String id) => _tapped = id;
+  static void tapDone(String id) {
+    if (_tapped == id) _tapped = null;
+  }
+
   static bool isTapped(String id) => _tapped == id;
 
   /// Another message or a page takes its place. That is not an answer.
@@ -323,8 +327,10 @@ class PromoPopup {
     }
     if (removed) return;
     unawaited(clearFromPhone(item));
-    unawaited(markRead().catchError((_) {}));
+    final read = markRead().catchError((_) {});
     if (open == true && context.mounted) await message.open(context);
+    // The page behind it may reload now, and must see this one as read.
+    await read;
   }
 
   /// Removes the answered message from the phone's notification bar.

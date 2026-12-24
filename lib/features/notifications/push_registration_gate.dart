@@ -212,14 +212,14 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
     if (!mounted || db.auth.currentUser == null) return;
     if (type != 'notification' && type != 'summary') return;
     UsageEvents.instance.log('push_open/$type');
-    if (id != null) PromoPopup.tapped(id.toString());
+    PromoPopup.tapped('$id');
     unawaited(
       openNotificationById(
         context,
         id?.toString(),
         summary: type == 'summary',
         fromButton: fromButton,
-      ),
+      ).whenComplete(() => PromoPopup.tapDone('$id')),
     );
   }
 

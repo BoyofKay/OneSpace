@@ -60,10 +60,22 @@ begin
  assert (select h->>'accounts'='2' and h->>'devices'='2' from jsonb_array_elements(private.mobile_overview()->'history') h
   where h->>'title'='Hello again');
 
+ assert (select private.promo_hours_ok(recipient_id,push_due_at) and push_due_at<now()+interval '15 hours'
+  from public.space_notifications where recipient_id=a and promo->>'family'='custom'),'hours';
+ assert private.promo_next_ok(a,'2027-03-01 02:10Z')='2027-03-01 10:00Z' and private.promo_next_ok(a,'2027-03-01 21:40Z')='2027-03-02 10:00Z'
+  and private.promo_next_ok(a,'2027-03-01 12:07Z')='2027-03-01 12:07Z';
+
  -- Delivered and shown as a pop-up although automatic messages are paused, but not after a no.
  perform set_config('request.jwt.claim.sub',a::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
  assert public.get_announcement_choice('android')->>'popup'='true';
+ -- A newer automatic message stays quiet while those are paused.
+ insert into public.space_notifications(private_space_id,recipient_id,actor_id,kind,object_kind,object_id,headline,
+  push_title,push_body,push_due_at,created_at,promo)
+ values(a,a,a,'announcement','announcement',gen_random_uuid(),'Auto','Auto','Auto',now(),now()+interval '1 second',
+  jsonb_build_object('art','trips','target','trips','cta','x','popup_until',now()+interval '1 day'));
+ assert (select headline='Hello again' from public.space_notifications
+  where id=(public.get_announcement_choice('android')->>'popup_id')::uuid),'popup id';
  perform public.set_announcement_consent(false);
  assert public.get_announcement_choice('android')->>'popup'='false';
  perform set_config('request.jwt.claim.role','service_role',true);
@@ -71,6 +83,14 @@ begin
  update private.push_outbox o set next_attempt_at=now() from public.space_notifications n
   where n.id=o.notification_id and n.promo->>'family'='custom';
  assert (select count(*) from public.claim_push_outbox(50) c where c.title in ('Hello again','مرحبا'))=1;
+
+ -- Twelve hours after its moment it is dropped, not sent weeks later.
+ update private.push_outbox o set state='pending',lease_until=null from public.space_notifications n
+  where n.id=o.notification_id and n.promo->>'family'='custom';
+ update public.space_notifications set push_due_at=now()-interval '13 hours' where promo->>'family'='custom';
+ perform public.claim_push_outbox(50);
+ assert not exists(select 1 from private.push_outbox o join public.space_notifications n on n.id=o.notification_id
+  where n.promo->>'family'='custom' and o.state<>'dead');
 
  -- A draft can be thrown away, an automatic message cannot.
  r:=public.ops_promo_messages(k,'me',env,'create',draft);
