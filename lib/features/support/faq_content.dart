@@ -141,12 +141,12 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'steps',
         [
-          'On Today, tap Invite my partner.',
+          'Open Me → My Space and tap Invite my partner.',
           'Enter your partner’s email address and send.',
           'Your partner opens the email (or uses the code or QR code) and accepts within 48 hours.',
         ],
         [
-          'في «اليوم» اضغط «ادعُ شريكي».',
+          'افتح «أنا» ← «مساحتي» واضغط «دعوة شريكي».',
           'أدخل بريد شريكك الإلكتروني وأرسل الدعوة.',
           'يفتح شريكك الرسالة (أو يستخدم الرمز أو رمز QR) ويقبل خلال 48 ساعة.',
         ],
@@ -172,8 +172,12 @@ const faqEntries = <FaqEntry>[
     [
       FaqBlock(
         'p',
-        ['On Today, tap Manage invitation.'],
-        ['في «اليوم» اضغط «إدارة الدعوة».'],
+        [
+          'Open Me → My Space and tap Invite my partner. If an invitation is still waiting, you can manage it there.',
+        ],
+        [
+          'افتح «أنا» ← «مساحتي» واضغط «دعوة شريكي». إذا كانت لديك دعوة لم تُقبل بعد، يمكنك إدارتها من هناك.',
+        ],
       ),
       FaqBlock(
         'bullets',
@@ -200,10 +204,28 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'Sign in using the invited email. OneSpace checks for a pending invitation even if the browser did not pass its link. Retry the lookup if needed; do not create another shared space while trying to join.',
+          'Sign in with the invited email and open Today. OneSpace looks for your invitation even if the link did not open the app.',
         ],
         [
-          'سجّل الدخول بالبريد المدعو. يتحقق OneSpace من الدعوة المعلّقة حتى إذا لم يرسل المتصفح رابطها. أعد البحث عند الحاجة، ولا تنشئ مساحة مشتركة أخرى أثناء محاولة الانضمام.',
+          'سجّل الدخول بالبريد الذي وصلته الدعوة وافتح «اليوم». يبحث OneSpace عن دعوتك حتى إذا لم يفتح الرابط التطبيق.',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'Still nothing? Enter the code from the invitation email. Invitations expire after 48 hours, so your partner may need to send a new one.',
+        ],
+        [
+          'لم تظهر بعد؟ أدخل الرمز الموجود في رسالة الدعوة. تنتهي صلاحية الدعوة بعد 48 ساعة، وقد يحتاج شريكك إلى إرسال دعوة جديدة.',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'If your version of the app offers to create a shared space, don’t use that option while you wait.',
+        ],
+        [
+          'إذا عرض عليك إصدار التطبيق لديك إنشاء مساحة مشتركة، فلا تستخدم هذا الخيار أثناء انتظار الدعوة.',
         ],
       ),
     ],
@@ -1555,10 +1577,19 @@ const faqEntries = <FaqEntry>[
       FaqBlock(
         'p',
         [
-          'If either of you leaves the shared space, removes the other or deletes it, everything shared in it is permanently deleted for both of you.',
+          'Either of you can end the shared space in Me → My Space. Everything shared in it is then permanently deleted for both of you.',
         ],
         [
-          'إذا غادر أحدكما المساحة المشتركة أو أزال الآخر أو حذفها، يُحذف كل ما شورك فيها نهائيًا لكليكما.',
+          'يمكن لأي منكما إنهاء المساحة المشتركة من «أنا» ← «مساحتي». وعندها يُحذف كل ما شاركتماه فيها نهائيًا لكليكما.',
+        ],
+      ),
+      FaqBlock(
+        'p',
+        [
+          'If one of you deletes their account, everything you share is deleted too, once the 7 days to cancel have passed.',
+        ],
+        [
+          'إذا حذف أحدكما حسابه، يُحذف كل ما تتشاركانه أيضًا بعد انتهاء مهلة الإلغاء، وهي 7 أيام.',
         ],
       ),
       FaqBlock(

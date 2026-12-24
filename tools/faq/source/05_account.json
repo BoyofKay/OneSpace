@@ -104,11 +104,21 @@
     [
      "p",
      {
-      "en": "If either of you leaves the shared space, removes the other or deletes it, everything shared in it is permanently deleted for both of you.",
-      "ar": "إذا غادر أحدكما المساحة المشتركة أو أزال الآخر أو حذفها، يُحذف كل ما شورك فيها نهائيًا لكليكما.",
-      "es": "Si uno de los dos sale del espacio compartido, quita al otro o lo elimina, todo lo compartido se borra para siempre para ambos.",
-      "fr": "Si l’un de vous quitte l’espace commun, retire l’autre ou le supprime, tout ce qui y était partagé est définitivement supprimé pour vous deux.",
-      "de": "Wenn einer von euch den gemeinsamen Raum verlässt, den anderen entfernt oder ihn löscht, wird alles Geteilte für euch beide endgültig gelöscht."
+      "en": "Either of you can end the shared space in Me → My Space. Everything shared in it is then permanently deleted for both of you.",
+      "ar": "يمكن لأي منكما إنهاء المساحة المشتركة من «أنا» ← «مساحتي». وعندها يُحذف كل ما شاركتماه فيها نهائيًا لكليكما.",
+      "es": "Cualquiera de los dos puede poner fin al espacio compartido en Yo → Mi espacio. Todo lo compartido se borra entonces para siempre para ambos.",
+      "fr": "Chacun de vous peut mettre fin à l’espace partagé dans Moi → Mon espace. Tout ce qui y était partagé est alors définitivement supprimé pour vous deux.",
+      "de": "Jeder von euch kann den gemeinsamen Bereich unter Ich → Mein Bereich beenden. Alles Geteilte wird dann für euch beide endgültig gelöscht."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "If one of you deletes their account, everything you share is deleted too, once the 7 days to cancel have passed.",
+      "ar": "إذا حذف أحدكما حسابه، يُحذف كل ما تتشاركانه أيضًا بعد انتهاء مهلة الإلغاء، وهي 7 أيام.",
+      "es": "Si uno de los dos elimina su cuenta, también se borra todo lo que compartís, una vez pasados los 7 días para cancelar.",
+      "fr": "Si l’un de vous supprime son compte, tout ce que vous partagez est aussi supprimé, une fois passés les 7 jours pour annuler.",
+      "de": "Löscht einer von euch sein Konto, wird auch alles Geteilte gelöscht, sobald die 7 Tage zum Abbrechen vorbei sind."
      }
     ],
     [

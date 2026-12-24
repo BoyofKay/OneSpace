@@ -404,7 +404,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 **People alone in a shared space.** `leave_empty_space()` runs when the new app opens. It moves dates, countries, tags and older rows to the private space, then closes the empty one. If anything cannot be moved, nothing changes. There is no mass data change.
 **Order.** 0363 before the app build, in QA and in Production. This app has no fallback without it. Production has 0363 since 24 Dec, so the app on `main` can be built for the stores once the owner approves a release.
 **Tests.** `supabase/tests/own_space_from_the_start.sql` creates random people and undoes everything; it ends with the message "ALL PASSED (everything undone)".
-**FAQ, with the Production release.** "How do I invite my partner?" and "How do I resend, replace or revoke an invitation?": the buttons are in Connect, under "Better with your partner", not on Today (D233). "I cannot find my invitation": drop "do not create another shared space while trying to join". "What happens if we separate?": "If either of you leaves the shared space or deletes their account, everything shared in it is permanently deleted for both of you."
+**FAQ.** Published on 24 Dec with the owner's approval ([website PR #80](https://github.com/BoyofKay/onespace-app/pull/80)), in five languages: inviting, managing an invitation, a missing invitation, separating, and two tutorials. The path given is Me → My Space → Invite my partner, because it exists in Android 1.3.0 and iPhone 1.1.0; Connect (D233) has the same button only in the new version. The live app help feed changed too. The help bundled in the app follows with the next build.
 
 ### D229 · Subscription prices by country · 24 Dec 2026
 **State.** The approved table is the starting content in `src/lib/country-price-data.ts` (OneSpace-Command). Edits are saved in the Command Center's Cloudflare storage under `settings:country-prices:v1`, not in an app database.
@@ -1795,7 +1795,7 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Proved on a local copy of the QA database structure before QA: joining, both invited at once, leaving from both sides, account deletion, older app versions and privacy across every table.
 
 ### 24 Dec 2026 · The new space rules on the live server (D230)
-- The owner chose "Yes, combined version": check, install 0363 in Production, then build the Android file for the Play Store. The check found nothing that would be left behind and nothing else missing. The script was rehearsed on a lab copy and then on Production with everything undone, and installed at 20:18 UTC. Next: the owner uploads the Android file; the FAQ changes listed under D230 go with that release.
+- The owner chose "Yes, combined version": check, install 0363 in Production, then build the Android file for the Play Store. The check found nothing that would be left behind and nothing else missing. The script was rehearsed on a lab copy and then on Production with everything undone, and installed at 20:18 UTC. Next: the owner uploads the Android file; the FAQ changes listed under D230 go with that release. Later that day the owner reported Android 1.3.0 live on Google Play, and approved the FAQ changes, which were published.
 
 ### 24 Dec 2026 · Screens open at once (D232)
 
