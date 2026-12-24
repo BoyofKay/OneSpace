@@ -392,6 +392,18 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **Tested.** QA build 0.1.509 (run 51475408359, release `qa-0.1.509`). On 24 Dec the owner confirmed on a phone that the app opens directly and that a shared link or photo opens without an unlock. Still to confirm: signed in after more than an hour; App lock, "Sign out of all devices" and the deletion password on a phone; iPhone.
 
+**Live rollout (prepared 24 Dec, nothing applied).** Compared Production's migration list, read only, with `main` and with `95349a5`, the source of the latest Google Play bundle. Not recorded in Production: 0346, 0347, 0348, 0350, 0351, 0354 and 0355. Each step needs the owner's approval, in this order:
+
+1. The owner confirms on QA that the app is still signed in after more than an hour.
+2. Database: 0346 and 0347 (the 22 December source already uses them; without 0346, choosing a saved gift list cannot reserve its gifts), then 0354 and 0355. Check a rolled-back run on Production first. Never 0345 or 0349.
+3. Deploy the push worker from `main`, straight after 0354.
+4. Supabase Production: Inactivity timeout 2160 hours.
+5. Android bundle from the approved QA source. `android-play.yml` stores it as a workflow artifact, and that storage was full on 24 Dec: free space or change the step first.
+6. iPhone build from the same source. The iPhone code of D216 has not been compiled yet.
+7. The owner sends both versions to the stores. FAQ and privacy text: notifications continue after sign-out, App lock is off by default.
+
+The subscription database (0348, 0350, 0351) and D219 are separate approvals, but the same app version can carry them. The wrong sign-out ends for live users only when they install the update.
+
 **Open.** The owner reported saving 90 days (2160 hours) in Supabase QA, Authentication > Sessions > Inactivity timeout, on 24 Dec; not checked independently. Production order: 0354, 0355, then the app; the same setting only with approval. The password check before deletion is in the app, not enforced by the server, so that installed versions can still request deletion.
 
 ### D216 · Notification sound, buttons and signed-out phones · 24 Dec 2026
