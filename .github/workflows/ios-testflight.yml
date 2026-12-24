@@ -170,17 +170,8 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Install matching Firebase plist
         env:
-          FIREBASE_B64: ${{ inputs.environment == 'qa' && secrets.IOS_GOOGLE_SERVICE_INFO_QA_BASE64 || secrets.IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 }}
-        run: |
-          python3 - <<'PY'
-          import os,base64,plistlib,pathlib
-          data=base64.b64decode(os.environ['FIREBASE_B64'],validate=True)
-          plist=plistlib.loads(data)
-          if plist.get('BUNDLE_ID')!=os.environ['BUNDLE_ID'] or not plist.get('GOOGLE_APP_ID'):
-              raise SystemExit('Firebase iOS app registration does not match '+os.environ['BUNDLE_ID'])
-          pathlib.Path('ios/Runner/GoogleService-Info.plist').write_bytes(data)
-          print('Firebase iOS configuration installed for '+os.environ['BUNDLE_ID'])
-          PY
+          FIREBASE_PLIST: ${{ inputs.environment == 'qa' && secrets.IOS_GOOGLE_SERVICE_INFO_QA_BASE64 || inputs.environment == 'production' && secrets.IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 || '' }}
+        run: python3 tools/ios/install_firebase_plist.py "$ONESPACE_ENV"
       - name: Import Apple Distribution certificate and provisioning profile
         env:
           CERT_B64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64 }}
