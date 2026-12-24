@@ -1,7 +1,7 @@
 # OneSpace QA — Sign in once (24 Dec 2026, D217 and D218)
 Require-Firebase-Config: true
 
-One Android QA release from PR #187 at 17be43a1e529bda7ff9e8a551bdbdb09d80e8601, together with the D216 notification work below and its Firebase Messaging fix (#188). QA has 0354 and 0355. The 90-day limit is not set in QA yet. No Production or store release.
+One Android QA release from PR #187 at 17be43a1e529bda7ff9e8a551bdbdb09d80e8601, together with the D216 notification work below and its Firebase Messaging fix (#188). QA has 0354 and 0355. The owner saved the 90-day inactivity limit in QA. No Production or store release.
 
 - Install over the current OneSpace QA app and sign in once. Close it fully and open it again: it opens directly.
 - Leave it for more than an hour, then open it. You are still signed in.
