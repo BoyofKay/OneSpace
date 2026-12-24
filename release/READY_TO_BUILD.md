@@ -1,3 +1,16 @@
+# OneSpace QA — One OneSpace window (24 Dec 2026, D226)
+Require-Firebase-Config: true
+
+One Android QA release from PR #196. Shares, links, notifications and the icon all use the one running OneSpace. The owner approved the merge and this build. No Production or store release.
+
+- Open OneSpace, then share a link to it from WhatsApp and from the browser: the save page appears, and the recent apps show one OneSpace.
+- Share a photo and a PDF: they arrive in OneSpace.
+- Repeat a share with OneSpace fully closed.
+- Tap a notification: the pop-up appears. Press its button: the page opens. Still one OneSpace.
+- Open the photo picker, go to the home screen and tap the icon: the photo picker is still open.
+
+---
+
 # OneSpace QA — Pop-up rules for messages (24 Dec 2026, D223)
 Require-Firebase-Config: true
 
