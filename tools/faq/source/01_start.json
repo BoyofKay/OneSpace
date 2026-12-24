@@ -169,11 +169,11 @@
      "steps",
      [
       {
-       "en": "On Today, tap Invite my partner.",
-       "ar": "في «اليوم» اضغط «ادعُ شريكي».",
-       "es": "En Hoy, toca Invitar a mi pareja.",
-       "fr": "Dans Aujourd’hui, touchez Inviter mon partenaire.",
-       "de": "Tippe in Heute auf Partner einladen."
+       "en": "Open Me → My Space and tap Invite my partner.",
+       "ar": "افتح «أنا» ← «مساحتي» واضغط «دعوة شريكي».",
+       "es": "Abre Yo → Mi espacio y toca Invitar a mi pareja.",
+       "fr": "Ouvrez Moi → Mon espace et touchez Inviter mon partenaire.",
+       "de": "Öffne Ich → Mein Bereich und tippe auf Partner einladen."
       },
       {
        "en": "Enter your partner’s email address and send.",
@@ -217,11 +217,11 @@
     [
      "p",
      {
-      "en": "On Today, tap Manage invitation.",
-      "ar": "في «اليوم» اضغط «إدارة الدعوة».",
-      "es": "En Hoy, toca Gestionar invitación.",
-      "fr": "Dans Aujourd’hui, touchez Gérer l’invitation.",
-      "de": "Tippe in Heute auf Einladung verwalten."
+      "en": "Open Me → My Space and tap Invite my partner. If an invitation is still waiting, you can manage it there.",
+      "ar": "افتح «أنا» ← «مساحتي» واضغط «دعوة شريكي». إذا كانت لديك دعوة لم تُقبل بعد، يمكنك إدارتها من هناك.",
+      "es": "Abre Yo → Mi espacio y toca Invitar a mi pareja. Si hay una invitación pendiente, puedes gestionarla ahí.",
+      "fr": "Ouvrez Moi → Mon espace et touchez Inviter mon partenaire. Si une invitation est en attente, vous pouvez la gérer à cet endroit.",
+      "de": "Öffne Ich → Mein Bereich und tippe auf Partner einladen. Eine offene Einladung kannst du dort verwalten."
      }
     ],
     [
@@ -266,11 +266,31 @@
     [
      "p",
      {
-      "en": "Sign in using the invited email. OneSpace checks for a pending invitation even if the browser did not pass its link. Retry the lookup if needed; do not create another shared space while trying to join.",
-      "ar": "سجّل الدخول بالبريد المدعو. يتحقق OneSpace من الدعوة المعلّقة حتى إذا لم يرسل المتصفح رابطها. أعد البحث عند الحاجة، ولا تنشئ مساحة مشتركة أخرى أثناء محاولة الانضمام.",
-      "es": "Inicia sesión con el correo invitado. OneSpace busca una invitación pendiente aunque el navegador no haya enviado el enlace. Repite la búsqueda si es necesario; no crees otro espacio compartido mientras intentas unirte.",
-      "fr": "Connectez-vous avec l’adresse invitée. OneSpace recherche une invitation en attente même si le navigateur n’a pas transmis son lien. Relancez la recherche si nécessaire ; ne créez pas un autre espace partagé pendant que vous tentez de rejoindre celui-ci.",
-      "de": "Melde dich mit der eingeladenen E-Mail-Adresse an. OneSpace sucht auch dann nach einer ausstehenden Einladung, wenn der Browser den Link nicht weitergegeben hat. Wiederhole bei Bedarf die Suche; erstelle beim Beitrittsversuch keinen anderen gemeinsamen Bereich."
+      "en": "Sign in with the invited email and open Today. OneSpace looks for your invitation even if the link did not open the app.",
+      "ar": "سجّل الدخول بالبريد الذي وصلته الدعوة وافتح «اليوم». يبحث OneSpace عن دعوتك حتى إذا لم يفتح الرابط التطبيق.",
+      "es": "Inicia sesión con el correo invitado y abre Hoy. OneSpace busca tu invitación aunque el enlace no haya abierto la app.",
+      "fr": "Connectez-vous avec l’adresse invitée et ouvrez Aujourd’hui. OneSpace recherche votre invitation même si le lien n’a pas ouvert l’application.",
+      "de": "Melde dich mit der eingeladenen E-Mail-Adresse an und öffne Heute. OneSpace sucht deine Einladung auch dann, wenn der Link die App nicht geöffnet hat."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "Still nothing? Enter the code from the invitation email. Invitations expire after 48 hours, so your partner may need to send a new one.",
+      "ar": "لم تظهر بعد؟ أدخل الرمز الموجود في رسالة الدعوة. تنتهي صلاحية الدعوة بعد 48 ساعة، وقد يحتاج شريكك إلى إرسال دعوة جديدة.",
+      "es": "¿Sigue sin aparecer? Introduce el código del correo de invitación. Las invitaciones caducan a las 48 horas, así que quizá tu pareja tenga que enviarte otra.",
+      "fr": "Toujours rien ? Saisissez le code reçu dans l’e-mail d’invitation. Une invitation expire au bout de 48 heures : votre partenaire devra peut-être en envoyer une nouvelle.",
+      "de": "Immer noch nichts? Gib den Code aus der Einladungs-E-Mail ein. Einladungen laufen nach 48 Stunden ab. Vielleicht muss dein Partner dir eine neue senden."
+     }
+    ],
+    [
+     "p",
+     {
+      "en": "If your version of the app offers to create a shared space, don’t use that option while you wait.",
+      "ar": "إذا عرض عليك إصدار التطبيق لديك إنشاء مساحة مشتركة، فلا تستخدم هذا الخيار أثناء انتظار الدعوة.",
+      "es": "Si tu versión de la app te ofrece crear un espacio compartido, no uses esa opción mientras esperas.",
+      "fr": "Si votre version de l’application propose de créer un espace partagé, n’utilisez pas cette option en attendant.",
+      "de": "Falls deine App-Version anbietet, einen gemeinsamen Bereich zu erstellen, nutze diese Option nicht, während du wartest."
      }
     ]
    ]
