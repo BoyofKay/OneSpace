@@ -299,6 +299,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
+| D229 | 24 Dec 2026 | **Subscription prices by country (owner approved the table, 24 Dec):** 22 countries have their own monthly and annual price; every other country keeps the store's converted price. The table is kept in Command Center → Subscriptions → "Prices by country", where the owner can download and edit it. It is a reference only: editing it never changes a store or what anyone pays. (D227 and D228 are used on other open branches.) | **Command 1.15.0, OneSpace-Command PR #68, waiting for the owner's go-ahead to publish.** The store prices are separate work |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -372,6 +373,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D229 · Subscription prices by country · 24 Dec 2026
+**State.** The approved table is the starting content in `src/lib/country-prices.ts` (OneSpace-Command). Edits are saved in the Command Center's Cloudflare storage under `settings:country-prices:v1`, not in an app database.
+**Limits.** Dollar amounts use the exchange rates of 24 Dec 2026. Only amounts can be edited; adding a country needs a code change. The US price here and "Reference prices in USD" in Access and pricing are saved separately.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
@@ -1708,6 +1713,9 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 24 Dec 2026 · One OneSpace window (D226)
 - Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
 - With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
+
+### 24 Dec 2026 · Subscription prices by country (D229)
+- [Command Center #68](https://github.com/BoyofKay/OneSpace-Command/pull/68) adds the approved price table with download and edit (1.15.0). All 406 tests and the build passed. Browser checks used simulated responses.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
