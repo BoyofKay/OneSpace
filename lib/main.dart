@@ -589,7 +589,10 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   bool _wasLocked = false;
   void _afterUnlock() {
     final locked = AppLock.instance.locked;
-    if (_wasLocked && !locked) unawaited(_takeIncomingShare());
+    if (_wasLocked && !locked) {
+      unawaited(_takeIncomingShare());
+      if (mounted) unawaited(_promo.maybeShow(context));
+    }
     _wasLocked = locked;
   }
 

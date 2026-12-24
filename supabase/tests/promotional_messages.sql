@@ -17,6 +17,7 @@ begin
  delete from public.account_holiday_countries where user_id in (a,b);
  delete from public.space_notifications where recipient_id in (a,b);
  delete from private.promo_sends where user_id in (a,b);
+ delete from auth.sessions where user_id in (a,b);
  update auth.users set created_at='2026-01-01' where id in (a,b);
  update public.profiles set time_zone='Asia/Riyadh',locale='ar',sleep_start_local=null,sleep_end_local=null where id=a;
  update public.profiles set time_zone='America/Toronto',locale='en',sleep_start_local=null,sleep_end_local=null where id=b;
@@ -32,6 +33,7 @@ begin
   values(a,dev,repeat('a',40),'android',true,true,base-interval '6 days');
  update private.promo_settings set enabled=false;
  assert private.promo_tick(base+interval '30 days',a)=0,'off switch';
+ assert not private.announcements_allowed(a,'android'),'no default before launch';
  update private.promo_settings set enabled=true;
 
  -- Android starts on, iPhone starts off.
@@ -96,6 +98,25 @@ begin
  assert (select (promo->>'popup_until')::timestamptz='2028-01-02 00:00+03' from public.space_notifications
   where recipient_id=a order by created_at desc limit 1),'holiday pop-up ends with the day';
 
+ -- Summer comes in December for Sydney.
+ delete from private.promo_sends where user_id=b;
+ update public.account_holiday_countries set country_code='AU' where user_id=b;
+ update public.push_devices set last_seen_at='2028-06-02 08:00-04' where user_id=b;
+ perform private.promo_tick('2028-06-03 12:00-04',b);
+ assert not exists(select 1 from private.promo_sends where user_id=b and message_id='hol_summer'),'June is winter';
+ delete from private.promo_sends where user_id=b;
+ update public.push_devices set last_seen_at='2028-12-02 08:00-05' where user_id=b;
+ perform private.promo_tick('2028-12-03 12:00-05',b);
+ assert exists(select 1 from private.promo_sends where user_id=b and message_id='hol_summer'),'December is summer';
+
+ -- A person who uses the app with notifications blocked is not treated as gone.
+ delete from private.promo_sends where user_id=b;
+ insert into auth.sessions(id,user_id,created_at,updated_at,refreshed_at)
+  values(gen_random_uuid(),b,'2029-01-01','2029-04-12','2029-04-12 09:00');
+ perform private.promo_tick('2029-04-13 12:00-04',b);
+ assert (select m.family='idea' from private.promo_sends x join private.promo_messages m on m.id=x.message_id
+  where x.user_id=b),'a recent session counts as use';
+
  -- Unknown time zone: server time.
  delete from private.promo_sends where user_id=a;
  update public.profiles set time_zone=null where id=a;
@@ -112,10 +133,20 @@ begin
   'T','B','T','B','{"art":"trips","target":"trips","cta":"Go"}') returning id into notice;
  insert into private.push_outbox(notification_id,device_record_id,event_at,next_attempt_at)
   select notice,id,now(),now() from public.push_devices where user_id=a;
+ -- A zone where it is about midday now, then one where it is about midnight.
+ k:='Etc/GMT'||case when extract(hour from now() at time zone 'UTC')>=12 then '+' else '-' end
+  ||abs(12-extract(hour from now() at time zone 'UTC')::int);
+ update public.profiles set time_zone=k where id=a;
  perform set_config('request.jwt.claim.role','service_role',true);
  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
  select * into row_ from public.claim_push_outbox(50) c where c.notification_id=notice;
  assert row_.action_set='open' and row_.cta='Go' and row_.art='trips','claim';
+ -- A push that was delayed into the night is dropped.
+ update private.push_outbox set state='pending',lease_until=null where notification_id=notice;
+ update public.profiles set time_zone=(select t.name from private.time_zone_names t where t.name like 'Etc/GMT%'
+  and extract(hour from now() at time zone t.name) between 0 and 4 limit 1) where id=a;
+ assert not exists(select 1 from public.claim_push_outbox(50) c where c.notification_id=notice),'night';
+ update public.profiles set time_zone=k where id=a;
  -- Switching everything off stops what is still queued.
  update private.push_outbox set state='pending',lease_until=null where notification_id=notice;
  update private.promo_settings set enabled=false;
@@ -128,10 +159,10 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
  set local role authenticated;
- assert public.get_announcement_choice('android')='{"ask":true,"enabled":true}';
- assert public.get_announcement_choice('ios')='{"ask":true,"enabled":false}';
+ assert public.get_announcement_choice('android')='{"ask":true,"popup":true,"enabled":true}';
+ assert public.get_announcement_choice('ios')='{"ask":true,"popup":false,"enabled":false}';
  assert public.set_announcement_consent(false) is false;
- assert public.get_announcement_choice('android')='{"ask":false,"enabled":false}';
+ assert public.get_announcement_choice('android')='{"ask":false,"popup":false,"enabled":false}';
  reset role;
  delete from private.promo_sends where user_id=a;
  assert private.promo_tick('2027-04-13 12:00+00',a)=0,'No is respected';

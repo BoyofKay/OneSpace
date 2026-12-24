@@ -9,12 +9,21 @@ set local lock_timeout = '5s';
 -- 1. The switch ------------------------------------------------------------------
 alter table private.announcement_consent add column enabled boolean not null default true;
 comment on table private.announcement_consent is
- 'One row per person who answered. No row: on for Android, off for iPhone (D219).';
+ 'One row per person who answered. No row: on for Android once automatic messages are live, off for iPhone (D219).';
 
+create table private.promo_settings(
+ singleton boolean primary key default true check(singleton),
+ enabled boolean not null default false,
+ changed_at timestamptz not null default now()
+);
+insert into private.promo_settings default values;
+
+-- The Android default waits for the master switch, so nobody is included before the app and
+-- the privacy text that describe it are live. No released app had the earlier switch.
 create function private.announcements_allowed(p_user uuid,p_platform text) returns boolean
 language sql stable security definer set search_path='' as $$
  select coalesce((select a.enabled from private.announcement_consent a where a.user_id=p_user),
-  p_platform='android')
+  p_platform='android' and (select s.enabled from private.promo_settings s))
 $$;
 revoke all on function private.announcements_allowed(uuid,text) from public,anon,authenticated;
 
@@ -34,17 +43,11 @@ begin
     and n.kind='announcement' and o.state='pending';
  end if;
  return coalesce((select a.enabled from private.announcement_consent a where a.user_id=who),
-  exists(select 1 from public.push_devices d where d.user_id=who and d.enabled and d.platform='android'));
+  exists(select 1 from public.push_devices d where d.user_id=who and d.enabled
+   and private.announcements_allowed(who,d.platform)));
 end$$;
 
 -- 2. Messages, dates and history ---------------------------------------------------
-create table private.promo_settings(
- singleton boolean primary key default true check(singleton),
- enabled boolean not null default false,
- changed_at timestamptz not null default now()
-);
-insert into private.promo_settings default values;
-
 create table private.promo_messages(
  id text primary key,
  family text not null check(family in ('comeback','idea','holiday')),
@@ -103,10 +106,12 @@ insert into private.promo_messages(id,family,stage,audience,target,art,
  ('hol_christmas','holiday',null,'all','memories','photo:christmas','Merry Christmas','Save one photo from today and its story.','Save a memory','عيد ميلاد مجيد','احفظ صورة من اليوم وحكايتها.','احفظ ذكرى');
 
 -- countries null: everyone. Otherwise only people who follow one of these holiday countries.
+-- not_countries: people who follow one of these are left out (seasons in the south).
 create table private.promo_calendar(
  message_id text not null references private.promo_messages(id) on delete cascade,
  on_date date not null,
  countries text[],
+ not_countries text[],
  primary key(message_id,on_date)
 );
 create index promo_calendar_date on private.promo_calendar(on_date);
@@ -118,6 +123,7 @@ declare y integer; us date; ca date;
   'AR','CL','CO','PE','ZA','NG','KE','GH','PH','SG','IN'];
  valentine text[]:=array['US','CA','GB','IE','AU','NZ','FR','DE','ES','IT','PT','NL','BE','LU','CH','AT','SE','DK',
   'NO','FI','PL','CZ','GR','CY','MT','LB','MX','AR','CL','ZA','PH','SG'];
+ south text[]:=array['AU','NZ','ZA','AR','CL','UY','PY','BR','BO','PE','ZW','ZM','MZ','NA','BW','LS','SZ','MG','MU'];
 begin
  for y in 2026..2035 loop
   -- Fourth Thursday of November (US); second Monday of October (Canada).
@@ -133,8 +139,6 @@ begin
    -- Spring break differs by school. Mid-March is the usual middle in the US and Canada.
    ('hol_spring_early',make_date(y,3,1),array['US','CA']),
    ('hol_spring',make_date(y,3,8),array['US','CA']),
-   ('hol_summer',make_date(y,6,3),null),
-   ('hol_routine',make_date(y,8,27),null),
    ('hol_halloween_early',make_date(y,10,17),array['US','CA','GB','IE','AU','NZ']),
    ('hol_halloween',make_date(y,10,24),array['US','CA','GB','IE','AU','NZ']),
    ('hol_thanksgiving_early',us-14,array['US']),
@@ -142,7 +146,11 @@ begin
    ('hol_thanksgiving_early',ca-14,array['CA']),
    ('hol_thanksgiving',ca-7,array['CA']),
    ('hol_gifts',make_date(y,12,10),christmas),
-   ('hol_christmas',make_date(y,12,25),christmas);
+   ('hol_christmas',make_date(y,12,25),christmas),
+   ('hol_summer',make_date(y,12,3),south);
+  insert into private.promo_calendar(message_id,on_date,not_countries) values
+   ('hol_summer',make_date(y,6,3),south),
+   ('hol_routine',make_date(y,8,27),south);
  end loop;
 end $$;
 
@@ -175,6 +183,30 @@ language sql immutable set search_path='' as $$
 $$;
 revoke all on function private.promo_audience_ok(text,boolean,text) from public,anon,authenticated;
 
+create function private.promo_country_ok(p_user uuid,p_only text[],p_not text[]) returns boolean
+language sql stable security definer set search_path='' as $$
+ select (p_only is null or exists(select 1 from public.account_holiday_countries h
+   where h.user_id=p_user and h.country_code=any(p_only)))
+  and (p_not is null or not exists(select 1 from public.account_holiday_countries h
+   where h.user_id=p_user and h.country_code=any(p_not)))
+$$;
+revoke all on function private.promo_country_ok(uuid,text[],text[]) from public,anon,authenticated;
+
+-- An unknown time zone uses server time (owner decision).
+create function private.promo_zone(p_user uuid) returns text
+language sql stable security definer set search_path='' as $$
+ select coalesce((select t.name from public.profiles p join private.time_zone_names t on t.name=p.time_zone
+  where p.id=p_user),'UTC')
+$$;
+-- 10:00 to 20:00 and awake. Checked when choosing and again just before sending.
+create function private.promo_hours_ok(p_user uuid,p_at timestamptz) returns boolean
+language sql stable security definer set search_path='' as $$
+ select extract(hour from p_at at time zone private.promo_zone(p_user)) between 10 and 19
+  and private.reminder_quiet_until(p_user,p_at) is null
+$$;
+revoke all on function private.promo_zone(uuid),private.promo_hours_ok(uuid,timestamptz)
+ from public,anon,authenticated;
+
 -- p_now and p_only exist for tests: one account can be checked as if it were another day.
 create function private.promo_tick(p_now timestamptz default now(),p_only uuid default null)
 returns integer language plpgsql security definer set search_path='' as $$
@@ -188,23 +220,23 @@ begin
  for r in
   select p.id,case when p.locale='ar' then 'ar' else 'en' end as loc,z.zone,u.created_at,
    greatest((select max(d.last_seen_at) from public.push_devices d where d.user_id=p.id),
-    (select max(i.seen_at) from private.app_installations i where i.user_id=p.id)) as opened_at
+    (select max(i.seen_at) from private.app_installations i where i.user_id=p.id),
+    -- Renewed while the app is used, also with notifications and usage sharing off.
+    (select max(coalesce(a.refreshed_at at time zone 'UTC',a.created_at)) from auth.sessions a
+     where a.user_id=p.id)) as opened_at
   from public.profiles p
   join auth.users u on u.id=p.id
   join public.user_private_spaces s on s.owner_id=p.id
-  -- An unknown time zone uses server time (owner decision).
-  cross join lateral (select coalesce((select t.name from private.time_zone_names t
-    where t.name=p.time_zone),'UTC') as zone) z
+  cross join lateral (select private.promo_zone(p.id) as zone) z
   where (p_only is null or p.id=p_only)
    and u.deleted_at is null and coalesce(u.banned_until,p_now)<=p_now
    and u.created_at<p_now-interval '7 days'
-   and extract(hour from p_now at time zone z.zone) between 10 and 19
    and exists(select 1 from public.push_devices d where d.user_id=p.id and d.enabled
     and private.announcements_allowed(p.id,d.platform))
    and not exists(select 1 from private.promo_sends x where x.user_id=p.id
     and (x.sent_at at time zone z.zone)::date>(p_now at time zone z.zone)::date-7)
    and not private.account_deletion_pending(p.id)
-   and private.reminder_quiet_until(p.id,p_now) is null
+   and private.promo_hours_ok(p.id,p_now)
  loop
   today:=(p_now at time zone r.zone)::date; idle:=p_now-r.opened_at; msg:=null;
   -- The 60-day message is the last one of any kind until the person opens the app again.
@@ -219,8 +251,7 @@ begin
 
   select m.* into msg from private.promo_calendar c join private.promo_messages m on m.id=c.message_id
    where c.on_date=today and m.active and private.promo_audience_ok(m.audience,paired,mode)
-    and (c.countries is null or exists(select 1 from public.account_holiday_countries h
-     where h.user_id=r.id and h.country_code=any(c.countries)))
+    and private.promo_country_ok(r.id,c.countries,c.not_countries)
    order by m.id limit 1;
 
   if msg.id is null then
@@ -229,8 +260,7 @@ begin
      join private.promo_messages m on m.id=c.message_id
      where c.on_date between today+1 and today+6 and m.active
       and private.promo_audience_ok(m.audience,paired,mode)
-      and (c.countries is null or exists(select 1 from public.account_holiday_countries h
-       where h.user_id=r.id and h.country_code=any(c.countries))));
+      and private.promo_country_ok(r.id,c.countries,c.not_countries));
    continue when (select count(*) from private.promo_sends x join private.promo_messages m on m.id=x.message_id
      where x.user_id=r.id and m.family<>'holiday' and x.sent_at>p_now-interval '30 days')>=3;
    -- Not right after something from their partner. Their own reminders do not count.
@@ -292,6 +322,7 @@ begin
   raise exception 'Unknown platform' using errcode='22023'; end if;
  answered:=exists(select 1 from private.announcement_consent a where a.user_id=who);
  return jsonb_build_object('enabled',private.announcements_allowed(who,p_platform),
+  'popup',private.announcements_allowed(who,p_platform) and (select s.enabled from private.promo_settings s),
   'ask',not answered and (select s.enabled from private.promo_settings s)
    and exists(select 1 from auth.users u where u.id=who and u.created_at<now()-interval '1 day'));
 end $$;
@@ -379,14 +410,16 @@ begin
  from public.space_notifications n
  where n.id=o.notification_id and o.state='pending' and n.read_at is not null;
 
- -- The off switch also stops what is already queued. A late message is dropped, not sent.
+ -- The off switch also stops what is already queued. A delayed message is dropped, never
+ -- sent late or at night. It stays readable in the app.
  update private.push_outbox o set state='dead',lease_until=null,
    last_error='Automatic message expired or switched off'
  from public.space_notifications n
  where n.id=o.notification_id and o.state in ('pending','leased') and n.promo is not null
    and (o.state='pending' or o.lease_until<now())
    and (n.created_at<now()-interval '12 hours'
-     or not (select s.enabled from private.promo_settings s));
+     or not (select s.enabled from private.promo_settings s)
+     or not private.promo_hours_ok(n.recipient_id,now()));
 
  with held as(
    select o.id,o.device_record_id,

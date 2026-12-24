@@ -10,6 +10,7 @@ import 'package:onespace/features/auth/app_lock.dart';
 
 import 'announcement_settings.dart';
 import 'promo_message.dart';
+import 'push_registration_gate.dart';
 
 /// D219: what Today may show when the app opens. Either the one-time question
 /// or one unread message, never both and never on top of something else.
@@ -22,6 +23,7 @@ class PromoPrompts {
     required this.markRead,
     required this.asked,
     required this.setAsked,
+    required this.opened,
     this.settle = const Duration(seconds: 2),
     this.now = DateTime.now,
   });
@@ -51,6 +53,7 @@ class PromoPrompts {
           .eq('recipient_id', user),
       asked: (user) async => await prefs.getBool(key(user)) ?? false,
       setAsked: (user) => prefs.setBool(key(user), true),
+      opened: () => PushRegistrationGate.openingChecked,
     );
   }
 
@@ -61,6 +64,9 @@ class PromoPrompts {
   final Future<void> Function(String user, String id) markRead;
   final Future<bool> Function(String user) asked;
   final Future<void> Function(String user) setAsked;
+
+  /// Completes once the app knows whether a notification tap opened it.
+  final Future<void> Function() opened;
 
   /// Time for a tapped notification or a shared link to open its own screen.
   final Duration settle;
@@ -74,8 +80,8 @@ class PromoPrompts {
     final started = now();
     if (_busy || (_last != null && started.difference(_last!) < _gap)) return;
     _busy = true;
-    _last = started;
     try {
+      await opened().timeout(const Duration(seconds: 20), onTimeout: () {});
       await Future<void>.delayed(settle);
       final user = currentUser();
       bool clear() =>
@@ -85,27 +91,28 @@ class PromoPrompts {
           !AppLock.instance.locked &&
           !AppLock.instance.covered &&
           (ModalRoute.of(context)?.isCurrent ?? false);
+      // Blocked by App lock or an open page: the next opening tries again.
       if (!clear()) return;
+      _last = started;
 
-      if (!await asked(user!)) {
-        final current = await choice();
-        if (current.ask) {
-          if (!clear() || !context.mounted) return;
-          await setAsked(user);
-          if (!context.mounted) return;
-          final reply = await PromoDialog.show(
-            context,
-            promoQuestion(startsOn: current.enabled),
-          );
-          // Closing it changes nothing: on stays on and off stays off.
-          if (reply != null && currentUser() == user && context.mounted) {
-            await _save(reply, user, context);
-          }
-          return;
+      final current = await choice();
+      if (current.ask && !await asked(user!)) {
+        if (!clear() || !context.mounted) return;
+        await setAsked(user);
+        if (!context.mounted) return;
+        final reply = await PromoDialog.show(
+          context,
+          promoQuestion(startsOn: current.enabled),
+        );
+        // Closing it changes nothing: on stays on and off stays off.
+        if (reply != null && currentUser() == user && context.mounted) {
+          await _save(reply, user, context);
         }
+        return;
       }
+      if (!current.popup) return;
 
-      final row = await unread(user);
+      final row = await unread(user!);
       final message = row == null ? null : PromoMessage.of(row);
       if (message == null || !message.popsUpAt(now()) || !clear()) return;
       await markRead(user, row!['id'].toString());

@@ -7,10 +7,18 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../settings/account_data_screen.dart';
 import 'promo_message.dart';
 
-/// D219: no answer yet means on for Android and off for iPhone.
+/// D219: no answer yet means on for Android, once the messages are live, and
+/// off for iPhone.
 class AnnouncementChoice {
-  const AnnouncementChoice({required this.enabled, this.ask = false});
+  const AnnouncementChoice({
+    required this.enabled,
+    this.ask = false,
+    this.popup = false,
+  });
   final bool enabled, ask;
+
+  /// Messages are live and this person accepts them on this kind of phone.
+  final bool popup;
 
   static Future<AnnouncementChoice> read() async {
     final db = Supabase.instance.client;
@@ -22,6 +30,7 @@ class AnnouncementChoice {
       return AnnouncementChoice(
         enabled: reply['enabled'] == true,
         ask: reply['ask'] == true,
+        popup: reply['popup'] == true,
       );
     } on PostgrestException catch (e) {
       // A backend without 0356 only knows the earlier yes or no.

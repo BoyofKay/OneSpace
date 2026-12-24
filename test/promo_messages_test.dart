@@ -29,7 +29,10 @@ void main() {
   /// Opens Today and returns what the prompts wrote.
   Future<List<String>> openApp(
     WidgetTester tester, {
-    AnnouncementChoice choice = const AnnouncementChoice(enabled: true),
+    AnnouncementChoice choice = const AnnouncementChoice(
+      enabled: true,
+      popup: true,
+    ),
     Map<String, dynamic>? unread,
     bool asked = false,
     bool covered = false,
@@ -58,6 +61,7 @@ void main() {
         isAsked = true;
         log.add('asked');
       },
+      opened: () async {},
       settle: Duration.zero,
       now: () => now,
     );
@@ -167,6 +171,17 @@ void main() {
     expect(find.text('Happy New Year'), findsOneWidget);
     expect(find.text('Start a counter'), findsOneWidget);
     expect(log, ['read n1']);
+  });
+
+  testWidgets('After a no, an unread message does not pop up', (tester) async {
+    final log = await openApp(
+      tester,
+      choice: const AnnouncementChoice(enabled: false),
+      unread: message(),
+      asked: true,
+    );
+    expect(find.byType(PromoDialog), findsNothing);
+    expect(log, isEmpty);
   });
 
   testWidgets('An old holiday, or a tapped notification, shows no pop-up', (
