@@ -1,9 +1,10 @@
--- QA only, after 0354. Rollback-only: no content, device or notification is kept.
+-- QA only, after 0355. Rollback-only: no content, device or notification is kept.
 begin;
 do $$
 declare
  me uuid; peer uuid; dev uuid:=gen_random_uuid(); rid uuid; nid uuid; tok text; r record; n int;
  fcm text:='regression-'||gen_random_uuid(); before_actions int;
+ me_session uuid:=gen_random_uuid(); peer_session uuid:=gen_random_uuid();
 begin
  select p.id into strict me from public.profiles p join public.user_private_spaces s on s.owner_id=p.id
   where not exists(select 1 from public.account_deletion_requests x where x.user_id=p.id)
@@ -13,9 +14,11 @@ begin
  -- Isolate the queue and this user's phones inside the transaction.
  update private.push_outbox set state='dead' where state in ('pending','leased');
  update public.push_devices set enabled=false where user_id in (me,peer);
+ insert into auth.sessions(id,user_id,created_at,updated_at)
+  values(me_session,me,now(),now()),(peer_session,peer,now(),now());
  perform set_config('request.jwt.claim.sub',me::text,true);
  perform set_config('request.jwt.claim.role','authenticated',true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',me,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',me,'role','authenticated','session_id',me_session)::text,true);
  -- The installed apps' three-argument call still works and gets no buttons.
  perform public.register_push_device(p_device_id=>dev,p_fcm_token=>fcm,p_platform=>'android');
  assert (select not rich and enabled and signed_out_at is null from public.push_devices where user_id=me and device_id=dev),'old call';
@@ -49,6 +52,16 @@ begin
  assert (select read_at is not null from public.space_notifications where id=nid),'marked read';
  assert public.push_reminder_action(tok,'done')='already','single use';
  assert (select count(*) from public.reminder_actions where reminder_id=rid)=before_actions+1,'one action';
+ -- The snoozed reminder stays quiet for the hour, then alerts again with fresh buttons.
+ perform private.dispatch_due_reminders(now()+interval '59 minutes');
+ assert (select read_at is not null from public.space_notifications where id=nid),'quiet while snoozed';
+ perform private.dispatch_due_reminders(now()+interval '61 minutes');
+ assert (select read_at is null from public.space_notifications where id=nid),'alerts again after the hour';
+ update private.push_outbox set next_attempt_at=now() where notification_id=nid and state='pending';
+ perform set_config('request.jwt.claim.role','service_role',true);
+ perform set_config('request.jwt.claims','{"role":"service_role"}',true);
+ select * into strict r from public.claim_push_outbox(25) c where c.notification_id=nid;
+ assert r.action_set='reminder' and length(r.action_token)=64 and r.action_token<>tok,'second push has new buttons';
  -- Answered in the app after the notification: the button does nothing.
  perform set_config('request.jwt.claim.role','service_role',true);
  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
@@ -70,7 +83,7 @@ begin
  delete from public.account_deletion_requests where user_id=me;
  -- Another account on the same phone, even with a new token, takes it over.
  perform set_config('request.jwt.claim.sub',peer::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',peer,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',peer,'role','authenticated','session_id',peer_session)::text,true);
  perform public.register_push_device(dev,fcm||'-new','android',true);
  assert (select not enabled from public.push_devices where user_id=me and device_id=dev),'previous owner stops';
  assert not has_function_privilege('anon','public.claim_push_outbox(integer)','execute'),'claim is private';
