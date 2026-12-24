@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../profile/account_surfaces.dart';
 import 'session_lock_rules.dart';
 
-/// The local privacy lock for the one signed-in account. It never signs
-/// anyone out: the Supabase session stays as it is while the app is locked.
+/// The optional privacy lock for the one signed-in account, off unless the
+/// person turns it on in Settings. It never signs anyone out: the Supabase
+/// session stays as it is while the app is locked.
 class AppLock extends ChangeNotifier {
   AppLock();
   static final AppLock instance = AppLock();
 
+  bool _enabled = false;
   bool _signedIn = false;
   bool _locked = false;
   bool _covered = false;
@@ -22,13 +24,26 @@ class AppLock extends ChangeNotifier {
   DateTime? _backgroundedAt;
   Timer? _idleTimer;
 
+  /// Off: the app opens directly and never locks or hides its content.
+  bool get enabled => _enabled;
+  set enabled(bool on) {
+    _enabled = on;
+    if (on && _signedIn && !_locked && !_covered) {
+      _startIdleTimer();
+    } else if (!on) {
+      _idleTimer?.cancel();
+      _covered = false;
+    }
+    notifyListeners();
+  }
+
   bool get locked => _locked;
 
   /// Hides the content while the app is in the background.
   bool get covered => _covered;
 
-  /// False until the first unlock after a restart, so nothing private is
-  /// loaded behind the lock.
+  /// False until the lock setting is known and any lock is opened after a
+  /// restart, so nothing private is loaded behind the lock.
   bool get opened => _opened;
 
   /// Above zero, and going up, when the phone's own unlock prompt should open
@@ -36,7 +51,9 @@ class AppLock extends ChangeNotifier {
   int get unlockRequest => _unlockRequest;
 
   /// A saved session was found when the app started.
-  void sessionRestored() {
+  void sessionRestored({required bool lockOn}) {
+    _enabled = lockOn;
+    if (!lockOn) return open();
     _signedIn = true;
     _opened = false;
     _lock(prompt: true);
@@ -64,7 +81,8 @@ class AppLock extends ChangeNotifier {
   void signedOut() {
     _idleTimer?.cancel();
     _backgroundedAt = null;
-    _signedIn = _locked = _covered = _opened = _recovering = false;
+    _enabled = _signedIn = _locked = false;
+    _covered = _opened = _recovering = false;
     _unlockRequest = 0;
     notifyListeners();
   }
@@ -74,7 +92,7 @@ class AppLock extends ChangeNotifier {
   }
 
   void leftApp(DateTime now) {
-    if (!_signedIn) return;
+    if (!_signedIn || !_enabled) return;
     _backgroundedAt ??= now;
     _idleTimer?.cancel();
     if (_covered) return;
@@ -83,7 +101,7 @@ class AppLock extends ChangeNotifier {
   }
 
   void returned(DateTime now) {
-    if (!_signedIn) return;
+    if (!_signedIn || !_enabled) return;
     final since = _backgroundedAt;
     _backgroundedAt = null;
     _covered = false;
@@ -112,6 +130,7 @@ class AppLock extends ChangeNotifier {
 
   void _startIdleTimer() {
     _idleTimer?.cancel();
+    if (!_enabled) return;
     _lastInteraction = DateTime.now();
     _idleTimer = Timer(SessionLockRules.idleTimeout, () {
       if (_signedIn && !_recovering) _lock(prompt: false);

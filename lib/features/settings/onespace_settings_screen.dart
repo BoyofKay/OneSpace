@@ -4,6 +4,7 @@ import '../../theme/space_design.dart';
 
 import 'package:onespace/theme/scene.dart';
 
+import '../auth/app_lock_tile.dart';
 import '../profile/change_password_screen.dart';
 import '../notifications/announcement_settings.dart';
 import 'account_data_screen.dart';
@@ -187,6 +188,12 @@ class _SettingsState extends State<OneSpaceSettingsScreen> {
       (
         '${tt('Weather temperature')} ${tt('Metric · Celsius (°C)')} ${tt('US · Fahrenheit (°F)')}',
         _WeatherUnitsTile(),
+      ),
+    ]);
+    group(tt('Privacy'), [
+      (
+        '${tt('App lock')} ${tt('Ask for face, fingerprint or phone PIN when OneSpace opens')}',
+        const AppLockTile(),
       ),
     ]);
     if (query.isNotEmpty) {

@@ -8,12 +8,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Authentication only unlocks the one already-restored Supabase session.
 class DeviceUnlock {
   const DeviceUnlock._();
-  static const _prefix = 'onespace_device_unlock_v1_';
+  static const _prefix = 'onespace_app_lock_v2_';
   static final _prefs = SharedPreferencesAsync();
 
-  // Retained solely to read pre-existing preview preferences during migration.
-  static Future<bool> isEnabled(String userId) async =>
-      await _prefs.getBool('$_prefix$userId') ?? false;
+  /// App lock is off until the person turns it on for this phone.
+  static Future<bool> isEnabled(String userId) async {
+    try {
+      return await _prefs.getBool('$_prefix$userId') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static Future<void> setEnabled(String userId, bool enabled) async {
     await _prefs.setBool('$_prefix$userId', enabled);

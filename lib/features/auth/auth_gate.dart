@@ -36,9 +36,9 @@ import '../spaces/invitation_link_inbox.dart';
 import '../../core/usage_events.dart';
 import '../../core/installed_build.dart';
 
-/// Exactly one Supabase session is persisted. A restored session gets an
-/// OS-level unlock gate ([AppLockLayer], above the Navigator), while other
-/// remembered accounts require their own credentials. We never store multiple
+/// Exactly one Supabase session is persisted, and a restored session opens
+/// directly. People who turned on App lock get an OS-level unlock gate first
+/// ([AppLockLayer], above the Navigator). Other remembered accounts require their own credentials. We never store multiple
 /// tokens or user passwords.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key, required this.signedIn});
@@ -53,6 +53,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   StreamSubscription<AuthState>? _subscription;
   bool _recovery = false;
   bool _sessionEnded = false;
+  bool _restoring = false;
 
   @override
   void initState() {
@@ -61,12 +62,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     _lock.addListener(_lockChanged);
     final auth = Supabase.instance.client.auth;
     if (auth.currentSession != null) {
-      // The lock page sits above this widget and is already on screen.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && auth.currentSession != null && !_lock.opened) {
-          _lock.sessionRestored();
-        }
-      });
+      unawaited(_openRestoredSession());
       unawaited(_loadAccountLocale());
       unawaited(_dropSessionIfAccountGone());
     }
@@ -97,13 +93,36 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
           // Only the actual OS/password verification callback unlocks it.
           unawaited(_loadAccountLocale());
           _sessionEnded = false;
-          if (!_lock.locked) _lock.open();
+          if (!_lock.locked && !_restoring) {
+            _lock.open();
+            unawaited(_loadLockSetting());
+          }
         }
       },
       onError: (Object error, StackTrace trace) {
         debugPrint('Temporary OneSpace auth event error.');
       },
     );
+  }
+
+  Future<void> _openRestoredSession() async {
+    final auth = Supabase.instance.client.auth;
+    _restoring = true;
+    final userId = auth.currentUser?.id;
+    final lockOn = userId != null && await DeviceUnlock.isEnabled(userId);
+    _restoring = false;
+    // A password reset link may have opened the app in the meantime.
+    if (!mounted || auth.currentSession == null || _lock.opened) return;
+    _lock.sessionRestored(lockOn: lockOn);
+  }
+
+  /// The choice belongs to the account on this phone.
+  Future<void> _loadLockSetting() async {
+    final auth = Supabase.instance.client.auth;
+    final userId = auth.currentUser?.id;
+    if (userId == null) return;
+    final on = await DeviceUnlock.isEnabled(userId);
+    if (mounted && auth.currentUser?.id == userId) _lock.enabled = on;
   }
 
   void _lockChanged() {
@@ -196,7 +215,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     final session = Supabase.instance.client.auth.currentSession;
     if (_recovery && session != null) return const ResetPasswordScreen();
     if (session == null) return SignInScreen(sessionEnded: _sessionEnded);
-    // Load nothing private until the first unlock after a restart.
+    // Load nothing private until a restored session may open.
     if (!_lock.opened) {
       return ColoredBox(color: Theme.of(context).colorScheme.surface);
     }
@@ -406,16 +425,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _deviceUnlock() async {
-    if (loading) return;
-    if (!_locked) {
-      setState(
-        () => info = tt(
-          'Sign in with your password first. After sign-in, '
-          'you can unlock a saved session with your fingerprint or phone PIN.',
-        ),
-      );
-      return;
-    }
+    if (loading || !_locked) return;
     setState(() {
       loading = true;
       info = null;
@@ -818,7 +828,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ? tr(context, 'passwordTooShort')
                                     : null,
                               );
-                              if (registering) return field;
+                              if (!_locked) return field;
                               // Keep both password icons, the whole label and
                               // the biometric action on narrow phones.
                               if (box.maxWidth < 275 ||

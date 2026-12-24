@@ -3136,7 +3136,6 @@ const Map<String, String> arPhrases = {
   'Urgent · no due date': 'عاجل · بلا موعد',
   'Tomorrow!': 'غدًا!',
   'Until': 'حتى',
-  'Sign in with your password first. After sign-in, you can unlock a saved session with your fingerprint or phone PIN.': 'سجّل الدخول بكلمة المرور أولًا. بعد ذلك يمكنك فتح الجلسة المحفوظة ببصمتك أو رمز هاتفك.',
   'Device verification was cancelled or did not succeed. You can use the password instead.':
       'أُلغي التحقق من الجهاز أو لم ينجح. يمكنك استخدام كلمة المرور بدلًا منه.',
   'Everyday': 'كل يوم',
@@ -3979,4 +3978,12 @@ const Map<String, String> arPhrases = {
       'كلمة مرور OneSpace',
   'That password is not correct. Nothing was scheduled.':
       'كلمة المرور غير صحيحة. لم تتم جدولة أي شيء.',
+  'App lock':
+      'قفل التطبيق',
+  'Ask for face, fingerprint or phone PIN when OneSpace opens':
+      'اطلب الوجه أو البصمة أو رمز الهاتف عند فتح OneSpace',
+  'Set a screen lock in your phone settings first.':
+      'فعّل قفل الشاشة من إعدادات الهاتف أولًا.',
+  'App lock was not changed.':
+      'لم يتغير قفل التطبيق.',
 };

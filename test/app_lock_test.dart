@@ -2,17 +2,70 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/features/auth/app_lock.dart';
+import 'package:onespace/features/auth/app_lock_tile.dart';
 import 'package:onespace/features/auth/device_unlock.dart';
 import 'package:onespace/features/auth/locked_page.dart';
 import 'package:onespace/features/share_in/incoming_shares.dart';
 import 'package:onespace/features/share_in/share_intake_rules.dart';
 
+AppLock lockOn() => AppLock()..enabled = true;
+
 void main() {
   tearDown(() => DeviceUnlock.fake = null);
 
+  testWidgets('Without App lock nothing ever locks or covers the app', (
+    tester,
+  ) async {
+    final lock = AppLock()..sessionRestored(lockOn: false);
+    expect((lock.locked, lock.opened, lock.unlockRequest), (false, true, 0));
+    final left = DateTime.now();
+    lock.leftApp(left);
+    expect(lock.covered, isFalse);
+    lock.returned(left.add(const Duration(days: 60)));
+    await tester.pump(const Duration(hours: 5));
+    expect((lock.locked, lock.covered), (false, false));
+    lock.dispose();
+  });
+
+  testWidgets('The switch asks the phone before it changes anything', (
+    tester,
+  ) async {
+    final lock = AppLock()..open();
+    final saved = <bool>[];
+    var yes = false, available = false;
+    Future<void> flip() async {
+      DeviceUnlock.fake = (available: available, authenticate: () async => yes);
+      await tester.tap(find.byKey(const Key('appLockSwitch')));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppLockTile(lock: lock, save: (on) async => saved.add(on)),
+        ),
+      ),
+    );
+    await flip();
+    expect(find.textContaining('Set a screen lock'), findsOneWidget);
+    available = true;
+    await flip();
+    expect((lock.enabled, saved.length), (false, 0));
+    yes = true;
+    await flip();
+    expect((lock.enabled, saved.last), (true, true));
+    yes = false;
+    await flip();
+    expect((lock.enabled, saved.length), (true, 1));
+    yes = true;
+    await flip();
+    expect((lock.enabled, saved.last), (false, false));
+    lock.dispose();
+  });
+
   group('When the app locks', () {
     test('a restart asks, and nothing private loads before the unlock', () {
-      final lock = AppLock()..sessionRestored();
+      final lock = AppLock()..sessionRestored(lockOn: true);
       expect((lock.locked, lock.opened, lock.unlockRequest), (true, false, 1));
       lock.open();
       expect((lock.locked, lock.opened), (false, true));
@@ -20,7 +73,7 @@ void main() {
     });
 
     test('only five minutes away asks again', () {
-      final lock = AppLock()..open();
+      final lock = lockOn()..open();
       final left = DateTime.now();
       lock.leftApp(left);
       expect(lock.covered, isTrue);
@@ -35,7 +88,7 @@ void main() {
     testWidgets('a phone left on the table locks without a prompt', (
       tester,
     ) async {
-      final lock = AppLock()..open();
+      final lock = lockOn()..open();
       await tester.pump(const Duration(minutes: 29));
       lock.touched();
       await tester.pump(const Duration(minutes: 29));
@@ -46,7 +99,7 @@ void main() {
     });
 
     test('the phone prompt itself never causes another prompt', () {
-      final lock = AppLock()..open();
+      final lock = lockOn()..open();
       final left = DateTime.now().subtract(const Duration(hours: 1));
       lock.leftApp(left);
       lock.returned(DateTime.now());
@@ -65,7 +118,7 @@ void main() {
       tester,
     ) async {
       final lock = AppLock()
-        ..sessionRestored()
+        ..sessionRestored(lockOn: true)
         ..open();
       await tester.pump(const Duration(minutes: 30));
       expect((lock.locked, lock.unlockRequest), (true, 0));
@@ -74,20 +127,20 @@ void main() {
 
     test('a password reset is not covered by the lock', () {
       final lock = AppLock()
-        ..sessionRestored()
+        ..sessionRestored(lockOn: true)
         ..openForPasswordReset();
       final left = DateTime.now();
       lock.leftApp(left);
       lock.returned(left.add(const Duration(minutes: 20)));
       expect(lock.locked, isFalse);
       lock.signedOut();
-      lock.sessionRestored();
+      lock.sessionRestored(lockOn: true);
       expect(lock.locked, isTrue);
       lock.dispose();
     });
 
     test('signed out is never locked or covered', () {
-      final lock = AppLock()..sessionRestored();
+      final lock = AppLock()..sessionRestored(lockOn: true);
       lock.signedOut();
       lock.leftApp(DateTime.now());
       expect((lock.locked, lock.covered), (false, false));
@@ -98,7 +151,7 @@ void main() {
   testWidgets('The lock covers opened pages and keeps unsaved text', (
     tester,
   ) async {
-    final lock = AppLock()..open();
+    final lock = lockOn()..open();
     final app = GlobalKey<NavigatorState>();
     final back = AppLockBack();
     // The real app registers this before MaterialApp exists.

@@ -132,7 +132,7 @@ void main() {
           matching: find.byIcon(Icons.lock_outline),
         );
         expect(lock, findsOneWidget);
-        expect(find.byKey(const Key('loginFingerprint')), findsOneWidget);
+        expect(find.byKey(const Key('loginFingerprint')), findsNothing);
         final prompt = tester.widget<Text>(
           find.descendant(
             of: find.byKey(const Key('authSwitch')),
