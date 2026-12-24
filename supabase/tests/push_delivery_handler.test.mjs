@@ -75,3 +75,13 @@ test("every data value is a string, as FCM requires",async()=>{
  setup({task:{platform:"android",rich:true,locale:null,action_set:null,action_token:null,summary:true}});
  await call(vault);assert.ok(Object.values(messages[0].data).every(v=>typeof v==="string"));
 });
+test("an idea carries its button and picture; iPhone uses the fixed View button",async()=>{
+ const idea={rich:true,locale:"en",action_set:"open",cta:"Plan a trip",art:"trips"};
+ setup({task:{...idea,platform:"android"}});await call(vault);
+ assert.equal(messages[0].notification,undefined);
+ assert.equal(messages[0].data.cta,"Plan a trip");
+ assert.equal(messages[0].data.art,"trips");
+ assert.equal(messages[0].data.action_set,"open");
+ setup({task:{...idea,platform:"ios"}});await call(vault);
+ assert.equal(messages[0].apns.payload.aps.category,"onespace_view_en");
+});

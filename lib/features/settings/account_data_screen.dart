@@ -1,6 +1,7 @@
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
+import '../notifications/announcement_settings.dart';
 import '../profile/account_surfaces.dart';
 
 import 'dart:convert';
@@ -329,9 +330,11 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     ),
                   ),
                 const SizedBox(height: 8),
+                AnnouncementPreference.live(),
+                const SizedBox(height: 14),
                 const UsageSharingPanel(),
                 const SizedBox(height: 14),
-                _AccountDataSection(
+                AccountDataSection(
                   icon: Icons.download_outlined,
                   title: tt('Download my data'),
                   description: tt(
@@ -356,7 +359,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                 ),
                 if (!pending) ...[
                   const SizedBox(height: 14),
-                  _AccountDataSection(
+                  AccountDataSection(
                     icon: Icons.person_remove_outlined,
                     warning: true,
                     title: tt('Delete my account'),
@@ -405,10 +408,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
   }
 }
 
-/// Shared text measure and visual hierarchy for all three data controls.
+/// Shared text measure and visual hierarchy for the data controls.
 /// The description always has the full card width, including on small phones.
-class _AccountDataSection extends StatelessWidget {
-  const _AccountDataSection({
+class AccountDataSection extends StatelessWidget {
+  const AccountDataSection({
     required this.icon,
     required this.title,
     required this.description,
@@ -467,6 +470,32 @@ class _AccountDataSection extends StatelessWidget {
   }
 }
 
+/// The full switch touch target with less visual weight.
+class AccountDataSwitch extends StatelessWidget {
+  const AccountDataSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => Transform.scale(
+    scale: .82,
+    alignment: AlignmentDirectional.centerEnd.resolve(
+      Directionality.of(context),
+    ),
+    transformHitTests: false,
+    child: Switch(
+      value: value,
+      onChanged: onChanged,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    ),
+  );
+}
+
 /// Device-wide consent retains the existing preference and queue semantics.
 class UsageSharingPanel extends StatelessWidget {
   const UsageSharingPanel({super.key});
@@ -474,25 +503,16 @@ class UsageSharingPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: UsageEvents.instance.enabled,
-    builder: (context, on, _) => _AccountDataSection(
+    builder: (context, on, _) => AccountDataSection(
       icon: Icons.insights_outlined,
       title: tt('Share usage statistics'),
       description: tt(
         'Share screen visits, time in the app, notification taps, platform, app version, build and a random installation ID. Your content stays private.',
       ),
       onToggle: () => UsageEvents.instance.setEnabled(!on),
-      // Keep the full switch touch target while reducing its visual weight.
-      toggle: Transform.scale(
-        scale: .82,
-        alignment: AlignmentDirectional.centerEnd.resolve(
-          Directionality.of(context),
-        ),
-        transformHitTests: false,
-        child: Switch(
-          value: on,
-          onChanged: UsageEvents.instance.setEnabled,
-          materialTapTargetSize: MaterialTapTargetSize.padded,
-        ),
+      toggle: AccountDataSwitch(
+        value: on,
+        onChanged: UsageEvents.instance.setEnabled,
       ),
     ),
   );

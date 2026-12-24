@@ -291,6 +291,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D216 | 24 Dec 2026 | **Phone notifications (owner):** they must sound and pop up with the app open or closed. A signed-out phone keeps receiving normal, full notifications ("there is no secrets here"; the owner declined a general notice without content). Notifications carry suitable buttons, such as Snooze on reminders. Engineering limits: the previous account's notifications stop when another account registers the phone, and a signed-out phone goes silent while that account's deletion is pending. | **Active, QA backend only; needs an app update** |
 | D217 | 24 Dec 2026 | **Stay signed in, with phone unlock (owner chose this option):** people stay signed in and open the app with face, fingerprint or phone PIN, prompted automatically; the password is the fallback. One page serves sign-in and the locked state. A link or text shared from another app can be saved to Items to sort, privately, without unlocking (owner: unlocking first "is not convenient"). Deleting the account asks for the password. "Sign out of all devices" ends every sign-in and stops notifications on the other phones (exception to D216, for a lost phone). Unused sign-ins end after 90 days. | **Unlock on opening, and the 90-day status, OVERRIDDEN by D218 (24 Dec 2026)**; the rest is active, QA only |
 | D218 | 24 Dec 2026 | **Sign in once, 90 days idle (owner: other apps "are always signed in without requiring unlocking"):** the app opens directly, with no face, fingerprint, PIN or password. Each use renews the sign-in; after 90 days without use it asks to sign in again. App lock stays as an optional switch in Settings > Privacy, off by default and kept per account on each phone, so the published privacy text and FAQ stay true. Accepted trade-off: whoever holds the unlocked phone can open the app. | **Active, QA only; needs an app update. The owner saved the 90-day setting in QA on 24 Dec** |
+| D219 | 24 Dec 2026 | **Automatic come-back, idea and holiday messages (owner):** people who stop opening the app get a different message after 7, 14, 30 and 60 days, then nothing until they return. Active people get an idea every two weeks. Holidays follow the person's holiday countries, most with an early message two weeks before; no Ramadan or Eid messages. At most one automatic message a week, 10:00 to 20:00 in the person's time zone, or server time (UTC) when it is unknown (owner). The switch "News and ideas" is in Me > Your data and account and **starts on for Android and off for iPhone** (owner, told of the Saudi consent rule); one question is asked once. | **Active, QA only, switched off; needs an app update.** Replaces the "off by default" choice of 0352 for Android |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -364,6 +365,18 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D219 · Automatic messages · 24 Dec 2026
+
+**How it works.** `0356_promotional_messages.sql` holds 43 messages in English and Arabic, the holiday dates for 2026 to 2035 and an hourly job, `private.promo_tick`. The master switch is `private.promo_settings.enabled`, off by default; turning it off also stops queued messages. Only the last opening, language, time zone, sleep hours, holiday countries and living arrangement are read. Reviewing or changing words, dates or `active` needs no app update.
+
+**Phone.** The worker sends the button label and a picture name. Android shows pictures that ship in the app, in a separate "Ideas and holidays" channel. iPhone shows text and its general View button.
+
+**App.** On opening, `PromoPrompts` shows either the one-time question or one unread message, never both and never over another page. Tapping the phone notification opens the matching screen directly.
+
+**To test on a phone.** Set `enabled` to true in QA, then `select private.promo_tick(<a time in the future>, <account id>)`. The push worker does the rest within a minute.
+
+**Open.** No QA build or phone test. Production order: 0354, 0355, 0356, push worker, the app, then the switch. The website privacy text and FAQ are prepared in the website repository and must be published with the app update, not before. No iPhone was registered for push in Production on 23 Dec.
 
 ### D217 and D218 · Sign in once · 24 Dec 2026
 
@@ -1617,6 +1630,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 - The first version asked for the phone unlock on every opening. The owner found it too complicated the same day, so it became an optional switch (D218).
 - `0355` applied to QA; its rollback-only regression passes there (`supabase/tests/sign_out_everywhere_regression.sql`). The security advisor lists the new function only as callable by signed-in users, which is intended. All 753 app tests pass, including one that reproduces the wrong sign-out. Removed the unused `SavedSessionLogin` page. No APK built, no phone test, no Production change.
+
+### 24 Dec 2026 — Automatic messages (D219)
+
+- `0356`, the push worker, the Android notification, the in-app question, pop-up and switch were built. `supabase/tests/promotional_messages.sql` simulates four months for one idle and one active account and is rolled back. @@QA@@
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.

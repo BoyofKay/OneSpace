@@ -59,7 +59,9 @@ type Delivery={delivery_id:string,registration_token:string,notification_id:stri
  title?:string|null,body?:string|null,tag?:string|null,summary?:boolean|null,
  // 0354: absent until that migration is applied; then every phone keeps the plain form.
  platform?:string|null,rich?:boolean|null,locale?:string|null,
- action_set?:string|null,action_token?:string|null};
+ action_set?:string|null,action_token?:string|null,
+ // 0356: button label and picture name of an automatic idea or holiday message.
+ cta?:string|null,art?:string|null};
 const clip=(v:unknown,max:number,fallback:string)=>{
  const s=typeof v==="string"?v.trim():"";return s?(s.length>max?s.slice(0,max-1)+"…":s):fallback;};
 // Android versions that draw their own notifications get data only, so the same code shows
@@ -71,6 +73,7 @@ function fcmMessage(task:Delivery){
  const actions:Record<string,string>=task.rich&&task.action_set?{
   action_set:task.action_set,locale:task.locale==="ar"?"ar":"en",
   ...(task.action_token?{action_token:task.action_token}:{}),
+  ...(task.cta?{cta:clip(task.cta,40,"")}:{}),...(task.art?{art:clip(task.art,48,"")}:{}),
  }:{};
  const data:Record<string,string>={type:task.summary?"summary":"notification",
   notification_id:task.notification_id,...actions};
@@ -81,7 +84,9 @@ function fcmMessage(task:Delivery){
   // R63: iPhone — sound, and a newer push for the same item replaces the older one.
   apns:{headers:{"apns-priority":"10","apns-collapse-id":tag},
    payload:{aps:{sound:"default","thread-id":clip(task.tag,64,"onespace"),
-    ...(actions.action_set?{category:"onespace_"+actions.action_set+"_"+actions.locale}:{})}}}};
+    ...(actions.action_set?{category:"onespace_"+
+     // iPhone buttons are fixed in the app, so an idea uses its general "View" button.
+     (actions.action_set==="open"?"view":actions.action_set)+"_"+actions.locale}:{})}}}};
 }
 Deno.serve(async(req)=>{
  if(req.method!=="POST")return json(405,{error:"POST required"});
