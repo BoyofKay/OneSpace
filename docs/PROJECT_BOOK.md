@@ -444,7 +444,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 1. **Done.** 0346 and 0347 are in Production through `supabase/production/gift_lists_20261224.sql` (dry run 11, apply run 12). Both are recorded, and no function the app calls is missing. Never 0345 or 0349.
 2. **Done.** Production runs push worker v12, the source on `main`. A call the way the scheduler makes it returned HTTP 200 with an empty queue, so its secret, Firebase sign-in and queue work. No real notification has gone through v12 yet. To restore v11, deploy the source at `1ee9b6d` with `verify_jwt` false.
-3. Supabase Production: Inactivity timeout 2160 hours, set by the owner in the dashboard. Not confirmed.
+3. **Done, reported by the owner on 24 Dec.** Supabase Production: Inactivity timeout 2160 hours. Not checked independently.
 4. Android bundle 1.2.0: **built.** [Play run 16](https://github.com/BoyofKay/OneSpace/actions/runs/51562547190) from `582998f` (app code of QA 0.1.513): version code 16, 113,255,326 bytes, SHA-256 `48bb25ec919acd65774503fc5d306adf5f3747b634c41046a9aed3864c0dce3e`. Analysis, tests, package, signature and backend checks passed. `android-play.yml` now saves the bundle in a draft GitHub Release (`play-1.2.0-16`), because Actions storage was full. Not uploaded to Google Play.
 5. **Package made.** `onespace-ios-source-1.2.0-b3.zip` from `582998f`, build 3, Team `83YH99T3ND`, SHA-256 `061ff1315dd56c4db67e84aca91946072bcaf3d541d66316a1dfeb9a54dfb46f`. The scan passed (511 files). Its new code has never been compiled on a Mac; the provider's `build-ios.sh` is the first test. The provider needs the Production `GoogleService-Info.plist` separately.
 6. The owner sends both to the stores.
