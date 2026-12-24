@@ -378,7 +378,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ## 5. Current state and open items (updated 24 Dec 2026)
 
 ### D230 · A private space for everyone · 24 Dec 2026
-**State.** App and `0363_own_space_from_the_start.sql` on branch `claude/project-thread-9mra0h`. An earlier draft that opened a shared space for every new person was never installed. The full rehearsal of 0363 passed on QA on 24 Dec and was undone; the QA installation is the next step.
+**State.** App and `0363_own_space_from_the_start.sql` on branch `claude/project-thread-9mra0h`. An earlier draft that opened a shared space for every new person was never installed. 0363 was rehearsed on QA (every check passed, undone) and then installed in QA on 24 Dec. It is not in Production.
 **Invitations.** An invitation hangs on the sender's own private space (`spaces.personal_owner`), so the email function is unchanged. `accept_invitation` creates the shared space, or reuses the one a sender from an older version already has, and moves the invitation to it. Both people are locked first, so two invitations accepted at the same moment give one space.
 **Reading.** New versions call `onespace_my_today()`, which answers with the private space when there is no partner. `onespace_today()` still answers null for older versions, which keep their current screens.
 **People alone in a shared space.** `leave_empty_space()` runs when the new app opens. It moves dates, countries, tags and older rows to the private space, then closes the empty one. If anything cannot be moved, nothing changes. There is no mass data change.
