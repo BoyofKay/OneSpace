@@ -1,3 +1,18 @@
+# OneSpace QA — Notification sound, buttons and signed-out phones (24 Dec 2026, D216)
+Require-Firebase-Config: true
+
+One Android QA release from PR #186 at 23026c83aceb7ff004e0168a7fc067f49a824d31. QA has 0354 and the matching push worker. No Production or store release.
+
+- Install over the current OneSpace QA app, open it and sign in, so this phone registers for the new notifications.
+- Set a reminder a few minutes ahead and keep the app open. Expect a pop-up with sound. Repeat with the app closed and the phone locked.
+- On a reminder, press Snooze 1 hour without opening the app, then check the new time in Reminders. On another, press Done.
+- From a second account, send a message in an activity. Press Reply and check that the right conversation opens.
+- Sign out and wait for a due reminder. It still arrives in full, and Done and Snooze work without signing in.
+- Sign in with another account on the same phone. The first account's notifications stop there.
+- Repeat one reminder with the app in Arabic.
+
+---
+
 # OneSpace QA — Subscription access and Founder year (22 Dec 2026, D192)
 Require-Firebase-Config: true
 

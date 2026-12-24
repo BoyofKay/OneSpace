@@ -2,4 +2,5 @@
 <resources>
     <string name="shortcut_voice_short">Voice</string>
     <string name="shortcut_voice_long">Voice command</string>
+    <string name="push_channel_name">Notifications</string>
 </resources>

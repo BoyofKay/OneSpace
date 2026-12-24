@@ -7,6 +7,7 @@ import Speech
 import Contacts
 import ContactsUI
 import EventKit
+import UserNotifications
 
 /// R63: iOS counterparts of every Android platform channel.
 ///  - onespace/travel_documents  pick a PDF/image (≤10 MB)
@@ -50,6 +51,8 @@ import EventKit
   ) -> Bool {
     AppDelegate.shared = self
     checklistSpeech.delegate = self
+    UNUserNotificationCenter.current().delegate = self
+    PushActions.registerCategories()
     let title = Locale.preferredLanguages.first?.hasPrefix("ar") == true ? "أمر صوتي" : "Voice command"
     application.shortcutItems = !AppDelegate.voiceEnabled ? [] : [UIApplicationShortcutItem(
       type: AppDelegate.voiceShortcutType, localizedTitle: title, localizedSubtitle: nil,
@@ -74,6 +77,21 @@ import EventKit
       .setMethodCallHandler { [weak self] call, result in
         guard call.method == "pickDocument" else { result(FlutterMethodNotImplemented); return }
         self?.selectDocument(result: result)
+      }
+
+    FlutterMethodChannel(name: "onespace/push", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        switch call.method {
+        case "configure":
+          guard let args = call.arguments as? [String: Any],
+                let url = args["url"] as? String, let key = args["key"] as? String else {
+            result(FlutterError(code: "INVALID", message: "Missing backend", details: nil)); return
+          }
+          PushActions.configure(url: url, key: key)
+          result(true)
+        case "takeOpen": result(nil) // Firebase reports taps on iPhone.
+        default: result(FlutterMethodNotImplemented)
+        }
       }
 
     let voice = FlutterMethodChannel(name: "onespace/voice", binaryMessenger: messenger)
@@ -241,6 +259,15 @@ import EventKit
         if call.method == "takePendingShare" { result(OneSpaceShareInbox.takeNext()) }
         else { result(FlutterMethodNotImplemented) }
       }
+  }
+
+  /// D216: Done / Snooze answer the reminder without opening the app. Every other
+  /// button, and a plain tap, goes on to Firebase, which opens the item.
+  override func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                       didReceive response: UNNotificationResponse,
+                                       withCompletionHandler completionHandler: @escaping () -> Void) {
+    if PushActions.handle(response, completion: completionHandler) { return }
+    super.userNotificationCenter(center, didReceive: response, withCompletionHandler: completionHandler)
   }
 
   override func applicationWillResignActive(_ application: UIApplication) {
@@ -658,5 +685,78 @@ final class PhoneCalendar {
           let cal = store.calendar(withIdentifier: id) else { return }
     try? store.removeCalendar(cal, commit: true)
     UserDefaults.standard.removeObject(forKey: key)
+  }
+}
+
+/// D216: notification buttons. The push names a category; the labels live here in both
+/// app languages because iOS needs categories registered before the push arrives.
+enum PushActions {
+  private static let done = "onespace.done"
+  private static let snooze = "onespace.snooze"
+  private static let open = "onespace.open"
+
+  static func registerCategories() {
+    var categories = Set<UNNotificationCategory>()
+    for ar in [false, true] {
+      let suffix = ar ? "_ar" : "_en"
+      func opening(_ name: String, _ title: String) {
+        categories.insert(UNNotificationCategory(identifier: "onespace_" + name + suffix, actions: [
+          UNNotificationAction(identifier: open, title: title, options: [.foreground])
+        ], intentIdentifiers: [], options: []))
+      }
+      categories.insert(UNNotificationCategory(identifier: "onespace_reminder" + suffix, actions: [
+        UNNotificationAction(identifier: done, title: ar ? "تم" : "Done", options: []),
+        UNNotificationAction(identifier: snooze, title: ar ? "تأجيل ساعة" : "Snooze 1 hour", options: [])
+      ], intentIdentifiers: [], options: []))
+      opening("reply", ar ? "رد" : "Reply")
+      opening("read", ar ? "قراءة" : "Read")
+      opening("view", ar ? "عرض" : "View")
+    }
+    UNUserNotificationCenter.current().setNotificationCategories(categories)
+  }
+
+  static func configure(url: String, key: String) {
+    UserDefaults.standard.set(url, forKey: "onespace_push_url")
+    UserDefaults.standard.set(key, forKey: "onespace_push_key")
+  }
+
+  /// True when the response was Done or Snooze and is being handled here.
+  static func handle(_ response: UNNotificationResponse, completion: @escaping () -> Void) -> Bool {
+    let answer: String
+    switch response.actionIdentifier {
+    case done: answer = "done"
+    case snooze: answer = "snooze"
+    default: return false
+    }
+    let content = response.notification.request.content
+    let ar = content.categoryIdentifier.hasSuffix("_ar")
+    func finish(_ saved: Bool) {
+      if saved { DispatchQueue.main.async { completion() }; return }
+      let notice = UNMutableNotificationContent()
+      notice.title = content.title
+      notice.body = ar ? "تعذّر الحفظ. افتح OneSpace للرد" : "Not saved. Open OneSpace to answer"
+      UNUserNotificationCenter.current().add(
+        UNNotificationRequest(identifier: UUID().uuidString, content: notice, trigger: nil)) { _ in
+        DispatchQueue.main.async { completion() }
+      }
+    }
+    guard let token = content.userInfo["action_token"] as? String,
+          let base = UserDefaults.standard.string(forKey: "onespace_push_url"),
+          let key = UserDefaults.standard.string(forKey: "onespace_push_key"),
+          let url = URL(string: base + "/rest/v1/rpc/push_reminder_action") else {
+      finish(false); return true
+    }
+    var request = URLRequest(url: url, timeoutInterval: 15)
+    request.httpMethod = "POST"
+    request.setValue(key, forHTTPHeaderField: "apikey")
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try? JSONSerialization.data(withJSONObject: ["p_token": token, "p_action": answer])
+    URLSession.shared.dataTask(with: request) { data, reply, _ in
+      let ok = (reply as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
+      let outcome = data.flatMap { String(data: $0, encoding: .utf8) }?
+        .trimmingCharacters(in: CharacterSet(charactersIn: "\" \n")) ?? ""
+      finish(ok && (outcome == "ok" || outcome == "already"))
+    }.resume()
+    return true
   }
 }

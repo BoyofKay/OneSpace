@@ -288,6 +288,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D213 | 23 Dec 2026 | **Private assistant introduction.** Keep the D212 positioning and introduce OneSpace as a private assistant for everyday life. Use the original Google Play body after the new opening in English and Arabic on both stores. | Owner approved the copy. Keep the store names and D191 sign-off. |
 | D214 | 24 Dec 2026 | **Link previews match the homepage.** The owner approved publishing a new shared-link picture built from the D198 homepage hero, one per website language. | Titles and descriptions unchanged. Change the preview whenever the homepage hero changes. |
 | D215 | 24 Dec 2026 | **Own link previews for promoted pages.** The owner asked for the best option for marketing and conversion and approved publishing six page pictures: Features, Trips, Memories, Living together, Living apart and On my own. | Extends D214. All other pages keep the general picture. |
+| D216 | 24 Dec 2026 | **Phone notifications (owner):** they must sound and pop up with the app open or closed. A signed-out phone keeps receiving normal, full notifications ("there is no secrets here"; the owner declined a general notice without content). Notifications carry suitable buttons, such as Snooze on reminders. Engineering limits: the previous account's notifications stop when another account registers the phone, and a signed-out phone goes silent while that account's deletion is pending. | **Active, QA backend only; needs an app update** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -361,6 +362,20 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D216 · Notification sound, buttons and signed-out phones · 24 Dec 2026
+
+**QA backend.** `0354_push_signed_out_and_actions.sql` and the matching push worker are live in QA. Sign-out now records `signed_out_at` and leaves the phone registered. App versions that register as `rich` receive an action set. A reminder also carries a random token, stored only as a hash, that can answer that one reminder once within 48 hours through `push_reminder_action`. That function is deliberately callable without a session. Installed app versions keep the previous notification format.
+
+**App source.** Android draws its own notifications on the `onespace_updates_v1` channel, with sound and pop-up while the app is open. Reminders have Done and Snooze 1 hour. Messages and check-in requests have Reply; letters and check-ins have Read; events, trips, occasions and experiences have View. These three open the item in the app. iPhone uses matching notification categories and shows alerts while open.
+
+**Not done.** No QA build, no phone test and no Production change. The iPhone code has not been compiled. Production order: 0354, then the worker, then the app. The privacy text does not yet say that notifications continue after sign-out.
+
+### Live push delivery restored · 23 Dec 2026
+
+**Production.** Closes the incident recorded under D210. The push worker redeployed on 21 Nov required the function secret ONESPACE_PUSH_CRON_SECRET, which Production does not have, so nothing was delivered after 21 Nov 17:02 UTC. On 23 Dec the owner approved skipping the old queue and turning delivery back on. All 47 waiting items were marked `dead` with the reason "Skipped as outdated, owner approved 2026-12-23"; none was deleted. Worker version 11 falls back to the Vault secret through `push_worker_secret()`. It returned HTTP 200, and Firebase accepted one test push to the owner's registered Android phone. Receipt on the phone is not confirmed.
+
+**Open.** No iPhone has registered for push in Production. The Production Firebase iOS app and APNs key are unchecked. The live account-deletion worker already reads Vault, but its repository copy does not: do not redeploy that copy to Production before aligning it.
 
 ### D215 · Link previews for promoted pages · 24 Dec 2026
 
@@ -498,7 +513,7 @@ The shared website menu up to 1250px now uses 16px text and 13px vertical and 8p
 
 **Command Center 1.11.1.** Scheduled capacity monitoring separates QA, Production and shared quotas. Older combined heartbeats show incomplete coverage until replaced. History shows the latest sample on each of 14 UTC days with 21-day storage. Play reads exactly 30 UTC dates, including all overlapping month files. Website click numbers are lower bounds from up to 12 top events. Campaign-specific signups and payments, iOS downloads, store revenue and cancellations still require separate evidence.
 
-**Open Production incident.** On 23 Dec, a rolling day of function logs showed 1,438 HTTP 503 responses from the push delivery worker. The deployed function returns this specific configuration error when ONESPACE_PUSH_CRON_SECRET is missing or empty. The retained HTTP window was six hours. A read-only count confirmed 47 waiting, 46 overdue by at least a day and 11 outside the former 30-day cutoff. QA had zero waiting. Review queued items before any separate authorization to change secrets or resume sending. No test push, email, replay or deletion. Production received no configuration changes. Both read-only queries ran successfully against QA and Production.
+**Production incident (resolved 23 Dec, see "Live push delivery restored").** On 23 Dec, a rolling day of function logs showed 1,438 HTTP 503 responses from the push delivery worker. The deployed function returns this specific configuration error when ONESPACE_PUSH_CRON_SECRET is missing or empty. The retained HTTP window was six hours. A read-only count confirmed 47 waiting, 46 overdue by at least a day and 11 outside the former 30-day cutoff. QA had zero waiting. Review queued items before any separate authorization to change secrets or resume sending. No test push, email, replay or deletion. Production received no configuration changes. Both read-only queries ran successfully against QA and Production.
 
 ### D209 · Learn, feature details and Share Kit · 23 Dec 2026
 
@@ -1573,6 +1588,14 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 
 ### 24 Dec 2026 — Link previews for promoted pages (D215)
 - [Website PR #78](https://github.com/BoyofKay/onespace-app/pull/78) merged at 966b0b24. Ten local suites and the PR quality check passed. No app build or backend change.
+
+### 23 Dec 2026 — Live push delivery restored
+
+- `onespace-push-delivery` reads the worker secret from Vault when the env secret is absent. Five local handler tests pass (`supabase/tests/push_delivery_handler.test.mjs`). Deployed to Production as version 11 with the owner's approval; not deployed to QA. No app build or schema change.
+
+### 24 Dec 2026 — Notification sound, buttons and signed-out phones (D216)
+
+- `0354` applied to QA; its rollback-only regression passes there (`supabase/tests/push_signed_out_and_actions_regression.sql`). Nine push worker tests and all 729 app tests pass locally. The iPhone code passes a syntax check only. The Android Kotlin code type-checks against the Android, Firebase and Flutter libraries; no APK was built.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.

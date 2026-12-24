@@ -299,10 +299,25 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // D216: a tapped notification waits here until the signed-in, unlocked app collects it.
+    private var pushChannel: MethodChannel? = null
+    private var pendingPushOpen: Map<String, String>? = null
+    private fun capturePushOpen(incoming: Intent?) {
+        val id = incoming?.getStringExtra(PushNotifications.EXTRA_OPEN_ID) ?: return
+        val type = incoming.getStringExtra(PushNotifications.EXTRA_OPEN_TYPE) ?: "notification"
+        // A recreated screen must not open the same item again.
+        incoming.removeExtra(PushNotifications.EXTRA_OPEN_ID)
+        if ((incoming.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        pendingPushOpen = mapOf("notification_id" to id, "type" to type)
+        pushChannel?.invokeMethod("openAvailable", null)
+    }
+
     companion object { private const val VOICE_ENABLED = false }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PushNotifications.createChannel(this)
+        capturePushOpen(intent)
         captureShare(intent)
         captureVoiceLaunch(intent)
         try {
@@ -322,6 +337,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        capturePushOpen(intent)
         captureShare(intent)
         captureVoiceLaunch(intent)
     }
@@ -688,6 +704,19 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
             }
+        pushChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "onespace/push")
+        pushChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "configure" -> {
+                    val url = call.argument<String>("url")
+                    val key = call.argument<String>("key")
+                    if (url == null || key == null) result.error("INVALID", "Missing backend", null)
+                    else { PushNotifications.configure(applicationContext, url, key); result.success(true) }
+                }
+                "takeOpen" -> { result.success(pendingPushOpen); pendingPushOpen = null }
+                else -> result.notImplemented()
+            }
+        }
         shareChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger, "onespace/incoming_share"
         )

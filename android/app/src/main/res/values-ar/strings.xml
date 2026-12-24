@@ -2,4 +2,5 @@
 <resources>
     <string name="shortcut_voice_short">صوت</string>
     <string name="shortcut_voice_long">أمر صوتي</string>
+    <string name="push_channel_name">الإشعارات</string>
 </resources>
