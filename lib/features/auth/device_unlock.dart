@@ -1,5 +1,7 @@
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+import 'package:flutter/foundation.dart';
+import 'package:onespace/l10n/phrases.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Android's OS, not OneSpace, verifies fingerprint or device PIN.
@@ -17,7 +19,12 @@ class DeviceUnlock {
     await _prefs.setBool('$_prefix$userId', enabled);
   }
 
+  /// Widget tests answer for the phone here; null in the real app.
+  @visibleForTesting
+  static ({bool available, Future<bool> Function() authenticate})? fake;
+
   static Future<bool> isAvailable() async {
+    if (fake case final phone?) return phone.available;
     try {
       return await LocalAuthentication().isDeviceSupported();
     } catch (_) {
@@ -28,6 +35,7 @@ class DeviceUnlock {
   static Future<bool> authenticate({
     String reason = 'Unlock your saved OneSpace session',
   }) async {
+    if (fake case final phone?) return phone.authenticate();
     try {
       final auth = LocalAuthentication();
       if (!await auth.isDeviceSupported()) return false;
@@ -35,11 +43,11 @@ class DeviceUnlock {
         localizedReason: reason,
         biometricOnly: false,
         persistAcrossBackgrounding: true,
-        authMessages: const [
+        authMessages: [
           AndroidAuthMessages(
-            signInTitle: 'Unlock OneSpace',
-            signInHint: 'Use your phone PIN or fingerprint',
-            cancelButton: 'Cancel',
+            signInTitle: tt('Unlock OneSpace'),
+            signInHint: tt('Use your phone PIN or fingerprint'),
+            cancelButton: tt('Cancel'),
           ),
         ],
       );

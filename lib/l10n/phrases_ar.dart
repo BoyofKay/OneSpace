@@ -3945,4 +3945,38 @@ const Map<String, String> arPhrases = {
   'Open photo': 'فتح الصورة',
   'This reminder can no longer be restored.':
       'لم يعد من الممكن استعادة هذا التذكير.',
+  'Unlock':
+      'فتح القفل',
+  'Use my password instead':
+      'استخدام كلمة المرور بدلًا من ذلك',
+  'For your security, please sign in again.':
+      'حفاظًا على أمانك، يرجى تسجيل الدخول مرة أخرى.',
+  'You are still signed in. Unlock with your face, fingerprint or phone PIN.':
+      'ما زلت مسجّل الدخول. افتح القفل بالوجه أو البصمة أو رمز الهاتف.',
+  'This phone has no screen lock. Use your OneSpace password, or set a screen lock in the phone settings to open OneSpace without it.':
+      'لا يوجد قفل شاشة على هذا الهاتف. استخدم كلمة مرور OneSpace، أو فعّل قفل الشاشة من إعدادات الهاتف لفتح OneSpace بدونها.',
+  'Save this link?':
+      'هل تريد حفظ هذا الرابط؟',
+  'Save this text?':
+      'هل تريد حفظ هذا النص؟',
+  'Saved to Items to sort':
+      'حُفظ في «عناصر للفرز»',
+  'Only you can see it. Unlock OneSpace to sort it.':
+      'أنت فقط من يراه. افتح OneSpace لفرزه.',
+  'Could not save. Try again, or unlock OneSpace.':
+      'تعذّر الحفظ. حاول مرة أخرى أو افتح OneSpace.',
+  'Sign out of all devices':
+      'تسجيل الخروج من كل الأجهزة',
+  'Sign out of all devices?':
+      'هل تريد تسجيل الخروج من كل الأجهزة؟',
+  'Use this if you lost a phone. Every phone signed in to your account, including this one, will need your password again, and your other phones stop getting notifications. It can take up to an hour to reach a phone that is in use.':
+      'استخدم هذا إذا فقدت هاتفًا. سيحتاج كل هاتف مسجّل في حسابك، بما فيه هذا الهاتف، إلى كلمة المرور من جديد، وتتوقف الإشعارات على هواتفك الأخرى. قد يستغرق ذلك حتى ساعة على هاتف قيد الاستخدام.',
+  'Sign out everywhere':
+      'تسجيل الخروج من الكل',
+  'Could not sign out the other devices. Check your connection and try again.':
+      'تعذّر تسجيل خروج الأجهزة الأخرى. تحقق من الاتصال وحاول مرة أخرى.',
+  'Your OneSpace password':
+      'كلمة مرور OneSpace',
+  'That password is not correct. Nothing was scheduled.':
+      'كلمة المرور غير صحيحة. لم تتم جدولة أي شيء.',
 };

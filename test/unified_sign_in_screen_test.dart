@@ -33,6 +33,13 @@ void main() {
       ),
     );
     await tester.pump();
+    expect(find.byKey(const Key('loginFingerprint')), findsOneWidget);
+    expect(find.byKey(const Key('loginPassword')), findsNothing);
+    expect(find.text('saved@example.com'), findsOneWidget);
+    expect(find.textContaining('You are still signed in'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('lockedUsePassword')));
+    await tester.tap(find.byKey(const Key('lockedUsePassword')));
+    await tester.pump();
     final field = find.descendant(
       of: find.byKey(const Key('loginEmail')),
       matching: find.byType(TextField),

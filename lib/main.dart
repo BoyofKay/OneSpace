@@ -52,7 +52,10 @@ import 'package:flutter_quill/flutter_quill.dart'
     show FlutterQuillLocalizations;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'features/auth/app_lock.dart';
 import 'features/auth/auth_gate.dart';
+import 'features/auth/locked_page.dart';
+import 'features/share_in/incoming_shares.dart';
 import 'theme/onespace_appearance.dart';
 import 'core/weather_unit_preference.dart';
 import 'core/back_exit_policy.dart';
@@ -380,6 +383,21 @@ class OneSpaceApp extends StatefulWidget {
 /// The framework listens for system brightness changes, including while a
 /// route or form is open. No clock-based refresh or recreated navigator.
 class _OneSpaceAppState extends State<OneSpaceApp> {
+  final _back = AppLockBack();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(_back);
+    IncomingShares.instance.start();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(_back);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -404,9 +422,18 @@ class _OneSpaceAppState extends State<OneSpaceApp> {
                 child: SpacePaper(
                   'today',
                   child: EditorFocusPolicy(
-                    child: SubscriptionHost(
-                      page: (_) => const SubscriptionScreen(),
-                      child: child ?? const SizedBox.shrink(),
+                    child: AppLockLayer(
+                      lock: AppLock.instance,
+                      lockPage: (unlockRequest) => LockedPage(
+                        email:
+                            Supabase.instance.client.auth.currentUser?.email ??
+                            '',
+                        unlockRequest: unlockRequest,
+                      ),
+                      child: SubscriptionHost(
+                        page: (_) => const SubscriptionScreen(),
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),
@@ -447,7 +474,6 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   bool showMe = false;
   final Set<int> visited = {0};
   final BackExitPolicy _exitPolicy = BackExitPolicy();
-  static const _incomingShares = MethodChannel('onespace/incoming_share');
   bool _handlingIncomingShare = false;
   final _coordinate = GlobalKey<CoordinateHubState>();
 
@@ -455,9 +481,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _incomingShares.setMethodCallHandler((call) async {
-      if (call.method == 'shareAvailable') await _takeIncomingShare();
-    });
+    IncomingShares.instance.addListener(_takeIncomingShare);
+    AppLock.instance.addListener(_afterUnlock);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _takeIncomingShare();
       if (mounted) _checkPendingDeletion();
@@ -491,7 +516,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _incomingShares.setMethodCallHandler(null);
+    IncomingShares.instance.removeListener(_takeIncomingShare);
+    AppLock.instance.removeListener(_afterUnlock);
     super.dispose();
   }
 
@@ -549,8 +575,20 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     }
   }
 
+  bool _wasLocked = false;
+  void _afterUnlock() {
+    final locked = AppLock.instance.locked;
+    if (_wasLocked && !locked) unawaited(_takeIncomingShare());
+    _wasLocked = locked;
+  }
+
   Future<void> _takeIncomingShare() async {
-    if (_handlingIncomingShare || !mounted) return;
+    // While locked, the lock page offers to save a shared link instead. A
+    // share arrives just before the app resumes, when it may still lock.
+    final lock = AppLock.instance;
+    if (_handlingIncomingShare || !mounted || lock.locked || lock.covered) {
+      return;
+    }
     _handlingIncomingShare = true;
     try {
       // Fetch after unlock and terms acceptance, on resume and on incoming
@@ -576,9 +614,8 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
           await CurrentSpaceCache.instance.get() == null) {
         return;
       }
-      final message = await _incomingShares.invokeMapMethod<String, dynamic>(
-        'takePendingShare',
-      );
+      if (lock.locked || lock.covered) return;
+      final message = await IncomingShares.instance.take();
       if (!mounted || message == null) return;
       // R55: photos and PDFs shared from other apps.
       if (message['fileError'] != null || message['fileBytes'] != null) {

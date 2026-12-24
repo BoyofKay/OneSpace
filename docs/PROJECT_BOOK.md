@@ -289,6 +289,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D214 | 24 Dec 2026 | **Link previews match the homepage.** The owner approved publishing a new shared-link picture built from the D198 homepage hero, one per website language. | Titles and descriptions unchanged. Change the preview whenever the homepage hero changes. |
 | D215 | 24 Dec 2026 | **Own link previews for promoted pages.** The owner asked for the best option for marketing and conversion and approved publishing six page pictures: Features, Trips, Memories, Living together, Living apart and On my own. | Extends D214. All other pages keep the general picture. |
 | D216 | 24 Dec 2026 | **Phone notifications (owner):** they must sound and pop up with the app open or closed. A signed-out phone keeps receiving normal, full notifications ("there is no secrets here"; the owner declined a general notice without content). Notifications carry suitable buttons, such as Snooze on reminders. Engineering limits: the previous account's notifications stop when another account registers the phone, and a signed-out phone goes silent while that account's deletion is pending. | **Active, QA backend only; needs an app update** |
+| D217 | 24 Dec 2026 | **Stay signed in, with phone unlock (owner chose this option):** people stay signed in and open the app with face, fingerprint or phone PIN, prompted automatically; the password is the fallback. One page serves sign-in and the locked state. A link or text shared from another app can be saved to Items to sort, privately, without unlocking (owner: unlocking first "is not convenient"). Deleting the account asks for the password. "Sign out of all devices" ends every sign-in and stops notifications on the other phones (exception to D216, for a lost phone). Unused sign-ins end after 90 days. | **Active, QA only; needs an app update. The 90-day setting is not switched on yet** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -362,6 +363,18 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D217 · Stay signed in with phone unlock · 24 Dec 2026
+
+**Cause of the repeated sign-ins.** On start and on return, `AuthGate` checked the account with the stored one-hour access token while Supabase was still renewing it. The server refused the expired token (`bad_jwt`) and the app treated that as "account gone" and signed out. All five renewals in the Production request log for 22 and 23 December ended this way. `accountIsGone` now renews first and signs out only on `user_not_found` or `session_not_found`.
+
+**App lock.** `AppLockLayer` sits above the Navigator, so it also covers opened pages, dialogs and pages opened by a notification. Before, those stayed visible after the lock. Pages underneath keep unsaved text. Limits are unchanged: 5 minutes in the background, 30 minutes without a touch. The prompt opens by itself on start and on return, not after the idle lock. A phone without a screen lock uses the password.
+
+**Shared links.** Android only; iPhone already saves from the share sheet. Photos, PDFs and contacts still need the unlock.
+
+**Database.** `0355_sign_out_everywhere.sql` is applied to QA. `register_push_device` refuses a token whose session has ended.
+
+**Open.** No QA build or phone test yet. In Supabase QA, Authentication > Sessions > Inactivity timeout must be set to 90 days (2160 hours); it needs the owner's dashboard sign-in. Production order: 0354, 0355, then the app; the same setting only with approval. The password check before deletion is in the app, not enforced by the server, so that installed versions can still request deletion.
 
 ### D216 · Notification sound, buttons and signed-out phones · 24 Dec 2026
 
@@ -1596,6 +1609,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 ### 24 Dec 2026 — Notification sound, buttons and signed-out phones (D216)
 
 - `0354` applied to QA; its rollback-only regression passes there (`supabase/tests/push_signed_out_and_actions_regression.sql`). Nine push worker tests and all 729 app tests pass locally. The iPhone code passes a syntax check only. The Android Kotlin code type-checks against the Android, Firebase and Flutter libraries; no APK was built.
+
+### 24 Dec 2026 — Stay signed in with phone unlock (D217)
+
+- `0355` applied to QA; its rollback-only regression passes there (`supabase/tests/sign_out_everywhere_regression.sql`). The security advisor lists the new function only as callable by signed-in users, which is intended. All 751 app tests pass, including one that reproduces the wrong sign-out. Removed the unused `SavedSessionLogin` page. No APK built, no phone test, no Production change.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.

@@ -91,7 +91,11 @@ void main() {
           of: find.byKey(const Key('loginEmail')),
           matching: find.byType(TextField),
         );
-        if (!locked) await tester.enterText(field, email);
+        if (locked) {
+          await tap(tester, find.byKey(const Key('lockedUsePassword')));
+        } else {
+          await tester.enterText(field, email);
+        }
         await tap(tester, find.text('Forgot password?'));
         expect(find.byType(ForgotPasswordScreen), findsOneWidget);
         expect(find.text(email), findsOneWidget);
