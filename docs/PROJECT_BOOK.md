@@ -377,7 +377,9 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **Database.** `0355_sign_out_everywhere.sql` is applied to QA. `register_push_device` refuses a token whose session has ended.
 
-**Open.** No QA build or phone test yet. The owner reported saving 90 days (2160 hours) in Supabase QA, Authentication > Sessions > Inactivity timeout, on 24 Dec; not checked independently. Production order: 0354, 0355, then the app; the same setting only with approval. The password check before deletion is in the app, not enforced by the server, so that installed versions can still request deletion.
+**Tested.** QA build 0.1.509 (run 51475408359, release `qa-0.1.509`). On 24 Dec the owner confirmed on a phone that the app opens directly and that a shared link or photo opens without an unlock. Still to confirm: signed in after more than an hour; App lock, "Sign out of all devices" and the deletion password on a phone; iPhone.
+
+**Open.** The owner reported saving 90 days (2160 hours) in Supabase QA, Authentication > Sessions > Inactivity timeout, on 24 Dec; not checked independently. Production order: 0354, 0355, then the app; the same setting only with approval. The password check before deletion is in the app, not enforced by the server, so that installed versions can still request deletion.
 
 ### D216 · Notification sound, buttons and signed-out phones · 24 Dec 2026
 
