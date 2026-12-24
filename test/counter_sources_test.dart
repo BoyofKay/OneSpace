@@ -41,9 +41,28 @@ void main() {
         year: 1970,
       ),
       null,
+      sharedSpaceId: null,
     );
     expect(special.prefill['yearly'], true);
     expect(special.prefill['on_date'], '1970-01-02');
+  });
+
+  test('a special date kept for me stays for me in a counter', () {
+    CounterSource from(String? shared) => CounterSource.special(
+      const SpecialDate(
+        id: 'custom-1',
+        kind: 'custom',
+        title: 'Mine',
+        month: 1,
+        day: 2,
+        spaceId: 'private',
+      ),
+      null,
+      sharedSpaceId: shared,
+    );
+    expect(from('shared').shared, false);
+    expect(from(null).shared, false);
+    expect(from('private').shared, true);
   });
 
   test('trip and flight copies have departure dates, and flight privacy is inherited', () {

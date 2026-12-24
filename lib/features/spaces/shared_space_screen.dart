@@ -48,6 +48,7 @@ import '../memories/memories_screen.dart';
 import '../../core/partner_time_zones.dart';
 import '../../core/performance_timings.dart';
 import '../../core/current_space_cache.dart';
+import '../../core/storage_scopes_cache.dart';
 import '../../core/home_member_names.dart';
 import '../../l10n/onespace_strings.dart';
 import '../../core/first_name.dart';
@@ -403,7 +404,12 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
           .rpc('leave_empty_space')
           .timeout(const Duration(seconds: 12));
       // They were already using the app: no first page for them.
-      if (moved == true) await _setSkipped(true);
+      if (moved == true) {
+        // Nothing may keep pointing at the space that was just closed.
+        CurrentSpaceCache.instance.clear();
+        StorageScopesCache.clear();
+        await _setSkipped(true);
+      }
       return moved == true;
     } catch (_) {
       return false; // Their shared space keeps working as it is.

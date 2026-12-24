@@ -196,6 +196,29 @@ declare r record; left_over boolean; personal uuid; person_col text;
 begin
   personal:=private.ensure_personal_space(p_user);
   begin
+    -- Files cannot be moved to another bucket from here, and an attachment left
+    -- in the shared one would become unreadable.
+    if exists(select 1 from public.note_images f join public.notes p on p.id=f.note_id where p.space_id=p_space)
+       or exists(select 1 from public.memory_photos f join public.memories p on p.id=f.memory_id where p.space_id=p_space)
+       or exists(select 1 from public.trip_attachments f join public.shared_trips p on p.id=f.trip_id where p.space_id=p_space)
+       or exists(select 1 from public.items_to_sort i where i.space_id=p_space and i.file_path is not null)
+       or exists(select 1 from public.activity_comments f join public.activities p on p.id=f.activity_id
+           where p.space_id=p_space and f.voice_path is not null)
+       or exists(select 1 from public.activity_components f join public.activities p on p.id=f.activity_id
+           where p.space_id=p_space and f.kind in ('image','voice')) then
+      raise exception 'attachments stay with their space' using errcode='OS363';
+    end if;
+    -- One anniversary per space: a second one is kept under its own title, and an
+    -- identical one is not needed twice.
+    update public.space_special_dates d set archived_at=now()
+      from public.space_special_dates m
+      where d.space_id=p_space and d.kind='anniversary' and d.archived_at is null
+        and m.space_id=personal and m.kind='anniversary' and m.archived_at is null
+        and (m.month,m.day)=(d.month,d.day) and (d.year is null or m.year is not distinct from d.year);
+    update public.space_special_dates d set kind='custom',title='Our anniversary'
+      where d.space_id=p_space and d.kind='anniversary' and d.archived_at is null
+        and exists(select 1 from public.space_special_dates m
+          where m.space_id=personal and m.kind='anniversary' and m.archived_at is null);
     update public.space_special_dates set space_id=personal
       where space_id=p_space and created_by=p_user;
     insert into public.space_holiday_sources(space_id,country_code,enabled,configured_by)
@@ -555,6 +578,9 @@ begin
   if tg_op='UPDATE' and new.space_id is distinct from old.space_id
      and auth.uid() is not null and old.created_by is distinct from auth.uid() then
     raise exception 'Only the person who added this date can move it' using errcode='42501';
+  end if;
+  if tg_op='UPDATE' and new.created_by is distinct from old.created_by and auth.uid() is not null then
+    raise exception 'The person who added this date cannot change' using errcode='42501';
   end if;
   if make_date(2000, new.month, 1) + (new.day - 1) * interval '1 day' >= make_date(2000, new.month, 1) + interval '1 month' then
     raise exception 'That day does not exist in this month';

@@ -87,7 +87,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       if (me != null) {
         final row = await _db
             .from('space_invitations')
-            .select('token,invited_email,expires_at,delivery_status')
+            .select('space_id,token,invited_email,expires_at,delivery_status')
             .eq('invited_by', me)
             .isFilter('accepted_at', null)
             .isFilter('revoked_at', null)
@@ -97,6 +97,8 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
             .maybeSingle();
         if (!mounted) return;
         setState(() {
+          // Resend and revoke act on the space this invitation belongs to.
+          _space = row?['space_id']?.toString() ?? _space;
           _token = row?['token']?.toString();
           _recipient = row?['invited_email']?.toString();
           _expiry = DateTime.tryParse(row?['expires_at']?.toString() ?? '');
@@ -285,10 +287,15 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       _error = null;
     });
     try {
-      await _db.rpc(
+      final revoked = await _db.rpc(
         'revoke_pending_invitation',
         params: {'p_space_id': _space},
       );
+      if (revoked == 0) {
+        // Accepted or replaced in the meantime: show what is true now.
+        await _load();
+        return;
+      }
       if (mounted) {
         setState(() {
           _token = null;

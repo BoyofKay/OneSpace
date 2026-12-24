@@ -616,6 +616,16 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
     _wasLocked = locked;
   }
 
+  /// A share is already taken when this runs, so a failed lookup must not lose
+  /// it: it opens for me only instead.
+  Future<String> _spaceForShare() async {
+    try {
+      return await CurrentSpaceCache.instance.sharedOrEmpty();
+    } catch (_) {
+      return '';
+    }
+  }
+
   Future<void> _takeIncomingShare() async {
     // While locked, the lock page offers to save a shared link instead. A
     // share arrives just before the app resumes, when it may still lock.
@@ -634,7 +644,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
       // Incoming vCards always open a preview with a private default.
       final sharedContact = await PhoneContactBridge.takeSharedVcard();
       if (sharedContact != null) {
-        final space = await CurrentSpaceCache.instance.sharedOrEmpty();
+        final space = await _spaceForShare();
         if (!mounted) return;
         open(SavedContactEditor(spaceId: space, imported: sharedContact));
         return;
@@ -645,7 +655,7 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
       // R55: photos and PDFs shared from other apps.
       if (message['fileError'] != null || message['fileBytes'] != null) {
         final file = SharedFile.fromExternal(message);
-        final space = await CurrentSpaceCache.instance.sharedOrEmpty();
+        final space = await _spaceForShare();
         if (!mounted) return;
         if (file == null) {
           ScaffoldMessenger.of(context).showSnackBar(

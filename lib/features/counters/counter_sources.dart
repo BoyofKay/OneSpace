@@ -106,7 +106,13 @@ class CounterSource {
     );
   }
 
-  static CounterSource special(SpecialDate d, SpacePeople? people) {
+  /// A date saved outside [sharedSpaceId] is one only I can see. Birthdays carry
+  /// no space.
+  static CounterSource special(
+    SpecialDate d,
+    SpacePeople? people, {
+    required String? sharedSpaceId,
+  }) {
     final now = DateTime.now();
     final date = d.year == null
         ? SpecialDateRules.nextOn(d, now)
@@ -127,6 +133,7 @@ class CounterSource {
           : '⭐',
       category: d.kind == 'birthday' ? 'family' : 'love',
       yearly: true,
+      shared: d.spaceId == null || d.spaceId == sharedSpaceId,
     );
   }
 
@@ -226,7 +233,7 @@ Future<CounterSource?> pickCounterSource(
     final people = await SpacePeople.load();
     final dates = await loadSpecialDates();
     for (final d in dates) {
-      sources.add(CounterSource.special(d, people));
+      sources.add(CounterSource.special(d, people, sharedSpaceId: sharedId));
     }
     final sp = sharedId == null
         ? null

@@ -106,6 +106,12 @@ Future<List<SpecialDate>> loadSpecialDates() async {
       .order('day');
   final list = [for (final r in rows) SpecialDate.fromRow(r)];
   list.removeWhere((d) => d.kind == 'birthday');
+  // One anniversary at a time: the one we share. The one I kept in my private
+  // space stays there and shows again if the shared space ends.
+  if (list.where((d) => d.kind == 'anniversary').length > 1) {
+    final current = await CurrentSpaceCache.instance.get();
+    list.removeWhere((d) => d.kind == 'anniversary' && d.spaceId != current);
+  }
   list.addAll(await loadPersonBirthdays());
   return list;
 }
@@ -676,9 +682,12 @@ class _SpecialDatesScreenState extends State<SpecialDatesScreen> {
                   } else if (v == 'counter' && space != null) {
                     CounterSourceActions.open(
                       context,
-                      // '' means a counter for me only.
-                      people?.paired == true && !onlyMine(value) ? space! : '',
-                      CounterSource.special(value, people),
+                      space!,
+                      CounterSource.special(
+                        value,
+                        people,
+                        sharedSpaceId: people?.paired == true ? space : null,
+                      ),
                     );
                   } else {
                     onRemove();

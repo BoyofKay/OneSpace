@@ -210,6 +210,17 @@ begin
   reset role;
   if (select count(*) from public.space_special_dates where space_id=s2)<>2 then raise exception 'FAIL 10b half moved'; end if;
   delete from public.space_special_dates where space_id=s2 and created_by=c;
+  -- A photo of an older shared note can't follow the note: also left as it is.
+  insert into public.notes(space_id,created_by,title,visibility) values(s2,d,'with photo','shared') returning id into n_id;
+  insert into public.note_images(note_id,created_by,object_path) values(n_id,d,n_id||'/'||d||'/'||gen_random_uuid()||'.jpg');
+  perform set_config('request.jwt.claim.sub',d::text,true); set local role authenticated;
+  if public.leave_empty_space() then raise exception 'FAIL 10c'; end if;
+  reset role;
+  if not exists(select 1 from public.notes where id=n_id and space_id=s2) then raise exception 'FAIL 10d'; end if;
+  perform set_config('request.jwt.claim.sub','',true);
+  delete from public.notes where id=n_id;
+  -- D already has a private anniversary from step 9: a second one is kept too.
+  insert into public.space_special_dates(space_id,kind,month,day,created_by) values(s2,'anniversary',5,6,d);
 
   -- 11. The invited person is alone in an older shared space: it closes when they accept C's invitation.
   perform set_config('request.jwt.claim.sub',c::text,true); set local role authenticated;
@@ -219,6 +230,19 @@ begin
   s:=public.accept_invitation(tc);
   reset role;
   if s=s2 or exists(select 1 from public.spaces where id=s2) or not exists(select 1 from public.space_special_dates where space_id=x and title='mine') then raise exception 'FAIL 11b'; end if;
+  if not exists(select 1 from public.space_special_dates where space_id=x and kind='custom' and title='Our anniversary' and (month,day)=(5,6))
+     or not exists(select 1 from public.space_special_dates where space_id=x and kind='anniversary' and (month,day)=(3,4)) then raise exception 'FAIL 11c'; end if;
+  -- A partner may edit a shared date, but not take it over or away.
+  perform set_config('request.jwt.claim.sub',c::text,true); set local role authenticated;
+  insert into public.space_special_dates(space_id,kind,title,month,day) values(s,'custom','ours',2,2) returning id into n_id;
+  perform set_config('request.jwt.claim.sub',d::text,true);
+  update public.space_special_dates set day=3 where id=n_id;
+  begin update public.space_special_dates set created_by=d where id=n_id; raise exception 'FAIL 11d';
+  exception when others then if sqlerrm like 'FAIL%' then raise; end if; end;
+  begin update public.space_special_dates set space_id=x where id=n_id; raise exception 'FAIL 11e';
+  exception when others then if sqlerrm like 'FAIL%' then raise; end if; end;
+  reset role;
+  if not exists(select 1 from public.space_special_dates where id=n_id and space_id=s and day=3 and created_by=c) then raise exception 'FAIL 11f'; end if;
 
   -- 12. Account deletion. C asks to delete: no inviting or accepting, then on the day it ends for both.
   insert into public.account_deletion_requests(user_id,purge_after) values(a,now()+interval '7 days');
