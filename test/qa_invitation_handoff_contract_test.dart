@@ -80,7 +80,7 @@ void main() {
     final panel = source.indexOf('Widget _pendingInvitationPanel()');
     final invitedBranch = source.substring(
       panel,
-      source.indexOf('Widget _codeEntry()', panel),
+      source.indexOf('Widget _panel(', panel),
     );
     expect(invitedBranch, contains('completePendingInvitation'));
     expect(invitedBranch, contains('Signed in as:'));
@@ -88,7 +88,10 @@ void main() {
     expect(invitedBranch, isNot(contains("tr(context, 'createSpaceTitle')")));
     expect(invitedBranch, isNot(contains("tr(context, 'joinPartner')")));
     expect(source, contains("if (data['space_id'] == null)"));
-    expect(source, contains("if (status == 'already_joined')"));
+    expect(
+      File('lib/features/spaces/invitation_join.dart').readAsStringSync(),
+      contains("if (status == 'already_joined')"),
+    );
     expect(source, contains('InvitationLinkInbox.instance.clear()'));
     expect(source, contains('dismissedAddressedInvite = true'));
     expect(source, contains('joiningAddressedInvite = true'));
@@ -106,11 +109,9 @@ void main() {
       final branch = source.substring(start, end);
       expect('_panel('.allMatches(branch).length, 1);
       expect(branch, contains('Your personal OneSpace is ready'));
-      expect(branch, contains('..._joinWithCode()'));
-      final fields = source.substring(
-        source.indexOf('List<Widget> _joinWithCode()'),
-        source.indexOf('Widget _invitePanel()'),
-      );
+      expect(branch, contains('InvitationCodeFields('));
+      final fields = File('lib/features/spaces/invitation_join.dart')
+          .readAsStringSync();
       expect(fields, contains('joinSpaceSingleAction'));
       expect(fields, contains('joinSpaceInvitationCode'));
       expect(fields, contains('Scan invitation QR code'));

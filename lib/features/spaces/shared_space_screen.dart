@@ -16,7 +16,7 @@ import '../../core/app_env.dart';
 import '../../core/usage_events.dart';
 import '../notifications/push_registration_gate.dart';
 import 'account_notice_banner.dart';
-import 'invitation_qr.dart';
+import 'invitation_join.dart';
 import '../../core/phone_calendar_sync.dart';
 import 'space_task_summary.dart';
 import 'today_attention_rules.dart';
@@ -38,8 +38,6 @@ import '../trips/trips_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../notifications/notifications_screen.dart';
-
-import 'package:onespace/theme/space_design.dart';
 
 import 'love_nudge_rules.dart';
 import '../hubs/experience.dart';
@@ -68,6 +66,7 @@ class SharedSpaceScreen extends StatefulWidget {
     this.onOpenWorld,
     this.onConnectionChanged,
     this.onFirstPage,
+    this.onInviteChanged,
     this.refreshToken = 0,
   });
 
@@ -84,6 +83,9 @@ class SharedSpaceScreen extends StatefulWidget {
   /// Whether Today shows the first page (join, invite or skip for now).
   final ValueChanged<bool>? onFirstPage;
 
+  /// When the invitation I sent expires, or null without one. Connect shows it.
+  final ValueChanged<DateTime?>? onInviteChanged;
+
   final int refreshToken;
 
   @override
@@ -97,7 +99,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   String? spaceId;
   String? spaceName;
   int memberCount = 0;
-  List<String> memberDisplayNames = const [];
   List<Map<String, dynamic>> clockMembers = const [];
   SpaceTaskSummary? taskSummary;
   List<TodayAttentionItem> focusItems = const [];
@@ -125,7 +126,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   DateTime? lastMetOn;
   DateTime? nextMeetOn;
   DateTime? pendingInviteExpiry;
-  bool inviteCollapsed = true;
   String? _lastAutoJoinKey;
   bool checkingAddressedInvite = false;
 
@@ -136,7 +136,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
   bool joiningAddressedInvite = false;
   bool inviteLookupFailed = false;
   bool dismissedAddressedInvite = false;
-  bool enteringCode = false;
   bool loading = true;
   bool membershipResolved = false;
   int _requestVersion = 0;
@@ -619,7 +618,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         _private = false;
         spaceName = null;
         memberCount = 0;
-        memberDisplayNames = const [];
         clockMembers = const [];
         taskSummary = null;
         focusItems = const [];
@@ -636,18 +634,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
         loading = false;
       });
       widget.onFirstPage?.call(_firstPage);
+      widget.onInviteChanged?.call(null);
       unawaited(_checkPendingInvite());
       return;
     }
-    final memberLabel = tr(context, 'member');
-    final meLabel = tr(context, 'me');
     final members = (data['members'] as List<dynamic>? ?? const []);
-    final names = <String>[
-      for (final raw in members)
-        if (raw is Map)
-          '${raw['name'] ?? memberLabel}'
-              '${raw['is_me'] == true ? ' ($meLabel)' : ''}',
-    ];
     int metric(String key) => (data[key] as num?)?.toInt() ?? 0;
     final away = data['since_away'] is Map
         ? Map<String, dynamic>.from(data['since_away'] as Map)
@@ -664,7 +655,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       _private = data['is_private_space'] == true;
       spaceName = data['space_name']?.toString();
       memberCount = metric('member_count');
-      memberDisplayNames = names;
       clockMembers = [
         for (final item in members)
           if (item is Map) Map<String, dynamic>.from(item),
@@ -707,8 +697,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       nextMeetOn = DateTime.tryParse(data['next_meet_on']?.toString() ?? '');
       membershipResolved = true;
       loading = false;
+      // Joined, perhaps from Connect: a code left here is used up.
+      if (memberCount >= 2) invitationController.clear();
     });
     widget.onFirstPage?.call(_firstPage);
+    widget.onInviteChanged?.call(pendingInviteExpiry);
     unawaited(_checkPendingInvite());
   }
 
@@ -866,57 +859,16 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       issue = null;
     });
     try {
-      var resolved = code;
-      if (!OneSpaceEnv.usesLegacyBackend) {
-        final value = await client.rpc(
-          'resolve_my_addressed_invitation',
-          params: {'p_token': code},
-        );
-        final invitation = value is Map
-            ? Map<String, dynamic>.from(value)
-            : const <String, dynamic>{};
-        final status = invitation['status']?.toString();
-        if (status == 'ready' || status == 'updated') {
-          resolved = invitation['code']?.toString() ?? '';
-          if (normalizedInvitationCode(resolved) == null) {
-            throw StateError(
-              'Invitation validation could not complete. Try again.',
-            );
-          }
-        } else if (status == 'already_joined') {
-          // The membership was accepted on another device / a previous
-          // attempt. Do not strand the user on an obsolete invite error.
-          await InvitationLinkInbox.instance.clear();
-          invitationController.clear();
-          _lastAutoJoinKey = null;
-          if (mounted) await _load();
-          return;
-        } else {
-          final message = switch (status) {
-            'wrong_account' => 'This invitation belongs to another email address. Sign out and sign in with the invited email.',
-            'confirm_email' =>
-              'Confirm your account email before accepting this invitation.',
-            'already_paired' => 'Your account already belongs to a space. You cannot join a second space.',
-            'expired' => 'This invitation has expired. Ask your partner to send a new one.',
-            'replaced' => 'This invitation was replaced. Ask your partner for their latest invitation link.',
-            'already_used' => 'This invitation has already been accepted. Ask for a new invitation if needed.',
-            'full' => 'This space already has two members.',
-            _ => 'This invitation could not be found in OneSpace QA. Check that you opened the QA invitation in the QA app.',
-          };
-          throw StateError(message);
-        }
-      }
-      await client.rpc('accept_invitation', params: {'p_token': resolved});
+      final joined = await joinWithInvitation(client, code);
       invitationController.clear();
       await InvitationLinkInbox.instance.clear();
       if (mounted) {
         setState(() {
           issue = null;
-          enteringCode = false;
           _lastAutoJoinKey = null;
         });
         await _load();
-        if (mounted) {
+        if (mounted && joined) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -926,18 +878,8 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
           );
         }
       }
-    } on PostgrestException catch (e) {
-      if (mounted) setState(() => issue = e.message);
-    } on StateError catch (e) {
-      if (mounted) setState(() => issue = e.message);
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => issue = tt(
-            'Unable to join right now. Your invitation is saved. Try again.',
-          ),
-        );
-      }
+    } catch (error) {
+      if (mounted) setState(() => issue = joinProblem(error));
     } finally {
       if (mounted) setState(() => working = false);
     }
@@ -1707,7 +1649,11 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ..._joinWithCode(),
+                  InvitationCodeFields(
+                    controller: invitationController,
+                    busy: working,
+                    onJoin: _accept,
+                  ),
                   const Divider(height: 30),
                   if (!_hasActiveInvite) Text(tt('No invitation yet?')),
                   const SizedBox(height: 8),
@@ -1763,9 +1709,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
                     if (InvitationLinkInbox.instance.pendingCode != null) ...[
                       _pendingInvitationPanel(),
                       const SizedBox(height: 12),
-                    ] else ...[
-                      _invitePanel(),
-                      _codeEntry(),
                     ],
                   ],
                   // How we live only makes sense with two people in the space.
@@ -1978,172 +1921,6 @@ class _SharedSpaceScreenState extends State<SharedSpaceScreen>
       ],
     ),
   );
-
-  /// Someone using the app on their own can still type or scan a code.
-  Widget _codeEntry() {
-    if (!enteringCode) {
-      return Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton(
-          key: const Key('haveInvitationCode'),
-          onPressed: () => setState(() => enteringCode = true),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 6, 4),
-            minimumSize: const Size(48, 40),
-          ),
-          child: Text(tt('I have an invitation code')),
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: _panel(
-        tt('Join my partner’s space'),
-        tt(
-          _hasActiveInvite
-              ? 'Your own items stay private to you. The invitation you sent will be cancelled if you accept.'
-              : 'Your own items stay private to you.',
-        ),
-        Icons.people_outline,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ..._joinWithCode(),
-            TextButton(
-              onPressed: working
-                  ? null
-                  : () => setState(() {
-                      enteringCode = false;
-                      issue = null;
-                      invitationController.clear();
-                    }),
-              child: Text(tt('Cancel')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _joinWithCode() => [
-    TextField(
-      key: const Key('joinSpaceInvitationCode'),
-      controller: invitationController,
-      autocorrect: false,
-      enableSuggestions: false,
-      decoration: InputDecoration(
-        labelText: tr(context, 'invitationCode'),
-        border: const OutlineInputBorder(),
-        suffixIcon: IconButton(
-          tooltip: tr(context, 'pasteCode'),
-          icon: const SpaceIcon(Icons.content_paste),
-          onPressed: working
-              ? null
-              : () async {
-                  final clip = await Clipboard.getData('text/plain');
-                  if (!mounted) return;
-                  final code = clip?.text;
-                  if (code != null) {
-                    invitationController.text = code.trim();
-                  }
-                },
-        ),
-      ),
-    ),
-    const SizedBox(height: 10),
-    FilledButton.icon(
-      key: const Key('joinSpaceSingleAction'),
-      onPressed: working ? null : _accept,
-      icon: const SpaceIcon(Icons.people_outline),
-      label: Text(tt('Join my partner’s space')),
-    ),
-    const SizedBox(height: 6),
-    OutlinedButton.icon(
-      icon: const SpaceIcon(Icons.qr_code_scanner),
-      label: Text(tt('Scan invitation QR code')),
-      onPressed: working
-          ? null
-          : () async {
-              final code = await scanInvitation(context);
-              if (code == null || !mounted) return;
-              invitationController.text = code;
-              await _accept();
-            },
-    ),
-  ];
-
-  Widget _invitePanel() {
-    final design = SpaceDesign.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Flexible(
-              child: TextButton(
-                onPressed: working ? null : _openInvitation,
-                style: TextButton.styleFrom(
-                  foregroundColor: design.link,
-                  padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 6, 4),
-                  minimumSize: const Size(48, 40),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SpaceIcon(
-                      _hasActiveInvite
-                          ? Icons.send_outlined
-                          : Icons.person_add_alt_1,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        tt(
-                          _hasActiveInvite
-                              ? 'Manage invitation'
-                              : 'Invite my partner',
-                        ),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const SpaceIcon(Icons.arrow_forward_rounded, size: 20),
-                  ],
-                ),
-              ),
-            ),
-            if (_hasActiveInvite)
-              IconButton(
-                tooltip: tr(context, 'inviteTitle'),
-                onPressed: () =>
-                    setState(() => inviteCollapsed = !inviteCollapsed),
-                icon: SpaceIcon(
-                  inviteCollapsed ? Icons.expand_more : Icons.expand_less,
-                ),
-              ),
-          ],
-        ),
-        if (_hasActiveInvite && !inviteCollapsed) ...[
-          Text(tr(context, 'invitePendingHint')),
-          Text('${tr(context, 'members')}: $memberCount / 2'),
-          for (final member in memberDisplayNames) Text(member),
-          Text(
-            '${tr(context, 'invitationExpires')}: ${pendingInviteExpiry!.toLocal().toString().split('.').first}',
-          ),
-          TextButton.icon(
-            onPressed: working ? null : _load,
-            icon: const SpaceIcon(Icons.refresh),
-            label: Text(tr(context, 'refreshStatus')),
-          ),
-        ],
-      ],
-    );
-  }
 
   Widget _panel(
     String title,

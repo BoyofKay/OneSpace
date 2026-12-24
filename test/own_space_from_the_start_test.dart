@@ -8,7 +8,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:onespace/core/current_space_cache.dart';
+import 'package:onespace/features/hubs/section_hubs.dart';
 import 'package:onespace/features/spaces/invitation_link_inbox.dart';
+import 'package:onespace/features/spaces/invite_partner_screen.dart';
 import 'package:onespace/features/spaces/shared_space_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -176,7 +178,9 @@ void main() {
     expect(firstPage.last, isFalse);
     expect(CurrentSpaceCache.hasSpace.value, isTrue);
     expect(CurrentSpaceCache.paired.value, isFalse);
-    expect(find.text('Invite my partner'), findsOneWidget);
+    // Inviting and joining live in Connect from here on (D233).
+    expect(find.text('Invite my partner'), findsNothing);
+    expect(find.byKey(const Key('haveInvitationCode')), findsNothing);
     expect(calls, isNot(contains('create_space')));
 
     // Remembered the next time the app opens.
@@ -271,21 +275,97 @@ void main() {
     expect(calls, isNot(contains('decline_my_invitation')));
   });
 
-  testWidgets('A code can be typed after skipping', (tester) async {
-    await open(tester);
-    await tester.tap(skip);
-    await settle(tester);
-    await tester.tap(find.byKey(const Key('haveInvitationCode')));
-    await tester.pump();
-    invitation = code;
-    await tester.enterText(
-      find.byKey(const Key('joinSpaceInvitationCode')),
-      code,
+  Widget? opened;
+  var joined = 0;
+  Future<void> openConnect(WidgetTester tester, {DateTime? expiry}) async {
+    opened = null;
+    joined = 0;
+    CurrentSpaceCache.paired.value = false;
+    tester.view.physicalSize = const Size(400, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SectionHub(
+            key: UniqueKey(),
+            summary: null,
+            onOpen: (page) => opened = page,
+            inviteExpiry: expiry,
+            onJoined: () => joined++,
+          ),
+        ),
+      ),
     );
-    await tester.tap(find.byKey(const Key('joinSpaceSingleAction')));
+    await settle(tester);
+  }
+
+  final header = find.byKey(const Key('partnerSectionHeader'));
+  final invite = find.byKey(const Key('connectInvitePartner'));
+  final haveCode = find.byKey(const Key('haveInvitationCode'));
+
+  testWidgets('Connect collapses the partner section to its header', (
+    tester,
+  ) async {
+    await openConnect(tester);
+    expect(find.text('Better with your partner'), findsOneWidget);
+    expect(find.text('Invite my partner'), findsOneWidget);
+    expect(haveCode, findsOneWidget);
+
+    await tester.tap(header);
+    await settle(tester);
+    expect(find.text('Better with your partner'), findsOneWidget);
+    expect(invite, findsNothing);
+    expect(haveCode, findsNothing);
+
+    // Stays as the person left it.
+    await openConnect(tester);
+    expect(invite, findsNothing);
+    await tester.tap(header);
+    await settle(tester);
+    expect(invite, findsOneWidget);
+    expect(haveCode, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Connect manages an invitation that is waiting', (tester) async {
+    await openConnect(
+      tester,
+      expiry: DateTime.now().add(const Duration(hours: 40)),
+    );
+    expect(find.text('Manage invitation'), findsOneWidget);
+    expect(find.text('Invite my partner'), findsNothing);
+    expect(find.textContaining('Waiting for your partner'), findsOneWidget);
+    await tester.tap(invite);
+    expect(opened, isA<InvitePartnerScreen>());
+
+    await openConnect(
+      tester,
+      expiry: DateTime.now().subtract(const Duration(minutes: 1)),
+    );
+    expect(find.text('Manage invitation'), findsNothing);
+    expect(find.text('Invite my partner'), findsOneWidget);
+  });
+
+  testWidgets('A code can be typed in Connect', (tester) async {
+    await openConnect(tester);
+    await tester.tap(haveCode);
+    await tester.pump();
+    final field = find.byKey(const Key('joinSpaceInvitationCode'));
+    final join = find.byKey(const Key('joinSpaceSingleAction'));
+    await tester.enterText(field, 'not a code');
+    await tester.tap(join);
+    await settle(tester);
+    expect(calls, isNot(contains('accept_invitation')));
+    expect(joined, 0);
+
+    invitation = code;
+    await tester.enterText(field, code);
+    await tester.tap(join);
     await settle(tester);
     expect(calls, contains('accept_invitation'));
-    expect(CurrentSpaceCache.paired.value, isTrue);
+    expect(joined, 1);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('The first page comes back when the shared space ends', (
@@ -314,6 +394,6 @@ void main() {
     expect(calls.where((c) => c == 'leave_empty_space').length, 1);
     expect(find.text(start), findsNothing);
     expect(firstPage, isNot(contains(true)));
-    expect(find.text('Invite my partner'), findsOneWidget);
+    expect(find.text('Invite my partner'), findsNothing);
   });
 }
