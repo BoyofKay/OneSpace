@@ -1,3 +1,16 @@
+# OneSpace QA — Automatic messages (24 Dec 2026, D219)
+Require-Firebase-Config: true
+
+One Android QA release from PR #190. The owner approved the merge, this build and switching the messages on in QA. QA has 0356 and the matching push worker. No Production or store release.
+
+- Install over the current OneSpace QA app and open it. The question "Ideas and holiday wishes" appears once. Close it and open the app again: it does not return.
+- Wait for a test message with the app closed. It slides down with sound, a picture and a button. The button opens the matching screen.
+- For a second message, do not tap it. Open the app from its icon: the message appears once as a pop-up, and stays in Notifications with its picture.
+- Me, Your data and account, News and ideas: turn it off. No further ideas or holidays arrive; reminders still do. Turn it on again.
+- Repeat the question, one message and the switch in Arabic.
+
+---
+
 # OneSpace QA — Sign in once (24 Dec 2026, D217 and D218)
 Require-Firebase-Config: true
 

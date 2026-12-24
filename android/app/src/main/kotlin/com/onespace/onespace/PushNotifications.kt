@@ -8,6 +8,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -39,16 +41,22 @@ data class PushContent(
     val tag: String,
     val actionSet: String,
     val token: String,
-    val arabic: Boolean
+    val arabic: Boolean,
+    val button: String = "",
+    val art: String = ""
 )
 
 object PushNotifications {
     const val CHANNEL = "onespace_updates_v1"
+    /** D219: ideas and holidays, so a person can mute them alone in the phone settings. */
+    private const val IDEAS_CHANNEL = "onespace_ideas_v1"
+    private val ART = Regex("(photo:)?([a-z][a-z_-]{0,40})")
     const val EXTRA_OPEN_ID = "onespace_push_id"
     const val EXTRA_OPEN_TYPE = "onespace_push_type"
     private const val PREFS = "onespace_push"
     private const val NOTIFICATION_ID = 1
-    private val KEYS = listOf("notification_id", "type", "title", "body", "tag", "action_set", "action_token", "locale")
+    private val KEYS = listOf("notification_id", "type", "title", "body", "tag", "action_set", "action_token", "locale",
+        "cta", "art")
 
     fun fromData(data: Map<String, String?>): PushContent? {
         val title = data["title"]?.takeIf { it.isNotBlank() } ?: return null
@@ -61,7 +69,9 @@ object PushNotifications {
             tag = data["tag"]?.takeIf { it.isNotBlank() } ?: id,
             actionSet = data["action_set"].orEmpty(),
             token = data["action_token"].orEmpty(),
-            arabic = data["locale"] == "ar"
+            arabic = data["locale"] == "ar",
+            button = data["cta"].orEmpty(),
+            art = data["art"].orEmpty()
         )
     }
 
@@ -72,15 +82,19 @@ object PushNotifications {
             .putExtra("title", p.title).putExtra("body", p.body).putExtra("tag", p.tag)
             .putExtra("action_set", p.actionSet).putExtra("action_token", p.token)
             .putExtra("locale", if (p.arabic) "ar" else "en")
+            .putExtra("cta", p.button).putExtra("art", p.art)
     }
 
     /** Safe to call often. Android keeps whatever sound the person chose for the channel. */
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val channel = NotificationChannel(CHANNEL,
-            context.getString(R.string.push_channel_name), NotificationManager.IMPORTANCE_HIGH)
-        channel.enableVibration(true)
-        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        for ((id, name) in listOf(CHANNEL to R.string.push_channel_name,
+            IDEAS_CHANNEL to R.string.push_ideas_channel_name)) {
+            val channel = NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_HIGH)
+            channel.enableVibration(true)
+            manager.createNotificationChannel(channel)
+        }
     }
 
     fun configure(context: Context, url: String, key: String) {
@@ -92,6 +106,7 @@ object PushNotifications {
         "reply" -> if (p.arabic) "رد" else "Reply"
         "read" -> if (p.arabic) "قراءة" else "Read"
         "view" -> if (p.arabic) "عرض" else "View"
+        "open" -> p.button.takeIf { it.isNotBlank() }
         else -> null
     }
 
@@ -116,7 +131,24 @@ object PushNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    private fun base(context: Context, p: PushContent) = NotificationCompat.Builder(context, CHANNEL)
+    /** A picture that ships inside the app, never a download. Null leaves plain text. */
+    private fun picture(context: Context, p: PushContent): Bitmap? {
+        val (photo, name) = ART.matchEntire(p.art)?.destructured ?: return null
+        val file = if (photo.isEmpty()) "space/$name.png" else "promo/$name.webp"
+        return try {
+            context.assets.open("flutter_assets/assets/$file").use { BitmapFactory.decodeStream(it) }
+        } catch (_: Exception) { null }
+    }
+
+    private fun addPicture(context: Context, builder: NotificationCompat.Builder, p: PushContent) {
+        val picture = picture(context, p) ?: return
+        builder.setLargeIcon(picture)
+        if (p.art.startsWith("photo:")) builder.setStyle(NotificationCompat.BigPictureStyle()
+            .bigPicture(picture).bigLargeIcon(null as Bitmap?).setSummaryText(p.body))
+    }
+
+    private fun base(context: Context, p: PushContent) = NotificationCompat.Builder(context,
+        if (p.actionSet == "open") IDEAS_CHANNEL else CHANNEL)
         .setSmallIcon(R.drawable.ic_stat_onespace)
         .setContentTitle(p.title)
         .setContentText(p.body)
@@ -143,6 +175,7 @@ object PushNotifications {
     fun show(context: Context, p: PushContent) {
         createChannel(context)
         val builder = base(context, p)
+        addPicture(context, builder, p)
         addButtons(context, builder, p)
         post(context, p.tag, builder)
     }

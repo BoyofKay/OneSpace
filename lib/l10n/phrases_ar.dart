@@ -147,9 +147,19 @@ const Map<String, String> arPhrases = {
   'Share usage statistics': 'مشاركة إحصاءات الاستخدام',
   'Share screen visits, time in the app, notification taps, platform, app version, build and a random installation ID. Your content stays private.': 'مشاركة الشاشات التي تفتحها والوقت في التطبيق والنقرات على الإشعارات ونوع النظام وإصدار التطبيق ورقم البناء ومعرّف عشوائي للتثبيت. يظل محتواك خاصًا.',
   'Notification settings': 'إعدادات الإشعارات',
-  'OneSpace announcements': 'أخبار OneSpace',
-  'Get news, tips and offers from OneSpace on this account. You can turn these off at any time.': 'تلقَّ أخبار OneSpace ونصائحه وعروضه على هذا الحساب. يمكنك إيقافها في أي وقت.',
-  'This choice does not change reminders or partner notifications. To see alerts on your phone, also allow notifications in your phone settings.': 'لن يتغير إعداد التذكيرات أو إشعارات الشريك. لتصلك التنبيهات على هاتفك، اسمح أيضًا بالإشعارات من إعدادات الهاتف.',
+  'News and ideas': 'أخبار وأفكار',
+  'Ideas for using the app, holiday wishes, news and offers from OneSpace. This does not change your reminders or partner notifications. To see them on your phone, also allow notifications in your phone settings.': 'أفكار لاستخدام التطبيق وتهانٍ بالمناسبات وأخبار وعروض من OneSpace. لا يغيّر هذا تذكيراتك أو إشعارات شريكك. لتظهر على هاتفك، اسمح أيضًا بالإشعارات من إعدادات الهاتف.',
+  'Ideas and holiday wishes': 'أفكار وتهانٍ بالمناسبات',
+  'Ideas and holiday wishes?': 'أفكار وتهانٍ بالمناسبات؟',
+  'You will get an idea, a holiday wish or a tip now and then, no more than one a week. Is that all right?': 'ستصلك فكرة أو تهنئة أو نصيحة من حين لآخر، مرة في الأسبوع على الأكثر. هل يناسبك ذلك؟',
+  'We can send you an idea, a holiday wish or a tip now and then, no more than one a week.': 'يمكننا أن نرسل إليك فكرة أو تهنئة أو نصيحة من حين لآخر، مرة في الأسبوع على الأكثر.',
+  'Keep them on': 'نعم، يناسبني',
+  'Turn them off': 'أوقفها',
+  'Yes, please': 'نعم',
+  'No, thanks': 'لا، شكرًا',
+  'Includes OneSpace news and offers. You can change this any time in Me → Your data and account.': 'يشمل ذلك أخبار OneSpace وعروضه. يمكنك تغيير هذا في أي وقت من «أنا» ← «بياناتك وحسابك».',
+  'Your choice was not saved. Set it in Me → Your data and account.':
+      'لم يُحفظ اختيارك. يمكنك ضبطه من «أنا» ← «بياناتك وحسابك».',
   'We couldn’t confirm your choice. Check your connection and refresh.':
       'تعذّر تأكيد اختيارك. تحقّق من اتصالك وأعد التحميل.',
   'The map pictures could not load. Check your internet connection and try again.':
@@ -3944,46 +3954,33 @@ const Map<String, String> arPhrases = {
   'Open photo': 'فتح الصورة',
   'This reminder can no longer be restored.':
       'لم يعد من الممكن استعادة هذا التذكير.',
-  'Unlock':
-      'فتح القفل',
-  'Use my password instead':
-      'استخدام كلمة المرور بدلًا من ذلك',
+  'Unlock': 'فتح القفل',
+  'Use my password instead': 'استخدام كلمة المرور بدلًا من ذلك',
   'For your security, please sign in again.':
       'حفاظًا على أمانك، يرجى تسجيل الدخول مرة أخرى.',
   'You are still signed in. Unlock with your face, fingerprint or phone PIN.':
       'ما زلت مسجّل الدخول. افتح القفل بالوجه أو البصمة أو رمز الهاتف.',
-  'This phone has no screen lock. Use your OneSpace password, or set a screen lock in the phone settings to open OneSpace without it.':
-      'لا يوجد قفل شاشة على هذا الهاتف. استخدم كلمة مرور OneSpace، أو فعّل قفل الشاشة من إعدادات الهاتف لفتح OneSpace بدونها.',
-  'Save this link?':
-      'هل تريد حفظ هذا الرابط؟',
-  'Save this text?':
-      'هل تريد حفظ هذا النص؟',
-  'Saved to Items to sort':
-      'حُفظ في «عناصر للفرز»',
+  'This phone has no screen lock. Use your OneSpace password, or set a screen lock in the phone settings to open OneSpace without it.': 'لا يوجد قفل شاشة على هذا الهاتف. استخدم كلمة مرور OneSpace، أو فعّل قفل الشاشة من إعدادات الهاتف لفتح OneSpace بدونها.',
+  'Save this link?': 'هل تريد حفظ هذا الرابط؟',
+  'Save this text?': 'هل تريد حفظ هذا النص؟',
+  'Saved to Items to sort': 'حُفظ في «عناصر للفرز»',
   'Only you can see it. Unlock OneSpace to sort it.':
       'أنت فقط من يراه. افتح OneSpace لفرزه.',
   'Could not save. Try again, or unlock OneSpace.':
       'تعذّر الحفظ. حاول مرة أخرى أو افتح OneSpace.',
-  'Sign out of all devices':
-      'تسجيل الخروج من كل الأجهزة',
-  'Sign out of all devices?':
-      'هل تريد تسجيل الخروج من كل الأجهزة؟',
-  'Use this if you lost a phone. Every phone signed in to your account, including this one, will need your password again, and your other phones stop getting notifications. It can take up to an hour to reach a phone that is in use.':
-      'استخدم هذا إذا فقدت هاتفًا. سيحتاج كل هاتف مسجّل في حسابك، بما فيه هذا الهاتف، إلى كلمة المرور من جديد، وتتوقف الإشعارات على هواتفك الأخرى. قد يستغرق ذلك حتى ساعة على هاتف قيد الاستخدام.',
-  'Sign out everywhere':
-      'تسجيل الخروج من الكل',
+  'Sign out of all devices': 'تسجيل الخروج من كل الأجهزة',
+  'Sign out of all devices?': 'هل تريد تسجيل الخروج من كل الأجهزة؟',
+  'Use this if you lost a phone. Every phone signed in to your account, including this one, will need your password again, and your other phones stop getting notifications. It can take up to an hour to reach a phone that is in use.': 'استخدم هذا إذا فقدت هاتفًا. سيحتاج كل هاتف مسجّل في حسابك، بما فيه هذا الهاتف، إلى كلمة المرور من جديد، وتتوقف الإشعارات على هواتفك الأخرى. قد يستغرق ذلك حتى ساعة على هاتف قيد الاستخدام.',
+  'Sign out everywhere': 'تسجيل الخروج من الكل',
   'Could not sign out the other devices. Check your connection and try again.':
       'تعذّر تسجيل خروج الأجهزة الأخرى. تحقق من الاتصال وحاول مرة أخرى.',
-  'Your OneSpace password':
-      'كلمة مرور OneSpace',
+  'Your OneSpace password': 'كلمة مرور OneSpace',
   'That password is not correct. Nothing was scheduled.':
       'كلمة المرور غير صحيحة. لم تتم جدولة أي شيء.',
-  'App lock':
-      'قفل التطبيق',
+  'App lock': 'قفل التطبيق',
   'Ask for face, fingerprint or phone PIN when OneSpace opens':
       'اطلب الوجه أو البصمة أو رمز الهاتف عند فتح OneSpace',
   'Set a screen lock in your phone settings first.':
       'فعّل قفل الشاشة من إعدادات الهاتف أولًا.',
-  'App lock was not changed.':
-      'لم يتغير قفل التطبيق.',
+  'App lock was not changed.': 'لم يتغير قفل التطبيق.',
 };

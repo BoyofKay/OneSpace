@@ -179,8 +179,8 @@ void main() {
       }
       expect(privacy, contains('180 days'));
       expect(privacy, contains('180 يومًا'));
-      expect(privacy, contains('OneSpace announcements are off by default'));
-      expect(privacy, contains('«أخبار OneSpace» متوقفة افتراضيًا'));
+      expect(privacy, contains('start on for Android and off for iPhone'));
+      expect(privacy, contains('مفعّلة على Android ومتوقفة على iPhone'));
     },
   );
 }

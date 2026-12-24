@@ -6,6 +6,7 @@ import 'package:onespace/features/coordinate/plan_palette.dart';
 import 'package:onespace/theme/scene.dart';
 
 import '../profile/account_surfaces.dart';
+import '../settings/account_data_screen.dart';
 import '../spaces/my_space_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +29,7 @@ import '../memories/memories_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import 'notification_context.dart';
-import 'announcement_settings.dart';
+import 'promo_message.dart';
 import '../places/places_screen.dart';
 import '../counters/counters_screen.dart';
 import '../../core/current_space_cache.dart';
@@ -147,6 +148,8 @@ Future<void> openNotificationTarget(
   final kind = item['kind']?.toString() ?? '';
   final objectId = item['object_id']?.toString();
   if (kind == 'announcement') {
+    final promo = PromoMessage.of(item);
+    if (promo != null) return promo.open(context);
     await showDialog<void>(
       context: context,
       builder: (_) => AnnouncementDialog(item: item),
@@ -372,6 +375,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         rawBody,
       if (detail.isNotEmpty && detail != rawBody) detail,
     ].join(' · ');
+    final promo = PromoMessage.of(item);
     final extra = details[item['id']?.toString()];
     final more = (item['batch_count'] as num?)?.toInt() ?? 1;
     final color = switch (NotificationCategories.of(item)) {
@@ -418,6 +422,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ? GestureNotificationIcon(
                         gestureId: item['object_id'].toString(),
                       )
+                    : promo != null && !MediaQuery.highContrastOf(context)
+                    ? PromoArt(promo.art)
                     : _drawing(item) != null &&
                           !MediaQuery.highContrastOf(context)
                     ? SpaceArt(_drawing(item)!, width: 46)
@@ -537,7 +543,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             icon: const SpaceIcon(Icons.tune_rounded),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const AnnouncementSettingsScreen(),
+                builder: (_) => const AccountDataScreen(),
               ),
             ),
           ),

@@ -19,6 +19,13 @@ import 'notifications_screen.dart';
 class PushRegistrationGate extends StatefulWidget {
   const PushRegistrationGate({super.key, required this.child});
   final Widget child;
+
+  static final _opening = Completer<void>();
+
+  /// Completes when the first start knows whether a notification tap opened
+  /// the app, so nothing else is shown over the item the person chose.
+  static Future<void> get openingChecked => _opening.future;
+
   @override
   State<PushRegistrationGate> createState() => _PushRegistrationGateState();
 }
@@ -114,10 +121,9 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
   }
 
   Future<void> _start() async {
-    if (_initializing ||
-        _ready ||
-        !mounted ||
-        !(Platform.isAndroid || Platform.isIOS)) {
+    if (_initializing || _ready || !mounted) return;
+    if (!(Platform.isAndroid || Platform.isIOS)) {
+      _checkedOpening();
       return;
     }
     _initializing = true;
@@ -180,6 +186,13 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
       );
     } finally {
       _initializing = false;
+      _checkedOpening();
+    }
+  }
+
+  void _checkedOpening() {
+    if (!PushRegistrationGate._opening.isCompleted) {
+      PushRegistrationGate._opening.complete();
     }
   }
 

@@ -61,21 +61,21 @@
    "id": "announcements",
    "where": "both",
    "q": {
-    "en": "How do I turn OneSpace announcements on or off?",
-    "ar": "كيف أفعّل أخبار OneSpace أو أوقفها؟",
-    "es": "¿Cómo activo o desactivo los avisos de OneSpace?",
-    "fr": "Comment activer ou désactiver les annonces OneSpace ?",
-    "de": "Wie schalte ich OneSpace-Mitteilungen ein oder aus?"
+    "en": "How do I turn OneSpace news and ideas on or off?",
+    "ar": "كيف أفعّل أخبار OneSpace وأفكاره أو أوقفها؟",
+    "es": "¿Cómo activo o desactivo las novedades e ideas de OneSpace?",
+    "fr": "Comment activer ou désactiver les nouveautés et idées de OneSpace ?",
+    "de": "Wie schalte ich Neuigkeiten und Ideen von OneSpace ein oder aus?"
    },
    "a": [
     [
      "p",
      {
-      "en": "OneSpace announcements are off by default. In Me → Settings → Notifications, turn on OneSpace announcements for product news, tips and offers. Allow notifications on your phone, too. Turn announcements off at any time without changing your reminders.",
-      "ar": "أخبار OneSpace متوقفة تلقائيًا. لتلقّي أخبار التطبيق والنصائح والعروض، فعّل «أخبار OneSpace» من «أنا» ← «الإعدادات» ← «الإشعارات». واسمح بالإشعارات على هاتفك أيضًا. يمكنك إيقاف الأخبار في أي وقت من دون تغيير تذكيراتك.",
-      "es": "Los avisos de OneSpace están desactivados de forma predeterminada. Actívalos en Yo → Ajustes → Notificaciones para recibir novedades, consejos y ofertas. Permite también las notificaciones en tu teléfono. Puedes desactivar los avisos en cualquier momento sin cambiar tus recordatorios.",
-      "fr": "Les annonces OneSpace sont désactivées par défaut. Activez-les dans Moi → Réglages → Notifications pour recevoir des nouveautés, des conseils et des offres. Autorisez aussi les notifications sur votre téléphone. Vous pouvez désactiver les annonces à tout moment sans modifier vos rappels.",
-      "de": "OneSpace-Mitteilungen sind standardmäßig ausgeschaltet. Aktiviere sie unter Ich → Einstellungen → Benachrichtigungen für Neuigkeiten, Tipps und Angebote. Erlaube auch auf deinem Smartphone Benachrichtigungen. Du kannst die Mitteilungen jederzeit ausschalten, ohne deine Erinnerungen zu ändern."
+      "en": "Open Me → Your data and account → News and ideas. This covers ideas for using the app, holiday wishes, news and offers. It starts on for Android and off for iPhone. Allow notifications on your phone, too. You can turn it off at any time without changing your reminders.",
+      "ar": "افتح «أنا» ← «بياناتك وحسابك» ← «أخبار وأفكار». يشمل ذلك أفكارًا لاستخدام التطبيق وتهاني بالمناسبات وأخبارًا وعروضًا. يكون الخيار مفعّلًا في البداية على Android ومتوقفًا على iPhone. واسمح بالإشعارات على هاتفك أيضًا. يمكنك إيقافه في أي وقت من دون تغيير تذكيراتك.",
+      "es": "Abre Yo → Tus datos y tu cuenta → Novedades e ideas. Incluye ideas para usar la app, felicitaciones, novedades y ofertas. Al principio está activado en Android y desactivado en iPhone. Permite también las notificaciones en tu teléfono. Puedes desactivarlo en cualquier momento sin cambiar tus recordatorios.",
+      "fr": "Ouvrez Moi → Vos données et votre compte → Nouveautés et idées. Vous y recevez des idées pour utiliser l’application, des vœux, des nouveautés et des offres. Au départ, l’option est activée sur Android et désactivée sur iPhone. Autorisez aussi les notifications sur votre téléphone. Vous pouvez la désactiver à tout moment sans modifier vos rappels.",
+      "de": "Öffne Ich → Deine Daten und dein Konto → Neuigkeiten und Ideen. Dazu gehören Ideen für die App, Festtagsgrüße, Neuigkeiten und Angebote. Anfangs ist die Option auf Android eingeschaltet und auf dem iPhone ausgeschaltet. Erlaube auch auf deinem Smartphone Benachrichtigungen. Du kannst sie jederzeit ausschalten, ohne deine Erinnerungen zu ändern."
      }
     ]
    ]

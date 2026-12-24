@@ -28,7 +28,7 @@ class NotificationCategories {
     plans: 'Plans',
     talk: 'Messages',
     memories: 'Memories',
-    announcements: 'OneSpace announcements',
+    announcements: 'News and ideas',
   };
 
   static String of(Map<String, dynamic> n) {
