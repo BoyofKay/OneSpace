@@ -68,8 +68,8 @@ QA and Production never share data or signing keys. The app picks its database f
 |---|---|---|---|---|
 | `android-dev.yml` | `release/READY_TO_BUILD.md` changes on `main`, or manual | Linux | **QA APK**: analyzer + all tests + signed APK + GitHub Release | 3 days (the APK stays in Releases) |
 | `android-play.yml` | `release/PRODUCTION_READY_TO_BUILD.md` changes on `main`, or manual | Linux | **Production AAB** for Play (never uploads to Play itself) | 7 days (owner downloads it at once) |
-| `ios-testflight.yml` | Manual only | **macOS** (≈10× cost) | Signed iOS build for our own Apple account later (D156); unused while the provider publishes the iPhone app | 7 days |
-| `ios-build.yml` | Manual only | **macOS** | Unsigned compile check of iOS QA + Production | 7 days |
+| `ios-testflight.yml` | Manual only | **macOS** (≈10× cost) | Signed iOS build with an App Store Connect key, no Mac or certificate file (D228); not used with a real key yet | 7 days |
+| `ios-build.yml` | Manual only | **macOS** | Unsigned compile check of iOS QA + Production | None |
 | `ios-preflight.yml` | Pull request touching iOS files, or manual | Linux | Cheap iOS source checks | — |
 | `prod-db-upgrade.yml` | Manual only, typed confirmation | Linux | Production database change: dry run, or backup + apply | 30 days (Production backup, a few hundred KB) |
 | `qa-android-startup-emulator.yml` | Manual only (since 19 Dec) | Linux, ≈40 min | Installs the QA app on an emulator and checks it starts; run before a release that changes start-up | 7 days |
@@ -299,6 +299,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
+| D228 | 24 Dec 2026 | **iPhone builds on GitHub, signed with the owner's brother's Apple account:** the app moves from the provider's account (D156) to the brother's approved account. Nobody needs a Mac. The brother agreed to an App Store Connect key with the Admin role, which Apple requires for signing without certificate files. | **Prepared (PR #199).** The app move, the key, a signed build and TestFlight are open; each upload needs the owner's yes |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -372,6 +373,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D228 · Signed iPhone builds without a Mac · 24 Dec 2026
+**How it works.** `ios-testflight.yml` builds the app in one job without any Apple key, then signs it in a second job that runs only Apple's tools and `tools/ios/signing.py`. Unsigned archives lose push, invitation links and the App Group, so `signing.py prepare` puts them back and `verify` refuses an app without them before any upload.
+**Secrets.** `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (text of the .p8), plus `IOS_GOOGLE_SERVICE_INFO_QA_BASE64` and `_PROD_BASE64` (plain .plist or base64). The first job lists any that are missing. The old certificate and profile secrets are no longer used.
+**Not done.** Never run with a real key. Apple must know both App IDs (app and `.ShareExtension`), the App Group and the app record for each environment. QA can be tested in the brother's account before Production moves. After the move, also change the Team ID in the website's `apple-app-site-association`, upload a new APNs key to Firebase, and expect iPhone users to sign in once more.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.

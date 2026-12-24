@@ -238,6 +238,7 @@ jobs:
           python3 tools/ios/signing.py verify "$RUNNER_TEMP/OneSpace.ipa" "$ONESPACE_ENV" \
             --team "$APPLE_TEAM_ID" --version "$VERSION_NAME" --build "$BUILD_NUMBER"
       - name: Upload to App Store Connect for TestFlight processing
+        id: upload
         if: ${{ inputs.upload_testflight }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -261,7 +262,7 @@ jobs:
         env:
           BUILD_SHA: ${{ needs.release-gate.outputs.build_sha }}
           QA_RUN: ${{ needs.release-gate.outputs.qa_run_url }}
-          UPLOAD: ${{ inputs.upload_testflight }}
+          UPLOAD_RESULT: ${{ steps.upload.outcome }}
           OUTCOME: ${{ job.status }}
           BUILD_NUMBER: ${{ needs.release-gate.outputs.build_number }}
         run: |
@@ -272,7 +273,7 @@ jobs:
             'version':os.environ['VERSION_NAME'],
             'commit':os.environ['BUILD_SHA'],
             'qa_evidence_run':os.environ.get('QA_RUN') or None,
-            'uploaded_to_testflight':os.environ['UPLOAD']=='true' and os.environ['OUTCOME']=='success',
+            'uploaded_to_testflight':os.environ['UPLOAD_RESULT']=='success',
             'build_number':os.environ['BUILD_NUMBER'],
             'requested_by':os.environ['GITHUB_ACTOR'],
             'result':os.environ['OUTCOME'],
