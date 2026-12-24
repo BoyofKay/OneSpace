@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:onespace/core/app_env.dart';
@@ -257,6 +260,80 @@ class PromoDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Shows one message as a pop-up, however the person reached it: by opening the
+/// app, by tapping the notification or from the list. Never twice at once.
+class PromoPopup {
+  PromoPopup._();
+
+  static const _native = MethodChannel('onespace/push');
+  static ModalRoute<Object?>? _route;
+  static String? _showing, _tapped;
+  static bool _removed = false;
+
+  /// A tapped notification is on its way to its own pop-up or page, so the
+  /// opening of the app must not show the same message as well.
+  static void tapped(String id) => _tapped = id;
+  static bool isTapped(String id) => _tapped == id;
+
+  /// Another message or a page takes its place. That is not an answer.
+  static void close() {
+    final route = _route;
+    if (route == null || !route.isActive) return;
+    _removed = true;
+    route.navigator?.removeRoute(route);
+  }
+
+  /// The message counts as read once it was closed or answered, so leaving the
+  /// app before looking at it does not lose it.
+  static Future<void> show(
+    BuildContext context,
+    Map<String, dynamic> item,
+    PromoMessage message, {
+    required Future<void> Function() markRead,
+  }) async {
+    final id = item['id'].toString();
+    if (_showing == id) return;
+    close();
+    _showing = id;
+    ModalRoute<Object?>? mine;
+    bool? open;
+    var removed = false;
+    try {
+      open = await showDialog<bool>(
+        context: context,
+        builder: (dialog) {
+          mine = _route = ModalRoute.of(dialog);
+          return PromoDialog(
+            art: message.art,
+            title: message.title,
+            body: message.body,
+            button: message.button,
+            quiet: tt('Not now'),
+          );
+        },
+      );
+    } finally {
+      removed = _removed && identical(_route, mine);
+      if (removed) _removed = false;
+      if (_showing == id) _showing = null;
+      if (identical(_route, mine)) _route = null;
+    }
+    if (removed) return;
+    unawaited(clearFromPhone(item));
+    unawaited(markRead().catchError((_) {}));
+    if (open == true && context.mounted) await message.open(context);
+  }
+
+  /// Removes the answered message from the phone's notification bar.
+  static Future<void> clearFromPhone(Map<String, dynamic> item) async {
+    final object = item['object_id'];
+    if (object == null || promoPlatform != 'android') return;
+    try {
+      await _native.invokeMethod<void>('clear', 'announcement:$object');
+    } catch (_) {}
   }
 }
 

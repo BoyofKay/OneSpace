@@ -524,6 +524,19 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   }
 
   late final _promo = PromoPrompts.live();
+  bool _onTop = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (onTop && !_onTop && _promo.waiting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_promo.maybeShow(context));
+      });
+    }
+    _onTop = onTop;
+  }
 
   /// One at a time, most important first.
   Future<void> _openingMessages() async {

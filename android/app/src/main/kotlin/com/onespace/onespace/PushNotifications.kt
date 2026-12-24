@@ -55,6 +55,8 @@ object PushNotifications {
     private const val MAX_PHOTO_BYTES = 700_000
     const val EXTRA_OPEN_ID = "onespace_push_id"
     const val EXTRA_OPEN_TYPE = "onespace_push_type"
+    /** "button" when the button was pressed, "body" for a tap on the notification itself. */
+    const val EXTRA_OPEN_FROM = "onespace_push_from"
     private const val PREFS = "onespace_push"
     private const val NOTIFICATION_ID = 1
     private val KEYS = listOf("notification_id", "type", "title", "body", "tag", "action_set", "action_token", "locale",
@@ -112,13 +114,14 @@ object PushNotifications {
         else -> null
     }
 
-    private fun openIntent(context: Context, p: PushContent): PendingIntent {
-        // The action makes each tag a separate PendingIntent. No data URI: deep-link
+    private fun openIntent(context: Context, p: PushContent, from: String): PendingIntent {
+        // The action makes each tag and each way in a separate PendingIntent. No data URI: deep-link
         // plugins must not read a notification tap as a link.
         val intent = Intent(context, MainActivity::class.java)
-            .setAction("com.onespace.onespace.PUSH_OPEN." + p.tag)
+            .setAction("com.onespace.onespace.PUSH_OPEN." + from + "." + p.tag)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra(EXTRA_OPEN_ID, p.id).putExtra(EXTRA_OPEN_TYPE, p.type)
+            .putExtra(EXTRA_OPEN_FROM, from)
         return PendingIntent.getActivity(context, 0, intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
@@ -173,13 +176,13 @@ object PushNotifications {
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setDefaults(NotificationCompat.DEFAULT_ALL)
         .setAutoCancel(true)
-        .setContentIntent(openIntent(context, p))
+        .setContentIntent(openIntent(context, p, "body"))
 
     private fun addButtons(context: Context, builder: NotificationCompat.Builder, p: PushContent) {
         if (p.actionSet == "reminder" && p.token.isNotEmpty()) {
             builder.addAction(0, if (p.arabic) "تم" else "Done", answerIntent(context, p, "done"))
             builder.addAction(0, if (p.arabic) "تأجيل ساعة" else "Snooze 1 hour", answerIntent(context, p, "snooze"))
-        } else openLabel(p)?.let { builder.addAction(0, it, openIntent(context, p)) }
+        } else openLabel(p)?.let { builder.addAction(0, it, openIntent(context, p, "button")) }
     }
 
     private fun post(context: Context, tag: String, builder: NotificationCompat.Builder) {
@@ -188,6 +191,9 @@ object PushNotifications {
                 != PackageManager.PERMISSION_GRANTED) return
         NotificationManagerCompat.from(context).notify(tag, NOTIFICATION_ID, builder.build())
     }
+
+    fun clear(context: Context, tag: String) =
+        NotificationManagerCompat.from(context).cancel(tag, NOTIFICATION_ID)
 
     fun show(context: Context, p: PushContent) {
         createChannel(context)

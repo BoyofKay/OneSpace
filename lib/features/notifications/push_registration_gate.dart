@@ -12,6 +12,7 @@ import '../../core/app_env.dart';
 import '../../core/installed_build.dart';
 import '../../core/usage_events.dart';
 import 'notifications_screen.dart';
+import 'promo_message.dart';
 
 /// FCM is an optional transport, not a second account system.
 /// A preview without google-services.json works normally with in-app alerts.
@@ -85,7 +86,13 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
     if (!mounted || db.auth.currentUser == null) return;
     try {
       final open = await _native.invokeMapMethod<String, dynamic>('takeOpen');
-      if (open != null) _openPush(open['type'], open['notification_id']);
+      if (open != null) {
+        _openPush(
+          open['type'],
+          open['notification_id'],
+          fromButton: open['from'] == 'button',
+        );
+      }
     } catch (_) {}
   }
 
@@ -127,7 +134,7 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
       return;
     }
     _initializing = true;
-    unawaited(_takeNativeOpen());
+    final nativeOpen = _takeNativeOpen();
     try {
       // Without registered Firebase app configuration this gracefully
       // declines to initialize. The prior notification system remains intact.
@@ -137,6 +144,15 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
       final prefs = SharedPreferencesAsync();
       final requested =
           await prefs.getBool('onespace_push_permission_requested_v1') ?? false;
+      _openedNotifications ??= FirebaseMessaging.onMessageOpenedApp.listen(
+        _onOpen,
+      );
+      final initial = await messaging.getInitialMessage();
+      if (initial != null && mounted) _onOpen(initial);
+      await nativeOpen;
+      // Known now, before the slower permission and token steps. The first
+      // start still waits, because the phone asks its own question then.
+      if (requested) _checkedOpening();
       NotificationSettings permission;
       if (!requested) {
         permission = await messaging.requestPermission(
@@ -168,15 +184,6 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
       _tokenUpdates = messaging.onTokenRefresh.listen((token) {
         unawaited(_registerToken(token));
       });
-      _openedNotifications = FirebaseMessaging.onMessageOpenedApp.listen(
-        _onOpen,
-      );
-      final initial = await messaging.getInitialMessage();
-      if (initial != null && mounted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _onOpen(initial);
-        });
-      }
       _ready = true;
     } catch (_) {
       // Firebase is not yet configured, Play Services are unavailable, or the
@@ -201,12 +208,18 @@ class _PushRegistrationGateState extends State<PushRegistrationGate>
   void _onOpen(RemoteMessage message) =>
       _openPush(message.data['type'], message.data['notification_id']);
 
-  void _openPush(Object? type, Object? id) {
+  void _openPush(Object? type, Object? id, {bool fromButton = false}) {
     if (!mounted || db.auth.currentUser == null) return;
     if (type != 'notification' && type != 'summary') return;
     UsageEvents.instance.log('push_open/$type');
+    if (id != null) PromoPopup.tapped(id.toString());
     unawaited(
-      openNotificationById(context, id?.toString(), summary: type == 'summary'),
+      openNotificationById(
+        context,
+        id?.toString(),
+        summary: type == 'summary',
+        fromButton: fromButton,
+      ),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'notification_art.dart';
 
 import 'package:onespace/theme/space_design.dart';
@@ -127,14 +129,16 @@ class _NotificationBellState extends State<NotificationBell>
 /// notification list and by tapping a push, so both open the exact item.
 Future<void> openNotificationTarget(
   BuildContext context,
-  Map<String, dynamic> item,
-) async {
+  Map<String, dynamic> item, {
+  bool fromButton = false,
+}) async {
   final db = Supabase.instance.client;
   final userId = db.auth.currentUser?.id;
   if (userId == null) return;
   // Today omits recipient_id from its per-user projection.
   if (item['recipient_id'] != null && item['recipient_id'] != userId) return;
-  if (item['read_at'] == null && item['id'] != null) {
+  Future<void> markRead() async {
+    if (item['read_at'] != null || item['id'] == null) return;
     try {
       await db
           .from('space_notifications')
@@ -143,13 +147,24 @@ Future<void> openNotificationTarget(
           .eq('recipient_id', userId);
     } catch (_) {}
   }
+
+  // The message shows its pop-up. Only its own button leads to the page.
+  final promo = PromoMessage.of(item);
+  if (promo != null && !fromButton) {
+    return PromoPopup.show(context, item, promo, markRead: markRead);
+  }
+  await markRead();
   if (!context.mounted || db.auth.currentUser?.id != userId) return;
   final type = item['object_kind']?.toString() ?? '';
   final kind = item['kind']?.toString() ?? '';
   final objectId = item['object_id']?.toString();
   if (kind == 'announcement') {
-    final promo = PromoMessage.of(item);
-    if (promo != null) return promo.open(context);
+    if (promo != null) {
+      PromoPopup.close();
+      // Android keeps a notification whose button was pressed.
+      unawaited(PromoPopup.clearFromPhone(item));
+      return promo.open(context);
+    }
     await showDialog<void>(
       context: context,
       builder: (_) => AnnouncementDialog(item: item),
@@ -227,6 +242,7 @@ Future<void> openNotificationById(
   BuildContext context,
   String? id, {
   bool summary = false,
+  bool fromButton = false,
 }) async {
   if (summary || id == null || id.isEmpty) {
     await Navigator.of(context).push(
@@ -249,7 +265,7 @@ Future<void> openNotificationById(
     );
     return;
   }
-  await openNotificationTarget(context, row);
+  await openNotificationTarget(context, row, fromButton: fromButton);
 }
 
 /// Show the exact approved message as plain text. A custom title or body

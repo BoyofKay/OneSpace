@@ -308,7 +308,8 @@ class MainActivity : FlutterFragmentActivity() {
         // A recreated screen must not open the same item again.
         incoming.removeExtra(PushNotifications.EXTRA_OPEN_ID)
         if ((incoming.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
-        pendingPushOpen = mapOf("notification_id" to id, "type" to type)
+        pendingPushOpen = mapOf("notification_id" to id, "type" to type,
+            "from" to (incoming.getStringExtra(PushNotifications.EXTRA_OPEN_FROM) ?: "body"))
         pushChannel?.invokeMethod("openAvailable", null)
     }
 
@@ -714,6 +715,10 @@ class MainActivity : FlutterFragmentActivity() {
                     else { PushNotifications.configure(applicationContext, url, key); result.success(true) }
                 }
                 "takeOpen" -> { result.success(pendingPushOpen); pendingPushOpen = null }
+                "clear" -> {
+                    (call.arguments as? String)?.let { PushNotifications.clear(applicationContext, it) }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
