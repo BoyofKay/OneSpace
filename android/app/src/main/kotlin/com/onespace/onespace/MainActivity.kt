@@ -317,9 +317,18 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // D226: tapping the icon while a photo picker is open can make Android stack a second
+        // OneSpace on top. Close it, so the person returns to what was open.
+        if (!isTaskRoot && intent?.action == Intent.ACTION_MAIN &&
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish()
+            return
+        }
         PushNotifications.createChannel(this)
         capturePushOpen(intent)
-        captureShare(intent)
+        // A screen that Android rebuilds, or reopens from Recents, must not offer an old share again.
+        if (savedInstanceState == null &&
+            ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) captureShare(intent)
         captureVoiceLaunch(intent)
         try {
             if (!VOICE_ENABLED) {

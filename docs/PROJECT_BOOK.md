@@ -298,6 +298,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D223 | 24 Dec 2026 | **One editor and clear pop-up rules (owner):** customized notifications use the same editor as the automatic ones, opened blank with "Create a customized notification". A person who opens the app without touching the notification sees the message as a pop-up. A tap on the notification opens the app with that pop-up. Its button goes straight to the page, with no pop-up. | **Active in QA (0360).** A message counts as read once its pop-up is closed or answered, so leaving early does not lose it |
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
+| D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -371,6 +372,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D226 · One OneSpace window · 24 Dec 2026
+**Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
+**Now.** Other apps reach only the invisible `EntryActivity`. It passes the item, with permission to read a shared file, to the one `MainActivity`. A second copy stacked by tapping the icon while a photo picker is open closes itself.
+**Do not** switch `MainActivity` to `singleTask`: tapping the icon would cancel an open photo picker or store payment. New share types and links go on `EntryActivity`.
 
 ### D225 · Customer Notifications in Production · 24 Dec 2026
 **State.** 0354, 0355, 0356 and 0358 to 0362 are in Production (one transaction, `supabase/production/notifications_20261224.sql`). 0362 is also in QA. The master switch is off and nobody has answered the in-app question, so nobody can receive a message until the app update is out.
@@ -1699,6 +1705,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Rehearsed against Production and rolled back, then applied. The script itself checks 32 functions against QA, that everything is off, that nobody can receive a message, and that a live app version still stops on sign-out.
 - Command 1.14.1: the Remove question takes the place of the row's buttons, and the create button says "New notification".
 
+### 24 Dec 2026 · One OneSpace window (D226)
+- Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
+- With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1706,6 +1716,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-dcg684` | 24 Dec 2026 | D226 one OneSpace window |
 | `claude/project-thread-cbzpuq` | 24 Dec 2026 | D220 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |
 | `iteration/2026-12-23-positioning` | 23 Dec 2026 | D212 app positioning and store listings |
