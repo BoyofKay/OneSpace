@@ -8,7 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import '../calendar/holiday_calendar_service.dart';
-import '../calendar/holiday_sources_panel.dart';
+import '../calendar/account_holiday_countries.dart';
 import '../calendar/calendar_rules.dart';
 import 'occasion_rules.dart';
 import '../settings/special_dates.dart';
@@ -120,7 +120,7 @@ class _SourceSheetState extends State<_SourceSheet> {
           ? (mine ?? '')
           : (people?.partnerName ?? 'Partner');
       saved = [
-        for (final d in await loadSpecialDates(widget.spaceId))
+        for (final d in await loadSpecialDates())
           OccasionSource(
             kind: 'special',
             ref: d.id,
@@ -140,7 +140,11 @@ class _SourceSheetState extends State<_SourceSheet> {
       final events = await db
           .from('space_events')
           .select('id,title,event_date,starts_at,recurrence,repeat_rule')
-          .eq('space_id', widget.spaceId)
+          // '' is an occasion for me only: my own calendar.
+          .eq(
+            widget.spaceId.isEmpty ? 'private_space_id' : 'space_id',
+            widget.spaceId.isEmpty ? db.auth.currentUser!.id : widget.spaceId,
+          )
           .isFilter('archived_at', null)
           .limit(400);
       final found = <OccasionSource>[];
@@ -180,15 +184,7 @@ class _SourceSheetState extends State<_SourceSheet> {
       note = 'Special dates could not load.';
     }
     try {
-      await HolidayDefaults.ensure(widget.spaceId);
-      final sources = await db
-          .from('space_holiday_sources')
-          .select('country_code,enabled')
-          .eq('space_id', widget.spaceId);
-      final codes = {
-        for (final s in sources)
-          if (s['enabled'] == true) s['country_code'].toString(),
-      };
+      final codes = await AccountHolidayCountries.active();
       if (codes.isEmpty) {
         note ??= 'Choose regional holidays in Settings to see them here.';
       } else {

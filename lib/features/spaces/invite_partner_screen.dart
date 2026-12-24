@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_env.dart';
+import '../../core/current_space_cache.dart';
 import 'invitation_code.dart';
 import 'invitation_qr.dart';
 
@@ -79,12 +80,15 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
 
   Future<void> _load() async {
     try {
-      final id = _space;
-      if (id != null) {
+      // Without a partner the invitation belongs to my private space; the shared
+      // space is created when it is accepted (D230).
+      final me = _db.auth.currentUser?.id;
+      _space ??= await CurrentSpaceCache.instance.get();
+      if (me != null) {
         final row = await _db
             .from('space_invitations')
-            .select('token,invited_email,expires_at,delivery_status')
-            .eq('space_id', id)
+            .select('space_id,token,invited_email,expires_at,delivery_status')
+            .eq('invited_by', me)
             .isFilter('accepted_at', null)
             .isFilter('revoked_at', null)
             .gt('expires_at', DateTime.now().toUtc().toIso8601String())
@@ -93,6 +97,8 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
             .maybeSingle();
         if (!mounted) return;
         setState(() {
+          // Resend and revoke act on the space this invitation belongs to.
+          _space = row?['space_id']?.toString() ?? _space;
           _token = row?['token']?.toString();
           _recipient = row?['invited_email']?.toString();
           _expiry = DateTime.tryParse(row?['expires_at']?.toString() ?? '');
@@ -168,8 +174,7 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       _error = null;
     });
     try {
-      final id = _space ?? await _db.rpc('create_space') as String;
-      _space = id;
+      final id = _space ??= await CurrentSpaceCache.instance.get();
       final address = _email.text.trim().toLowerCase();
       final token = await _db.rpc(
         'create_addressed_invitation',
@@ -282,10 +287,15 @@ class _InvitePartnerScreenState extends State<InvitePartnerScreen> {
       _error = null;
     });
     try {
-      await _db.rpc(
+      final revoked = await _db.rpc(
         'revoke_pending_invitation',
         params: {'p_space_id': _space},
       );
+      if (revoked == 0) {
+        // Accepted or replaced in the meantime: show what is true now.
+        await _load();
+        return;
+      }
       if (mounted) {
         setState(() {
           _token = null;

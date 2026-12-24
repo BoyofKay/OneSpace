@@ -22,6 +22,7 @@ import '../../core/account_content_scope.dart';
 
 import '../connect/paper_sky.dart';
 import '../connect/gesture_preview.dart';
+import '../spaces/invite_partner_screen.dart';
 
 import '../../core/current_space_cache.dart';
 
@@ -116,6 +117,32 @@ class SectionHub extends StatelessWidget {
                 lead: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (paired == false) ...[
+                      WritingSheet(
+                        tint: rose,
+                        children: [
+                          Text(
+                            tt('Better with your partner'),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            tt(
+                              'Invite your partner to share letters, gestures and plans. What you saved for yourself stays private.',
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          FilledButton.icon(
+                            key: const Key('connectInvitePartner'),
+                            onPressed: () =>
+                                onOpen(const InvitePartnerScreen()),
+                            icon: const SpaceIcon(Icons.person_add_alt_1),
+                            label: Text(tt('Invite my partner')),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     _EnvelopePreview(
                       unread: unread,
                       paired: paired == true,
