@@ -135,7 +135,7 @@ Each new build already contains every earlier approved change, so one go-live bu
 
 - **Tagline (D191)** — English `All You Need. OneSpace.` · العربية `كل ما تحتاجه. في مكان واحد.`
 - **QA** · Android [`qa-0.1.506`](https://github.com/BoyofKay/OneSpace/releases/tag/qa-0.1.506) includes D192 and the subscription simulator. D193 and D194 mobile changes are for the next combined release.
-- **Next store update · 24 Dec 2026.** Version 1.2.0, Android code 16 and iPhone build 3, both prepared and not submitted. Steps and evidence: "Live rollout" under D217 and D218.
+- **Next store update · 24 Dec 2026.** Android 1.3.0, code 17, replaces 1.2.0 (16), which was never uploaded. The owner uploads it to Google Play. The iPhone version follows after the app moves to the new Apple account (D228). Evidence: "Combined version 1.3.0" under D217 and D218.
 - **Production Android package · 22 Dec 2026 (D203).** Version 1.1.0, code 15, `live.onespace.app`. [Play run 15](https://github.com/BoyofKay/OneSpace/actions/runs/51140968619) built `OneSpace-1.1.0-15.aab` from `95349a5`. The owner uploads it manually. Use `assets/branding/play_store_512.png` on main for the separate listing icon. Build 14 was cancelled before upload.
 - **Production iOS package · 22 Dec 2026 (D203).** `onespace-ios-source-1.1.0-b2.zip` from `95349a5` for team `83YH99T3ND` (D156). The provider must confirm availability of 1.1.0 (2), supply the separate Production Firebase plist, then build, sign and verify the IPA before uploading it to the existing record. No signing or upload in this iteration.
 - **Previous Android bundle.** AAB **built 30 Nov 2026** from main `274c058` (source `95f1cb7` = qa-0.1.495 + privacy text D153), workflow `android-play.yml` run 13 (46433767703) **success**: analyzer, tests, Play upload key (not the test key), Firebase live.onespace.app; artifact `OneSpace-Play-1.0.0-13` (93.5 MB zip, kept 90 days), version 1.0.0, version code 13. Owner uploads to Play Console (closed testing first). Earlier: run 12 (27 Nov, go-live, `35cfe2d`) and 21 Nov `a7b476c`. Not yet published on Play.
@@ -488,6 +488,8 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 **Database.** `0355_sign_out_everywhere.sql` is applied to QA. `register_push_device` refuses a token whose session has ended.
 
 **Tested.** QA build 0.1.509 (run 51475408359, release `qa-0.1.509`). On 24 Dec the owner confirmed on a phone that the app opens directly and that a shared link or photo opens without an unlock. Still to confirm: signed in after more than an hour; App lock, "Sign out of all devices" and the deletion password on a phone; iPhone.
+
+**Combined version 1.3.0 (owner: "Yes, combined version", 24 Dec).** It carries D216 to D233, and replaces the Android and iPhone 1.2.0 packages below; submit neither of them. 0363 went live first (apply run 14). [Play run 17](https://github.com/BoyofKay/OneSpace/actions/runs/51660360460) built `OneSpace-1.3.0-17.aab` from `93c5ce58`, the app code of QA 0.1.516: 113,441,683 bytes, SHA-256 `a851fc0d8a037ceb3e9907ac0f459a6a48c716fab4f75751e991516f0c5f2cf4`, in draft release `play-1.3.0-17`. All 812 tests and the package, signature and backend checks passed; the signing certificate is the one used for 1.1.0. Not yet uploaded. After it is live, step 7 below still applies.
 
 **Live rollout: one store update, version 1.2.0 (24 Dec).** It carries D216 to D226. The owner reported on 24 Dec that QA works, and approved steps 1, 2, 4 and 5.
 
