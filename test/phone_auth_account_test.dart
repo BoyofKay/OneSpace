@@ -91,7 +91,11 @@ void main() {
           of: find.byKey(const Key('loginEmail')),
           matching: find.byType(TextField),
         );
-        if (!locked) await tester.enterText(field, email);
+        if (locked) {
+          await tap(tester, find.byKey(const Key('lockedUsePassword')));
+        } else {
+          await tester.enterText(field, email);
+        }
         await tap(tester, find.text('Forgot password?'));
         expect(find.byType(ForgotPasswordScreen), findsOneWidget);
         expect(find.text(email), findsOneWidget);
@@ -128,7 +132,7 @@ void main() {
           matching: find.byIcon(Icons.lock_outline),
         );
         expect(lock, findsOneWidget);
-        expect(find.byKey(const Key('loginFingerprint')), findsOneWidget);
+        expect(find.byKey(const Key('loginFingerprint')), findsNothing);
         final prompt = tester.widget<Text>(
           find.descendant(
             of: find.byKey(const Key('authSwitch')),

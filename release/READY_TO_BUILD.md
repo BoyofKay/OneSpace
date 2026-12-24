@@ -1,3 +1,18 @@
+# OneSpace QA — Sign in once (24 Dec 2026, D217 and D218)
+Require-Firebase-Config: true
+
+One Android QA release from PR #187 at 17be43a1e529bda7ff9e8a551bdbdb09d80e8601, together with the D216 notification work below and its Firebase Messaging fix (#188). QA has 0354 and 0355. The owner saved the 90-day inactivity limit in QA. No Production or store release.
+
+- Install over the current OneSpace QA app and sign in once. Close it fully and open it again: it opens directly.
+- Leave it for more than an hour, then open it. You are still signed in.
+- Share a link, a photo and a PDF from another app. Each opens in OneSpace without asking for anything.
+- Settings, Privacy, App lock: it is off. Turn it on, close the app and open it: the phone asks for face, fingerprint or PIN. Turn it off again.
+- With a second phone on the same account, use Me, Sign out of all devices. The other phone asks for the password within an hour and stops getting notifications.
+- Start to delete a test account with a wrong password. Nothing is scheduled.
+- Repeat sign-in and the App lock switch in Arabic.
+
+---
+
 # OneSpace QA — Notification sound, buttons and signed-out phones (24 Dec 2026, D216)
 Require-Firebase-Config: true
 

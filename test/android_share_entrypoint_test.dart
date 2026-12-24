@@ -13,7 +13,10 @@ void main() {
 
     expect(app.contains("Save a link or idea"), isFalse);
     expect(app.contains("ShareIntakeScreen(shared: data)"), isTrue);
-    expect(app.contains("takePendingShare"), isTrue);
+    expect(app.contains("IncomingShares.instance.take()"), isTrue);
+    final inbox = File('lib/features/share_in/incoming_shares.dart')
+        .readAsStringSync();
+    expect(inbox.contains("takePendingShare"), isTrue);
     expect(manifest.contains('android.intent.action.SEND'), isTrue);
     expect(manifest.contains('android:mimeType="text/plain"'), isTrue);
     expect(activity.contains('captureShare(intent)'), isTrue);

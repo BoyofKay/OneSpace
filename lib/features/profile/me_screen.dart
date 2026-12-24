@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../l10n/onespace_strings.dart';
+import '../auth/auth_gate.dart';
 import '../notifications/push_registration_gate.dart';
 import '../../core/usage_events.dart';
 import '../settings/account_data_screen.dart';
@@ -57,6 +58,57 @@ class _MeScreenState extends State<MeScreen> {
       final isFounder = await Supabase.instance.client.rpc('my_founder_status');
       if (mounted && isFounder == true) setState(() => founder = true);
     } catch (_) {} // the badge is optional; never block the Me screen
+  }
+
+  bool _leaving = false;
+
+  Future<void> _signOutEverywhere() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(tt('Sign out of all devices?')),
+        content: Text(
+          tt(
+            'Use this if you lost a phone. Every phone signed in to your '
+            'account, including this one, will need your password again, and '
+            'your other phones stop getting notifications. It can take up to '
+            'an hour to reach a phone that is in use.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(tt('Cancel')),
+          ),
+          FilledButton(
+            key: const Key('confirmSignOutEverywhere'),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(tt('Sign out everywhere')),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _leaving = true);
+    try {
+      await signOutEverywhere();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tt(
+                'Could not sign out the other devices. Check your connection '
+                'and try again.',
+              ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _leaving = false);
+    }
   }
 
   void _open(Widget page) =>
@@ -241,6 +293,15 @@ class _MeScreenState extends State<MeScreen> {
           },
           icon: const SpaceIcon(Icons.logout),
           label: Text(tr(context, 'signOut')),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: TextButton.icon(
+            key: const Key('signOutEverywhere'),
+            onPressed: _leaving ? null : _signOutEverywhere,
+            icon: const SpaceIcon(Icons.devices_outlined, size: 18),
+            label: Text(tt('Sign out of all devices')),
+          ),
         ),
         const SizedBox(height: 4),
         Center(

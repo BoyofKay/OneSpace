@@ -12,6 +12,7 @@ import 'package:onespace/l10n/phrases.dart';
 
 import '../../core/app_env.dart';
 import '../../core/usage_events.dart';
+import '../auth/session_security.dart';
 
 /// R59 (D47): Download my data · Delete my account.
 ///
@@ -138,6 +139,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
   Future<void> _requestDeletion() async {
     if (AccountDataRules.qaDeletionControlsApproved == false || busy) return;
     final phrase = TextEditingController();
+    final password = TextEditingController();
     try {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -182,6 +184,19 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     onChanged: (_) => refresh(() {}),
                     decoration: InputDecoration(labelText: tt('Confirmation')),
                   ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const Key('accountDeletionPassword'),
+                    controller: password,
+                    obscureText: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    autofillHints: const [AutofillHints.password],
+                    onChanged: (_) => refresh(() {}),
+                    decoration: InputDecoration(
+                      labelText: tt('Your OneSpace password'),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -196,7 +211,9 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                   backgroundColor: Theme.of(dialogContext).colorScheme.error,
                   foregroundColor: Theme.of(dialogContext).colorScheme.onError,
                 ),
-                onPressed: AccountDataRules.confirmed(phrase.text)
+                onPressed:
+                    AccountDataRules.confirmed(phrase.text) &&
+                        password.text.isNotEmpty
                     ? () => Navigator.pop(dialogContext, true)
                     : null,
                 child: Text(tt('Schedule deletion in 7 days')),
@@ -212,6 +229,17 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
         message = null;
       });
       try {
+        final email = db.auth.currentUser?.email ?? '';
+        if (!await passwordIsCorrect(email, password.text)) {
+          if (mounted) {
+            setState(
+              () => error = tt(
+                'That password is not correct. Nothing was scheduled.',
+              ),
+            );
+          }
+          return;
+        }
         await db.rpc('qa_request_account_deletion');
         await _load();
         if (mounted) {
@@ -233,6 +261,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       }
     } finally {
       phrase.dispose();
+      password.dispose();
     }
   }
 
