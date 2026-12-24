@@ -50,6 +50,8 @@ jobs:
         run: |
           case "$DB" in *letcgxbnblohhfyeuigz*) ;; *) echo "::error::PRODUCTION_DB_URL is missing or is not the Production project."; exit 1;; esac
           [[ "$SCRIPT" =~ ^[a-z0-9_]+\.sql$ && -f "supabase/production/$SCRIPT" ]] || { echo "::error::Unknown script."; exit 1; }
+          grep -q "Production already has this step" "supabase/production/$SCRIPT" || {
+            echo "::error::This script does not check whether it already ran. Older scripts cannot run here."; exit 1; }
           if [ "$MODE" = apply ] && [ "$CONFIRM" != "UPGRADE PRODUCTION" ]; then
             echo "::error::Type UPGRADE PRODUCTION to apply."; exit 1; fi
 
