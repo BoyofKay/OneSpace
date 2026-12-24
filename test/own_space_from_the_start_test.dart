@@ -1,4 +1,5 @@
 // ignore_for_file: depend_on_referenced_packages
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -26,6 +27,8 @@ void main() {
   var members = 0;
   String? invitation;
   final calls = <String>[];
+  Completer<void>? holdLookup;
+  var lookupFails = false;
 
   Object? answer(String name) {
     calls.add(name);
@@ -78,6 +81,10 @@ void main() {
       httpClient: MockClient((request) async {
         final path = request.url.path;
         final rpc = path.contains('/rpc/') ? path.split('/').last : null;
+        if (rpc == 'qa_find_my_addressed_invitation') {
+          await holdLookup?.future;
+          if (lookupFails) return http.Response('{}', 500, request: request);
+        }
         final Object? body = rpc != null
             ? answer(rpc)
             : (request.headers['accept'] ?? '').contains('vnd.pgrst.object')
@@ -117,6 +124,8 @@ void main() {
     members = 0;
     invitation = null;
     calls.clear();
+    holdLookup = null;
+    lookupFails = false;
     CurrentSpaceCache.instance.clear();
     await InvitationLinkInbox.instance.clear();
   });
@@ -187,6 +196,64 @@ void main() {
     expect(find.text('You have an invitation'), findsNothing);
     expect(find.text('Invite my partner'), findsNothing);
     expect(firstPage.last, isFalse);
+  });
+
+  testWidgets('The first page does not wait for the invitation check', (
+    tester,
+  ) async {
+    invitation = code;
+    holdLookup = Completer<void>();
+    await open(tester);
+    expect(find.text(start), findsOneWidget);
+    expect(skip, findsOneWidget);
+    expect(find.text('You have an invitation'), findsNothing);
+
+    holdLookup!.complete();
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.text('You have an invitation'), findsOneWidget);
+    // A tap meant for the page that was there a moment ago does nothing.
+    await tester.tap(find.byKey(const Key('completePendingInvitation')));
+    await tester.pump();
+    expect(calls, isNot(contains('accept_invitation')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('completePendingInvitation')));
+    await settle(tester);
+    expect(calls, contains('accept_invitation'));
+    expect(
+      calls.where((c) => c == 'qa_find_my_addressed_invitation').length,
+      1,
+    );
+  });
+
+  testWidgets('A code being typed is not replaced by a found invitation', (
+    tester,
+  ) async {
+    invitation = code;
+    holdLookup = Completer<void>();
+    await open(tester);
+    final typed = 'b' * 64;
+    await tester.enterText(find.byType(TextField).first, typed);
+    holdLookup!.complete();
+    await settle(tester);
+    expect(find.text('You have an invitation'), findsNothing);
+    expect(find.text(typed), findsOneWidget);
+    expect(find.text(start), findsOneWidget);
+  });
+
+  testWidgets('A failed check leaves the first page usable', (tester) async {
+    lookupFails = true;
+    await open(tester);
+    expect(find.text(start), findsOneWidget);
+    expect(find.text('Retry invitation lookup'), findsOneWidget);
+    await tester.tap(skip);
+    await settle(tester);
+    expect(find.text(start), findsNothing);
+    expect(find.text('Retry invitation lookup'), findsNothing);
   });
 
   testWidgets('An invitation that comes later shows on Today', (tester) async {

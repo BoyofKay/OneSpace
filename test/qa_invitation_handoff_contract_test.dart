@@ -151,7 +151,8 @@ void main() {
       matches(RegExp(r'rememberVerifiedQaAddressedCode\(\s*code,?\s*\)')),
     );
     expect(source, contains('checkingAddressedInvite || inviteLookupFailed'));
-    expect(source, contains('Continue without an invitation'));
+    // The first page never waits for the lookup, nor for its failure.
+    expect(source, contains('Could not check your invitations right now'));
     // dart format + braces (30 Nov 2026): the same guarded call, now inside a block.
     expect(
       source,

@@ -5,6 +5,9 @@ import '../remember/folio.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/stored_photo.dart';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
@@ -186,8 +189,11 @@ class _NotePhotosPanelState extends State<NotePhotosPanel> {
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
-                          FutureBuilder<String>(
-                            future: db.storage
+                          StoredPhoto(
+                            bucket: (row['storage_bucket_id'] ?? bucket)
+                                .toString(),
+                            path: row['object_path'].toString(),
+                            signedUrl: () => db.storage
                                 .from(
                                   (row['storage_bucket_id'] ?? bucket)
                                       .toString(),
@@ -196,21 +202,12 @@ class _NotePhotosPanelState extends State<NotePhotosPanel> {
                                   row['object_path'].toString(),
                                   90,
                                 ),
-                            builder: (ctx, image) => SizedBox(
+                            height: 128,
+                            width: 160,
+                            onError: (_) => const SizedBox(
                               height: 128,
                               width: 160,
-                              child: image.hasData
-                                  ? Image.network(
-                                      image.data!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
-                                          const SpaceIcon(
-                                            Icons.broken_image_outlined,
-                                          ),
-                                    )
-                                  : const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
+                              child: SpaceIcon(Icons.broken_image_outlined),
                             ),
                           ),
                           if (widget.canEdit)

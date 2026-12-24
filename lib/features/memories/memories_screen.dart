@@ -1,4 +1,5 @@
 import 'package:onespace/features/support/rating_request.dart';
+
 import '../connect/paper_sky.dart' show WritingSheet;
 
 import 'package:onespace/theme/space_design.dart';
@@ -8,6 +9,7 @@ import '../remember/folio.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../notes/library_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
 import 'selfie_studio_screen.dart';
@@ -66,7 +68,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   void initState() {
     super.initState();
     _search.addListener(_searchChanged);
-    _load();
+    unawaited(SavedReads.open(_load));
   }
 
   void _searchChanged() {
@@ -103,7 +105,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     final timer = Stopwatch()..start();
     if (mounted) {
       setState(() {
-        _loading = _spaceId == null;
+        _loading = _stream == null;
         _error = null;
       });
     }
@@ -120,7 +122,6 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         _spaceId = id;
         _privateSpaceId = scopes.privateSpaceId;
         _memberSpaceId = scopes.memberSpaceId;
-        _photoMetadata = const [];
         _stream = id == null && OneSpaceEnv.usesLegacyBackend
             ? null
             : _createStream(id);
@@ -142,8 +143,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
             );
           }
         } catch (_) {
-          if (mounted) setState(() => _photoMetadata = const []);
+          // The pictures already on screen stay.
         }
+        if (SavedReads.showing) return;
         if (id != null) {
           _grants = watchObjectShares(
             client: _client,
@@ -174,6 +176,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
       }
       PerformanceTimings.instance.record('Memories setup', timer.elapsed);
     } on PostgrestException catch (e) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           _error = e.message;
@@ -181,6 +184,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           _error = tr(context, 'loadFailed');

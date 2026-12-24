@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/current_space_cache.dart';
 import '../calendar/calendar_rules.dart';
 import '../calendar/calendar_screen.dart';
@@ -55,15 +56,14 @@ class CoordinateHubState extends State<CoordinateHub>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    CurrentSpaceCache.paired.addListener(_reset);
-    if (widget.active) unawaited(_load());
+    _pairing = PairingWatch(_startOver);
+    if (widget.active) unawaited(SavedReads.open(_load));
   }
 
   @override
   void didUpdateWidget(covariant CoordinateHub oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.active) {
-      _data = null;
       _request++;
       _failed = false;
     } else if (!oldWidget.active ||
@@ -80,18 +80,26 @@ class CoordinateHubState extends State<CoordinateHub>
   @override
   void dispose() {
     _request++;
-    CurrentSpaceCache.paired.removeListener(_reset);
+    _pairing.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   void _reset() {
     if (!mounted || !widget.active) return;
-    setState(() {
-      _data = null;
-      _failed = false;
-    });
+    setState(() => _failed = false);
     unawaited(_load());
+  }
+
+  late final PairingWatch _pairing;
+
+  /// A partner joined or left, or another week: start empty.
+  void _startOver() {
+    _data = null;
+    _request++;
+    if (!mounted || !widget.active) return;
+    setState(() => _failed = false);
+    unawaited(SavedReads.open(_load));
   }
 
   Future<void> _load() async {
@@ -117,10 +125,10 @@ class CoordinateHubState extends State<CoordinateHub>
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (valid()) {
         setState(() {
-          _failed = true;
-          _data = null;
+          _failed = _data == null;
         });
       }
     }
@@ -130,7 +138,7 @@ class CoordinateHubState extends State<CoordinateHub>
     if (date.year < 2001 || date.year > 2100) return;
     final reload = _start(date) != _start(selected);
     setState(() => selected = CalendarRules.day(date));
-    if (reload) _reset();
+    if (reload) _startOver();
   }
 
   Future<void> _chooseDate() async {

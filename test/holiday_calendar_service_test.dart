@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:onespace/features/calendar/holiday_calendar_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   test('Saudi civic days are date-only', () {
@@ -90,6 +93,40 @@ void main() {
       result.days.where((d) => d.country == 'SA').length,
       HolidayCatalog.builtInDays(2026, 'SA').length,
     );
+  });
+  test('Holidays stay on the phone and survive an outage', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = null);
+    var asked = 0, down = false;
+    HolidayCalendarService restarted() => HolidayCalendarService(
+      client: MockClient((_) async {
+        asked++;
+        return down
+            ? http.Response('Unavailable', 503)
+            : http.Response(
+                '[{"date":"2026-11-26","name":"Thanksgiving",'
+                '"nationalHoliday":true,"holidayTypes":["Public"]}]',
+                200,
+              );
+      }),
+    );
+    Future<int> shown() async =>
+        (await restarted().forYear(2026, {'US'})).length;
+    expect(await shown(), 1);
+    expect(await shown(), 1);
+    expect(asked, 1);
+
+    // Old: asked again, and still shown when the source is down.
+    final prefs = SharedPreferencesAsync();
+    final key = (await prefs.getKeys()).single;
+    await prefs.setString(
+      key,
+      (await prefs.getString(key))!.replaceFirst(RegExp(r'\d+'), '1000'),
+    );
+    down = true;
+    expect(await shown(), 1);
+    expect(asked, 3);
   });
   test('Wrong-year entries cannot leak into calendar overlay', () {
     expect(

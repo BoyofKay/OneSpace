@@ -10,6 +10,7 @@ import '../coordinate/conversation_scroll.dart';
 import '../coordinate/conversation_surfaces.dart';
 import 'journey_route.dart';
 import '../plans/plan_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/form_kit.dart';
 import '../counters/counter_sources.dart';
 import '../counters/counter_source_actions.dart';
@@ -71,7 +72,7 @@ class _TripsScreenState extends State<TripsScreen> {
   @override
   void initState() {
     super.initState();
-    load();
+    unawaited(SavedReads.open(load));
     Airports.load().then((_) {
       if (mounted) setState(() {});
     });
@@ -176,6 +177,7 @@ class _TripsScreenState extends State<TripsScreen> {
         error = null;
         trips = List<Map<String, dynamic>>.from(data);
       });
+      if (SavedReads.showing) return;
       if (id != null) {
         _watch(id);
       } else {
@@ -208,6 +210,7 @@ class _TripsScreenState extends State<TripsScreen> {
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted &&
           request == _loadVersion &&
           db.auth.currentUser?.id == user) {

@@ -1,3 +1,17 @@
+# OneSpace QA — Faster first screen and screens that open at once (24 Dec 2026, D230, D232)
+Require-Firebase-Config: true
+
+One Android QA release from PR #204, with PR #205 included. App only, no database change. The owner approved this build. No Production or store release.
+
+- New account: "Your personal OneSpace is ready" shows without waiting for the invitation check. A small "Checking your invitations" line under it goes away by itself.
+- New account with an invitation waiting: the invitation takes the place of the first screen when it is found. Nothing joins until Accept is tapped.
+- Open Calendar, To-do, Notes, Trips and Selfie calendar, close OneSpace fully and open them again: the last contents show at once, then update.
+- The partner adds a to-do: it appears on the other phone after the screen updates.
+- Sign out, sign in with another account: nothing from the first account shows.
+- Leave space: shared items disappear from every screen on both phones.
+
+---
+
 # OneSpace QA — Private space for everyone and the rating request (24 Dec 2026, D230, D227)
 Require-Firebase-Config: true
 

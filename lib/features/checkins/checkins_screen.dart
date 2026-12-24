@@ -5,6 +5,7 @@ import '../connect/paper_sky.dart';
 
 import 'package:onespace/features/connect/connect_surfaces.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
@@ -67,7 +68,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(SavedReads.open(_load));
     // Recalculate expiry while the screen stays open, without polling the
     // backend or resending an existing request.
     _requestClock = Timer.periodic(const Duration(minutes: 1), (_) {
@@ -123,11 +124,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
                     .eq('space_id', id)
                     .order('checkin_date', ascending: false)
               : _scopedCheckins();
-          _requests = _client
-              .from('partner_checkin_requests')
-              .stream(primaryKey: ['id'])
-              .eq('space_id', id)
-              .order('requested_at', ascending: false);
+          _requests = _checkinRequests(id);
         });
       },
     );
@@ -163,6 +160,16 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
 
   String? _memberSpaceId;
 
+  Stream<List<Map<String, dynamic>>> _checkinRequests(String space) =>
+      withSavedRows(
+        'live partner_checkin_requests $space',
+        () => _client
+            .from('partner_checkin_requests')
+            .stream(primaryKey: ['id'])
+            .eq('space_id', space)
+            .order('requested_at', ascending: false),
+      );
+
   /// D147: only this couple's and this person's check-ins, not every change.
   Stream<List<Map<String, dynamic>>> _scopedCheckins() => scopedTableStream(
     _client,
@@ -175,13 +182,8 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
   Future<void> _load() async {
     if (mounted) {
       setState(() {
-        _loading = true;
+        _loading = _stream == null;
         _error = null;
-        _stream = null;
-        _requests = null;
-        _space = null;
-        _personalReady = false;
-        _ackRows = [];
       });
     }
     try {
@@ -200,6 +202,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
       }
       if (!mounted) return;
       setState(() {
+        if (_space != id) _ackRows = [];
         _space = id;
         _personalReady = personal;
         _stream = id == null && !personal
@@ -212,14 +215,9 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
                         .order('checkin_date', ascending: false)
                   : _scopedCheckins());
         _loading = false;
-        _requests = id == null
-            ? null
-            : _client
-                  .from('partner_checkin_requests')
-                  .stream(primaryKey: ['id'])
-                  .eq('space_id', id)
-                  .order('requested_at', ascending: false);
+        _requests = id == null ? null : _checkinRequests(id);
       });
+      if (SavedReads.showing) return;
       if (id != null) {
         unawaited(_loadPartnerName(id));
         _watchGrants(id);
@@ -234,6 +232,7 @@ class _CheckinsScreenState extends State<CheckinsScreen> {
         if (mounted) setState(() => _ackRows = []);
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) setState(() => _error = tr(context, 'loadFailed'));
       if (mounted) setState(() => _loading = false);
     }

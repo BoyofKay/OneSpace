@@ -3,6 +3,7 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/theme/scene.dart';
 
 import '../plans/plan_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/preferred_currency.dart';
 import '../counters/counter_sources.dart';
 import '../counters/counter_source_actions.dart';
@@ -71,7 +72,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
   @override
   void initState() {
     super.initState();
-    load();
+    unawaited(SavedReads.open(load));
   }
 
   @override
@@ -173,6 +174,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
         loading = false;
         error = null;
       });
+      if (SavedReads.showing) return;
       if (id != null) {
         _watch(id);
       } else {
@@ -200,6 +202,7 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted &&
           request == _loadVersion &&
           db.auth.currentUser?.id == user) {

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import '../../core/saved_reads.dart';
 import '../../core/editor_scaffold.dart';
 
 import 'package:onespace/theme/space_design.dart';
@@ -174,7 +177,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(SavedReads.open(_load));
   }
 
   Future<void> _load() async {
@@ -187,6 +190,7 @@ class _TimelinesListScreenState extends State<TimelinesListScreen> {
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(
           () => error = tt(

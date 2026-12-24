@@ -7,6 +7,7 @@ import 'package:onespace/theme/space_icon.dart';
 import 'package:onespace/features/coordinate/plan_palette.dart';
 import 'package:onespace/theme/scene.dart';
 
+import '../../core/scoped_stream.dart';
 import '../../core/editor_scaffold.dart';
 import '../../core/item_menu.dart';
 import '../../core/form_kit.dart';
@@ -224,12 +225,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
       if (mounted) setState(() => people = p);
     });
     final id = widget.id;
-    activity = db.from('activities').stream(primaryKey: ['id']).eq('id', id);
-    components = db
-        .from('activity_components')
-        .stream(primaryKey: ['id'])
-        .eq('activity_id', id)
-        .order('created_at');
+    activity = withSavedRows(
+      'live activity $id',
+      () => db.from('activities').stream(primaryKey: ['id']).eq('id', id),
+    );
+    components = withSavedRows(
+      'live activity_components $id',
+      () => db
+          .from('activity_components')
+          .stream(primaryKey: ['id'])
+          .eq('activity_id', id)
+          .order('created_at'),
+    );
     comments = db
         .from('activity_comments')
         .stream(primaryKey: ['id'])

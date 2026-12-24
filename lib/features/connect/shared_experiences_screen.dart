@@ -6,6 +6,7 @@ import 'paper_sky.dart';
 
 import 'package:onespace/features/connect/connect_surfaces.dart';
 
+import '../../core/saved_reads.dart';
 import '../../core/form_kit.dart';
 import '../../core/item_menu.dart';
 
@@ -123,7 +124,7 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
   void initState() {
     super.initState();
     if (widget.collection != null) kind = widget.collection!;
-    unawaited(load());
+    unawaited(SavedReads.open(load));
   }
 
   // Keep the existing mutual-first and stable day-based selection. A suggestion
@@ -354,6 +355,7 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
         loading = false;
         error = null;
       });
+      if (SavedReads.showing) return;
       if (id != null) {
         _watch(id);
       } else {
@@ -385,6 +387,7 @@ class _SharedExperiencesScreenState extends State<SharedExperiencesScreen> {
         });
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted &&
           request == _loadVersion &&
           db.auth.currentUser?.id == account) {
@@ -1604,7 +1607,7 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
     _composerFocus.addListener(() {
       if (_composerFocus.hasFocus) _scroll.showLatest();
     });
-    load();
+    unawaited(SavedReads.open(load));
     SpacePeople.load().then((p) {
       if (mounted) setState(() => people = p);
     });
@@ -1677,6 +1680,10 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
   String who(Object? id) => id == db.auth.currentUser?.id
       ? 'You'
       : (people?.partnerName ?? 'Partner');
+
+  /// The server has answered once; until then a linked conversation waits.
+  bool _opened = false;
+
   Future<void> load() async {
     final request = ++_loadVersion;
     final account = db.auth.currentUser?.id;
@@ -1695,12 +1702,15 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
       return;
     }
     try {
-      final r = await db
+      // One round (D232; was the experience first, then the rest).
+      final root = db
           .from('shared_experiences')
           .select()
           .eq('id', widget.id)
-          .single();
-      final v = await Future.wait([
+          .single()
+          .then<Map<String, dynamic>>((row) => row);
+      final v = await Future.wait<List<Map<String, dynamic>>>([
+        root.then((row) => [row]),
         db
             .from('shared_experience_comments')
             .select()
@@ -1726,12 +1736,14 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
           db.auth.currentUser?.id != account) {
         return;
       }
+      final r = v.removeAt(0).single;
       final myReview = v[1].where((a) => a['user_id'] == account).firstOrNull;
-      final followComments = item == null
+      final followComments = !_opened
           ? widget.focusConversation
           : _scroll.readingLatest &&
                 v[0].lastOrNull?['id'] != comments.lastOrNull?['id'];
       setState(() {
+        if (!SavedReads.showing) _opened = true;
         item = r;
         comments = List<Map<String, dynamic>>.from(v[0]);
         reviews = List<Map<String, dynamic>>.from(v[1]);
@@ -1744,6 +1756,7 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         loading = false;
         error = null;
       });
+      if (SavedReads.showing) return;
       _watchDetail();
       if (followComments &&
           r['private_space_id'] == null &&
@@ -1751,6 +1764,7 @@ class _ExperienceDetailState extends State<ExperienceDetail> {
         _scroll.showLatest();
       }
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted &&
           request == _loadVersion &&
           db.auth.currentUser?.id == account) {

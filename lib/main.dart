@@ -8,6 +8,7 @@ import 'theme/space_wordmark.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import 'core/media_cache.dart';
+import 'core/saved_reads.dart';
 
 import 'dart:async';
 
@@ -217,6 +218,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
   String? _error;
   String _stage = 'Verifying your app installation…';
   bool _configurationError = false;
+  SavedReadsClient? _client;
 
   @override
   void initState() {
@@ -252,6 +254,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
       await Supabase.initialize(
         url: OneSpaceEnv.supabaseUrl,
         publishableKey: OneSpaceEnv.publishableKey,
+        httpClient: _client ??= SavedReadsClient(),
         authOptions: FlutterAuthClientOptions(
           localStorage: SecureAuthStorage(),
         ),
@@ -261,6 +264,7 @@ class _OneSpaceBootstrapState extends State<OneSpaceBootstrap> {
         clock.elapsed,
       );
       MediaCache.instance.start();
+      SavedReads.start();
       if (mounted) {
         setState(() {
           _ready = true;

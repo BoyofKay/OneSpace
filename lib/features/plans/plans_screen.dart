@@ -3,6 +3,7 @@ import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
 
 import '../plans/plan_surfaces.dart';
+import '../../core/saved_reads.dart';
 import '../../core/item_menu.dart';
 import '../../core/record_list_top_actions.dart';
 import '../../core/status_look.dart';
@@ -130,7 +131,7 @@ class _PlansScreenState extends State<PlansScreen>
         if (mounted) showRecord(id);
       });
     }
-    _loadSpace();
+    unawaited(SavedReads.open(_loadSpace));
   }
 
   @override
@@ -158,7 +159,7 @@ class _PlansScreenState extends State<PlansScreen>
   Future<void> _loadSpace() async {
     if (!mounted) return;
     setState(() {
-      _loadingSpace = true;
+      _loadingSpace = _tasksStream == null;
       _error = null;
     });
     try {
@@ -210,6 +211,7 @@ class _PlansScreenState extends State<PlansScreen>
         _memberNames = {...?cachedNames, _me: tr(context, 'me')};
         _tasksStream = _newTasksStream(id);
       });
+      if (SavedReads.showing) return;
       if (id != null) _watchGrants(id);
       if (widget.startNewTask && !_startedNewTask) {
         _startedNewTask = true;
@@ -220,11 +222,15 @@ class _PlansScreenState extends State<PlansScreen>
       // Direct Plans entry (before Home completes) still has a safe fallback.
       if (cachedNames == null && id != null) unawaited(_loadMemberNames(id));
     } on PostgrestException catch (e) {
+      if (SavedReads.showing) return;
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) setState(() => _error = tr(context, 'loadFailed'));
     } finally {
-      if (mounted) setState(() => _loadingSpace = false);
+      if (mounted && (!SavedReads.showing || _tasksStream != null)) {
+        setState(() => _loadingSpace = false);
+      }
     }
   }
 

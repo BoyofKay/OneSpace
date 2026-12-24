@@ -6,6 +6,7 @@ import '../plans/plan_surfaces.dart';
 
 import 'dart:async';
 
+import '../../core/saved_reads.dart';
 import '../../core/item_menu.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
   @override
   void initState() {
     super.initState();
-    load();
+    unawaited(SavedReads.open(load));
   }
 
   /// R66: "N days remaining" per Activity, from its countdown dates.
@@ -160,6 +161,7 @@ class _CoordinateScreenState extends State<CoordinateScreen> {
       unawaited(_loadCountdowns());
       unawaited(_loadProgress());
     } catch (_) {
+      if (SavedReads.showing) return;
       if (mounted) {
         setState(() {
           loading = false;

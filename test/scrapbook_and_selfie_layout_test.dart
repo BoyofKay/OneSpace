@@ -98,7 +98,7 @@ void main() {
                   child: ScrapbookPageCanvas(
                     page: {'template_key': design.key, ...content},
                     photos: const {},
-                    signedUrls: const {},
+                    photoPaths: const {},
                     onPhotoTap: edit ? slots.add : null,
                     onTextTap: edit ? updates.add : null,
                   ),

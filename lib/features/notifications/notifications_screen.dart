@@ -34,6 +34,7 @@ import 'notification_context.dart';
 import 'promo_message.dart';
 import '../places/places_screen.dart';
 import '../counters/counters_screen.dart';
+import '../../core/scoped_stream.dart';
 import '../../core/current_space_cache.dart';
 
 /// One stable realtime subscription per signed-in account, not per frame.
@@ -336,12 +337,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Stream<List<Map<String, dynamic>>> _feed(String user) {
     if (_streamUser != user || _stream == null) {
       _streamUser = user;
-      _stream = db
-          .from('space_notifications')
-          .stream(primaryKey: ['id'])
-          .eq('recipient_id', user)
-          .order('created_at', ascending: false)
-          .limit(100);
+      _stream = withSavedRows(
+        'live space_notifications $user',
+        () => db
+            .from('space_notifications')
+            .stream(primaryKey: ['id'])
+            .eq('recipient_id', user)
+            .order('created_at', ascending: false)
+            .limit(100),
+      );
     }
     return _stream!;
   }
