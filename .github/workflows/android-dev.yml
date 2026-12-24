@@ -22,6 +22,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      published_release: ${{ steps.release.outputs.published_release }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -182,10 +184,40 @@ jobs:
         shell: bash
         run: |
           cp build/app/outputs/flutter-apk/app-qa-release.apk "OneSpace-QA-0.1.${{ github.run_number }}.apk"
-      # Preserve the verified signed package even if GitHub Releases denies
+      # 24 Dec 2026: publish straight from here. Handing the APK to a second job used
+      # Actions storage, and a full account quota blocked verified builds (0.1.496, 0.1.508).
+      # GitHub Releases does not use that quota.
+      - name: Publish signed APK to GitHub Releases
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.ONESPACE_RELEASE_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="qa-0.1.${{ github.run_number }}"
+          ASSET="OneSpace-QA-0.1.${{ github.run_number }}.apk"
+          published=false
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if gh release upload "$TAG" "$ASSET" --clobber; then published=true; fi
+          elif gh release create "$TAG" "$ASSET" \
+              --title "OneSpace QA 0.1.${{ github.run_number }}" \
+              --notes "OneSpace QA (package onespace.qa) on the QA backend — test data only, not for real couples. Installs next to the real OneSpace app." \
+              --prerelease --target "${{ github.sha }}"; then
+            published=true
+          fi
+          if [ "$published" = true ]; then
+            gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fx "$ASSET"
+            gh release view "$TAG" --json url --jq '.url'
+          else
+            echo "::warning::GitHub Releases did not accept the APK. Keeping it as a workflow artifact; the publish job tries once more."
+          fi
+          echo "published_release=$published" >> "$GITHUB_OUTPUT"
+      # Fallback only. Preserve the verified signed package if GitHub Releases denies
       # a write or has a temporary API failure. This is independently downloadable
       # and can be republished without recompiling via rerunning only publish.
       - name: Store verified APK as a workflow artifact
+        if: steps.release.outputs.published_release != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: OneSpace-QA-0.1.${{ github.run_number }}
@@ -198,6 +230,7 @@ jobs:
 
   publish:
     needs: build
+    if: needs.build.outputs.published_release != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
