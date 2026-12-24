@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
@@ -84,8 +85,8 @@ class PromoMessage {
   }
 }
 
-/// A holiday photo or one of the app's drawings. The server names it, so an
-/// unknown name shows the bell instead of an error.
+/// A holiday photo, one of the app's drawings, or a photo added in the Command
+/// Center. The server names it, so an unknown name shows the bell, not an error.
 class PromoArt extends StatelessWidget {
   const PromoArt(this.name, {super.key, this.width = 46, this.large = false});
   final String name;
@@ -93,11 +94,20 @@ class PromoArt extends StatelessWidget {
   final bool large;
 
   static final _photo = RegExp(r'^photo:([a-z_]{1,40})$');
+  static final _upload = RegExp(r'^upload:([0-9a-f-]{36})$');
   static final _drawing = RegExp(r'^[a-z][a-z-]{0,40}$');
 
   static String? photo(String name) {
     final key = _photo.firstMatch(name)?.group(1);
     return key == null ? null : 'assets/promo/$key.webp';
+  }
+
+  /// D220. Only a name arrives, so a picture can come from nowhere else.
+  static String? uploaded(String name) {
+    final key = _upload.firstMatch(name)?.group(1);
+    return key == null
+        ? null
+        : '${OneSpaceEnv.supabaseUrl}/storage/v1/object/public/onespace-promo/$key.jpg';
   }
 
   @override
@@ -111,10 +121,13 @@ class PromoArt extends StatelessWidget {
             size: large ? 72 : 22,
           ),
         );
+    final link = uploaded(name);
     final picture = photo(name);
-    if (picture != null) {
-      final image = Image.asset(
-        picture,
+    if (link != null || picture != null) {
+      final image = Image(
+        image: link != null
+            ? NetworkImage(link)
+            : AssetImage(picture!) as ImageProvider,
         fit: BoxFit.cover,
         width: large ? double.infinity : width,
         height: large ? null : width,

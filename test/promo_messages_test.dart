@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/features/notifications/announcement_settings.dart';
 import 'package:onespace/features/notifications/promo_message.dart';
 import 'package:onespace/features/notifications/promo_prompts.dart';
@@ -217,6 +218,22 @@ void main() {
       );
       final file = PromoArt.photo(art) ?? 'assets/space/$art.png';
       expect(File(file).existsSync(), isTrue, reason: file);
+    }
+  });
+
+  test('A photo from the Command Center comes only from our own storage', () {
+    const id = '0f0e8a3c-1b2d-4c5e-8f90-a1b2c3d4e5f6';
+    expect(
+      PromoArt.uploaded('upload:$id'),
+      '${OneSpaceEnv.supabaseUrl}/storage/v1/object/public/onespace-promo/$id.jpg',
+    );
+    for (final name in [
+      'trips',
+      'photo:spring',
+      'upload:https://x.y',
+      'upload:../$id',
+    ]) {
+      expect(PromoArt.uploaded(name), isNull);
     }
   });
 

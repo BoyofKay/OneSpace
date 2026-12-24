@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/l10n/phrases.dart';
 
 import 'package:onespace/features/auth/app_lock.dart';
@@ -72,7 +73,10 @@ class PromoPrompts {
   final Duration settle;
   final DateTime Function() now;
 
-  static const _gap = Duration(minutes: 10);
+  /// QA has no pause, so test messages can be looked at one after another.
+  static const _gap = OneSpaceEnv.isProduction
+      ? Duration(minutes: 10)
+      : Duration.zero;
   DateTime? _last;
   bool _busy = false;
 
