@@ -133,7 +133,7 @@ object PushNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    /** D220: a photo from the Command Center. Runs on the messaging thread, never the main one. */
+    /** D221: a photo from the Command Center. Runs on the messaging thread, never the main one. */
     private fun download(context: Context, name: String): Bitmap? {
         val base = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("url", null) ?: return null
         val connection = URL("$base/storage/v1/object/public/onespace-promo/$name.jpg")

@@ -7,6 +7,7 @@ import 'package:onespace/core/app_env.dart';
 import 'package:onespace/features/notifications/announcement_settings.dart';
 import 'package:onespace/features/notifications/promo_message.dart';
 import 'package:onespace/features/notifications/promo_prompts.dart';
+import 'package:onespace/features/subscriptions/subscription_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/main.dart' show OneSpaceApp;
 
@@ -218,6 +219,20 @@ void main() {
       );
       final file = PromoArt.photo(art) ?? 'assets/space/$art.png';
       expect(File(file).existsSync(), isTrue, reason: file);
+    }
+  });
+
+  test('Subscription notices open the subscription page', () {
+    final sql = File('supabase/schema/0359_subscription_notices.sql')
+        .readAsStringSync();
+    final rows = RegExp(
+      r"^ \('sub_[a-z0-9_]+','subscription','all','([a-z]+)','([a-z]+)',",
+      multiLine: true,
+    ).allMatches(sql).toList();
+    expect(rows, hasLength(7));
+    for (final row in rows) {
+      expect(PromoMessage.screen(row.group(1)!), isA<SubscriptionScreen>());
+      expect(File('assets/space/${row.group(2)}.png').existsSync(), isTrue);
     }
   });
 

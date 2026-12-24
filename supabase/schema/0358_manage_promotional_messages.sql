@@ -1,4 +1,4 @@
--- D220. Requires 0356. QA first, Production only with the owner's approval.
+-- D221. Requires 0356 (0357 is unrelated). QA first, Production only with the owner's approval.
 -- Automatic messages are watched and edited from the Command Center (owner request 24 Dec 2026):
 -- words, picture, the screen a button opens and holiday dates. Test sends exist in QA only.
 set local lock_timeout = '5s';

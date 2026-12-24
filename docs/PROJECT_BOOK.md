@@ -292,7 +292,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D217 | 24 Dec 2026 | **Stay signed in, with phone unlock (owner chose this option):** people stay signed in and open the app with face, fingerprint or phone PIN, prompted automatically; the password is the fallback. One page serves sign-in and the locked state. A link or text shared from another app can be saved to Items to sort, privately, without unlocking (owner: unlocking first "is not convenient"). Deleting the account asks for the password. "Sign out of all devices" ends every sign-in and stops notifications on the other phones (exception to D216, for a lost phone). Unused sign-ins end after 90 days. | **Unlock on opening, and the 90-day status, OVERRIDDEN by D218 (24 Dec 2026)**; the rest is active, QA only |
 | D218 | 24 Dec 2026 | **Sign in once, 90 days idle (owner: other apps "are always signed in without requiring unlocking"):** the app opens directly, with no face, fingerprint, PIN or password. Each use renews the sign-in; after 90 days without use it asks to sign in again. App lock stays as an optional switch in Settings > Privacy, off by default and kept per account on each phone, so the published privacy text and FAQ stay true. Accepted trade-off: whoever holds the unlocked phone can open the app. | **Active, QA only; needs an app update. The owner saved the 90-day setting in QA on 24 Dec** |
 | D219 | 24 Dec 2026 | **Automatic come-back, idea and holiday messages (owner):** people who stop opening the app get a different message after 7, 14, 30 and 60 days, then nothing, holidays included, until they return. Active people get an idea every two weeks. Holidays follow the person's holiday countries, most with an early message two weeks before; no Ramadan or Eid messages. At most one automatic message a week, 10:00 to 20:00 in the person's time zone, or server time (UTC) when it is unknown (owner). The switch "News and ideas" is in Me > Your data and account and **starts on for Android and off for iPhone** (owner, told of the Saudi consent rule); one question is asked once. | **Active, QA only; needs an app update.** Replaces the "off by default" choice of 0352 for Android |
-| D220 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0357); needs an app update for uploaded photos** |
+| D221 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0358); needs an app update for uploaded photos** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -367,10 +367,10 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 24 Dec 2026)
 
-### D220 · Managing automatic messages · 24 Dec 2026
-**State.** 0357 is on QA and the messages are switched on there. Command 1.12.0 has the page. Apps up to 0.1.510 show new words, links and dates; an uploaded photo needs the next app build (older ones show a drawing or plain text).
+### D221 · Managing automatic messages · 24 Dec 2026
+**State.** 0358 is on QA and the messages are switched on there. Command 1.12.0 has the page. Apps up to 0.1.510 show new words, links and dates; an uploaded photo needs the next app build (older ones show a drawing or plain text).
 **How it works.** The Command Worker calls `ops_promo_messages` with the operations key. A photo is cut to 1200×675 JPEG in the browser and stored in the public bucket `onespace-promo` under a name that the database issues for five minutes; it cannot be replaced or deleted through the API. A test is marked `promo.test` and skips the pause, the hours, the weekly limit and the person's choice; the database refuses tests outside QA.
-**Remember.** A function called over the API must not raise 40001 (it is retried) or update without `where`. QA edits do not reach Production by themselves: copy the approved texts and photos as part of the Production step, after 0356 and 0357.
+**Remember.** A function called over the API must not raise 40001 (it is retried) or update without `where`. QA edits do not reach Production by themselves: copy the approved texts and photos as part of the Production step, after 0356 and 0358.
 
 ### D219 · Automatic messages · 24 Dec 2026
 
@@ -1637,8 +1637,8 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - The first version asked for the phone unlock on every opening. The owner found it too complicated the same day, so it became an optional switch (D218).
 - `0355` applied to QA; its rollback-only regression passes there (`supabase/tests/sign_out_everywhere_regression.sql`). The security advisor lists the new function only as callable by signed-in users, which is intended. All 753 app tests pass, including one that reproduces the wrong sign-out. Removed the unused `SavedSessionLogin` page. No APK built, no phone test, no Production change.
 
-### 24 Dec 2026 — Managing automatic messages (D220)
-0357, the Automatic messages section in Command 1.12.0, uploaded photos in the app and on Android. Checked: both message SQL suites on a scratch database, function hashes on QA, a real photo upload and refused uploads through the QA API, Command tests, app tests and Kotlin types. QA 0.1.510 (D219) was published the same night. Not checked: the page against live QA data, a phone, iPhone.
+### 24 Dec 2026 — Managing automatic messages (D221)
+0358, the Automatic messages section in Command 1.12.0, uploaded photos in the app and on Android. Checked: both message SQL suites on a scratch database, function hashes on QA, a real photo upload and refused uploads through the QA API, Command tests, app tests and Kotlin types. QA 0.1.510 (D219) was published the same night. Not checked: the page against live QA data, a phone, iPhone.
 
 ### 24 Dec 2026 — Automatic messages (D219)
 

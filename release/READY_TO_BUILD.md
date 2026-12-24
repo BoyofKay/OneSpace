@@ -1,7 +1,7 @@
-# OneSpace QA — Photos from the Command Center (24 Dec 2026, D220)
+# OneSpace QA — Photos from the Command Center (24 Dec 2026, D221)
 Require-Firebase-Config: true
 
-One Android QA release. It adds uploaded photos to automatic messages and removes the 10-minute pause between pop-ups in QA. QA has 0357. No Production or store release.
+One Android QA release. It adds uploaded photos to automatic messages and removes the 10-minute pause between pop-ups in QA. QA has 0358. No Production or store release.
 
 - In Command, Communications, choose QA, enter the QA account and press Test on a message. It arrives within about a minute, with sound, picture and button.
 - Open the app from its icon without tapping the message: it appears as a pop-up.

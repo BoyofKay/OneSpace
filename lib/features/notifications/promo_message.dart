@@ -20,6 +20,7 @@ import '../plans/plans_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
 import '../spaces/my_space_screen.dart';
+import '../subscriptions/subscription_screen.dart';
 import '../trips/trips_screen.dart';
 
 /// D219: the extra part of an automatic come-back, idea or holiday message.
@@ -71,6 +72,7 @@ class PromoMessage {
     'space' => const MySpaceScreen(),
     'sort' => const ItemsToSortScreen(),
     'feelings' => const CheckinsScreen(),
+    'subscription' => const SubscriptionScreen(),
     _ => null,
   };
 
@@ -102,7 +104,7 @@ class PromoArt extends StatelessWidget {
     return key == null ? null : 'assets/promo/$key.webp';
   }
 
-  /// D220. Only a name arrives, so a picture can come from nowhere else.
+  /// D221. Only a name arrives, so a picture can come from nowhere else.
   static String? uploaded(String name) {
     final key = _upload.firstMatch(name)?.group(1);
     return key == null

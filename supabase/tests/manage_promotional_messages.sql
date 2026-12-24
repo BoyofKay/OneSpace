@@ -1,4 +1,4 @@
--- D220. QA or a scratch database only. Everything is rolled back; no push worker is called.
+-- D221. QA or a scratch database only. Everything is rolled back; no push worker is called.
 begin;
 do $$
 declare
