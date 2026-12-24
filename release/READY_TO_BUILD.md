@@ -1,7 +1,7 @@
 # OneSpace QA — Notification sound, buttons and signed-out phones (24 Dec 2026, D216)
 Require-Firebase-Config: true
 
-One Android QA release from PR #186 at 23026c83aceb7ff004e0168a7fc067f49a824d31. QA has 0354 and the matching push worker. No Production or store release.
+One Android QA release from PR #186 at 23026c83aceb7ff004e0168a7fc067f49a824d31. Run 507 failed to compile because the app did not declare Firebase Messaging; this release adds that dependency. QA has 0354 and the matching push worker. No Production or store release.
 
 - Install over the current OneSpace QA app, open it and sign in, so this phone registers for the new notifications.
 - Set a reminder a few minutes ahead and keep the app open. Expect a pop-up with sound. Repeat with the app closed and the phone locked.

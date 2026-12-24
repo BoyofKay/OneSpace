@@ -106,3 +106,11 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // OneSpaceMessagingService (D216) uses Firebase Messaging classes directly, and the
+    // plugin does not expose them to the app. Keep the BoM equal to FirebaseSDKVersion in
+    // the firebase_core plugin (android/gradle.properties).
+    implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
+    implementation("com.google.firebase:firebase-messaging")
+}
