@@ -1,3 +1,16 @@
+# OneSpace QA — Inviting and joining in Connect (24 Dec 2026, D233)
+Require-Firebase-Config: true
+
+One Android QA release from PR #206. App only, no database change. The owner approved this build. No Production or store release.
+
+- Someone without a partner opens Connect: "Better with your partner" shows "Invite my partner" and "I have an invitation code".
+- Send an invitation and go back: the button is now "Manage invitation". Cancel the invitation: it is "Invite my partner" again.
+- Tap the arrow: only the header stays. Close and reopen OneSpace: it is still collapsed.
+- Tap "I have an invitation code", enter a code and join: both people are in one shared space and the section is gone.
+- Today no longer shows these buttons. The first screen and "Skip for now" are unchanged.
+
+---
+
 # OneSpace QA — Faster first screen and screens that open at once (24 Dec 2026, D230, D232)
 Require-Firebase-Config: true
 
