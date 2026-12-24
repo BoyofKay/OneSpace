@@ -297,6 +297,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D222 | 24 Dec 2026 | **Notices when access ends (owner: "we forgot the automatic notifications for the expired subscriptions"):** 3 days before a free period, a Founder year or a cancelled plan ends, a month before a Founder year ends, when access has ended, and two invitations 7 and 30 days later. A plan that renews by itself, and a person whose partner's plan carries on, get nothing. Notices about a person's own access do not depend on "News and ideas"; the invitations do, and count toward one a week. People whose access ended get no ideas or holiday messages, because they cannot add anything. | **Active, QA only (0359).** Moments and words are Claude's proposal; the owner can edit the words in Command |
 | D223 | 24 Dec 2026 | **One editor and clear pop-up rules (owner):** customized notifications use the same editor as the automatic ones, opened blank with "Create a customized notification". A person who opens the app without touching the notification sees the message as a pop-up. A tap on the notification opens the app with that pop-up. Its button goes straight to the page, with no pop-up. | **Active in QA (0360).** A message counts as read once its pop-up is closed or answered, so leaving early does not lose it |
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
+| D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -370,6 +371,11 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D225 · Customer Notifications in Production · 24 Dec 2026
+**State.** 0354, 0355, 0356 and 0358 to 0362 are in Production (one transaction, `supabase/production/notifications_20261224.sql`). 0362 is also in QA. The master switch is off and nobody has answered the in-app question, so nobody can receive a message until the app update is out.
+**Still to do, in this order, each with the owner's approval.** Push worker, app update, website PR #79, then the master switch. This replaces the Production orders under D216 to D224.
+**Running a Production script.** `prod-db-upgrade.yml` runs one dated script as a rehearsal that is rolled back, then for real. It keeps no backup, because artifacts of a public repository are public too.
 
 ### D224 · Customer Notifications page · 24 Dec 2026
 **State.** 0361 is on QA and needs 0360 before Production. Command 1.14.0 also works where 0361 is missing, without the history list.
@@ -1688,6 +1694,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - The owner's list for the page was built, with a full-width row for choosing who gets a notification.
 - A review found six problems before release, all fixed: the page failing without 0361, an old confirmation staying valid after a new count, a misleading "Sending…", a missing index, a history page that could not be retried and a sent notification removed as if it were a draft.
 - Checked: 5 SQL suites on a scratch database, 397 Command tests, Command in a browser at desktop and phone width with sample data. No app change and no app build.
+
+### 24 Dec 2026 · Customer Notifications in Production (D225)
+- Rehearsed against Production and rolled back, then applied. The script itself checks 32 functions against QA, that everything is off, that nobody can receive a message, and that a live app version still stops on sign-out.
+- Command 1.14.1: the Remove question takes the place of the row's buttons, and the create button says "New notification".
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
