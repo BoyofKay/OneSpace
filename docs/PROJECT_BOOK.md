@@ -299,6 +299,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
 | D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
 | D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
+| D227 | 24 Dec 2026 | **Store rating request (owner: "Yes" to asking for ratings, 24 Dec):** the stores' own rating card, asked for after something was finished and the person is back on a main page. Everyone who has used OneSpace enough is asked, whatever they think of it, because Google and Apple forbid asking for an opinion first. Me also gets a "Rate OneSpace" row. The timing is Claude's proposal. | **On branch `claude/project-thread-dpplsp`, not merged.** The home-screen widget is designed and waits for the owner's answer |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -372,6 +373,12 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 ---
 
 ## 5. Current state and open items (updated 24 Dec 2026)
+
+### D227 · Rating request · 24 Dec 2026
+**When.** On one phone: at least 7 days since the first finished thing, on 3 different days, 5 things finished, and 125 days since the last request, which stays within Apple's three a year. "Finished" is a reminder done, a to-do done, a new event or a new memory. It waits until the person is back on a main page, and never appears together with a waiting message.
+**Do not** put an opinion question before it or open the card from a button. The "Rate OneSpace" row opens the store page instead. The store decides whether the card appears and does not tell the app.
+**QA.** The QA app is in no store, so it shows a short note where the card would come: after 3 finished things, then at most every 10 minutes. The real card needs the live app installed from Google Play or the App Store.
+**Data.** The counts stay on the phone. One usage event, `rating_request`, says that the store was asked, only with usage statistics on.
 
 ### D226 · One OneSpace window · 24 Dec 2026
 **Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
@@ -1709,6 +1716,10 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
 - With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
 
+### 24 Dec 2026 · Rating request (D227)
+- Added with the `in_app_review` package 2.0.12, which wraps the two stores' own functions. No database change and no running cost.
+- 781 app tests pass, 7 of them new, and the QA Android app builds. Not tried on a phone. The iPhone part has not been compiled, and the real card has not been seen on either phone.
+
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
 
@@ -1716,6 +1727,7 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-dpplsp` | 24 Dec 2026 | D227 rating request |
 | `claude/project-thread-dcg684` | 24 Dec 2026 | D226 one OneSpace window |
 | `claude/project-thread-cbzpuq` | 24 Dec 2026 | D220 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |

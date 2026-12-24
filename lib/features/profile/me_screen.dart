@@ -15,6 +15,7 @@ import '../notifications/push_registration_gate.dart';
 import '../../core/usage_events.dart';
 import '../settings/account_data_screen.dart';
 import '../settings/onespace_settings_screen.dart';
+import '../support/rating_request.dart';
 import '../support/support_screens.dart';
 import '../support/whats_new.dart';
 import 'profile_settings_screen.dart';
@@ -268,6 +269,15 @@ class _MeScreenState extends State<MeScreen> {
                 () => _open(const MySupportRequestsScreen()),
               ),
               const Divider(height: 1, indent: 71, endIndent: 18),
+              if (StorePage.uri != null) ...[
+                tile(
+                  Icons.star_outline_rounded,
+                  'Rate OneSpace',
+                  'Tell others what you think, in the store',
+                  () => StorePage.open(context),
+                ),
+                const Divider(height: 1, indent: 71, endIndent: 18),
+              ],
               tile(
                 Icons.new_releases_outlined,
                 "What's new",

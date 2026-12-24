@@ -23,6 +23,7 @@ import 'core/preferred_currency.dart';
 import 'features/share_in/shared_file_screen.dart';
 import 'features/settings/account_data_screen.dart';
 import 'core/voice.dart';
+import 'features/support/rating_request.dart';
 import 'features/support/whats_new.dart';
 import 'core/voice_assistant.dart';
 import 'features/coordinate/coordinate_hub.dart';
@@ -530,9 +531,16 @@ class _OneSpaceHomeState extends State<OneSpaceHome>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final onTop = ModalRoute.isCurrentOf(context) ?? true;
-    if (onTop && !_onTop && _promo.waiting) {
+    if (onTop && !_onTop) {
+      // One at a time: a waiting message comes before a rating request.
+      final waiting = _promo.waiting;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_promo.maybeShow(context));
+        if (!mounted) return;
+        unawaited(
+          waiting
+              ? _promo.maybeShow(context)
+              : RatingRequest.instance.maybeAsk(context),
+        );
       });
     }
     _onTop = onTop;
