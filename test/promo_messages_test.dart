@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/features/notifications/announcement_settings.dart';
 import 'package:onespace/features/notifications/promo_message.dart';
 import 'package:onespace/features/notifications/promo_prompts.dart';
+import 'package:onespace/features/subscriptions/subscription_screen.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/main.dart' show OneSpaceApp;
 
@@ -54,7 +57,7 @@ void main() {
         log.add('answer $on');
         return saveFails ? !on : on;
       },
-      unread: (_) async => unread,
+      unread: (_, _) async => unread,
       markRead: (_, id) async => log.add('read $id'),
       asked: (_) async => isAsked,
       setAsked: (_) async {
@@ -170,7 +173,61 @@ void main() {
     final log = await openApp(tester, unread: message(), asked: true);
     expect(find.text('Happy New Year'), findsOneWidget);
     expect(find.text('Start a counter'), findsOneWidget);
+    // Leaving the app now must not lose it: it is read once it is closed.
+    expect(log, isEmpty);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
     expect(log, ['read n1']);
+  });
+
+  testWidgets('A tapped notification is not shown a second time by the app', (
+    tester,
+  ) async {
+    PromoPopup.tapped('n1');
+    addTearDown(() => PromoPopup.tapped(''));
+    final log = await openApp(tester, unread: message(), asked: true);
+    expect(find.byType(PromoDialog), findsNothing);
+    expect(log, isEmpty);
+  });
+
+  testWidgets('One pop-up per message, and the phone button closes it', (
+    tester,
+  ) async {
+    final log = await openApp(tester, unread: message(), asked: true);
+    final context = tester.element(find.text('Today page'));
+    unawaited(
+      PromoPopup.show(
+        context,
+        message(),
+        PromoMessage.of(message())!,
+        markRead: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PromoDialog), findsOneWidget);
+    PromoPopup.close();
+    await tester.pumpAndSettle();
+    expect(find.byType(PromoDialog), findsNothing);
+    expect(find.text('Today page'), findsOneWidget);
+    // Not an answer, so it is not read here, and the next message can show.
+    expect(log, isEmpty);
+    var ended = false;
+    for (final id in ['n2', 'n3']) {
+      unawaited(
+        PromoPopup.show(
+          context,
+          {...message(), 'id': id},
+          PromoMessage.of(message())!,
+          markRead: () async => log.add('read $id'),
+        ).then((_) => ended = true),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PromoDialog), findsOneWidget);
+    }
+    expect(ended, isTrue);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(log, ['read n3']);
   });
 
   testWidgets('After a no, an unread message does not pop up', (tester) async {
@@ -217,6 +274,36 @@ void main() {
       );
       final file = PromoArt.photo(art) ?? 'assets/space/$art.png';
       expect(File(file).existsSync(), isTrue, reason: file);
+    }
+  });
+
+  test('Subscription notices open the subscription page', () {
+    final sql = File('supabase/schema/0359_subscription_notices.sql')
+        .readAsStringSync();
+    final rows = RegExp(
+      r"^ \('sub_[a-z0-9_]+','subscription','all','([a-z]+)','([a-z]+)',",
+      multiLine: true,
+    ).allMatches(sql).toList();
+    expect(rows, hasLength(7));
+    for (final row in rows) {
+      expect(PromoMessage.screen(row.group(1)!), isA<SubscriptionScreen>());
+      expect(File('assets/space/${row.group(2)}.png').existsSync(), isTrue);
+    }
+  });
+
+  test('A photo from the Command Center comes only from our own storage', () {
+    const id = '0f0e8a3c-1b2d-4c5e-8f90-a1b2c3d4e5f6';
+    expect(
+      PromoArt.uploaded('upload:$id'),
+      '${OneSpaceEnv.supabaseUrl}/storage/v1/object/public/onespace-promo/$id.jpg',
+    );
+    for (final name in [
+      'trips',
+      'photo:spring',
+      'upload:https://x.y',
+      'upload:../$id',
+    ]) {
+      expect(PromoArt.uploaded(name), isNull);
     }
   });
 

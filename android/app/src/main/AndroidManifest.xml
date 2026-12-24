@@ -41,11 +41,21 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- R74: return from email confirmation, password reset and Google / Apple
-                 sign-in (the debug-only copy never reached the installed APK). -->
+            <!-- app_links handles links; Flutter must not. -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false"/>
+        </activity>
+        <!-- D226: everything other apps send enters here and is handed to the one MainActivity,
+             so a share or link never opens a second OneSpace. -->
+        <activity
+            android:name="com.onespace.onespace.EntryActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <!-- R74: return from email confirmation and password reset (the debug-only
+                 copy never reached the installed APK). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

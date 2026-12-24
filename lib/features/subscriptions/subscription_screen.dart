@@ -273,6 +273,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     };
     String? price(String plan) =>
         preview ? status.previewPrice(plan) : store?.price(plan);
+    // During free or partner access nothing can be bought yet. If the store
+    // offers no plans, say nothing instead of showing an error about them.
+    final covered = !access.blocked && status.kind != AccessKind.active;
+    final noPlans =
+        covered && price('monthly') == null && price('annual') == null;
+    final hideStoreError = covered && store?.error == 'Plans unavailable';
     void show(Widget page) =>
         Navigator.of(context)
             .push<void>(MaterialPageRoute<void>(builder: (_) => page));
@@ -315,7 +321,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ar ? 'تعذّر تحديث حالة الاشتراك. تحقق من الاتصال وأعد المحاولة.' : 'Unable to refresh your subscription. Check your connection and retry.',
               error: true,
             ),
-          if (store?.error != null || _feedback == 'error')
+          if ((store?.error != null && !hideStoreError) || _feedback == 'error')
             AccountNotice(
               switch (store?.error) {
                 'Purchase pending' =>
@@ -368,7 +374,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   : 'Full access for you and a partner if you link accounts. Your private items stay separate.',
             ),
             const SizedBox(height: 14),
-            for (final plan in const ['monthly', 'annual']) ...[
+            for (final plan
+                in noPlans
+                    ? const <String>[]
+                    : const ['monthly', 'annual']) ...[
               _Plan(
                 annual: plan == 'annual',
                 price: price(plan),
@@ -399,7 +408,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          button('restore', ar ? 'استعادة المشتريات' : 'Restore purchases'),
+          if (!noPlans)
+            button('restore', ar ? 'استعادة المشتريات' : 'Restore purchases'),
           if (preview) ...[
             const SizedBox(height: 16),
             AccountPanel(

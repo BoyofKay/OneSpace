@@ -159,10 +159,10 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
  set local role authenticated;
- assert public.get_announcement_choice('android')='{"ask":true,"popup":true,"enabled":true}';
- assert public.get_announcement_choice('ios')='{"ask":true,"popup":false,"enabled":false}';
+ assert public.get_announcement_choice('android')-'popup_id'='{"ask":true,"popup":true,"enabled":true}';
+ assert public.get_announcement_choice('ios')-'popup_id'='{"ask":true,"popup":false,"enabled":false}';
  assert public.set_announcement_consent(false) is false;
- assert public.get_announcement_choice('android')='{"ask":false,"popup":false,"enabled":false}';
+ assert public.get_announcement_choice('android')-'popup_id'='{"ask":false,"popup":false,"enabled":false}';
  reset role;
  delete from private.promo_sends where user_id=a;
  assert private.promo_tick('2027-04-13 12:00+00',a)=0,'No is respected';

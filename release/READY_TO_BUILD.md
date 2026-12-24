@@ -1,3 +1,42 @@
+# OneSpace QA — One OneSpace window (24 Dec 2026, D226)
+Require-Firebase-Config: true
+
+One Android QA release from PR #196. Shares, links, notifications and the icon all use the one running OneSpace. The owner approved the merge and this build. No Production or store release.
+
+- Open OneSpace, then share a link to it from WhatsApp and from the browser: the save page appears, and the recent apps show one OneSpace.
+- Share a photo and a PDF: they arrive in OneSpace.
+- Repeat a share with OneSpace fully closed.
+- Tap a notification: the pop-up appears. Press its button: the page opens. Still one OneSpace.
+- Open the photo picker, go to the home screen and tap the icon: the photo picker is still open.
+
+---
+
+# OneSpace QA — Pop-up rules for messages (24 Dec 2026, D223)
+Require-Firebase-Config: true
+
+One Android QA release. A message shows as a pop-up when the app is opened or its notification is tapped. Its button goes straight to the page. QA has 0360. No Production or store release.
+
+- Send a test. Do not touch the notification, open the app from its icon: the pop-up appears within about a second.
+- Send a test and tap the notification itself: the app opens with the pop-up.
+- Send a test and press the button in the notification: the page opens, with no pop-up, and the notification disappears.
+- Send a test, open the app and leave at once: the pop-up is still there next time.
+- Repeat the tap and the button with the app fully closed.
+
+---
+
+# OneSpace QA — Photos from the Command Center (24 Dec 2026, D221)
+Require-Firebase-Config: true
+
+One Android QA release. It adds uploaded photos to automatic messages, a link to the Subscription page, and removes the 10-minute pause between pop-ups in QA. QA has 0358 and 0359. No Production or store release.
+
+- In Command, Communications, choose QA, enter the QA account and press Test on a message. It arrives within about a minute, with sound, picture and button.
+- Open the app from its icon without tapping the message: it appears as a pop-up.
+- Upload a photo to a message, press Save and send me a test: the phone and the pop-up show the photo.
+- Send the same message in Arabic.
+- In the Subscription group, test each message: the button opens Me, Subscription.
+
+---
+
 # OneSpace QA — Automatic messages (24 Dec 2026, D219)
 Require-Firebase-Config: true
 

@@ -308,7 +308,8 @@ class MainActivity : FlutterFragmentActivity() {
         // A recreated screen must not open the same item again.
         incoming.removeExtra(PushNotifications.EXTRA_OPEN_ID)
         if ((incoming.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
-        pendingPushOpen = mapOf("notification_id" to id, "type" to type)
+        pendingPushOpen = mapOf("notification_id" to id, "type" to type,
+            "from" to (incoming.getStringExtra(PushNotifications.EXTRA_OPEN_FROM) ?: "body"))
         pushChannel?.invokeMethod("openAvailable", null)
     }
 
@@ -316,9 +317,18 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // D226: tapping the icon while a photo picker is open can make Android stack a second
+        // OneSpace on top. Close it, so the person returns to what was open.
+        if (!isTaskRoot && intent?.action == Intent.ACTION_MAIN &&
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish()
+            return
+        }
         PushNotifications.createChannel(this)
         capturePushOpen(intent)
-        captureShare(intent)
+        // A screen that Android rebuilds, or reopens from Recents, must not offer an old share again.
+        if (savedInstanceState == null &&
+            ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) captureShare(intent)
         captureVoiceLaunch(intent)
         try {
             if (!VOICE_ENABLED) {
@@ -714,6 +724,10 @@ class MainActivity : FlutterFragmentActivity() {
                     else { PushNotifications.configure(applicationContext, url, key); result.success(true) }
                 }
                 "takeOpen" -> { result.success(pendingPushOpen); pendingPushOpen = null }
+                "clear" -> {
+                    (call.arguments as? String)?.let { PushNotifications.clear(applicationContext, it) }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }

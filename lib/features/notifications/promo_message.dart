@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:onespace/core/app_env.dart';
 import 'package:onespace/l10n/phrases.dart';
 import 'package:onespace/theme/space_design.dart';
 import 'package:onespace/theme/space_icon.dart';
@@ -19,6 +23,7 @@ import '../plans/plans_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../share_in/items_to_sort_screen.dart';
 import '../spaces/my_space_screen.dart';
+import '../subscriptions/subscription_screen.dart';
 import '../trips/trips_screen.dart';
 
 /// D219: the extra part of an automatic come-back, idea or holiday message.
@@ -70,6 +75,7 @@ class PromoMessage {
     'space' => const MySpaceScreen(),
     'sort' => const ItemsToSortScreen(),
     'feelings' => const CheckinsScreen(),
+    'subscription' => const SubscriptionScreen(),
     _ => null,
   };
 
@@ -84,8 +90,8 @@ class PromoMessage {
   }
 }
 
-/// A holiday photo or one of the app's drawings. The server names it, so an
-/// unknown name shows the bell instead of an error.
+/// A holiday photo, one of the app's drawings, or a photo added in the Command
+/// Center. The server names it, so an unknown name shows the bell, not an error.
 class PromoArt extends StatelessWidget {
   const PromoArt(this.name, {super.key, this.width = 46, this.large = false});
   final String name;
@@ -93,11 +99,20 @@ class PromoArt extends StatelessWidget {
   final bool large;
 
   static final _photo = RegExp(r'^photo:([a-z_]{1,40})$');
+  static final _upload = RegExp(r'^upload:([0-9a-f-]{36})$');
   static final _drawing = RegExp(r'^[a-z][a-z-]{0,40}$');
 
   static String? photo(String name) {
     final key = _photo.firstMatch(name)?.group(1);
     return key == null ? null : 'assets/promo/$key.webp';
+  }
+
+  /// D221. Only a name arrives, so a picture can come from nowhere else.
+  static String? uploaded(String name) {
+    final key = _upload.firstMatch(name)?.group(1);
+    return key == null
+        ? null
+        : '${OneSpaceEnv.supabaseUrl}/storage/v1/object/public/onespace-promo/$key.jpg';
   }
 
   @override
@@ -111,10 +126,13 @@ class PromoArt extends StatelessWidget {
             size: large ? 72 : 22,
           ),
         );
+    final link = uploaded(name);
     final picture = photo(name);
-    if (picture != null) {
-      final image = Image.asset(
-        picture,
+    if (link != null || picture != null) {
+      final image = Image(
+        image: link != null
+            ? NetworkImage(link)
+            : AssetImage(picture!) as ImageProvider,
         fit: BoxFit.cover,
         width: large ? double.infinity : width,
         height: large ? null : width,
@@ -242,6 +260,86 @@ class PromoDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Shows one message as a pop-up, however the person reached it: by opening the
+/// app, by tapping the notification or from the list. Never twice at once.
+class PromoPopup {
+  PromoPopup._();
+
+  static const _native = MethodChannel('onespace/push');
+  static ModalRoute<Object?>? _route;
+  static String? _showing, _tapped;
+  static bool _removed = false;
+
+  /// A tapped notification is on its way to its own pop-up or page, so the
+  /// opening of the app must not show the same message as well.
+  static void tapped(String id) => _tapped = id;
+  static void tapDone(String id) {
+    if (_tapped == id) _tapped = null;
+  }
+
+  static bool isTapped(String id) => _tapped == id;
+
+  /// Another message or a page takes its place. That is not an answer.
+  static void close() {
+    final route = _route;
+    if (route == null || !route.isActive) return;
+    _removed = true;
+    route.navigator?.removeRoute(route);
+  }
+
+  /// The message counts as read once it was closed or answered, so leaving the
+  /// app before looking at it does not lose it.
+  static Future<void> show(
+    BuildContext context,
+    Map<String, dynamic> item,
+    PromoMessage message, {
+    required Future<void> Function() markRead,
+  }) async {
+    final id = item['id'].toString();
+    if (_showing == id) return;
+    close();
+    _showing = id;
+    ModalRoute<Object?>? mine;
+    bool? open;
+    var removed = false;
+    try {
+      open = await showDialog<bool>(
+        context: context,
+        builder: (dialog) {
+          mine = _route = ModalRoute.of(dialog);
+          return PromoDialog(
+            art: message.art,
+            title: message.title,
+            body: message.body,
+            button: message.button,
+            quiet: tt('Not now'),
+          );
+        },
+      );
+    } finally {
+      removed = _removed && identical(_route, mine);
+      if (removed) _removed = false;
+      if (_showing == id) _showing = null;
+      if (identical(_route, mine)) _route = null;
+    }
+    if (removed) return;
+    unawaited(clearFromPhone(item));
+    final read = markRead().catchError((_) {});
+    if (open == true && context.mounted) await message.open(context);
+    // The page behind it may reload now, and must see this one as read.
+    await read;
+  }
+
+  /// Removes the answered message from the phone's notification bar.
+  static Future<void> clearFromPhone(Map<String, dynamic> item) async {
+    final object = item['object_id'];
+    if (object == null || promoPlatform != 'android') return;
+    try {
+      await _native.invokeMethod<void>('clear', 'announcement:$object');
+    } catch (_) {}
   }
 }
 

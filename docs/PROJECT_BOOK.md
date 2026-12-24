@@ -292,6 +292,13 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 | D217 | 24 Dec 2026 | **Stay signed in, with phone unlock (owner chose this option):** people stay signed in and open the app with face, fingerprint or phone PIN, prompted automatically; the password is the fallback. One page serves sign-in and the locked state. A link or text shared from another app can be saved to Items to sort, privately, without unlocking (owner: unlocking first "is not convenient"). Deleting the account asks for the password. "Sign out of all devices" ends every sign-in and stops notifications on the other phones (exception to D216, for a lost phone). Unused sign-ins end after 90 days. | **Unlock on opening, and the 90-day status, OVERRIDDEN by D218 (24 Dec 2026)**; the rest is active, QA only |
 | D218 | 24 Dec 2026 | **Sign in once, 90 days idle (owner: other apps "are always signed in without requiring unlocking"):** the app opens directly, with no face, fingerprint, PIN or password. Each use renews the sign-in; after 90 days without use it asks to sign in again. App lock stays as an optional switch in Settings > Privacy, off by default and kept per account on each phone, so the published privacy text and FAQ stay true. Accepted trade-off: whoever holds the unlocked phone can open the app. | **Active, QA only; needs an app update. The owner saved the 90-day setting in QA on 24 Dec** |
 | D219 | 24 Dec 2026 | **Automatic come-back, idea and holiday messages (owner):** people who stop opening the app get a different message after 7, 14, 30 and 60 days, then nothing, holidays included, until they return. Active people get an idea every two weeks. Holidays follow the person's holiday countries, most with an early message two weeks before; no Ramadan or Eid messages. At most one automatic message a week, 10:00 to 20:00 in the person's time zone, or server time (UTC) when it is unknown (owner). The switch "News and ideas" is in Me > Your data and account and **starts on for Android and off for iPhone** (owner, told of the Saudi consent rule); one question is asked once. | **Active, QA only; needs an app update.** Replaces the "off by default" choice of 0352 for Android |
+| D220 | 24 Dec 2026 | **Founder years can start before everyone else's free month (owner: Founders "should see the subscription and the year should start counting").** Extends D192. A separate Founder start date; each year counts from that date or from registration, whichever is later. Everyone else keeps open access with no subscription screen until the general start, which never moves a running Founder year. The owner sets up the store plans and starts the general month later. | **Installed on Production, switched off, 24 Dec (owner approved). The owner chose to start Founder years when the next app update is live in the stores** |
+| D221 | 24 Dec 2026 | **Automatic messages are managed in the Command Center (owner):** Communications shows each message with its results, and edits its English and Arabic words, picture (or an uploaded photo), the screen its button opens, holiday dates and countries, and whether it is used. All messages can be paused at once; turning them on in Production needs typed words. In QA any message can be sent to one test account at any hour. QA and Production keep separate texts. | **Active, QA only (0358); needs an app update for uploaded photos** |
+| D222 | 24 Dec 2026 | **Notices when access ends (owner: "we forgot the automatic notifications for the expired subscriptions"):** 3 days before a free period, a Founder year or a cancelled plan ends, a month before a Founder year ends, when access has ended, and two invitations 7 and 30 days later. A plan that renews by itself, and a person whose partner's plan carries on, get nothing. Notices about a person's own access do not depend on "News and ideas"; the invitations do, and count toward one a week. People whose access ended get no ideas or holiday messages, because they cannot add anything. | **Active, QA only (0359).** Moments and words are Claude's proposal; the owner can edit the words in Command |
+| D223 | 24 Dec 2026 | **One editor and clear pop-up rules (owner):** customized notifications use the same editor as the automatic ones, opened blank with "Create a customized notification". A person who opens the app without touching the notification sees the message as a pop-up. A tap on the notification opens the app with that pop-up. Its button goes straight to the page, with no pop-up. | **Active in QA (0360).** A message counts as read once its pop-up is closed or answered, so leaving early does not lose it |
+| D224 | 24 Dec 2026 | **Customer Notifications page (owner):** the Command section is called "Customer Notifications", with its switch beside the title and the create button beside the tabs. "Sent by day" and "Recent customized notifications" become one paginated list, "Recent notifications". Only customized notifications can be removed, and removing a sent one keeps its sent history. | **Database active in QA (0361).** Command 1.14.0 |
+| D225 | 24 Dec 2026 | **Customer Notifications in Production (owner: "publish to the production"):** the Production database gets 0354, 0355, 0356 and 0358 to 0362, so the Command page works there. Automatic messages stay switched off. Phones with an app version from before D216 keep stopping on sign-out, until the app that announces the change is installed. | **Installed in Production.** The push worker, app update, website PR #79 and the master switch are still separate steps |
+| D226 | 24 Dec 2026 | **One OneSpace window (owner: "facebook doesn't open multiple times"):** shares and links from other apps, notifications and the app icon all use the one running OneSpace. | **Merged as PR #196 with the owner's approval; QA build requested 24 Dec** |
 
 ### 4.2 Override index — which decision replaced which
 
@@ -366,6 +373,46 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 ## 5. Current state and open items (updated 24 Dec 2026)
 
+### D226 · One OneSpace window · 24 Dec 2026
+**Cause.** Android opens a share inside the sending app's own window stack, so every app that shared to OneSpace got its own second copy.
+**Now.** Other apps reach only the invisible `EntryActivity`. It passes the item, with permission to read a shared file, to the one `MainActivity`. A second copy stacked by tapping the icon while a photo picker is open closes itself.
+**Do not** switch `MainActivity` to `singleTask`: tapping the icon would cancel an open photo picker or store payment. New share types and links go on `EntryActivity`.
+
+### D225 · Customer Notifications in Production · 24 Dec 2026
+**State.** 0354, 0355, 0356 and 0358 to 0362 are in Production (one transaction, `supabase/production/notifications_20261224.sql`). 0362 is also in QA. The master switch is off and nobody has answered the in-app question, so nobody can receive a message until the app update is out.
+**Still to do, in this order, each with the owner's approval.** Push worker, app update, website PR #79, then the master switch. This replaces the Production orders under D216 to D224.
+**Running a Production script.** `prod-db-upgrade.yml` runs one dated script as a rehearsal that is rolled back, then for real. It keeps no backup, because artifacts of a public repository are public too.
+
+### D224 · Customer Notifications page · 24 Dec 2026
+**State.** 0361 is on QA and needs 0360 before Production. Command 1.14.0 also works where 0361 is missing, without the history list.
+**Remove.** A draft is deleted. A sent one gets `removed_on`, leaves the list and stays in the history and the totals. A page that still shows a draft which was sent meanwhile is told so.
+**History.** `promo_history` gives 10 rows a page for 180 days: automatic messages per message and UTC day, customized ones per sending. Tests are not included.
+
+### D223 · One editor and pop-up rules · 24 Dec 2026
+**State.** 0360 is on QA. It needs 0359 before Production. Command 1.13.0 shows the old text-only form only where 0360 is missing, so Production can still send plain announcements.
+**Customized notifications.** A draft is a `promo_messages` row of family `custom`. It goes out once, after counting the people and typing SEND QA or SEND PRODUCTION. The approval is bound to the exact revision, audience and administrator for 10 minutes. Each person gets their own language, only with "News and ideas" on, between 10:00 and 20:00 where they live, and the next automatic message waits a week. A sent one can be copied, not edited or sent again.
+**Pop-up.** `PromoPopup` is the only way a message is shown. The Android notification sends `from` = `body` or `button`. iPhone has no button, so a tap shows the pop-up. If another page is open, the pop-up waits until the person is back on Today.
+
+### D222 · Subscription notices · 24 Dec 2026
+**State.** 0359 is on QA with an hourly job (33 past). Needs 0348, 0350, 0351, 0357 and 0358, in that order, before Production. Nobody receives a notice while subscriptions are off for them.
+**How it works.** `subscription_notice_tick` compares `subscription_status` with `private.subscription_watch`, which remembers the last access a person had, so a partner's ended or unlinked plan is noticed too. A paid plan waits 24 hours before "ended" because a store can confirm a renewal late. `{date}` in the words becomes the end date.
+**Test.** In QA, Command → Communications → Subscription → Test. For the real rule, use the scenarios in Me → Subscription and wait for the job between 10:00 and 20:00.
+
+### D221 · Managing automatic messages · 24 Dec 2026
+**State.** 0358 is on QA and the messages are switched on there. Command 1.12.0 has the page. Apps up to 0.1.510 show new words, links and dates; an uploaded photo needs the next app build (older ones show a drawing or plain text).
+**How it works.** The Command Worker calls `ops_promo_messages` with the operations key. A photo is cut to 1200×675 JPEG in the browser and stored in the public bucket `onespace-promo` under a name that the database issues for five minutes; it cannot be replaced or deleted through the API. A test is marked `promo.test` and skips the pause, the hours, the weekly limit and the person's choice; the database refuses tests outside QA.
+**Remember.** A function called over the API must not raise 40001 (it is retried) or update without `where`. QA edits do not reach Production by themselves: copy the approved texts and photos as part of the Production step, after 0356 and 0358.
+
+### D220 · Founder years first · 24 Dec 2026
+
+**Database.** `0357_founder_first_subscriptions.sql` is applied to QA and starts nothing. QA keeps its single start date. **Production (24 Dec, owner approved):** 0348, 0350, 0351 and 0357 are applied (0349 is QA only and must never go there), and `onespace-store-receipt` is deployed with JWT verification. `ONESPACE_STORE_ENABLED` is unset, so it answers 503. The installed functions, permissions and rules match QA exactly. All 20 accounts read `disabled` with creation allowed, so nothing changed for users.
+
+**Next step.** When the next app update is live in Google Play and the App Store, run `supabase/production/start_founder_years.sql` once. The general start is `rollout_at`, set later when the owner says so.
+
+**What Founders see.** Me → Subscription with "Founder year" and its end date. App 1.1.0 also shows a store error and "Price unavailable" until the store plans exist. The next app version hides both, and Restore purchases, while no plans are offered. On 24 Dec Production had 8 Founder accounts out of 20.
+
+**Open.** Purchases need the general start. The purchase checker refuses store test purchases, so the test purchase on both phones still needs its own safe route. If the general start is still unset when the first Founder years end, the server keeps access open, but the app shows an ending notice in the last three days and can block new items while offline; set the general start before then.
+
 ### D219 · Automatic messages · 24 Dec 2026
 
 **How it works.** `0356_promotional_messages.sql` holds 43 messages in English and Arabic, the holiday dates for 2026 to 2035 and an hourly job, `private.promo_tick`. The master switch is `private.promo_settings.enabled`, off by default; turning it off also stops queued messages. On Android the default counts as on only while the master switch is on, so nobody is included before launch. Only the last opening, language, time zone, sleep hours, holiday countries and living arrangement are read. Reviewing or changing words, dates or `active` needs no app update.
@@ -376,7 +423,7 @@ The original decision log (**D1–D80**, 15–17 Nov 2026), the 20 Nov ownership
 
 **To test on a phone.** Set `enabled` to true in QA, then `select private.promo_tick(<a time in the future>, <account id>)`. The push worker does the rest within a minute.
 
-**Open.** The owner approved merging, one QA build and switching the messages on in QA (24 Dec). No phone test yet. Production order: 0354, 0355, 0356, push worker, the app, then the switch. The website privacy text and FAQ are prepared in the website repository and must be published with the app update, not before. No iPhone was registered for push in Production on 23 Dec.
+**Open.** The owner approved merging, one QA build and switching the messages on in QA (24 Dec); 0.1.510 is published and the switch is on in QA. No phone test yet. Production order: 0354, 0355, 0356, push worker, the app, then the switch. The website privacy text and FAQ are prepared in the website repository and must be published with the app update, not before. No iPhone was registered for push in Production on 23 Dec.
 
 ### D217 and D218 · Sign in once · 24 Dec 2026
 
@@ -1645,9 +1692,36 @@ Updated the active app and website branding, bilingual store fields, press kit, 
 - The first version asked for the phone unlock on every opening. The owner found it too complicated the same day, so it became an optional switch (D218).
 - `0355` applied to QA; its rollback-only regression passes there (`supabase/tests/sign_out_everywhere_regression.sql`). The security advisor lists the new function only as callable by signed-in users, which is intended. All 753 app tests pass, including one that reproduces the wrong sign-out. Removed the unused `SavedSessionLogin` page. No APK built, no phone test, no Production change.
 
+### 24 Dec 2026 — Managing automatic messages (D221)
+0358 and 0359, the Automatic messages section in Command 1.12.0, uploaded photos in the app and on Android. Subscription notices (D222) followed the same night. Checked: the three message SQL suites on a scratch database, function hashes on QA, a real photo upload and refused uploads through the QA API, Command tests, app tests and Kotlin types. QA 0.1.510 (D219) was published the same night. Not checked: the page against live QA data, a phone, iPhone.
+
+### 24 Dec 2026 — Founder years first (D220)
+
+- `0357` applied to QA (recorded there as `0356_founder_first_subscriptions`, before renumbering); its rollback-only regression passes there (`supabase/tests/founder_first_subscriptions.sql`). The security advisor shows nothing new from it. All app tests pass locally. No APK built, no phone test, no Production change.
+
 ### 24 Dec 2026 — Automatic messages (D219)
 
-- `0356`, the push worker, the Android notification, the in-app question, pop-up and switch were built. `supabase/tests/promotional_messages.sql` simulates four months for one idle and one active account and is rolled back. A review found eight problems before release; all were fixed or checked, among them a pop-up after a no, a delayed message at night and summer in the south. `0356` and the push worker are in QA with the master switch off; the simulated months pass there too, rolled back. The security advisor shows only the intended closed tables. The Android notification code type-checks; no APK built, no phone test, no Production change.
+- `0356`, the push worker, the Android notification, the in-app question, pop-up and switch were built. `supabase/tests/promotional_messages.sql` simulates four months for one idle and one active account and is rolled back. A review found eight problems before release; all were fixed or checked, among them a pop-up after a no, a delayed message at night and summer in the south. `0356` and the push worker are in QA with the master switch off; the simulated months pass there too, rolled back. The security advisor shows only the intended closed tables. The Android notification code type-checks; no APK built, no phone test.
+- Production the same day, after the owner's approval: 0348, 0350, 0351, 0357 and the purchase checker installed, all switched off. No Founder year, free month or charge started.
+
+### 24 Dec 2026 · One editor and pop-up rules (D223)
+- QA records explained the owner's report: the pop-up came 3 to 6 seconds after opening, and the message was marked read before it was shown, so leaving in that moment lost it. It now waits 0.7 seconds, and is read when closed.
+- A review found six problems before release, all fixed: night sending for people without sleep times, an unlimited wait, a paused automatic message popping up, a tap without internet, a late read mark and the old form hidden without 0360.
+- Checked: 4 SQL suites on a scratch database, a rolled-back create, count and send on QA, 771 app tests, 392 Command tests, Command in a browser at desktop and phone width with sample data. The Android notification file was compiled; `MainActivity.kt` is compiled first by the QA build. Not checked on a phone or iPhone.
+- OneSpace #193 and Command #65 merged with the owner's approval; QA 0.1.512 and Command 1.13.0 published.
+
+### 24 Dec 2026 · Customer Notifications page (D224)
+- The owner's list for the page was built, with a full-width row for choosing who gets a notification.
+- A review found six problems before release, all fixed: the page failing without 0361, an old confirmation staying valid after a new count, a misleading "Sending…", a missing index, a history page that could not be retried and a sent notification removed as if it were a draft.
+- Checked: 5 SQL suites on a scratch database, 397 Command tests, Command in a browser at desktop and phone width with sample data. No app change and no app build.
+
+### 24 Dec 2026 · Customer Notifications in Production (D225)
+- Rehearsed against Production and rolled back, then applied. The script itself checks 32 functions against QA, that everything is off, that nobody can receive a message, and that a live app version still stops on sign-out.
+- Command 1.14.1: the Remove question takes the place of the row's buttons, and the create button says "New notification".
+
+### 24 Dec 2026 · One OneSpace window (D226)
+- Reproduced on an Android 14 emulator with the code of QA 0.1.512: a share from another app gave two copies, and so did tapping the icon with another app's screen open after starting from a notification.
+- With the fix the same steps always give one copy; a shared photo is still readable, also when OneSpace was closed. 774 app tests pass and the QA app builds. Checked signed out only: the save page after a share and the message pop-up need a phone. iPhone is not affected.
 
 ## 7. Branch register
 All branches that existed on 26 Nov 2026. **Work only on `main` and the current iteration branch.** These are kept for history (D86); do not continue them.
@@ -1656,6 +1730,8 @@ All branches that existed on 26 Nov 2026. **Work only on `main` and the current 
 
 | Branch | Last commit | Label |
 |---|---|---|
+| `claude/project-thread-dcg684` | 24 Dec 2026 | D226 one OneSpace window |
+| `claude/project-thread-cbzpuq` | 24 Dec 2026 | D220 Founder years first |
 | `iteration/2026-12-23-private-assistant-copy` | 23 Dec 2026 | D213 bilingual store introduction |
 | `iteration/2026-12-23-positioning` | 23 Dec 2026 | D212 app positioning and store listings |
 | `iteration/2026-12-23-mobile-navigation` | 23 Dec 2026 | D211 project book only |
