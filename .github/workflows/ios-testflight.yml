@@ -71,19 +71,25 @@ jobs:
           HAS_IOS_GOOGLE_SERVICE_INFO_PROD_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 != '' }}
         run: |
           set -euo pipefail
+          problems=0
+          refuse() { echo "::error::$1"; problems=1; }
+          # Report every problem at once. Off main this only lists what is missing.
           if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::error::The live app is built from main only. Merge first."; exit 1
+            refuse "The live app is built from main only. Merge first."
           fi
           if [[ ! "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::version_name must look like 1.2.0"; exit 1
+            refuse "version_name must look like 1.2.0"
           fi
           if [ "$UPLOAD" = true ] && [ "$APPROVAL" != "APPROVE APP STORE UPLOAD" ]; then
-            echo "::error::An upload needs upload_approval = APPROVE APP STORE UPLOAD."; exit 1
+            refuse "An upload needs upload_approval = APPROVE APP STORE UPLOAD."
           fi
           missing="$(env | sed -n 's/^HAS_\(.*\)=false$/\1/p' | sort | tr '\n' ' ')"
           if [ -n "$missing" ]; then
-            echo "::error::Missing GitHub secrets: $missing"; exit 1
+            refuse "Missing GitHub secrets: $missing"
+          else
+            echo "Every secret is saved"
           fi
+          [ "$problems" = 0 ] || exit 1
           # Above the build numbers already used in the provider's packages.
           echo "build_number=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
       - name: Check the approved app code against the Production database
