@@ -132,8 +132,11 @@ def main() -> None:
         # Every App ID in the account, because a transferred app can keep its old prefix.
         everything, _ = fetch("bundleIds", bearer, **{"fields[bundleIds]": "seedId", "limit": 200})
         prefixes = {item["attributes"].get("seedId") for item in everything.get("data", [])} - {None, ""}
-        print(f"Teams named by this account's App IDs: {len(prefixes)}")
-        problems += team_problems(prefixes, os.environ.get("APPLE_TEAM_ID", ""))
+        team = os.environ.get("APPLE_TEAM_ID", "")
+        print("Team ID: " + ("matches this account's App IDs" if team in prefixes else
+              "cannot be confirmed, the App IDs only name the previous publisher" if prefixes <= {PREVIOUS_TEAM}
+              else "belongs to another account"))
+        problems += team_problems(prefixes, team)
         # Xcode can register these while signing, and `signing.py verify` refuses
         # an app without its rights, so this is a warning and not a stop.
         for text in identifier_problems(found):
