@@ -5,16 +5,16 @@ name: Build the live iPhone app and optionally upload it to App Store Connect
 # an App Store Connect API key with the Admin role. Repository secrets:
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the .p8 file's text),
 #   IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 (plain .plist or base64).
-# That key can manage the whole Apple account, so only the ios-signed and
-# apple-account jobs see it. They run no app dependency and no third-party action.
+# That key can manage the whole Apple account, so only the ios-signed,
+# apple-account and store-page jobs see it. They run no app dependency and no third-party action.
 #
 # Live app only (owner, 24 Dec 2026, D228): there is no iPhone QA app and no
 # TestFlight testing. This replaces the QA-first rule of 22 Nov 2026. The
 # workflow runs from main, but the app code is the approved commit in
 # release/ios_live_source.json: main can already need a newer database than
 # Production has. An upload needs the owner's typed approval. Uploading
-# never submits the app for review or releases it: that is a separate step in
-# App Store Connect. The file keeps its old name because .claude/hooks/guard.py
+# never submits the app for review or releases it: store_page does that later,
+# in a run of its own. The file keeps its old name because .claude/hooks/guard.py
 # protects it by name.
 run-name: iOS live app ${{ inputs.version_name }} | upload=${{ inputs.upload }}
 on:
@@ -30,10 +30,16 @@ on:
         required: true
         default: false
       upload_approval:
-        description: 'Upload only: type APPROVE APP STORE UPLOAD to confirm the owner approved it'
+        description: 'Owner approval: APPROVE APP STORE UPLOAD to upload, or APPROVE APP STORE SUBMISSION to submit'
         type: string
         required: false
         default: ''
+      store_page:
+        description: 'After an upload: fill in the App Store page, or also submit it to App Review (needs the owner)'
+        type: choice
+        options: [none, fill, submit]
+        required: true
+        default: none
 
 permissions:
   contents: read
@@ -118,11 +124,43 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: python3 tools/ios/apple_account.py
+      - name: Read what the next App Store version needs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/store_page.py
+
+  # Works on a build that was uploaded earlier, so it builds and uploads nothing.
+  store-page:
+    name: App Store page
+    needs: apple-account
+    if: ${{ inputs.store_page != 'none' && !inputs.upload }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit only from main and with the owner's approval
+        if: ${{ inputs.store_page == 'submit' }}
+        env:
+          APPROVAL: ${{ inputs.upload_approval }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$APPROVAL" != "APPROVE APP STORE SUBMISSION" ]; then
+            echo "::error::Submitting needs main and the typed text APPROVE APP STORE SUBMISSION"; exit 1
+          fi
+      - name: Fill in the page, and submit it when chosen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          STEP: ${{ inputs.store_page }}
+        run: python3 tools/ios/submit_version.py "$STEP"
 
   # Flutter, the packages and the Xcode build run here, without the Apple key.
   ios-archive:
     name: Unsigned live app
     needs: [release-gate, apple-account]
+    if: ${{ inputs.store_page == 'none' || inputs.upload }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:

@@ -115,6 +115,12 @@ def main() -> None:
         for item in versions.get("data", []):
             details = item["attributes"]
             print(f"  version {details['versionString']}: {details.get('appVersionState') or details.get('appStoreState')}")
+        # Exporting asks Apple about the app: show that no build reached the account.
+        builds, failed = fetch("builds", bearer, **{"filter[app]": app["id"], "sort": "-uploadedDate", "limit": 5})
+        print(f"Builds could not be listed: {failed}" if failed else f"Builds in App Store Connect: {len(builds['data'])}")
+        for item in builds.get("data", []):
+            details = item["attributes"]
+            print(f"  build {details['version']}: {details['processingState']}, uploaded {details['uploadedDate']}")
     else:
         problems.append("OneSpace is not in this account yet: the app transfer is not finished")
     ids, failed = fetch("bundleIds", bearer, **{
@@ -127,7 +133,8 @@ def main() -> None:
         for item in ids["data"]:
             links = item.get("relationships", {}).get("bundleIdCapabilities", {}).get("data", [])
             found[item["attributes"]["identifier"]] = {kinds.get(link["id"]) for link in links}
-            if item["attributes"]["identifier"] in NEEDED:
+            # The query matches by text, so this can only name OneSpace's own App IDs.
+            if item["attributes"]["identifier"].startswith(APP):
                 print(f"App ID {item['attributes']['identifier']} is registered")
         # Every App ID in the account, because a transferred app can keep its old prefix.
         everything, _ = fetch("bundleIds", bearer, **{"fields[bundleIds]": "seedId", "limit": 200})
