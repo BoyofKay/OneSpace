@@ -50,7 +50,7 @@ class IOSProjectTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/ios-testflight.yml").read_text()
         for required in (
             '"$GITHUB_REF" != refs/heads/main', "APPROVE APP STORE UPLOAD",
-            "needs: release-gate", "needs: [release-gate, ios-archive]",
+            "needs: [release-gate, apple-account]", "needs: [release-gate, ios-archive]",
             "ios-release-attestation.json",
         ):
             self.assertIn(required, workflow)
@@ -59,8 +59,10 @@ class IOSProjectTests(unittest.TestCase):
 
     def test_apple_key_is_only_used_by_the_signing_job(self):
         workflow = (ROOT / ".github/workflows/ios-testflight.yml").read_text()
-        before, signing_job = workflow.split("\n  ios-signed:\n")
-        self.assertNotIn("secrets.ASC_KEY_P8 }}", before)
+        archive_job, signing_job = workflow.split("\n  ios-archive:\n")[1].split("\n  ios-signed:\n")
+        self.assertNotIn("secrets.A", archive_job)
+        account_job = workflow.split("\n  apple-account:\n")[1].split("\n  ios-archive:\n")[0]
+        self.assertEqual(account_job.count("uses:"), 1)
         self.assertIn("secrets.ASC_KEY_P8 }}", signing_job)
         actions = [line.split("uses:")[1].strip() for line in signing_job.splitlines() if "uses:" in line]
         self.assertTrue(actions)

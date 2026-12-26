@@ -5,8 +5,8 @@ name: Build the live iPhone app and optionally upload it to App Store Connect
 # an App Store Connect API key with the Admin role. Repository secrets:
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the .p8 file's text),
 #   IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 (plain .plist or base64).
-# That key can manage the whole Apple account, so only the ios-signed job sees
-# it, and that job runs no app dependency and no third-party action.
+# That key can manage the whole Apple account, so only the ios-signed and
+# apple-account jobs see it. They run no app dependency and no third-party action.
 #
 # Live app only (owner, 24 Dec 2026, D228): there is no iPhone QA app and no
 # TestFlight testing. This replaces the QA-first rule of 22 Nov 2026. The
@@ -103,10 +103,26 @@ jobs:
       - name: Verify the build and signing rules
         run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
 
+  # Read-only questions to Apple, also from a branch. It stops the build before
+  # any macOS minute when the app or its identifiers are not in the account.
+  apple-account:
+    name: Apple account check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask Apple about OneSpace, without changing anything
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/apple_account.py
+
   # Flutter, the packages and the Xcode build run here, without the Apple key.
   ios-archive:
     name: Unsigned live app
-    needs: release-gate
+    needs: [release-gate, apple-account]
     runs-on: macos-15
     timeout-minutes: 45
     steps:
