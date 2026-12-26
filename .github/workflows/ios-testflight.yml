@@ -5,8 +5,8 @@ name: Build the live iPhone app and optionally upload it to App Store Connect
 # an App Store Connect API key with the Admin role. Repository secrets:
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the .p8 file's text),
 #   IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 (plain .plist or base64).
-# That key can manage the whole Apple account, so only the ios-signed job sees
-# it, and that job runs no app dependency and no third-party action.
+# That key can manage the whole Apple account, so only the ios-signed and
+# apple-account jobs see it. They run no app dependency and no third-party action.
 #
 # Live app only (owner, 24 Dec 2026, D228): there is no iPhone QA app and no
 # TestFlight testing. This replaces the QA-first rule of 22 Nov 2026. The
@@ -71,19 +71,25 @@ jobs:
           HAS_IOS_GOOGLE_SERVICE_INFO_PROD_BASE64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PROD_BASE64 != '' }}
         run: |
           set -euo pipefail
+          problems=0
+          refuse() { echo "::error::$1"; problems=1; }
+          # Report every problem at once. Off main this only lists what is missing.
           if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::error::The live app is built from main only. Merge first."; exit 1
+            refuse "The live app is built from main only. Merge first."
           fi
           if [[ ! "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::version_name must look like 1.2.0"; exit 1
+            refuse "version_name must look like 1.2.0"
           fi
           if [ "$UPLOAD" = true ] && [ "$APPROVAL" != "APPROVE APP STORE UPLOAD" ]; then
-            echo "::error::An upload needs upload_approval = APPROVE APP STORE UPLOAD."; exit 1
+            refuse "An upload needs upload_approval = APPROVE APP STORE UPLOAD."
           fi
           missing="$(env | sed -n 's/^HAS_\(.*\)=false$/\1/p' | sort | tr '\n' ' ')"
           if [ -n "$missing" ]; then
-            echo "::error::Missing GitHub secrets: $missing"; exit 1
+            refuse "Missing GitHub secrets: $missing"
+          else
+            echo "Every secret is saved"
           fi
+          [ "$problems" = 0 ] || exit 1
           # Above the build numbers already used in the provider's packages.
           echo "build_number=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
       - name: Check the approved app code against the Production database
@@ -97,10 +103,26 @@ jobs:
       - name: Verify the build and signing rules
         run: python3 -m unittest discover -s tools/ios -p 'test_*.py'
 
+  # Read-only questions to Apple, also from a branch. It stops the build before
+  # any macOS minute when the app or its identifiers are not in the account.
+  apple-account:
+    name: Apple account check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask Apple about OneSpace, without changing anything
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/apple_account.py
+
   # Flutter, the packages and the Xcode build run here, without the Apple key.
   ios-archive:
     name: Unsigned live app
-    needs: release-gate
+    needs: [release-gate, apple-account]
     runs-on: macos-15
     timeout-minutes: 45
     steps:
