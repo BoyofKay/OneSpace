@@ -135,7 +135,8 @@ def main() -> None:
         for item in ids["data"]:
             links = item.get("relationships", {}).get("bundleIdCapabilities", {}).get("data", [])
             found[item["attributes"]["identifier"]] = {kinds.get(link["id"]) for link in links}
-            if item["attributes"]["identifier"] in NEEDED:
+            # The query matches by text, so this can only name OneSpace's own App IDs.
+            if item["attributes"]["identifier"].startswith(APP):
                 print(f"App ID {item['attributes']['identifier']} is registered")
         # Every App ID in the account, because a transferred app can keep its old prefix.
         everything, _ = fetch("bundleIds", bearer, **{"fields[bundleIds]": "seedId", "limit": 200})
