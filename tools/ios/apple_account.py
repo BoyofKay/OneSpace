@@ -16,17 +16,15 @@ import tempfile
 import time
 from urllib import error, parse, request
 
-from identifiers import BUNDLES, SHARE_EXTENSIONS
 from signing import private_key
 
 API = "https://api.appstoreconnect.apple.com/v1/"
-APP = BUNDLES["production"]
-SHARE = SHARE_EXTENSIONS["production"]
+APP = "com.onespace.onespace"
 # Team of the previous publisher, already public in the website's app link file.
 PREVIOUS_TEAM = "83YH99T3ND"
 NEEDED = {
     APP: {"PUSH_NOTIFICATIONS", "ASSOCIATED_DOMAINS", "APP_GROUPS"},
-    SHARE: {"APP_GROUPS"},
+    APP + ".ShareExtension": {"APP_GROUPS"},
 }
 
 

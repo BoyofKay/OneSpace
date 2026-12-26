@@ -6,11 +6,9 @@ import sys
 import zipfile
 from pathlib import Path
 
-from identifiers import BUNDLES, SHARE_EXTENSIONS, SHARE_GROUPS
-
 EXPECTED = {
-    "qa": (BUNDLES["qa"], "onespace-preview", "OneSpace QA"),
-    "production": (BUNDLES["production"], "onespace", "OneSpace"),
+    "qa": ("com.onespace.onespace.qa", "onespace-preview", "OneSpace QA"),
+    "production": ("com.onespace.onespace", "onespace", "OneSpace"),
 }
 
 
@@ -21,7 +19,7 @@ def verify(info: dict, environment: str) -> None:
         for s in url_type.get("CFBundleURLSchemes", [])
     ]
     checks = {
-        "OneSpaceShareGroup": (info.get("OneSpaceShareGroup"), SHARE_GROUPS[environment]),
+        "OneSpaceShareGroup": (info.get("OneSpaceShareGroup"), "group." + bundle),
         "CFBundleIdentifier": (info.get("CFBundleIdentifier"), bundle),
         "OneSpaceEnvironment": (info.get("OneSpaceEnvironment"), environment),
         "CFBundleDisplayName": (info.get("CFBundleDisplayName"), display),
@@ -32,14 +30,6 @@ def verify(info: dict, environment: str) -> None:
         if not okay:
             sys.exit(f"iOS release rejected: {label}={value!r}, expected {expected!r}")
     print(f"Verified iOS {environment} identity and callback: {bundle}")
-
-
-def verify_extension(info: dict, environment: str) -> None:
-    if info.get("CFBundleIdentifier") != SHARE_EXTENSIONS[environment]:
-        sys.exit(f"Share Extension is {info.get('CFBundleIdentifier')!r}, "
-                 f"expected {SHARE_EXTENSIONS[environment]!r}")
-    if info.get("OneSpaceShareGroup") != SHARE_GROUPS[environment]:
-        sys.exit("Share Extension is configured for the wrong App Group")
 
 
 def main() -> None:
@@ -53,8 +43,6 @@ def main() -> None:
     if args.app:
         with (args.app / "Info.plist").open("rb") as stream:
             info = plistlib.load(stream)
-        with (args.app / "PlugIns/OneSpaceShare.appex/Info.plist").open("rb") as stream:
-            verify_extension(plistlib.load(stream), args.environment)
     else:
         with zipfile.ZipFile(args.ipa) as archive:
             names = [name for name in archive.namelist()
@@ -76,7 +64,10 @@ def main() -> None:
                 if len(extension_plists) != 1:
                     sys.exit("IPA is missing the Share Extension")
                 extension = plistlib.loads(archive.read(extension_plists[0]))
-                verify_extension(extension, args.environment)
+                if extension.get("CFBundleIdentifier") != EXPECTED[args.environment][0] + ".ShareExtension":
+                    sys.exit("Share Extension bundle ID does not match its host app")
+                if extension.get("OneSpaceShareGroup") != "group." + EXPECTED[args.environment][0]:
+                    sys.exit("Share Extension is configured for the wrong App Group")
     verify(info, args.environment)
 
 

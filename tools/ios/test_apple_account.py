@@ -1,7 +1,7 @@
 import subprocess
 import unittest
 
-from apple_account import NEEDED, PREVIOUS_TEAM, SHARE, identifier_problems, raw_signature, team_problems, token
+from apple_account import APP, NEEDED, PREVIOUS_TEAM, identifier_problems, raw_signature, team_problems, token
 
 
 class AppleAccountTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class AppleAccountTests(unittest.TestCase):
     def test_missing_identifiers_and_rights_are_named(self):
         self.assertEqual(identifier_problems(NEEDED), [])
         self.assertEqual(len(identifier_problems({})), 2)
-        self.assertIn("APP_GROUPS", identifier_problems({**NEEDED, SHARE: set()})[0])
+        self.assertIn("APP_GROUPS", identifier_problems({**NEEDED, APP + ".ShareExtension": set()})[0])
 
     def test_a_team_id_from_another_account_is_named(self):
         self.assertEqual(team_problems({"NEWTEAM123"}, "NEWTEAM123"), [])

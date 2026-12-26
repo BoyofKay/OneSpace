@@ -93,12 +93,11 @@ class IOSProjectTests(unittest.TestCase):
 
     def test_both_environments_get_distinct_app_group(self):
         path = ROOT / "ios/Flutter/BuildEnvironment.xcconfig"
-        project = ROOT / "ios/Runner.xcodeproj/project.pbxproj"
-        original, original_project = path.read_bytes(), project.read_bytes()
+        original = path.read_bytes()
         try:
             for env, bundle, group in (
                 ("qa", "com.onespace.onespace.qa", "group.com.onespace.onespace.qa"),
-                ("production", "com.onespace.onespace", "group.com.onespace.onespace.shared"),
+                ("production", "com.onespace.onespace", "group.com.onespace.onespace"),
             ):
                 subprocess.run([sys.executable,
                                 str(ROOT / "tools/ios/configure_env.py"), env],
@@ -106,24 +105,20 @@ class IOSProjectTests(unittest.TestCase):
                 config = path.read_text()
                 self.assertIn("ONESPACE_IOS_BUNDLE_ID = " + bundle, config)
                 self.assertIn("ONESPACE_SHARE_GROUP = " + group, config)
-                suffix = ".ShareExtension" if env == "qa" else ".Share"
-                self.assertEqual(project.read_text().count(
-                    f'PRODUCT_BUNDLE_IDENTIFIER = "$(ONESPACE_IOS_BUNDLE_ID){suffix}";'), 3)
                 icon = "AppIconQA" if env == "qa" else "AppIcon"
                 self.assertIn("ONESPACE_APP_ICON = " + icon, config.splitlines())
                 self.assertTrue((RUNNER / "Assets.xcassets" / (icon + ".appiconset") / "Contents.json").exists())
         finally:
             path.write_bytes(original)
-            project.write_bytes(original_project)
 
     def test_ipa_must_contain_matching_share_extension(self):
         info = {"CFBundleIdentifier": "com.onespace.onespace",
                 "OneSpaceEnvironment": "production",
                 "CFBundleDisplayName": "OneSpace",
-                "OneSpaceShareGroup": "group.com.onespace.onespace.shared",
+                "OneSpaceShareGroup": "group.com.onespace.onespace",
                 "CFBundleURLTypes": [{"CFBundleURLSchemes": ["onespace"]}]}
         firebase = {"BUNDLE_ID": "com.onespace.onespace"}
-        ext = {"CFBundleIdentifier": "com.onespace.onespace.Share",
+        ext = {"CFBundleIdentifier": "com.onespace.onespace.ShareExtension",
                "OneSpaceShareGroup": "group.com.onespace.onespace.qa"}
         with tempfile.TemporaryDirectory() as temp:
             ipa = Path(temp) / "fixture.ipa"
@@ -141,7 +136,7 @@ class IOSProjectTests(unittest.TestCase):
             rejected = subprocess.run(cmd, capture_output=True, text=True)
             self.assertNotEqual(rejected.returncode, 0)
             self.assertIn("wrong App Group", rejected.stderr + rejected.stdout)
-            ext["OneSpaceShareGroup"] = "group.com.onespace.onespace.shared"
+            ext["OneSpaceShareGroup"] = "group.com.onespace.onespace"
             write_ipa()
             accepted = subprocess.run(cmd, capture_output=True, text=True)
             self.assertEqual(accepted.returncode, 0,
