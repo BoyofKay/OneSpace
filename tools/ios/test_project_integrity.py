@@ -61,8 +61,10 @@ class IOSProjectTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/ios-testflight.yml").read_text()
         archive_job, signing_job = workflow.split("\n  ios-archive:\n")[1].split("\n  ios-signed:\n")
         self.assertNotIn("secrets.A", archive_job)
-        account_job = workflow.split("\n  apple-account:\n")[1].split("\n  ios-archive:\n")[0]
-        self.assertEqual(account_job.count("uses:"), 1)
+        # Apple account check and App Store page: they run our own scripts only.
+        account_jobs = workflow.split("\n  apple-account:\n")[1].split("\n  ios-archive:\n")[0]
+        used = [line.split("uses:")[1].strip() for line in account_jobs.splitlines() if "uses:" in line]
+        self.assertEqual(used, ["actions/checkout@v4"] * 2)
         self.assertIn("secrets.ASC_KEY_P8 }}", signing_job)
         actions = [line.split("uses:")[1].strip() for line in signing_job.splitlines() if "uses:" in line]
         self.assertTrue(actions)
