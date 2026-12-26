@@ -141,6 +141,11 @@ def main() -> None:
         # an app without its rights, so this is a warning and not a stop.
         for text in identifier_problems(found):
             print(f"::warning::{text}")
+    import hashlib  # one-time check of the Firebase notifications key, not for main
+    def same(name, digest):
+        return hashlib.sha256(os.environ.get(name, "").strip().encode()).hexdigest() == digest
+    print("Firebase team is the brother's team:", same("APPLE_TEAM_ID", "686c5dc86b2fda6f17d63b5719510274d1f891b1027c58bd59d9a0fb9e22e7fd"))
+    print("Firebase key is the App Store Connect key:", same("ASC_KEY_ID", "64c4419212391512bf60f9f7db22c501c7ed020af240f276511ed33b0fca43e7"))
     for kind in ("certificates", "profiles"):
         _, failed = fetch(kind, bearer, limit=1)
         print(f"Key can read {kind}" if not failed else f"::warning::Key cannot read {kind}: {failed}")
