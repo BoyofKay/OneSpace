@@ -36,6 +36,13 @@ def main() -> None:
             print(" ", item["attributes"]["locale"], filled(item["attributes"], "name", "subtitle", "privacyPolicyUrl"))
         rating = get(f"appInfos/{info['id']}/ageRatingDeclaration").get("attributes", {})
         print("  age rating answers missing:", ", ".join(k for k, v in rating.items() if v is None) or "none")
+    builds, failed = fetch("builds", bearer, **{"filter[app]": app["id"], "include": "buildBundles", "limit": 5})
+    print("builds not readable: " + failed if failed else "rights inside each build:")
+    for bundle in builds.get("included", []):
+        details = bundle["attributes"]
+        for rights in (details.get("entitlements") or {}).values():
+            print(f"  {details['bundleId']} (sdk {details.get('sdkBuild')}): push {rights.get('aps-environment')}, "
+                  f"names {sorted(rights)}")
     for version in get(f"apps/{app['id']}/appStoreVersions", limit=3):
         details = version["attributes"]
         print(f"version {details['versionString']} ({details.get('appStoreState')}), "
