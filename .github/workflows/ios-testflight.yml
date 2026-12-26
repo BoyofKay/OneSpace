@@ -30,7 +30,7 @@ on:
         required: true
         default: false
       upload_approval:
-        description: 'Upload only: type APPROVE APP STORE UPLOAD to confirm the owner approved it'
+        description: 'Owner approval: APPROVE APP STORE UPLOAD to upload, or APPROVE APP STORE SUBMISSION to submit'
         type: string
         required: false
         default: ''
@@ -140,6 +140,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Submit only from main and with the owner's approval
+        if: ${{ inputs.store_page == 'submit' }}
+        env:
+          APPROVAL: ${{ inputs.upload_approval }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$APPROVAL" != "APPROVE APP STORE SUBMISSION" ]; then
+            echo "::error::Submitting needs main and the typed text APPROVE APP STORE SUBMISSION"; exit 1
+          fi
       - name: Fill in the page, and submit it when chosen
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

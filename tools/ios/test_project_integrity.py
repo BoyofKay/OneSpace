@@ -50,6 +50,7 @@ class IOSProjectTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/ios-testflight.yml").read_text()
         for required in (
             '"$GITHUB_REF" != refs/heads/main', "APPROVE APP STORE UPLOAD",
+            '!= "APPROVE APP STORE SUBMISSION"',
             "needs: [release-gate, apple-account]", "needs: [release-gate, ios-archive]",
             "ios-release-attestation.json",
         ):
