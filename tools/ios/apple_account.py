@@ -142,8 +142,13 @@ def main() -> None:
         for text in identifier_problems(found):
             print(f"::warning::{text}")
     for kind in ("certificates", "profiles"):
-        _, failed = fetch(kind, bearer, limit=1)
-        print(f"Key can read {kind}" if not failed else f"::warning::Key cannot read {kind}: {failed}")
+        listed, failed = fetch(kind, bearer, limit=200)
+        if failed:
+            print(f"::warning::Key cannot read {kind}: {failed}")
+            continue
+        names = [item["attributes"].get("certificateType") or item["attributes"].get("profileType")
+                 for item in listed["data"]]
+        print(f"{kind}: " + (", ".join(f"{names.count(n)} {n}" for n in sorted(set(names))) or "none"))
     if problems:
         sys.exit("\n".join(f"::error::{text}" for text in problems))
 
