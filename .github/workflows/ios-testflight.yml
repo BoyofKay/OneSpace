@@ -202,6 +202,9 @@ jobs:
           IPA="$(find "$RUNNER_TEMP/signed" -maxdepth 1 -name '*.ipa' -type f -print -quit)"
           test -n "$IPA"
           mv "$IPA" "$RUNNER_TEMP/OneSpace.ipa"
+      - name: Show why Apple refused to sign
+        if: ${{ failure() }}
+        run: python3 tools/ios/signing.py why "$(getconf DARWIN_USER_TEMP_DIR)"
       - name: Verify the signed app before it can be uploaded
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

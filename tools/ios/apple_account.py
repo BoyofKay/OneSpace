@@ -20,6 +20,8 @@ from signing import private_key
 
 API = "https://api.appstoreconnect.apple.com/v1/"
 APP = "com.onespace.onespace"
+# Team of the previous publisher, already public in the website's app link file.
+PREVIOUS_TEAM = "83YH99T3ND"
 NEEDED = {
     APP: {"PUSH_NOTIFICATIONS", "ASSOCIATED_DOMAINS", "APP_GROUPS"},
     APP + ".ShareExtension": {"APP_GROUPS"},
@@ -79,6 +81,15 @@ def identifier_problems(found: dict[str, set[str]]) -> list[str]:
     return problems
 
 
+def team_problems(prefixes: set[str], team: str) -> list[str]:
+    """With another account's team, Xcode says only "Authentication failed"."""
+    if team in prefixes:
+        return []
+    if prefixes <= {PREVIOUS_TEAM}:
+        return []  # nothing here names the account's own team, so it proves nothing
+    return ["APPLE_TEAM_ID is not the team of the account that the key belongs to"]
+
+
 def main() -> None:
     key_id, issuer = (os.environ.get(name, "").strip() for name in ("ASC_KEY_ID", "ASC_ISSUER_ID"))
     problems = []
@@ -93,8 +104,7 @@ def main() -> None:
         problems.append(f"Apple refused the key: {failed}")
         sys.exit("\n".join(f"::error::{text}" for text in problems))
     print("Apple accepts the key")
-    # Team of the previous publisher, already public in the website's app link file.
-    if os.environ.get("APPLE_TEAM_ID") == "83YH99T3ND":
+    if os.environ.get("APPLE_TEAM_ID") == PREVIOUS_TEAM:
         problems.append("APPLE_TEAM_ID is the previous publisher's team, not the new account")
     _, failed = fetch("users", bearer, limit=1)
     print("Key has the Admin role" if not failed else f"Key may lack the Admin role: {failed}")
@@ -119,10 +129,21 @@ def main() -> None:
             found[item["attributes"]["identifier"]] = {kinds.get(link["id"]) for link in links}
             if item["attributes"]["identifier"] in NEEDED:
                 print(f"App ID {item['attributes']['identifier']} is registered")
+        # Every App ID in the account, because a transferred app can keep its old prefix.
+        everything, _ = fetch("bundleIds", bearer, **{"fields[bundleIds]": "seedId", "limit": 200})
+        prefixes = {item["attributes"].get("seedId") for item in everything.get("data", [])} - {None, ""}
+        team = os.environ.get("APPLE_TEAM_ID", "")
+        print("Team ID: " + ("matches this account's App IDs" if team in prefixes else
+              "cannot be confirmed, the App IDs only name the previous publisher" if prefixes <= {PREVIOUS_TEAM}
+              else "belongs to another account"))
+        problems += team_problems(prefixes, team)
         # Xcode can register these while signing, and `signing.py verify` refuses
         # an app without its rights, so this is a warning and not a stop.
         for text in identifier_problems(found):
             print(f"::warning::{text}")
+    for kind in ("certificates", "profiles"):
+        _, failed = fetch(kind, bearer, limit=1)
+        print(f"Key can read {kind}" if not failed else f"::warning::Key cannot read {kind}: {failed}")
     if problems:
         sys.exit("\n".join(f"::error::{text}" for text in problems))
 

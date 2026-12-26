@@ -6,6 +6,8 @@
            links and the App Group.
   key      Write the App Store Connect key held in ASC_KEY_P8 to a private file.
   options  Write the export options used by `xcodebuild -exportArchive`.
+  why      Show Apple's own reason after a failed export. Xcode prints only
+           "Authentication failed" and hides the reason in its log bundle.
   verify   Refuse a signed IPA with the wrong team, identity, version or rights.
 
 Apple holds the distribution certificate (cloud signing) and Xcode creates the
@@ -137,6 +139,38 @@ def verify(ipa: Path, environment: str, team: str, version: str, build: str) -> 
     print(f"Signed for the App Store: {BUNDLES[environment]} {version} ({build})")
 
 
+REASON = re.compile(
+    r"""["']?\b(code|title|detail|resultCode|resultString|userString|httpCode|statusCode|status code|"""
+    r"""NSLocalizedDescription|NSLocalizedFailureReason|NSLocalizedRecoverySuggestion)\b["']?"""
+    r"""\s*[:=]\s*("[^"\n]{1,300}"|[A-Z_.a-z]{1,80}|-?\d{1,6}\b)""")
+
+
+def apple_reasons(text: str) -> list[str]:
+    """Only named reason fields, with anything that could identify someone removed,
+    because workflow logs can be public."""
+    reasons = []
+    for name, value in REASON.findall(text.replace('\\"', '"')):
+        value = value.strip('"')
+        value = re.sub(r"\S+@\S+", "[email]", value)
+        value = re.sub(r"\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b", "[id]", value)
+        value = re.sub(r"\b(?=[A-Z0-9]*\d)[A-Z0-9]{10}\b", "[id]", value)
+        value = re.sub(r"[A-Za-z0-9+/_-]{40,}[A-Za-z0-9+/_.=-]*", "[removed]", value)
+        if (line := f"{name}: {value}") not in reasons:
+            reasons.append(line)
+    return reasons
+
+
+def why(folder: Path) -> None:
+    logs = sorted(folder.rglob("*.xcdistributionlogs/*.log"))
+    reasons = []
+    for log in logs:
+        for line in apple_reasons(log.read_text(errors="replace")):
+            if line not in reasons:
+                reasons.append(line)
+    print(f"Apple's reasons, from {len(logs)} Xcode logs:")
+    print("\n".join(f"  {line}" for line in reasons[:60]) or "  none found")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -149,6 +183,8 @@ def main() -> None:
     sub = commands.add_parser("options")
     sub.add_argument("output", type=Path)
     sub.add_argument("--team", required=True)
+    sub = commands.add_parser("why")
+    sub.add_argument("folder", type=Path)
     sub = commands.add_parser("verify")
     sub.add_argument("ipa", type=Path)
     sub.add_argument("environment", choices=BUNDLES)
@@ -169,6 +205,8 @@ def main() -> None:
         args.output.write_bytes(plistlib.dumps({
             "method": "app-store-connect", "destination": "export", "signingStyle": "automatic",
             "teamID": args.team, "manageAppVersionAndBuildNumber": False, "uploadSymbols": True}))
+    elif args.command == "why":
+        why(args.folder)
     else:
         verify(args.ipa, args.environment, args.team, args.version, args.build)
 
