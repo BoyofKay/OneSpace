@@ -4,7 +4,7 @@ import io
 from pathlib import Path
 import unittest
 
-from signing import APP_GROUPS, DOMAINS, private_key, resolved_entitlements, signature_problems
+from signing import APP_GROUPS, DOMAINS, apple_reasons, private_key, resolved_entitlements, signature_problems
 
 ROOT = Path(__file__).resolve().parents[2]
 TEAM = "A123456789"
@@ -58,6 +58,14 @@ class SigningTests(unittest.TestCase):
         self.extension["team"] = "B123456789"
         self.extension["authority"] = "Apple Development: Example"
         self.assertEqual(len(self.problems()), 2)
+
+    def test_apple_reasons_are_shown_without_personal_details(self):
+        log = ('{"errors":[{"status":"403","code":"FORBIDDEN.REQUIRED_AGREEMENTS","detail":'
+               '"Team AB12CD34EF (a.person@example.com) must accept"}]}\n'
+               'Authorization: Bearer eyJhbGciOi.secret\nuserString = "Try again";\n')
+        reasons = apple_reasons(log)
+        self.assertEqual(reasons, ["code: FORBIDDEN.REQUIRED_AGREEMENTS",
+                                   "detail: Team [id] [email] must accept", "userString: Try again"])
 
 
 if __name__ == "__main__":
