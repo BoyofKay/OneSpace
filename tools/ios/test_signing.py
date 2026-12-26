@@ -62,10 +62,12 @@ class SigningTests(unittest.TestCase):
     def test_apple_reasons_are_shown_without_personal_details(self):
         log = ('{"errors":[{"status":"403","code":"FORBIDDEN.REQUIRED_AGREEMENTS","detail":'
                '"Team AB12CD34EF (a.person@example.com) must accept"}]}\n'
-               'Authorization: Bearer eyJhbGciOi.secret\nuserString = "Try again";\n')
+               'Authorization: Bearer eyJhbGciOi.secret\nuserString = "Try again";\n'
+               'POST https://appstoreconnect.apple.com/xcbuild/v1/profiles?team=AB12CD34EF\n')
         reasons = apple_reasons(log)
         self.assertEqual(reasons, ["code: FORBIDDEN.REQUIRED_AGREEMENTS",
-                                   "detail: Team [id] [email] must accept", "userString: Try again"])
+                                   "detail: Team [id] [email] must accept", "userString: Try again",
+                                   "request: POST appstoreconnect.apple.com/xcbuild/v1/profiles"])
 
 
 if __name__ == "__main__":

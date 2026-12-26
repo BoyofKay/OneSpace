@@ -142,33 +142,39 @@ def verify(ipa: Path, environment: str, team: str, version: str, build: str) -> 
 REASON = re.compile(
     r"""["']?\b(code|title|detail|resultCode|resultString|userString|httpCode|statusCode|status code|"""
     r"""NSLocalizedDescription|NSLocalizedFailureReason|NSLocalizedRecoverySuggestion)\b["']?"""
-    r"""\s*[:=]\s*("[^"\n]{1,300}"|[A-Z_.a-z]{1,80}|-?\d{1,6}\b)""")
+    r"""\s*[:=]\s*("[^"\n]{1,300}"|[A-Za-z][^"=;,{}\\\n]{0,200}|-?\d{1,6}\b)""")
+
+
+REQUEST = re.compile(r"\b(?:(GET|POST|PATCH|DELETE)\b[^\n]{0,80}?)?https://([a-z0-9.-]*apple\.com/[A-Za-z0-9/._-]*)")
 
 
 def apple_reasons(text: str) -> list[str]:
     """Only named reason fields, with anything that could identify someone removed,
     because workflow logs can be public."""
+    text = text.replace('\\"', '"')
+    found = [(m.start(), m[1], m[2]) for m in REASON.finditer(text)]
+    found += [(m.start(), "request", f"{m[1] or ''} {m[2]}".strip()) for m in REQUEST.finditer(text)]
     reasons = []
-    for name, value in REASON.findall(text.replace('\\"', '"')):
+    for _, name, value in sorted(found):
         value = value.strip('"')
         value = re.sub(r"\S+@\S+", "[email]", value)
         value = re.sub(r"\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b", "[id]", value)
         value = re.sub(r"\b(?=[A-Z0-9]*\d)[A-Z0-9]{10}\b", "[id]", value)
         value = re.sub(r"[A-Za-z0-9+/_-]{40,}[A-Za-z0-9+/_.=-]*", "[removed]", value)
-        if (line := f"{name}: {value}") not in reasons:
+        line = f"{name}: {value.strip()}"
+        # Requests and their results repeat on purpose: their order is the story.
+        if line not in reasons or name in ("request", "statusCode", "status code") and line != reasons[-1]:
             reasons.append(line)
     return reasons
 
 
 def why(folder: Path) -> None:
     logs = sorted(folder.rglob("*.xcdistributionlogs/*.log"))
-    reasons = []
-    for log in logs:
-        for line in apple_reasons(log.read_text(errors="replace")):
-            if line not in reasons:
-                reasons.append(line)
     print(f"Apple's reasons, from {len(logs)} Xcode logs:")
-    print("\n".join(f"  {line}" for line in reasons[:60]) or "  none found")
+    for log in logs:
+        reasons = apple_reasons(log.read_text(errors="replace"))
+        if reasons:
+            print(f"{log.name}\n  " + "\n  ".join(reasons[-60:]))
 
 
 def main() -> None:
