@@ -1,12 +1,13 @@
 """Pure-Python checks for iOS QA/production bundle isolation."""
 import unittest
+from identifiers import SHARE_GROUPS
 from verify_bundle import verify
 
 def bundle(environment, identifier, scheme, display):
     return {
         "OneSpaceEnvironment": environment,
         "CFBundleIdentifier": identifier,
-        "OneSpaceShareGroup": "group." + identifier,
+        "OneSpaceShareGroup": SHARE_GROUPS[environment],
         "CFBundleDisplayName": display,
         "CFBundleURLTypes": [{"CFBundleURLSchemes": [scheme]}],
     }

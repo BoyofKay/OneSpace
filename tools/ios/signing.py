@@ -24,8 +24,9 @@ import subprocess
 import sys
 import tempfile
 
+from identifiers import BUNDLES, SHARE_EXTENSIONS, SHARE_GROUPS
+
 ROOT = Path(__file__).resolve().parents[2]
-BUNDLES = {"qa": "com.onespace.onespace.qa", "production": "com.onespace.onespace"}
 APP_GROUPS = "com.apple.security.application-groups"
 DOMAINS = "com.apple.developer.associated-domains"
 EXTENSION = "PlugIns/OneSpaceShare.appex"
@@ -33,7 +34,7 @@ EXTENSION = "PlugIns/OneSpaceShare.appex"
 
 def resolved_entitlements(source: Path, environment: str) -> dict:
     """The source entitlements with this environment's values, for App Store push."""
-    text = source.read_text().replace("$(ONESPACE_SHARE_GROUP)", "group." + BUNDLES[environment])
+    text = source.read_text().replace("$(ONESPACE_SHARE_GROUP)", SHARE_GROUPS[environment])
     if "$(" in text:
         sys.exit(f"{source.name} has a build setting that signing.py does not know")
     entitlements = plistlib.loads(text.encode())
@@ -61,7 +62,7 @@ def signature_problems(app: dict, extension: dict, environment: str, team: str,
     bundle = BUNDLES[environment]
     problems = []
     for label, item, bundle_id in (("app", app, bundle),
-                                   ("Share Extension", extension, bundle + ".ShareExtension")):
+                                   ("Share Extension", extension, SHARE_EXTENSIONS[environment])):
         rights, info = item["entitlements"], item["info"]
         expected = {
             "bundle ID": (info.get("CFBundleIdentifier"), bundle_id),
@@ -69,7 +70,7 @@ def signature_problems(app: dict, extension: dict, environment: str, team: str,
             "build": (info.get("CFBundleVersion"), build),
             "signed team": (item["team"], team),
             "application identifier": (rights.get("application-identifier"), f"{team}.{bundle_id}"),
-            "App Group": (rights.get(APP_GROUPS), ["group." + bundle]),
+            "App Group": (rights.get(APP_GROUPS), [SHARE_GROUPS[environment]]),
             "debugging": (bool(rights.get("get-task-allow")), False),
         }
         if label == "app":

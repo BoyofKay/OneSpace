@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 import unittest
 
+from identifiers import SHARE_EXTENSIONS, SHARE_GROUPS
 from signing import APP_GROUPS, DOMAINS, apple_reasons, private_key, resolved_entitlements, signature_problems
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,17 +21,17 @@ def signed(bundle, group, **rights):
 
 class SigningTests(unittest.TestCase):
     def setUp(self):
-        group = "group.com.onespace.onespace"
+        group = SHARE_GROUPS["production"]
         self.app = signed("com.onespace.onespace", group, **{
             "aps-environment": "production", DOMAINS: ["applinks:onespace.live"]})
-        self.extension = signed("com.onespace.onespace.ShareExtension", group)
+        self.extension = signed(SHARE_EXTENSIONS["production"], group)
 
     def problems(self):
         return signature_problems(self.app, self.extension, "production", TEAM, "1.2.0", "101")
 
     def test_entitlements_match_the_environment(self):
         for environment, group in (("qa", "group.com.onespace.onespace.qa"),
-                                   ("production", "group.com.onespace.onespace")):
+                                   ("production", SHARE_GROUPS["production"])):
             main = resolved_entitlements(ROOT / "ios/Runner/Runner.entitlements", environment)
             share = resolved_entitlements(ROOT / "ios/ShareExtension/ShareExtension.entitlements", environment)
             self.assertEqual(main, {APP_GROUPS: [group], DOMAINS: ["applinks:onespace.live"],
